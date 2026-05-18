@@ -285,7 +285,6 @@ fn pop_module_exports() -> Unit {
         Some(exports) => rc_decref_value(Object(exports))
         None => ()
       }
-
     }
     current
   })
@@ -352,7 +351,6 @@ fn pop_module_env_id() -> Unit {
   module_env_stack_ref.update(fn(current) {
     if !current.is_empty() {
       let _ = current.pop()
-
     }
     current
   })

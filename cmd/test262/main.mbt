@@ -787,7 +787,8 @@ fn run_test_variant(
       Ok(text) => text
       Err(msg) =>
         return finalize_engine(
-          engine, Some("harness load \{include_path}: \{msg}"),
+          engine,
+          Some("harness load \{include_path}: \{msg}"),
         )
     }
     let include_result = engine.eval_result_with_path_mode(
@@ -795,7 +796,8 @@ fn run_test_variant(
     ) catch {
       err =>
         return finalize_engine(
-          engine, Some("harness error \{include_path}: \{err}"),
+          engine,
+          Some("harness error \{include_path}: \{err}"),
         )
     }
     match include_result {
@@ -818,7 +820,7 @@ fn run_test_variant(
     err => return finalize_engine(engine, Some("eval error: \{err}"))
   }
   let outcome = match result {
-    Ok(_) => {
+    Ok(_) =>
       if meta.is_negative {
         Some("expected error")
       } else if meta.is_async {
@@ -831,7 +833,6 @@ fn run_test_variant(
       } else {
         None
       }
-    }
     Err(err_value) =>
       if meta.is_negative {
         match meta.error_type {

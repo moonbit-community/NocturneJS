@@ -145,7 +145,7 @@ enum BytecodeOp {
   JmpIfNullish
   ReturnNoAwait
   Return
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)
 
 ///|
 #warnings("-unused_constructor")
@@ -153,86 +153,102 @@ enum BytecodeInstr {
   Op(BytecodeOp)
   I32(BytecodeOp, Int)
   Const(BytecodeOp, Int)
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)
 
+///|
 struct BytecodeDebug {
   filename : String?
   source_len : Int
   pc2line : Array[(Int, Int)]
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)
 
+///|
 struct TaggedTemplateDef {
   callee : @engine.Expr
   parts : @engine.TemplateParts
   exprs : Array[@engine.Expr]
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)
 
+///|
 struct BytecodeClassDef {
   class_def : @engine.ClassDef
   name_hint : String?
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)
 
+///|
 struct SuperMemberDef {
   key : @engine.MemberKey
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)
 
+///|
 struct SuperMemberCallDef {
   key : @engine.MemberKey
   args : Array[@engine.Expr]
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)
 
+///|
 struct SuperUpdateDef {
   op : @engine.UpdateOp
   kind : @engine.UpdateKind
   key : @engine.MemberKey
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)
 
+///|
 struct SuperDeleteDef {
   key : @engine.MemberKey
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)
 
+///|
 struct AssignArrayDef {
   pattern : Array[@engine.ArrayPatternElem]
   rhs : @engine.Expr
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)
 
+///|
 struct AssignObjectDef {
   pattern : Array[@engine.ObjectPatternElem]
   rhs : @engine.Expr
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)
 
+///|
 struct AssignInvalidDef {
   lhs : @engine.Expr
   offset : Int
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)
 
+///|
 struct AssignForInDef {
   expr : @engine.Expr
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)
 
+///|
 struct YieldStarDef {
   expr : @engine.Expr
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)
 
+///|
 struct VarDeclArrayDef {
   kind : @engine.VarKind
   pattern : Array[@engine.ArrayPatternElem]
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)
 
+///|
 struct VarDeclObjectDef {
   kind : @engine.VarKind
   pattern : Array[@engine.ObjectPatternElem]
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)
 
+///|
 struct DeclareBindingDef {
   binding : @engine.VarBinding
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)
 
+///|
 struct BlockEnvDef {
   func_indices : Array[Int]
   lex_bindings : Array[@engine.VarBinding]
   class_names : Array[String]
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)
 
 ///|
 priv struct FinallyResumeEntry {
@@ -277,7 +293,7 @@ struct BytecodeFunction {
   var_count : Int
   stack_size : Int
   debug : BytecodeDebug
-} derive(Show, ToJson)
+} derive(Debug, ToJson)
 
 ///|
 priv struct BytecodeBuilder {
@@ -378,6 +394,7 @@ fn bytecode_add_class(
 }
 
 ///|
+
 ///|
 fn bytecode_add_tagged_template(
   builder : BytecodeBuilder,
@@ -386,9 +403,7 @@ fn bytecode_add_tagged_template(
   exprs : Array[@engine.Expr],
 ) -> Int {
   let index = builder.tagged_template_pool.length()
-  builder.tagged_template_pool.push(
-    TaggedTemplateDef::{ callee, parts, exprs },
-  )
+  builder.tagged_template_pool.push(TaggedTemplateDef::{ callee, parts, exprs })
   index
 }
 
@@ -398,7 +413,7 @@ fn bytecode_add_super_member(
   key : @engine.MemberKey,
 ) -> Int {
   let index = builder.super_member_pool.length()
-  builder.super_member_pool.push(SuperMemberDef::{ key })
+  builder.super_member_pool.push(SuperMemberDef::{ key, })
   index
 }
 
@@ -431,7 +446,7 @@ fn bytecode_add_super_delete(
   key : @engine.MemberKey,
 ) -> Int {
   let index = builder.super_delete_pool.length()
-  builder.super_delete_pool.push(SuperDeleteDef::{ key })
+  builder.super_delete_pool.push(SuperDeleteDef::{ key, })
   index
 }
 
@@ -474,7 +489,7 @@ fn bytecode_add_assign_for_in(
   expr : @engine.Expr,
 ) -> Int {
   let index = builder.assign_for_in_pool.length()
-  builder.assign_for_in_pool.push(AssignForInDef::{ expr })
+  builder.assign_for_in_pool.push(AssignForInDef::{ expr, })
   index
 }
 
@@ -484,7 +499,7 @@ fn bytecode_add_yield_star(
   expr : @engine.Expr,
 ) -> Int {
   let index = builder.yield_star_pool.length()
-  builder.yield_star_pool.push(YieldStarDef::{ expr })
+  builder.yield_star_pool.push(YieldStarDef::{ expr, })
   index
 }
 
@@ -516,15 +531,12 @@ fn bytecode_add_declare_binding(
   binding : @engine.VarBinding,
 ) -> Int {
   let index = builder.declare_binding_pool.length()
-  builder.declare_binding_pool.push(DeclareBindingDef::{ binding })
+  builder.declare_binding_pool.push(DeclareBindingDef::{ binding, })
   index
 }
 
 ///|
-fn bytecode_add_block_env(
-  builder : BytecodeBuilder,
-  def : BlockEnvDef,
-) -> Int {
+fn bytecode_add_block_env(builder : BytecodeBuilder, def : BlockEnvDef) -> Int {
   let index = builder.block_env_pool.length()
   builder.block_env_pool.push(def)
   index
@@ -542,7 +554,7 @@ fn bytecode_adjust_stack(builder : BytecodeBuilder, delta : Int) -> Unit {
 ///|
 fn bytecode_emit(builder : BytecodeBuilder, instr : BytecodeInstr) -> Unit {
   match instr {
-    BytecodeInstr::Op(op) => {
+    BytecodeInstr::Op(op) =>
       match op {
         BytecodeOp::PushTrue
         | BytecodeOp::PushFalse
@@ -554,8 +566,7 @@ fn bytecode_emit(builder : BytecodeBuilder, instr : BytecodeInstr) -> Unit {
         | BytecodeOp::PushTryLast
         | BytecodeOp::GetFinallyCode
         | BytecodeOp::PushFinallyValue
-        | BytecodeOp::SuperCall =>
-          bytecode_adjust_stack(builder, 1)
+        | BytecodeOp::SuperCall => bytecode_adjust_stack(builder, 1)
         BytecodeOp::Pop => bytecode_adjust_stack(builder, -1)
         BytecodeOp::Dup => bytecode_adjust_stack(builder, 1)
         BytecodeOp::Dup2 => bytecode_adjust_stack(builder, 2)
@@ -567,40 +578,34 @@ fn bytecode_emit(builder : BytecodeBuilder, instr : BytecodeInstr) -> Unit {
         BytecodeOp::ArrayPush
         | BytecodeOp::ArraySpread
         | BytecodeOp::ObjectSpread
-        | BytecodeOp::SetProto =>
-          bytecode_adjust_stack(builder, -1)
+        | BytecodeOp::SetProto => bytecode_adjust_stack(builder, -1)
         BytecodeOp::SuperSetElem => bytecode_adjust_stack(builder, -1)
         BytecodeOp::SuperGetElem => ()
         BytecodeOp::InitPropComputed
         | BytecodeOp::InitPropComputedNamed
         | BytecodeOp::InitMethodComputed
         | BytecodeOp::InitGetterComputed
-        | BytecodeOp::InitSetterComputed =>
-          bytecode_adjust_stack(builder, -2)
+        | BytecodeOp::InitSetterComputed => bytecode_adjust_stack(builder, -2)
         BytecodeOp::CallArgs => bytecode_adjust_stack(builder, -1)
         BytecodeOp::NewArgs => bytecode_adjust_stack(builder, -1)
-        BytecodeOp::CallWithThisArgs
-        | BytecodeOp::CallWithThisEvalArgs =>
+        BytecodeOp::CallWithThisArgs | BytecodeOp::CallWithThisEvalArgs =>
           bytecode_adjust_stack(builder, -2)
         BytecodeOp::SuperCallArgs => bytecode_adjust_stack(builder, -1)
         BytecodeOp::UpdateElemPrefixInc
         | BytecodeOp::UpdateElemPrefixDec
         | BytecodeOp::UpdateElemPostfixInc
-        | BytecodeOp::UpdateElemPostfixDec =>
-          bytecode_adjust_stack(builder, -1)
+        | BytecodeOp::UpdateElemPostfixDec => bytecode_adjust_stack(builder, -1)
         BytecodeOp::EnterWithEnv => bytecode_adjust_stack(builder, -1)
         BytecodeOp::ForInInit => bytecode_adjust_stack(builder, -1)
         BytecodeOp::ForAwaitInit => bytecode_adjust_stack(builder, -1)
         BytecodeOp::ForInNext => bytecode_adjust_stack(builder, 1)
         BytecodeOp::ForOfInit => bytecode_adjust_stack(builder, -1)
         BytecodeOp::ForOfNext => bytecode_adjust_stack(builder, 2)
-        BytecodeOp::Return
-        | BytecodeOp::ReturnNoAwait =>
+        BytecodeOp::Return | BytecodeOp::ReturnNoAwait =>
           bytecode_adjust_stack(builder, -1)
         BytecodeOp::Throw => bytecode_adjust_stack(builder, -1)
         _ => ()
       }
-    }
     BytecodeInstr::I32(op, value) =>
       match op {
         BytecodeOp::PushI32 => bytecode_adjust_stack(builder, 1)
@@ -608,8 +613,7 @@ fn bytecode_emit(builder : BytecodeBuilder, instr : BytecodeInstr) -> Unit {
         BytecodeOp::Binary => bytecode_adjust_stack(builder, -1)
         BytecodeOp::Call => bytecode_adjust_stack(builder, -value)
         BytecodeOp::New => bytecode_adjust_stack(builder, -value)
-        BytecodeOp::CallWithThis
-        | BytecodeOp::CallWithThisEval =>
+        BytecodeOp::CallWithThis | BytecodeOp::CallWithThisEval =>
           bytecode_adjust_stack(builder, -value - 1)
         BytecodeOp::PopEnv => ()
         BytecodeOp::NewRegexp => bytecode_adjust_stack(builder, -1)
@@ -618,8 +622,7 @@ fn bytecode_emit(builder : BytecodeBuilder, instr : BytecodeInstr) -> Unit {
         BytecodeOp::Jmp
         | BytecodeOp::JmpIfTrue
         | BytecodeOp::JmpIfFalse
-        | BytecodeOp::JmpIfNullish =>
-          ()
+        | BytecodeOp::JmpIfNullish => ()
         _ => ()
       }
     BytecodeInstr::Const(op, _) =>
@@ -645,8 +648,7 @@ fn bytecode_emit(builder : BytecodeBuilder, instr : BytecodeInstr) -> Unit {
         | BytecodeOp::AssignArray
         | BytecodeOp::AssignObject
         | BytecodeOp::AssignInvalid
-        | BytecodeOp::YieldStar =>
-          bytecode_adjust_stack(builder, 1)
+        | BytecodeOp::YieldStar => bytecode_adjust_stack(builder, 1)
         BytecodeOp::SuperMemberCall => bytecode_adjust_stack(builder, 2)
         BytecodeOp::AssignOpEval => bytecode_adjust_stack(builder, 1)
         BytecodeOp::EnterBlockEnv => ()
@@ -655,16 +657,14 @@ fn bytecode_emit(builder : BytecodeBuilder, instr : BytecodeInstr) -> Unit {
         | BytecodeOp::InitConstName
         | BytecodeOp::AssignForInExpr
         | BytecodeOp::VarDeclArray
-        | BytecodeOp::VarDeclObject =>
-          bytecode_adjust_stack(builder, -1)
+        | BytecodeOp::VarDeclObject => bytecode_adjust_stack(builder, -1)
         BytecodeOp::SetProp
         | BytecodeOp::InitProp
         | BytecodeOp::InitPropNamed
         | BytecodeOp::InitMethod
         | BytecodeOp::InitGetter
         | BytecodeOp::InitSetter
-        | BytecodeOp::SetPrivate =>
-          bytecode_adjust_stack(builder, -1)
+        | BytecodeOp::SetPrivate => bytecode_adjust_stack(builder, -1)
         BytecodeOp::GetProp => ()
         BytecodeOp::GetCallRef => bytecode_adjust_stack(builder, 2)
         BytecodeOp::OptionalChainCallRef => bytecode_adjust_stack(builder, 2)

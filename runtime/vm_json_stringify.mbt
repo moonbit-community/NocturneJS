@@ -224,7 +224,6 @@ fn json_serialize_array(
   state.indent = stepback
   if pushed {
     let _ = state.stack.pop()
-
   }
   result
 }
@@ -289,7 +288,6 @@ fn json_serialize_object(
   state.indent = stepback
   if pushed {
     let _ = state.stack.pop()
-
   }
   result
 }
@@ -500,8 +498,11 @@ fn json_stringify_array_with_indent(
           Function(_) => rendered = "null"
           Builtin(_) => rendered = "null"
           _ =>
-            rendered =
-              json_stringify_value_with_indent(value, indent, level + 1)
+            rendered = json_stringify_value_with_indent(
+              value,
+              indent,
+              level + 1,
+            )
         }
       None =>
         match arr.elements[i] {
@@ -512,8 +513,11 @@ fn json_stringify_array_with_indent(
               Function(_) => rendered = "null"
               Builtin(_) => rendered = "null"
               _ =>
-                rendered =
-                  json_stringify_value_with_indent(value, indent, level + 1)
+                rendered = json_stringify_value_with_indent(
+                  value,
+                  indent,
+                  level + 1,
+                )
             }
         }
     }

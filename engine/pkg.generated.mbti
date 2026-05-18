@@ -1,6 +1,10 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "Lampese/nocturnejs/engine"
 
+import {
+  "moonbitlang/core/debug",
+}
+
 // Values
 pub fn contains_module_syntax(String) -> Bool
 
@@ -24,23 +28,19 @@ pub fn unicode_is_ident_continue(Int) -> Bool
 
 pub fn unicode_is_ident_start(Int) -> Bool
 
+pub fn var_binding_name(String) -> VarBinding
+
 // Errors
 pub(all) suberror ParseError {
   At(offset~ : Int, message~ : String)
-}
-pub impl Eq for ParseError
-pub impl Show for ParseError
-pub impl ToJson for ParseError
+} derive(Eq, ToJson, @debug.Debug)
 
 // Types and methods
 pub enum ArrayPatternElem {
   Bind(VarBinding, Expr?)
   Rest(VarBinding)
   Hole
-}
-pub impl Eq for ArrayPatternElem
-pub impl Show for ArrayPatternElem
-pub impl ToJson for ArrayPatternElem
+} derive(Eq, ToJson, @debug.Debug)
 
 pub enum BinaryOp {
   Add
@@ -68,26 +68,17 @@ pub enum BinaryOp {
   LogicalAnd
   LogicalOr
   Coalesce
-}
-pub impl Eq for BinaryOp
-pub impl Show for BinaryOp
-pub impl ToJson for BinaryOp
+} derive(Eq, ToJson, @debug.Debug)
 
 pub struct CatchClause {
   name : String?
   body : Stmt
-}
-pub impl Eq for CatchClause
-pub impl Show for CatchClause
-pub impl ToJson for CatchClause
+} derive(Eq, ToJson, @debug.Debug)
 
 pub enum ChainSegment {
   Member(MemberKey, Bool, Int)
   Call(Array[Expr], Bool, Int)
-}
-pub impl Eq for ChainSegment
-pub impl Show for ChainSegment
-pub impl ToJson for ChainSegment
+} derive(Eq, ToJson, @debug.Debug)
 
 pub struct ClassDef {
   name : String?
@@ -95,10 +86,7 @@ pub struct ClassDef {
   body : Array[ClassMember]
   offset : Int
   end_offset : Int
-}
-pub impl Eq for ClassDef
-pub impl Show for ClassDef
-pub impl ToJson for ClassDef
+} derive(Eq, ToJson, @debug.Debug)
 
 pub enum ClassMember {
   Method(ObjKey, FunctionDef, Bool)
@@ -106,10 +94,7 @@ pub enum ClassMember {
   Setter(ObjKey, FunctionDef, Bool)
   Field(ObjKey, Expr?, Bool)
   StaticBlock(Array[Stmt])
-}
-pub impl Eq for ClassMember
-pub impl Show for ClassMember
-pub impl ToJson for ClassMember
+} derive(Eq, ToJson, @debug.Debug)
 
 pub enum Expr {
   Number(Double, Bool, Int)
@@ -149,19 +134,13 @@ pub enum Expr {
   ObjectLiteral(Array[ObjectProp])
   ArrayLiteral(Array[Expr?])
   Spread(Expr)
-}
-pub impl Eq for Expr
-pub impl Show for Expr
-pub impl ToJson for Expr
+} derive(Eq, ToJson, @debug.Debug)
 
 pub enum ForInit {
   None
   Var(VarKind, Array[(VarBinding, Expr?)])
   Expr(Expr)
-}
-pub impl Eq for ForInit
-pub impl Show for ForInit
-pub impl ToJson for ForInit
+} derive(Eq, ToJson, @debug.Debug)
 
 pub struct FunctionDef {
   name : String?
@@ -174,31 +153,22 @@ pub struct FunctionDef {
   is_arrow : Bool
   offset : Int
   end_offset : Int
-}
+} derive(Eq, ToJson, @debug.Debug)
 pub fn FunctionDef::new(String?, Array[ParamBinding], Array[Expr?], Array[Stmt], Bool, Bool, Bool, Bool, Int, Int) -> Self
-pub impl Eq for FunctionDef
-pub impl Show for FunctionDef
-pub impl ToJson for FunctionDef
 
-type LexDeclKind
-pub impl Eq for LexDeclKind
-pub impl Show for LexDeclKind
+type LexDeclKind derive(Eq, @debug.Debug)
 
 pub struct Lexer {
   source : String
   chars : Array[Char]
-}
+} derive(@debug.Debug)
 pub fn Lexer::new(String) -> Self
-pub impl Show for Lexer
 
 pub enum MemberKey {
   Ident(String)
   Private(String)
   Computed(Expr)
-}
-pub impl Eq for MemberKey
-pub impl Show for MemberKey
-pub impl ToJson for MemberKey
+} derive(Eq, ToJson, @debug.Debug)
 
 pub enum ObjKey {
   Ident(String)
@@ -206,18 +176,12 @@ pub enum ObjKey {
   String(String)
   Number(Double)
   Computed(Expr)
-}
-pub impl Eq for ObjKey
-pub impl Show for ObjKey
-pub impl ToJson for ObjKey
+} derive(Eq, ToJson, @debug.Debug)
 
 pub enum ObjectPatternElem {
   Bind(ObjKey, VarBinding, Expr?)
   Rest(VarBinding)
-}
-pub impl Eq for ObjectPatternElem
-pub impl Show for ObjectPatternElem
-pub impl ToJson for ObjectPatternElem
+} derive(Eq, ToJson, @debug.Debug)
 
 pub enum ObjectProp {
   KeyValue(ObjKey, Expr)
@@ -226,29 +190,20 @@ pub enum ObjectProp {
   Getter(ObjKey, FunctionDef)
   Setter(ObjKey, FunctionDef)
   Spread(Expr)
-}
-pub impl Eq for ObjectProp
-pub impl Show for ObjectProp
-pub impl ToJson for ObjectProp
+} derive(Eq, ToJson, @debug.Debug)
 
 pub struct ParamBinding {
   binding : VarBinding
   is_rest : Bool
-}
-pub impl Eq for ParamBinding
-pub impl Show for ParamBinding
-pub impl ToJson for ParamBinding
+} derive(Eq, ToJson, @debug.Debug)
 
 pub struct Script {
   body : Array[Stmt]
   is_strict : Bool
   is_module : Bool
   source : String
-}
+} derive(Eq, ToJson, @debug.Debug)
 pub fn Script::empty() -> Self
-pub impl Eq for Script
-pub impl Show for Script
-pub impl ToJson for Script
 
 pub enum Stmt {
   Empty
@@ -272,27 +227,18 @@ pub enum Stmt {
   Try(Stmt, CatchClause?, Stmt?)
   Break(String?)
   Continue(String?)
-}
-pub impl Eq for Stmt
-pub impl Show for Stmt
-pub impl ToJson for Stmt
+} derive(Eq, ToJson, @debug.Debug)
 
 pub enum SwitchCase {
   Case(Expr, Array[Stmt])
   Default(Array[Stmt])
-}
-pub impl Eq for SwitchCase
-pub impl Show for SwitchCase
-pub impl ToJson for SwitchCase
+} derive(Eq, ToJson, @debug.Debug)
 
 pub struct TemplateParts {
   cooked : Array[String?]
   raw : Array[String]
   site_id : Int
-}
-pub impl Eq for TemplateParts
-pub impl Show for TemplateParts
-pub impl ToJson for TemplateParts
+} derive(Eq, ToJson, @debug.Debug)
 
 pub struct Token {
   kind : TokenKind
@@ -300,11 +246,8 @@ pub struct Token {
   raw_lexeme : String?
   offset : Int
   line_break_before : Bool
-}
+} derive(Eq, ToJson, @debug.Debug)
 pub fn Token::eof(Int, Bool) -> Self
-pub impl Eq for Token
-pub impl Show for Token
-pub impl ToJson for Token
 
 pub enum TokenKind {
   Number
@@ -401,10 +344,7 @@ pub enum TokenKind {
   KeywordAwait
   KeywordOf
   Punct(Char)
-}
-pub impl Eq for TokenKind
-pub impl Show for TokenKind
-pub impl ToJson for TokenKind
+} derive(Eq, ToJson, @debug.Debug)
 
 pub enum UnaryOp {
   Plus
@@ -414,45 +354,30 @@ pub enum UnaryOp {
   Typeof
   Void
   Delete
-}
-pub impl Eq for UnaryOp
-pub impl Show for UnaryOp
-pub impl ToJson for UnaryOp
+} derive(Eq, ToJson, @debug.Debug)
 
 pub enum UpdateKind {
   Prefix
   Postfix
-}
-pub impl Eq for UpdateKind
-pub impl Show for UpdateKind
-pub impl ToJson for UpdateKind
+} derive(Eq, ToJson, @debug.Debug)
 
 pub enum UpdateOp {
   Inc
   Dec
-}
-pub impl Eq for UpdateOp
-pub impl Show for UpdateOp
-pub impl ToJson for UpdateOp
+} derive(Eq, ToJson, @debug.Debug)
 
 pub enum VarBinding {
   Name(String)
   ArrayPattern(Array[ArrayPatternElem])
   ObjectPattern(Array[ObjectPatternElem])
   Target(Expr)
-}
-pub impl Eq for VarBinding
-pub impl Show for VarBinding
-pub impl ToJson for VarBinding
+} derive(Eq, ToJson, @debug.Debug)
 
 pub enum VarKind {
   Var
   Let
   ConstDecl
-}
-pub impl Eq for VarKind
-pub impl Show for VarKind
-pub impl ToJson for VarKind
+} derive(Eq, ToJson, @debug.Debug)
 
 // Type aliases
 

@@ -112,7 +112,6 @@ fn perform_promise_then(
       ])
   }
   let _ = promise
-
 }
 
 ///|
@@ -221,7 +220,6 @@ fn new_promise_capability(ctor : Value) -> (Value, Value, Value) raise {
   }
   if !is_callable(resolve_value) || !is_callable(reject_value) {
     let _ = throw_type_error("executor not called")
-
   }
   (promise, resolve_value, reject_value)
 }
@@ -464,15 +462,12 @@ fn promise_all_value(
       if mode == 2 {
         let error = new_aggregate_error_value([values])
         let _ = call_value_with_this(reject, [error], Undefined)
-
       } else {
         let _ = call_value_with_this(resolve, [values], Undefined)
-
       }
     } catch {
       ThrowSignal(value) => {
         let _ = call_value_with_this(reject, [value], Undefined)
-
       }
       err => raise err
     }
@@ -557,7 +552,6 @@ fn promise_race_value(this_value : Value, iterable : Value) -> Value raise {
           this_value,
         )
         let _ = promise_invoke_then(next_promise, resolve, reject)
-
       } catch {
         ThrowSignal(value) => {
           iterator_close_on_error(iterator)

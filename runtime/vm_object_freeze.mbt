@@ -21,22 +21,28 @@ fn object_seal(target : Value, freeze_flag : Bool) -> Value raise {
       _ =>
         if !is_object_like(current) {
           let _ = throw_type_error("invalid property descriptor")
-
         } else {
           let seal_desc = new_object_value()
           match seal_desc {
             Object(desc_obj) => {
-              props_set(desc_obj.props, "configurable", property_data(Bool(false)))
+              props_set(
+                desc_obj.props,
+                "configurable",
+                property_data(Bool(false)),
+              )
               if freeze_flag &&
                 descriptor_is_data(current) &&
                 is_truthy(property_get(current, "writable")) {
-                props_set(desc_obj.props, "writable", property_data(Bool(false)))
+                props_set(
+                  desc_obj.props,
+                  "writable",
+                  property_data(Bool(false)),
+                )
               }
             }
             _ => ()
           }
           let _ = define_property_value(target, key, seal_desc, true)
-
         }
     }
   }

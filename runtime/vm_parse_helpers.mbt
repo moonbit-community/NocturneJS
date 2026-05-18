@@ -84,7 +84,6 @@ fn parse_script_with_pos_mode(
       validate_regexp_in_script(script)
       if !force_module && script.is_module {
         let _ = throw_syntax_error("unexpected token")
-
       }
       script
     }
@@ -123,7 +122,6 @@ fn parse_script_with_pos_mode_private(
       validate_regexp_in_script(script)
       if !force_module && script.is_module {
         let _ = throw_syntax_error("unexpected token")
-
       }
       script
     }

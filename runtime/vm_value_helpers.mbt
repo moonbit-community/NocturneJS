@@ -191,7 +191,6 @@ fn is_array_proto_object(obj : ObjectValue) -> Bool {
 fn proxy_check_revoked(data : ProxyData) -> Unit raise {
   if data.handler is Null {
     let _ = throw_type_error("revoked proxy")
-
   }
 }
 

@@ -13,7 +13,7 @@ pub enum Value {
   Object(ObjectValue)
   Array(ArrayValue)
   Arguments(ArgumentsValue)
-} derive(Show, ToJson)
+} derive(Debug, ToJson)
 
 ///|
 pub fn value_undefined() -> Value {

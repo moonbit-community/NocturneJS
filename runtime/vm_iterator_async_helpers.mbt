@@ -8,11 +8,13 @@ fn new_async_from_sync_iterator(
   )
   match iterator {
     Object(iter_obj) => {
-      props_set(iter_obj.props, 
+      props_set(
+        iter_obj.props,
         async_from_sync_iter_target_key,
         property_data_non_enum(sync_iter),
       )
-      props_set(iter_obj.props, 
+      props_set(
+        iter_obj.props,
         async_from_sync_iter_next_key,
         property_data_non_enum(next_method),
       )
@@ -172,7 +174,6 @@ fn async_from_sync_iterator_step(
       }
       None => {
         let _ = throw_type_error("not a Promise")
-
       }
     }
     promise

@@ -120,7 +120,7 @@ fn iterator_helper_next(this_value : Value?) -> Value raise {
         return iterator_result(value, false)
       }
       _ if data.kind == iterator_helper_kind_filter => {
-        for {
+        for ;; {
           let (done, value) = iterator_step_value(data.obj, data.next)
           if done {
             data.done = true
@@ -170,7 +170,7 @@ fn iterator_helper_next(this_value : Value?) -> Value raise {
         return iterator_result(mapped, false)
       }
       _ if data.kind == iterator_helper_kind_flat_map => {
-        for {
+        for ;; {
           if !(data.inner is Undefined) {
             let (done, value) = iterator_step_value(data.inner, data.inner_next) catch {
               err => {
@@ -288,7 +288,7 @@ fn iterator_proto_iterate(
     return throw_type_error("not a function")
   }
   let mut index = 0L
-  for {
+  for ;; {
     let (done, value) = iterator_step_value(iter, next_method)
     if done {
       return match kind {
@@ -364,7 +364,7 @@ fn iterator_proto_reduce(
     accumulator = value
     index = 1L
   }
-  for {
+  for ;; {
     let (done, value) = iterator_step_value(iter, next_method)
     if done {
       return accumulator
@@ -407,7 +407,7 @@ fn iterator_proto_to_array(this_value : Value?) -> Value raise {
     None => value_from_object(array_proto())
   }
   let values : Array[Value?] = []
-  for {
+  for ;; {
     let (done, value) = iterator_step_value(iter, next_method)
     if done {
       return new_array_value_with_proto(values, proto=array_proto_value)
@@ -497,11 +497,9 @@ fn iterator_to_string_tag_setter(
       match desc {
         Undefined => {
           let _ = create_data_property_or_throw(target, key, value)
-
         }
         _ => {
           let _ = property_set(target, key, value, true)
-
         }
       }
     }

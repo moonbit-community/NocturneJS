@@ -84,7 +84,6 @@ fn assign_for_in_expr(
               let target = eval_expr(env, obj_expr)
               let name = member_key_name(env, key)
               let _ = set_property_for_value(target, name, value, env.strict)
-
             }
           }
       }
@@ -100,11 +99,9 @@ fn assign_for_in_expr(
     @engine.Expr::Call(_, _, _) => {
       let _ = eval_expr(env, expr)
       let _ = throw_reference_error("invalid assignment target")
-
     }
     _ => {
       let _ = throw_type_error("invalid for-in target")
-
     }
   }
 }

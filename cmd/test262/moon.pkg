@@ -1,0 +1,13 @@
+import {
+  "moonbitlang/x/fs",
+  "moonbitlang/x/path",
+  "moonbitlang/core/env",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/strconv",
+  "Lampese/nocturnejs" @qjs,
+  "Lampese/nocturnejs/runtime" @runtime,
+}
+
+options(
+  "is-main": true,
+)

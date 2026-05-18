@@ -4,7 +4,7 @@ pub struct TemplateParts {
   cooked : Array[String?]
   raw : Array[String]
   site_id : Int
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)
 
 ///|
 #warnings("-unused_constructor")
@@ -46,7 +46,7 @@ pub enum Expr {
   ObjectLiteral(Array[ObjectProp])
   ArrayLiteral(Array[Expr?])
   Spread(Expr)
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)
 
 ///|
 pub enum BinaryOp {
@@ -75,7 +75,7 @@ pub enum BinaryOp {
   LogicalAnd
   LogicalOr
   Coalesce
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)
 
 ///|
 pub enum UnaryOp {
@@ -86,32 +86,32 @@ pub enum UnaryOp {
   Typeof
   Void
   Delete
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)
 
 ///|
 pub enum UpdateOp {
   Inc
   Dec
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)
 
 ///|
 pub enum UpdateKind {
   Prefix
   Postfix
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)
 
 ///|
 pub enum MemberKey {
   Ident(String)
   Private(String)
   Computed(Expr)
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)
 
 ///|
 pub enum ChainSegment {
   Member(MemberKey, Bool, Int)
   Call(Array[Expr], Bool, Int)
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)
 
 ///|
 pub enum ObjectProp {
@@ -121,7 +121,7 @@ pub enum ObjectProp {
   Getter(ObjKey, FunctionDef)
   Setter(ObjKey, FunctionDef)
   Spread(Expr)
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)
 
 ///|
 pub enum ObjKey {
@@ -130,20 +130,20 @@ pub enum ObjKey {
   String(String)
   Number(Double)
   Computed(Expr)
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)
 
 ///|
 pub enum ArrayPatternElem {
   Bind(VarBinding, Expr?)
   Rest(VarBinding)
   Hole
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)
 
 ///|
 pub enum ObjectPatternElem {
   Bind(ObjKey, VarBinding, Expr?)
   Rest(VarBinding)
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)
 
 ///|
 pub enum VarBinding {
@@ -151,13 +151,13 @@ pub enum VarBinding {
   ArrayPattern(Array[ArrayPatternElem])
   ObjectPattern(Array[ObjectPatternElem])
   Target(Expr)
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)
 
 ///|
 pub struct ParamBinding {
   binding : VarBinding
   is_rest : Bool
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)
 
 ///|
 pub enum ClassMember {
@@ -166,7 +166,7 @@ pub enum ClassMember {
   Setter(ObjKey, FunctionDef, Bool)
   Field(ObjKey, Expr?, Bool)
   StaticBlock(Array[Stmt])
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)
 
 ///|
 pub struct ClassDef {
@@ -175,14 +175,14 @@ pub struct ClassDef {
   body : Array[ClassMember]
   offset : Int
   end_offset : Int
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)
 
 ///|
 pub enum VarKind {
   Var
   Let
   ConstDecl
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)
 
 ///|
 pub enum Stmt {
@@ -207,26 +207,26 @@ pub enum Stmt {
   Try(Stmt, CatchClause?, Stmt?)
   Break(String?)
   Continue(String?)
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)
 
 ///|
 pub enum ForInit {
   None
   Var(VarKind, Array[(VarBinding, Expr?)])
   Expr(Expr)
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)
 
 ///|
 pub enum SwitchCase {
   Case(Expr, Array[Stmt])
   Default(Array[Stmt])
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)
 
 ///|
 pub struct CatchClause {
   name : String?
   body : Stmt
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)
 
 ///|
 pub struct FunctionDef {
@@ -240,7 +240,7 @@ pub struct FunctionDef {
   is_arrow : Bool
   offset : Int
   end_offset : Int
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)
 
 ///|
 pub fn FunctionDef::new(
@@ -275,7 +275,7 @@ pub struct Script {
   is_strict : Bool
   is_module : Bool
   source : String
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)
 
 ///|
 pub fn Script::empty() -> Script {

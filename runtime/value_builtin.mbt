@@ -11,9 +11,8 @@ pub struct BuiltinValue {
 }
 
 ///|
-pub impl Show for BuiltinValue with output(self, logger) {
-  let _ = self
-  logger.write_string("function")
+pub impl Debug for BuiltinValue with to_repr(_) {
+  Repr::literal("function")
 }
 
 ///|
@@ -626,4 +625,4 @@ pub enum BuiltinFunction {
   TypeErrorConstructor
   ReferenceErrorConstructor
   ThrowTypeError
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)

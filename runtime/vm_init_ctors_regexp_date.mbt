@@ -10,8 +10,13 @@ fn init_regexp_date_ctors(
   let regexp_ctor = new_builtin_value(BuiltinFunction::RegExpConstructor)
   match regexp_ctor {
     Builtin(builtin) => {
-      props_set(builtin.props, "prototype", property_data_const(regexp_proto_value))
-      props_set(builtin.props, 
+      props_set(
+        builtin.props,
+        "prototype",
+        property_data_const(regexp_proto_value),
+      )
+      props_set(
+        builtin.props,
         "escape",
         property_data_non_enum(new_builtin_value(BuiltinFunction::RegExpEscape)),
       )
@@ -25,28 +30,44 @@ fn init_regexp_date_ctors(
     }
     _ => ()
   }
-  props_set(regexp_proto_obj.props, "constructor", property_data_non_enum(regexp_ctor))
+  props_set(
+    regexp_proto_obj.props,
+    "constructor",
+    property_data_non_enum(regexp_ctor),
+  )
   let date_ctor = new_builtin_value(BuiltinFunction::DateConstructor)
   match date_ctor {
     Builtin(builtin) => {
-      props_set(builtin.props, "prototype", property_data_const(date_proto_value))
-      props_set(builtin.props, 
+      props_set(
+        builtin.props,
+        "prototype",
+        property_data_const(date_proto_value),
+      )
+      props_set(
+        builtin.props,
         "parse",
         property_data_non_enum(new_builtin_value(BuiltinFunction::DateParse)),
       )
-      props_set(builtin.props, 
+      props_set(
+        builtin.props,
         "UTC",
         property_data_non_enum(new_builtin_value(BuiltinFunction::DateUTC)),
       )
-      props_set(builtin.props, 
+      props_set(
+        builtin.props,
         "now",
         property_data_non_enum(new_builtin_value(BuiltinFunction::DateNow)),
       )
     }
     _ => ()
   }
-  props_set(date_proto_obj.props, "constructor", property_data_non_enum(date_ctor))
-  props_set(date_proto_obj.props, 
+  props_set(
+    date_proto_obj.props,
+    "constructor",
+    property_data_non_enum(date_ctor),
+  )
+  props_set(
+    date_proto_obj.props,
     to_primitive_key,
     property_data_readonly(
       new_builtin_value(BuiltinFunction::DateSymbolToPrimitive),

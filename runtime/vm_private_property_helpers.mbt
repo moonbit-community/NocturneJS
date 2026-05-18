@@ -8,13 +8,11 @@ fn define_private_property(
     Some(props) =>
       if props_contains(props, key) {
         let _ = throw_type_error("private class field already exists")
-
       } else {
         props_set(props, key, prop)
       }
     None => {
       let _ = throw_type_error("invalid private access")
-
     }
   }
 }
@@ -76,18 +74,15 @@ fn private_property_set(
                     let _ = throw_type_error(
                       "private class field '#" + name + "' is not writable",
                     )
-
                   }
                   _ => {
                     let _ = call_value_with_this(setter, [value], target)
-
                   }
                 }
               None => {
                 let _ = throw_type_error(
                   "private class field '#" + name + "' is not writable",
                 )
-
               }
             }
           } else if prop.writable {
@@ -103,20 +98,17 @@ fn private_property_set(
             let _ = throw_type_error(
               "private class field '#" + name + "' is not writable",
             )
-
           }
         None => {
           let _ = throw_type_error(
             "private class field '#" + name + "' does not exist",
           )
-
         }
       }
     None => {
       let _ = throw_type_error(
         "private class field '#" + name + "' does not exist",
       )
-
     }
   }
 }

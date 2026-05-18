@@ -221,7 +221,6 @@ fn parse_atom(p : RegexpParser) -> RegexNode raise {
                 if parser_peek(p) == Some(44) {
                   let _ = parser_next(p)
                   let _ = parse_decimal(p)
-
                 }
                 if parser_peek(p) == Some(125) {
                   fail("regexp parse error")
@@ -318,7 +317,6 @@ fn parse_quantifier(p : RegexpParser, atom : RegexNode) -> RegexNode raise {
                     }
                     if parser_peek(p) == Some(125) {
                       let _ = parser_next(p)
-
                     } else if p.flags.unicode {
                       fail("regexp parse error")
                     } else {
@@ -514,10 +512,8 @@ fn cache_alternations(node : RegexNode) -> RegexNode {
     Capture(index, inner) => Capture(index, cache_alternations(inner))
     Repeat(inner, min, max, greedy) =>
       Repeat(cache_alternations(inner), min, max, greedy)
-    ScopedFlags(flags, inner) =>
-      ScopedFlags(flags, cache_alternations(inner))
-    LookAhead(inner, positive) =>
-      LookAhead(cache_alternations(inner), positive)
+    ScopedFlags(flags, inner) => ScopedFlags(flags, cache_alternations(inner))
+    LookAhead(inner, positive) => LookAhead(cache_alternations(inner), positive)
     LookBehind(inner, positive) =>
       LookBehind(cache_alternations(inner), positive)
     _ => node

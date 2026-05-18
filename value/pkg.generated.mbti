@@ -1,10 +1,11 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "Lampese/nocturnejs/value"
 
-import(
-  "Lampese/nocturnejs/runtime"
-  "moonbitlang/core/bigint"
-)
+import {
+  "Lampese/nocturnejs/runtime",
+  "moonbitlang/core/bigint",
+  "moonbitlang/core/debug",
+}
 
 // Values
 pub fn error_name(Value) -> String?
@@ -56,9 +57,7 @@ pub enum Value {
   Object(@runtime.ObjectValue)
   Array(@runtime.ArrayValue)
   Arguments(@runtime.ArgumentsValue)
-}
-pub impl Show for Value
-pub impl ToJson for Value
+} derive(ToJson, @debug.Debug)
 
 // Type aliases
 pub using @runtime {type ArgumentsValue}

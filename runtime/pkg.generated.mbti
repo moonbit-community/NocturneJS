@@ -1,11 +1,13 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "Lampese/nocturnejs/runtime"
 
-import(
-  "Lampese/nocturnejs/engine"
-  "moonbitlang/core/bigint"
-  "moonbitlang/core/hashmap"
-)
+import {
+  "Lampese/nocturnejs/engine",
+  "moonbitlang/core/bigint",
+  "moonbitlang/core/debug",
+  "moonbitlang/core/hashmap",
+  "moonbitlang/core/ref",
+}
 
 // Values
 pub fn async_done_count() -> Int
@@ -63,12 +65,12 @@ pub struct ArgumentsValue {
   params : Array[String]
   mapped : Array[Bool]
   elements : Array[Value?]
-  props : Map[String, Property]
+  props : Props
   mut proto : Value?
   mut extensible : Bool
 }
-pub impl Show for ArgumentsValue
 pub impl ToJson for ArgumentsValue
+pub impl @debug.Debug for ArgumentsValue
 
 type ArrayBufferData
 
@@ -76,33 +78,41 @@ pub struct ArrayValue {
   id : Int
   elements : Array[Value?]
   mut proto : Value?
-  props : Map[String, Property]
+  props : Props
   mut typed_array_data : TypedArrayData?
   mut extensible : Bool
 }
-pub impl Show for ArrayValue
 pub impl ToJson for ArrayValue
+pub impl @debug.Debug for ArrayValue
+
+type AssignArrayDef derive(Eq, ToJson, @debug.Debug)
+
+type AssignForInDef derive(Eq, ToJson, @debug.Debug)
+
+type AssignInvalidDef derive(Eq, ToJson, @debug.Debug)
+
+type AssignObjectDef derive(Eq, ToJson, @debug.Debug)
 
 type AsyncGeneratorData
 
-type AtomicsOpKind
-pub impl Eq for AtomicsOpKind
+type AtomicsOpKind derive(Eq)
 
-type AtomicsWaitStatus
-pub impl Eq for AtomicsWaitStatus
+type AtomicsWaitStatus derive(Eq)
+
+type BlockEnvDef derive(Eq, ToJson, @debug.Debug)
 
 pub struct BoundFunctionValue {
   id : Int
   mut target : Value
   mut bound_this : Value
   bound_args : Array[Value]
-  props : Map[String, Property]
+  props : Props
   mut proto : Value?
   is_constructor : Bool
   mut extensible : Bool
 }
-pub impl Show for BoundFunctionValue
 pub impl ToJson for BoundFunctionValue
+pub impl @debug.Debug for BoundFunctionValue
 
 pub enum BuiltinFunction {
   JsonStringify
@@ -707,23 +717,30 @@ pub enum BuiltinFunction {
   TypeErrorConstructor
   ReferenceErrorConstructor
   ThrowTypeError
-}
-pub impl Eq for BuiltinFunction
-pub impl Show for BuiltinFunction
-pub impl ToJson for BuiltinFunction
+} derive(Eq, ToJson, @debug.Debug)
 
 pub struct BuiltinValue {
   kind : BuiltinFunction
   id : Int
-  props : Map[String, Property]
+  props : Props
   mut this_value : Value?
   mut proto : Value?
   mut extensible : Bool
   mut is_html_dda : Bool
   mut realm_env : Env?
 }
-pub impl Show for BuiltinValue
 pub impl ToJson for BuiltinValue
+pub impl @debug.Debug for BuiltinValue
+
+type BytecodeClassDef derive(Eq, ToJson, @debug.Debug)
+
+type BytecodeDebug derive(Eq, ToJson, @debug.Debug)
+
+type BytecodeFunction derive(ToJson, @debug.Debug)
+
+type BytecodeInstr derive(Eq, ToJson, @debug.Debug)
+
+type BytecodeOp derive(Eq, ToJson, @debug.Debug)
 
 pub struct ClassFieldRecord {
   is_private : Bool
@@ -732,10 +749,11 @@ pub struct ClassFieldRecord {
   init : @engine.Expr?
 }
 
-type CompareOp
-pub impl Show for CompareOp
+type CompareOp derive(@debug.Debug)
 
 type DataViewData
+
+type DeclareBindingDef derive(Eq, ToJson, @debug.Debug)
 
 pub struct Env {
   id : Int
@@ -759,7 +777,7 @@ pub struct Env {
   mut var_env : Env?
 }
 pub fn Env::new(Self?) -> Self
-pub impl Show for Env
+pub impl @debug.Debug for Env
 
 pub struct FinalizationEntry {
   target : Value
@@ -785,14 +803,17 @@ pub struct FunctionValue {
   param_inits : Array[@engine.Expr?]
   body : Array[@engine.Stmt]
   env : Env
+  mut cached_param_env : Env?
+  mut cached_param_env_busy : Bool
+  mut fast_arrow_twoargs_cache : Bool?
   id : Int
-  props : Map[String, Property]
+  props : Props
   mut proto : Value?
   mut home_object : Value?
   mut super_constructor : Value?
   mut instance_fields : Array[ClassFieldRecord]
   private_instance_fields : Array[(String, @engine.Expr?)]
-  mut private_instance_props : Map[String, Property]
+  mut private_instance_props : Props
   mut is_constructor : Bool
   mut is_class_constructor : Bool
   mut is_default_constructor : Bool
@@ -803,8 +824,8 @@ pub struct FunctionValue {
   is_arrow : Bool
   mut in_class_field_init : Bool
 }
-pub impl Show for FunctionValue
 pub impl ToJson for FunctionValue
+pub impl @debug.Debug for FunctionValue
 
 pub struct GcRegistry {
   envs : Map[Int, Env]
@@ -852,7 +873,7 @@ pub struct MapIteratorData {
 
 pub struct ObjectValue {
   id : Int
-  props : Map[String, Property]
+  props : Props
   mut proto : Value?
   string_data : String?
   number_data : Double?
@@ -884,8 +905,8 @@ pub struct ObjectValue {
   mut immutable_proto : Bool
   mut extensible : Bool
 }
-pub impl Show for ObjectValue
 pub impl ToJson for ObjectValue
+pub impl @debug.Debug for ObjectValue
 
 pub struct Property {
   value : Value
@@ -896,7 +917,11 @@ pub struct Property {
   setter : Value?
 }
 
+type Props
+
 type ProxyData
+
+type RcMeta
 
 pub struct RegexpData {
   source : String
@@ -915,17 +940,18 @@ pub struct RegexpData {
 type RegexpProgram
 
 pub struct RuntimeState {
-  gc_registry_ref : Ref[GcRegistry]
-  gc_alloc_count_ref : Ref[Int]
-  gc_threshold_ref : Ref[Int]
-  gc_debug_ref : Ref[Bool]
-  gc_value_root_ref : Ref[Array[Value]]
-  gc_pending_ref : Ref[Bool]
-  print_log_ref : Ref[Array[String]]
-  async_done_ref : Ref[Int]
-  can_block_ref : Ref[Bool]
+  gc_registry_ref : @ref.Ref[GcRegistry]
+  gc_alloc_count_ref : @ref.Ref[Int]
+  gc_threshold_ref : @ref.Ref[Int]
+  gc_debug_ref : @ref.Ref[Bool]
+  gc_value_root_ref : @ref.Ref[Array[Value]]
+  gc_pending_ref : @ref.Ref[Bool]
+  gc_rc_meta_ref : @ref.Ref[Map[Int, RcMeta]]
+  print_log_ref : @ref.Ref[Array[String]]
+  async_done_ref : @ref.Ref[Int]
+  can_block_ref : @ref.Ref[Bool]
 }
-pub impl Show for RuntimeState
+pub impl @debug.Debug for RuntimeState
 
 pub struct SetData {
   entries : Array[Value?]
@@ -938,21 +964,25 @@ pub struct SetIteratorData {
   mut done : Bool
 }
 
+type SuperDeleteDef derive(Eq, ToJson, @debug.Debug)
+
+type SuperMemberCallDef derive(Eq, ToJson, @debug.Debug)
+
+type SuperMemberDef derive(Eq, ToJson, @debug.Debug)
+
+type SuperUpdateDef derive(Eq, ToJson, @debug.Debug)
+
 pub struct SymbolValue {
   id : Int
   description : String?
   key : String?
-}
-pub impl Eq for SymbolValue
-pub impl Show for SymbolValue
-pub impl ToJson for SymbolValue
+} derive(Eq, ToJson, @debug.Debug)
+
+type TaggedTemplateDef derive(Eq, ToJson, @debug.Debug)
 
 type TypedArrayData
 
-type TypedArrayKind
-pub impl Eq for TypedArrayKind
-pub impl Show for TypedArrayKind
-pub impl ToJson for TypedArrayKind
+type TypedArrayKind derive(Eq, ToJson, @debug.Debug)
 
 pub enum Value {
   Undefined
@@ -968,15 +998,17 @@ pub enum Value {
   Object(ObjectValue)
   Array(ArrayValue)
   Arguments(ArgumentsValue)
-}
+} derive(ToJson, @debug.Debug)
 pub fn Value::undefined() -> Self
-pub impl Show for Value
-pub impl ToJson for Value
+
+type VarDeclArrayDef derive(Eq, ToJson, @debug.Debug)
+
+type VarDeclObjectDef derive(Eq, ToJson, @debug.Debug)
 
 pub struct Vm {
   env : Env
   runtime : RuntimeState
-}
+} derive(@debug.Debug)
 pub fn Vm::async_done_count(Self) -> Int
 pub fn Vm::eval(Self, String) -> Value raise
 pub fn Vm::eval_result(Self, String) -> Result[Value, Value] raise
@@ -991,10 +1023,10 @@ pub fn Vm::set_can_block(Self, Bool) -> Unit
 pub fn Vm::set_gc_debug(Self, Bool) -> Unit
 pub fn Vm::set_gc_threshold(Self, Int) -> Unit
 pub fn Vm::take_print_log(Self) -> Array[String]
-pub impl Show for Vm
 
 pub struct WeakMapData {
   entries : Array[(Value, Value)]
+  index : Map[Int, Int]
 }
 
 pub struct WeakRefData {
@@ -1004,6 +1036,8 @@ pub struct WeakRefData {
 pub struct WeakSetData {
   entries : Array[Value]
 }
+
+type YieldStarDef derive(Eq, ToJson, @debug.Debug)
 
 // Type aliases
 

@@ -4,7 +4,8 @@ fn new_array_value_with_proto(
   proto? : Value? = None,
 ) -> Value {
   let props = props_new()
-  props_set(props, 
+  props_set(
+    props,
     "length",
     property_data_non_enum_non_config(
       Number(Double::from_int(elements.length())),

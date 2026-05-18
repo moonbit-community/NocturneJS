@@ -142,7 +142,6 @@ fn bjson_encode_ref(
     match state.stack.get(id) {
       Some(_) => {
         let _ = throw_type_error("circular reference")
-
       }
       None => ()
     }
@@ -525,12 +524,10 @@ fn bjson_decode_refs(ref_nodes : Array[Json]) -> Array[Value] raise {
           "ta" => typed_entries.push((index, ref_nodes[index]))
           _ => {
             let _ = throw_type_error("invalid bjson")
-
           }
         }
       None => {
         let _ = throw_type_error("invalid bjson")
-
       }
     }
     index = index + 1

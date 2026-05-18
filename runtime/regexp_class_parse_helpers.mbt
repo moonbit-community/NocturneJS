@@ -157,7 +157,6 @@ fn parse_class_string_disjunction(p : RegexpParser) -> ClassSet raise {
           break
         } else if code == 124 {
           let _ = parser_next(p)
-
         } else {
           fail("regexp parse error")
         }

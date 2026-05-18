@@ -300,7 +300,11 @@ fn module_namespace_from_value(value : Value) -> ObjectValue? raise {
       }
       match symbol_to_string_tag_key() {
         Some(key) =>
-          props_set(namespace_obj.props, key, property_data_const(String("Module")))
+          props_set(
+            namespace_obj.props,
+            key,
+            property_data_const(String("Module")),
+          )
         None => ()
       }
       namespace_obj.extensible = false
@@ -422,7 +426,6 @@ fn module_builtin_value(name : String) -> Value? raise {
 ///|
 fn module_check_attributes(attributes : Value) -> Unit {
   let _ = attributes
-
 }
 
 ///|
@@ -435,7 +438,6 @@ fn module_attributes_from_object(attributes_obj : Value) -> Value raise {
       String(_) => ()
       _ => {
         let _ = throw_type_error("module attribute values must be strings")
-
       }
     }
     match attrs_value {

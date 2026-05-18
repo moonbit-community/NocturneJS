@@ -261,7 +261,6 @@ fn proxy_define_property(
       if !ok {
         if throw_flag {
           let _ = throw_type_error("proxy: defineProperty exception")
-
         }
         return false
       }
@@ -517,7 +516,6 @@ fn proxy_set_prototype(
       if !ok {
         if throw_flag {
           let _ = throw_type_error("proxy: cannot set prototype")
-
         }
         return false
       }

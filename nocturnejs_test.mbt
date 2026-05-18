@@ -1,7 +1,6 @@
 ///|
 test "engine construct" {
   let _ = @nocturnejs.Engine::new()
-
 }
 
 ///|
@@ -10,7 +9,7 @@ test "eval numbers" {
   let result = try? engine.eval("1 + 2 * 3")
   match result {
     Ok(Value::Number(value)) => inspect(value, content="7")
-    Ok(other) => fail("unexpected value: \{other}")
+    Ok(other) => fail("unexpected value: " + @debug.to_string(other))
     Err(_) => fail("eval failed")
   }
 }
@@ -21,7 +20,7 @@ test "eval var assign" {
   let result = try? engine.eval("var r; r = 1 + 2; r")
   match result {
     Ok(Value::Number(value)) => inspect(value, content="3")
-    Ok(other) => fail("unexpected value: \{other}")
+    Ok(other) => fail("unexpected value: " + @debug.to_string(other))
     Err(_) => fail("eval failed")
   }
 }
@@ -34,7 +33,7 @@ test "eval if else" {
   )
   match result {
     Ok(Value::Number(value)) => inspect(value, content="3")
-    Ok(other) => fail("unexpected value: \{other}")
+    Ok(other) => fail("unexpected value: " + @debug.to_string(other))
     Err(_) => fail("eval failed")
   }
 }
@@ -47,7 +46,7 @@ test "eval while" {
   )
   match result {
     Ok(Value::Number(value)) => inspect(value, content="3")
-    Ok(other) => fail("unexpected value: \{other}")
+    Ok(other) => fail("unexpected value: " + @debug.to_string(other))
     Err(_) => fail("eval failed")
   }
 }
@@ -60,7 +59,7 @@ test "eval for loop" {
   )
   match result {
     Ok(Value::Number(value)) => inspect(value, content="3")
-    Ok(other) => fail("unexpected value: \{other}")
+    Ok(other) => fail("unexpected value: " + @debug.to_string(other))
     Err(_) => fail("eval failed")
   }
 }
@@ -73,7 +72,7 @@ test "eval break continue" {
   )
   match result {
     Ok(Value::Number(value)) => inspect(value, content="4")
-    Ok(other) => fail("unexpected value: \{other}")
+    Ok(other) => fail("unexpected value: " + @debug.to_string(other))
     Err(_) => fail("eval failed")
   }
 }
@@ -86,7 +85,7 @@ test "eval do while" {
   )
   match result {
     Ok(Value::Number(value)) => inspect(value, content="3")
-    Ok(other) => fail("unexpected value: \{other}")
+    Ok(other) => fail("unexpected value: " + @debug.to_string(other))
     Err(_) => fail("eval failed")
   }
 }
@@ -99,7 +98,7 @@ test "eval switch" {
   )
   match result {
     Ok(Value::Number(value)) => inspect(value, content="2")
-    Ok(other) => fail("unexpected value: \{other}")
+    Ok(other) => fail("unexpected value: " + @debug.to_string(other))
     Err(_) => fail("eval failed")
   }
 }
@@ -112,7 +111,7 @@ test "eval switch fallthrough" {
   )
   match result {
     Ok(Value::Number(value)) => inspect(value, content="3")
-    Ok(other) => fail("unexpected value: \{other}")
+    Ok(other) => fail("unexpected value: " + @debug.to_string(other))
     Err(_) => fail("eval failed")
   }
 }
@@ -125,7 +124,7 @@ test "eval try catch" {
   )
   match result {
     Ok(Value::Number(value)) => inspect(value, content="4")
-    Ok(other) => fail("unexpected value: \{other}")
+    Ok(other) => fail("unexpected value: " + @debug.to_string(other))
     Err(_) => fail("eval failed")
   }
 }
@@ -138,7 +137,7 @@ test "eval try finally" {
   )
   match result {
     Ok(Value::Number(value)) => inspect(value, content="3")
-    Ok(other) => fail("unexpected value: \{other}")
+    Ok(other) => fail("unexpected value: " + @debug.to_string(other))
     Err(_) => fail("eval failed")
   }
 }
@@ -151,7 +150,7 @@ test "eval try finally break continue" {
   )
   match result {
     Ok(Value::String(value)) => inspect(value, content="tff")
-    Ok(other) => fail("unexpected value: \{other}")
+    Ok(other) => fail("unexpected value: " + @debug.to_string(other))
     Err(_) => fail("eval failed")
   }
   let result2 = try? engine.eval(
@@ -159,7 +158,7 @@ test "eval try finally break continue" {
   )
   match result2 {
     Ok(Value::String(value)) => inspect(value, content="tfftf")
-    Ok(other) => fail("unexpected value: \{other}")
+    Ok(other) => fail("unexpected value: " + @debug.to_string(other))
     Err(_) => fail("eval failed")
   }
 }
@@ -177,7 +176,7 @@ test "eval try finally throw" {
   let result2 = try? engine.eval("x")
   match result2 {
     Ok(Value::Number(value)) => inspect(value, content="2")
-    Ok(other) => fail("unexpected value: \{other}")
+    Ok(other) => fail("unexpected value: " + @debug.to_string(other))
     Err(_) => fail("eval failed")
   }
 }
@@ -190,7 +189,7 @@ test "eval typeof void delete" {
   )
   match result {
     Ok(Value::Bool(value)) => inspect(value, content="true")
-    Ok(other) => fail("unexpected value: \{other}")
+    Ok(other) => fail("unexpected value: " + @debug.to_string(other))
     Err(_) => fail("eval failed")
   }
 }
@@ -203,7 +202,7 @@ test "eval object literal and member" {
   )
   match result {
     Ok(Value::Number(value)) => inspect(value, content="6")
-    Ok(other) => fail("unexpected value: \{other}")
+    Ok(other) => fail("unexpected value: " + @debug.to_string(other))
     Err(_) => fail("eval failed")
   }
 }
@@ -214,7 +213,7 @@ test "eval json stringify" {
   let result = try? engine.eval("var a = { x: 1, y: 2 }; JSON.stringify(a)")
   match result {
     Ok(Value::String(value)) => inspect(value, content="{\"x\":1,\"y\":2}")
-    Ok(other) => fail("unexpected value: \{other}")
+    Ok(other) => fail("unexpected value: " + @debug.to_string(other))
     Err(_) => fail("eval failed")
   }
 }
@@ -225,7 +224,7 @@ test "eval typeof builtin object" {
   let result = try? engine.eval("typeof Object")
   match result {
     Ok(Value::String(value)) => inspect(value, content="function")
-    Ok(other) => fail("unexpected value: \{other}")
+    Ok(other) => fail("unexpected value: " + @debug.to_string(other))
     Err(_) => fail("eval failed")
   }
 }
@@ -238,7 +237,7 @@ test "eval object define property" {
   )
   match result {
     Ok(Value::Number(value)) => inspect(value, content="1")
-    Ok(other) => fail("unexpected value: \{other}")
+    Ok(other) => fail("unexpected value: " + @debug.to_string(other))
     Err(_) => fail("eval failed")
   }
 }
@@ -251,7 +250,7 @@ test "eval object define property getter" {
   )
   match result {
     Ok(Value::Number(value)) => inspect(value, content="12")
-    Ok(other) => fail("unexpected value: \{other}")
+    Ok(other) => fail("unexpected value: " + @debug.to_string(other))
     Err(_) => fail("eval failed")
   }
 }
@@ -264,7 +263,7 @@ test "eval function prototype" {
   )
   match result {
     Ok(Value::Bool(value)) => inspect(value, content="true")
-    Ok(other) => fail("unexpected value: \{other}")
+    Ok(other) => fail("unexpected value: " + @debug.to_string(other))
     Err(_) => fail("eval failed")
   }
 }
@@ -277,7 +276,7 @@ test "eval array literal and toString" {
   )
   match result {
     Ok(Value::Bool(value)) => inspect(value, content="true")
-    Ok(other) => fail("unexpected value: \{other}")
+    Ok(other) => fail("unexpected value: " + @debug.to_string(other))
     Err(_) => fail("eval failed")
   }
 }
@@ -288,7 +287,7 @@ test "eval json stringify array" {
   let result = try? engine.eval("JSON.stringify([1,,3])")
   match result {
     Ok(Value::String(value)) => inspect(value, content="[1,null,3]")
-    Ok(other) => fail("unexpected value: \{other}")
+    Ok(other) => fail("unexpected value: " + @debug.to_string(other))
     Err(_) => fail("eval failed")
   }
 }
@@ -301,7 +300,7 @@ test "eval inc dec" {
   )
   match result {
     Ok(Value::Bool(value)) => inspect(value, content="true")
-    Ok(other) => fail("unexpected value: \{other}")
+    Ok(other) => fail("unexpected value: " + @debug.to_string(other))
     Err(_) => fail("eval failed")
   }
 }
@@ -314,7 +313,7 @@ test "eval new in instanceof arguments" {
   )
   match result {
     Ok(Value::Bool(value)) => inspect(value, content="true")
-    Ok(other) => fail("unexpected value: \{other}")
+    Ok(other) => fail("unexpected value: " + @debug.to_string(other))
     Err(_) => fail("eval failed")
   }
 }
@@ -327,7 +326,7 @@ test "eval arguments mapping" {
   )
   match result {
     Ok(Value::Bool(value)) => inspect(value, content="true")
-    Ok(other) => fail("unexpected value: \{other}")
+    Ok(other) => fail("unexpected value: " + @debug.to_string(other))
     Err(_) => fail("eval failed")
   }
 }
@@ -340,7 +339,7 @@ test "eval function caller arguments accessors" {
   )
   match result {
     Ok(Value::Bool(value)) => inspect(value, content="true")
-    Ok(other) => fail("unexpected value: \{other}")
+    Ok(other) => fail("unexpected value: " + @debug.to_string(other))
     Err(_) => fail("eval failed")
   }
 }
@@ -353,7 +352,7 @@ test "eval array properties" {
   )
   match result {
     Ok(Value::Bool(value)) => inspect(value, content="true")
-    Ok(other) => fail("unexpected value: \{other}")
+    Ok(other) => fail("unexpected value: " + @debug.to_string(other))
     Err(_) => fail("eval failed")
   }
 }
@@ -366,7 +365,7 @@ test "eval function length and name" {
   )
   match result {
     Ok(Value::Bool(value)) => inspect(value, content="true")
-    Ok(other) => fail("unexpected value: \{other}")
+    Ok(other) => fail("unexpected value: " + @debug.to_string(other))
     Err(_) => fail("eval failed")
   }
 }
@@ -379,7 +378,7 @@ test "eval function call apply" {
   )
   match result {
     Ok(Value::Bool(value)) => inspect(value, content="true")
-    Ok(other) => fail("unexpected value: \{other}")
+    Ok(other) => fail("unexpected value: " + @debug.to_string(other))
     Err(_) => fail("eval failed")
   }
 }
@@ -392,7 +391,7 @@ test "eval function bind" {
   )
   match result {
     Ok(Value::Bool(value)) => inspect(value, content="true")
-    Ok(other) => fail("unexpected value: \{other}")
+    Ok(other) => fail("unexpected value: " + @debug.to_string(other))
     Err(_) => fail("eval failed")
   }
 }
@@ -405,7 +404,7 @@ test "eval in instanceof delete errors" {
   )
   match result {
     Ok(Value::Bool(value)) => inspect(value, content="true")
-    Ok(other) => fail("unexpected value: \{other}")
+    Ok(other) => fail("unexpected value: " + @debug.to_string(other))
     Err(_) => fail("eval failed")
   }
 }
@@ -418,7 +417,7 @@ test "eval object builtins" {
   )
   match result {
     Ok(Value::Bool(value)) => inspect(value, content="true")
-    Ok(other) => fail("unexpected value: \{other}")
+    Ok(other) => fail("unexpected value: " + @debug.to_string(other))
     Err(_) => fail("eval failed")
   }
 }
@@ -431,7 +430,7 @@ test "eval array constructor push join" {
   )
   match result {
     Ok(Value::Bool(value)) => inspect(value, content="true")
-    Ok(other) => fail("unexpected value: \{other}")
+    Ok(other) => fail("unexpected value: " + @debug.to_string(other))
     Err(_) => fail("eval failed")
   }
 }
@@ -444,7 +443,7 @@ test "eval array length non configurable" {
   )
   match result {
     Ok(Value::Bool(value)) => inspect(value, content="true")
-    Ok(other) => fail("unexpected value: \{other}")
+    Ok(other) => fail("unexpected value: " + @debug.to_string(other))
     Err(_) => fail("eval failed")
   }
 }
@@ -457,7 +456,7 @@ test "eval function constructor" {
   )
   match result {
     Ok(Value::Bool(value)) => inspect(value, content="true")
-    Ok(other) => fail("unexpected value: \{other}")
+    Ok(other) => fail("unexpected value: " + @debug.to_string(other))
     Err(_) => fail("eval failed")
   }
 }
@@ -470,7 +469,7 @@ test "eval strict this binding" {
   )
   match result {
     Ok(Value::Bool(value)) => inspect(value, content="true")
-    Ok(other) => fail("unexpected value: \{other}")
+    Ok(other) => fail("unexpected value: " + @debug.to_string(other))
     Err(_) => fail("eval failed")
   }
 }
@@ -483,7 +482,7 @@ test "eval strict arguments callee" {
   )
   match result {
     Ok(Value::Bool(value)) => inspect(value, content="true")
-    Ok(other) => fail("unexpected value: \{other}")
+    Ok(other) => fail("unexpected value: " + @debug.to_string(other))
     Err(_) => fail("eval failed")
   }
 }
@@ -494,7 +493,7 @@ test "banana" {
   let result = try? engine.eval("'b' + 'a' + + 'a' + 'a'")
   match result {
     Ok(Value::String(value)) => inspect(value, content="baNaNa")
-    Ok(other) => fail("unexpected value: \{other}")
+    Ok(other) => fail("unexpected value: " + @debug.to_string(other))
     Err(_) => fail("eval failed")
   }
 }
@@ -507,7 +506,7 @@ test "reduce" {
   )
   match result {
     Ok(Value::Number(value)) => inspect(value, content="33")
-    Ok(other) => fail("unexpected value: \{other}")
+    Ok(other) => fail("unexpected value: " + @debug.to_string(other))
     Err(_) => fail("eval failed")
   }
 }

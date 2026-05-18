@@ -260,7 +260,6 @@ fn agent_spin_should_release(
     if count >= 1 {
       release = true
       let _ = table.remove(key)
-
     } else {
       table.set(key, count + 1)
     }
@@ -461,7 +460,11 @@ fn atomics_waiter_duration_ms(waiter_id : Int, now : Int64) -> Int64 {
           }
         AtomicsWaitStatus::Waiting => now
       }
-      if end > start { end - start } else { 0L }
+      if end > start {
+        end - start
+      } else {
+        0L
+      }
     }
     None => 0L
   }

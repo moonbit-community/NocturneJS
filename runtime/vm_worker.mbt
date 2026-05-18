@@ -38,13 +38,19 @@ fn new_worker_port_value(worker_id : Int, to_main : Bool) -> Value {
   let obj = new_object_value()
   match obj {
     Object(port) => {
-      props_set(port.props, 
+      props_set(
+        port.props,
         "__worker_id",
         property_data_non_enum(Number(Double::from_int(worker_id))),
       )
       let port_kind = if to_main { 1.0 } else { 0.0 }
-      props_set(port.props, "__worker_port", property_data_non_enum(Number(port_kind)))
-      props_set(port.props, 
+      props_set(
+        port.props,
+        "__worker_port",
+        property_data_non_enum(Number(port_kind)),
+      )
+      props_set(
+        port.props,
         "postMessage",
         property_data_non_enum(
           new_builtin_value(BuiltinFunction::WorkerPostMessage),
@@ -321,7 +327,10 @@ fn clone_worker_value_inner(
                                           seen.set(obj.id, clone_value)
                                           match clone_value {
                                             Object(target) =>
-                                              props_iter_raise(obj.props, fn(key, prop) raise {
+                                              props_iter_raise(obj.props, fn(
+                                                key,
+                                                prop,
+                                              ) raise {
                                                 if is_symbol_prop_key(key) ||
                                                   is_private_prop_key(key) ||
                                                   !prop.enumerable {
@@ -331,7 +340,8 @@ fn clone_worker_value_inner(
                                                   prop.value,
                                                   seen,
                                                 )
-                                                props_set(target.props, 
+                                                props_set(
+                                                  target.props,
                                                   key,
                                                   property_data(cloned),
                                                 )
@@ -359,7 +369,6 @@ fn set_worker_parent(env : Env, parent_value : Value) -> Unit raise {
     Object(os_obj) => {
       let worker_ctor = property_get(Object(os_obj), "Worker")
       let _ = property_set(worker_ctor, "parent", parent_value, env.strict)
-
     }
     _ => ()
   }

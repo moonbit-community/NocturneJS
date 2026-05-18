@@ -20,7 +20,7 @@ fn ordinary_instanceof(left : Value, right : Value) -> Bool raise {
     }
   }
   let mut current = get_proto_of_value_checked(left)
-  for {
+  for ;; {
     match current {
       Some(obj) =>
         if value_id(obj) is Some(current_id) && current_id == proto_id {

@@ -3,7 +3,6 @@ fn string_normalize_form(value : String, form : String) -> String raise {
   let valid = form == "NFC" || form == "NFD" || form == "NFKC" || form == "NFKD"
   if !valid {
     let _ = throw_range_error("invalid normalization form")
-
   }
   match form {
     "NFC" => unicode_normalize_string(value, UNICODE_NFC)

@@ -3,55 +3,67 @@ fn init_std_object(object_proto_obj : ObjectValue) -> Value {
   let std_obj = new_object_value_with_proto(Some(Object(object_proto_obj)))
   match std_obj {
     Object(obj) => {
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "sprintf",
         property_data_non_enum(new_builtin_value(BuiltinFunction::StdSprintf)),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "loadScript",
         property_data_non_enum(
           new_builtin_value(BuiltinFunction::StdLoadScript),
         ),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "tmpfile",
         property_data_non_enum(new_builtin_value(BuiltinFunction::StdTmpfile)),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "open",
         property_data_non_enum(new_builtin_value(BuiltinFunction::StdOpen)),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "loadFile",
         property_data_non_enum(new_builtin_value(BuiltinFunction::StdLoadFile)),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "popen",
         property_data_non_enum(new_builtin_value(BuiltinFunction::StdPopen)),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "parseExtJSON",
         property_data_non_enum(
           new_builtin_value(BuiltinFunction::StdParseExtJSON),
         ),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "fdopen",
         property_data_non_enum(new_builtin_value(BuiltinFunction::StdFdopen)),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "gc",
         property_data_non_enum(new_builtin_value(BuiltinFunction::StdGc)),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "SEEK_SET",
         property_data_non_enum(Number(Double::from_int(seek_set))),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "SEEK_CUR",
         property_data_non_enum(Number(Double::from_int(seek_cur))),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "SEEK_END",
         property_data_non_enum(Number(Double::from_int(seek_end))),
       )
@@ -66,135 +78,167 @@ fn init_os_object(object_proto_obj : ObjectValue) -> Value {
   let os_obj = new_object_value_with_proto(Some(Object(object_proto_obj)))
   match os_obj {
     Object(obj) => {
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "setTimeout",
         property_data_non_enum(new_builtin_value(BuiltinFunction::OsSetTimeout)),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "clearTimeout",
         property_data_non_enum(
           new_builtin_value(BuiltinFunction::OsClearTimeout),
         ),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "Worker",
         property_data_non_enum(
           new_builtin_value(BuiltinFunction::WorkerConstructor),
         ),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "open",
         property_data_non_enum(new_builtin_value(BuiltinFunction::OsOpen)),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "close",
         property_data_non_enum(new_builtin_value(BuiltinFunction::OsClose)),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "read",
         property_data_non_enum(new_builtin_value(BuiltinFunction::OsRead)),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "write",
         property_data_non_enum(new_builtin_value(BuiltinFunction::OsWrite)),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "seek",
         property_data_non_enum(new_builtin_value(BuiltinFunction::OsSeek)),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "readdir",
         property_data_non_enum(new_builtin_value(BuiltinFunction::OsReaddir)),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "stat",
         property_data_non_enum(new_builtin_value(BuiltinFunction::OsStat)),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "lstat",
         property_data_non_enum(new_builtin_value(BuiltinFunction::OsLstat)),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "readlink",
         property_data_non_enum(new_builtin_value(BuiltinFunction::OsReadlink)),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "symlink",
         property_data_non_enum(new_builtin_value(BuiltinFunction::OsSymlink)),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "mkdir",
         property_data_non_enum(new_builtin_value(BuiltinFunction::OsMkdir)),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "remove",
         property_data_non_enum(new_builtin_value(BuiltinFunction::OsRemove)),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "utimes",
         property_data_non_enum(new_builtin_value(BuiltinFunction::OsUtimes)),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "getcwd",
         property_data_non_enum(new_builtin_value(BuiltinFunction::OsGetcwd)),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "realpath",
         property_data_non_enum(new_builtin_value(BuiltinFunction::OsRealpath)),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "isatty",
         property_data_non_enum(new_builtin_value(BuiltinFunction::OsIsatty)),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "exec",
         property_data_non_enum(new_builtin_value(BuiltinFunction::OsExec)),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "pipe",
         property_data_non_enum(new_builtin_value(BuiltinFunction::OsPipe)),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "waitpid",
         property_data_non_enum(new_builtin_value(BuiltinFunction::OsWaitpid)),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "kill",
         property_data_non_enum(new_builtin_value(BuiltinFunction::OsKill)),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "O_RDONLY",
         property_data_non_enum(Number(Double::from_int(os_flag_rdonly))),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "O_WRONLY",
         property_data_non_enum(Number(Double::from_int(os_flag_wronly))),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "O_RDWR",
         property_data_non_enum(Number(Double::from_int(os_flag_rdwr))),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "O_CREAT",
         property_data_non_enum(Number(Double::from_int(os_flag_creat))),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "O_TRUNC",
         property_data_non_enum(Number(Double::from_int(os_flag_trunc))),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "S_IFMT",
         property_data_non_enum(Number(Double::from_int(os_mode_ifmt))),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "S_IFREG",
         property_data_non_enum(Number(Double::from_int(os_mode_ifreg))),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "S_IFLNK",
         property_data_non_enum(Number(Double::from_int(os_mode_iflnk))),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "SIGTERM",
         property_data_non_enum(Number(Double::from_int(os_sigterm))),
       )
@@ -209,11 +253,13 @@ fn init_bjson_object(object_proto_obj : ObjectValue) -> Value {
   let bjson_obj = new_object_value_with_proto(Some(Object(object_proto_obj)))
   match bjson_obj {
     Object(obj) => {
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "read",
         property_data_non_enum(new_builtin_value(BuiltinFunction::BjsonRead)),
       )
-      props_set(obj.props, 
+      props_set(
+        obj.props,
         "write",
         property_data_non_enum(new_builtin_value(BuiltinFunction::BjsonWrite)),
       )

@@ -1,0 +1,11 @@
+import {
+  "moonbitlang/async",
+  "moonbitlang/async/fs",
+  "moonbitlang/core/debug",
+  "moonbitlang/core/env",
+  "Lampese/nocturnejs" @qjs,
+}
+
+options(
+  "is-main": true,
+)

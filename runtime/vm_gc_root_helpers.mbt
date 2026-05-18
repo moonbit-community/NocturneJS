@@ -80,7 +80,6 @@ fn gc_root_pop_to(depth : Int) -> Unit {
   gc_value_root_ref().update(fn(stack) {
     while stack.length() > depth {
       let _ = stack.pop()
-
     }
     stack
   })
@@ -139,7 +138,6 @@ fn gc_maybe_collect_with_root(value : Value) -> Unit {
   match current_env() {
     Some(env) => {
       let _ = gc_root_push(global_object_value(env))
-
     }
     None => ()
   }

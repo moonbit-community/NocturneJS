@@ -8,7 +8,6 @@ fn define_class_method(
     property_data_non_enum(Value::Function(func)),
   )
   let _ = define_property(target, prop_key_value_from_name(name), desc)
-
 }
 
 ///|
@@ -45,7 +44,6 @@ fn define_class_accessor(
     setter: final_setter,
   })
   let _ = define_property(target, prop_key_value_from_name(name), desc)
-
 }
 
 ///|
@@ -77,10 +75,7 @@ fn with_static_super_context(
 ) -> Value raise {
   let saved_home = ctor_func.home_object
   let saved_super = ctor_func.super_constructor
-  set_function_home_object(
-    ctor_func,
-    Some(Value::Function(ctor_func)),
-  )
+  set_function_home_object(ctor_func, Some(Value::Function(ctor_func)))
   set_function_super_constructor(ctor_func, static_super_ctor)
   try with_current_function(ctor_func, f) catch {
     err => {
@@ -105,10 +100,7 @@ fn with_static_super_context_step(
 ) -> GenStep raise {
   let saved_home = ctor_func.home_object
   let saved_super = ctor_func.super_constructor
-  set_function_home_object(
-    ctor_func,
-    Some(Value::Function(ctor_func)),
-  )
+  set_function_home_object(ctor_func, Some(Value::Function(ctor_func)))
   set_function_super_constructor(ctor_func, static_super_ctor)
   let step = with_current_function_step(ctor_func, f) catch {
     err => {
@@ -189,13 +181,15 @@ fn with_class_field_init_context_step(f : () -> GenStep raise) -> GenStep raise 
 fn eval_class_field_initializer(env : Env, expr : @engine.Expr) -> Value raise {
   let saved_new_target = env.new_target
   env.new_target = Undefined
-  try with_class_field_init_context(fn() raise {
-    if bytecode_class_eval_enabled() {
-      bytecode_eval_expr(env, expr)
-    } else {
-      eval_expr(env, expr)
-    }
-  }) catch {
+  try
+    with_class_field_init_context(fn() raise {
+      if bytecode_class_eval_enabled() {
+        bytecode_eval_expr(env, expr)
+      } else {
+        eval_expr(env, expr)
+      }
+    })
+  catch {
     err => {
       env.new_target = saved_new_target
       raise err
@@ -215,7 +209,7 @@ fn gen_eval_class_field_initializer(
 ) -> GenStep raise {
   let saved_new_target = env.new_target
   env.new_target = Undefined
-  let step = with_class_field_init_context_step(fn() {
+  let step = with_class_field_init_context_step(fn() raise {
     if bytecode_class_eval_enabled() {
       gen_bytecode_eval_expr_cont(env, expr, fn(value) { Done(Normal(value)) })
     } else {

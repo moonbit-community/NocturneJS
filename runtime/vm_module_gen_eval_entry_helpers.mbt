@@ -7,10 +7,8 @@ fn module_eval_adjust_control(
   match control {
     Normal(_) => Normal(result_value)
     Return(_) => Normal(result_value)
-    Break(_, _) =>
-      Throw(module_syntax_error_value(env, "illegal break"))
-    Continue(_, _) =>
-      Throw(module_syntax_error_value(env, "illegal continue"))
+    Break(_, _) => Throw(module_syntax_error_value(env, "illegal break"))
+    Continue(_, _) => Throw(module_syntax_error_value(env, "illegal continue"))
     Throw(value) => Throw(value)
   }
 }
@@ -30,7 +28,8 @@ fn module_eval_adjust_step(
       Await(value, fn(resume_state) raise {
         module_eval_adjust_step(env, result_value, next_step(resume_state))
       })
-    Done(control) => Done(module_eval_adjust_control(env, result_value, control))
+    Done(control) =>
+      Done(module_eval_adjust_control(env, result_value, control))
   }
 }
 
@@ -131,16 +130,23 @@ fn module_async_eval(
           exports_obj,
           env.id,
           fn() raise {
-            let inner =
-              with_top_level_function_decls_step(top_level_func_decls, fn() raise {
-                bytecode_exec_step(state, resume_state)
-              })
-            let wrapped =
-              top_level_function_decls_wrap_step(inner, top_level_func_decls)
+            let inner = with_top_level_function_decls_step(
+              top_level_func_decls,
+              fn() raise { bytecode_exec_step(state, resume_state) },
+            )
+            let wrapped = top_level_function_decls_wrap_step(
+              inner, top_level_func_decls,
+            )
             module_eval_adjust_step(env, result_value, wrapped)
           },
         )
-        module_eval_wrap_step(step, source_path, source_value, exports_obj, env.id)
+        module_eval_wrap_step(
+          step,
+          source_path,
+          source_value,
+          exports_obj,
+          env.id,
+        )
       }
     }
     None => {

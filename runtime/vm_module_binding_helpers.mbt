@@ -6,8 +6,13 @@ fn new_module_binding_value(module_value : Value, name : String) -> Value raise 
   )
   match binding_value {
     Object(obj) => {
-      props_set(obj.props, module_binding_target_key, property_data_non_enum(target))
-      props_set(obj.props, 
+      props_set(
+        obj.props,
+        module_binding_target_key,
+        property_data_non_enum(target),
+      )
+      props_set(
+        obj.props,
         module_binding_name_key,
         property_data_non_enum(String(name)),
       )
@@ -77,7 +82,7 @@ fn module_binding_deref(value : Value) -> Value raise {
       }
       None => return current
     }
-  } else {
+  } nobreak {
     Undefined
   }
 }

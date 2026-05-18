@@ -139,7 +139,11 @@ fn match_node_with_policy(
     CharClass(set) =>
       if set.strings.is_empty() {
         match
-          read_codepoint(input, state.index, flags.unicode || flags.unicode_sets) {
+          read_codepoint(
+            input,
+            state.index,
+            flags.unicode || flags.unicode_sets,
+          ) {
           Some((codepoint, next_index)) => {
             let check = canonicalize_codepoint(codepoint, flags)
             if class_set_contains_range(set, check) {
@@ -362,7 +366,11 @@ fn match_node_with_policy_iter(
     CharClass(set) =>
       if set.strings.is_empty() {
         match
-          read_codepoint(input, state.index, flags.unicode || flags.unicode_sets) {
+          read_codepoint(
+            input,
+            state.index,
+            flags.unicode || flags.unicode_sets,
+          ) {
           Some((codepoint, next_index)) => {
             let check = canonicalize_codepoint(codepoint, flags)
             if class_set_contains_range(set, check) {
@@ -378,16 +386,20 @@ fn match_node_with_policy_iter(
           match match_string_at(input, state.index, text, flags) {
             Some(next_index) =>
               if emit(MatchState::{
-                index: next_index,
-                captures: state.captures,
-              }) {
+                  index: next_index,
+                  captures: state.captures,
+                }) {
                 return true
               }
             None => ()
           }
         }
         match
-          read_codepoint(input, state.index, flags.unicode || flags.unicode_sets) {
+          read_codepoint(
+            input,
+            state.index,
+            flags.unicode || flags.unicode_sets,
+          ) {
           Some((codepoint, next_index)) => {
             let check = canonicalize_codepoint(codepoint, flags)
             if class_set_contains_range(set, check) {
@@ -994,7 +1006,8 @@ fn match_repeat_first_simple_anchor_end(
   if !flags.multiline {
     match inner {
       CharClass(set) =>
-        if set.strings.is_empty() && !flags.ignore_case &&
+        if set.strings.is_empty() &&
+          !flags.ignore_case &&
           set.ranges.length() == 1 {
           let r = set.ranges[0]
           if r.start == 0 && r.end == 0x7f {
@@ -1113,10 +1126,7 @@ fn match_repeat_first_simple_anchor_end(
         count = count + 1
         if count >= min && anchor_end_matches(input, current, flags) {
           if !greedy {
-            return Some(MatchState::{
-              index: current,
-              captures: state.captures,
-            })
+            return Some(MatchState::{ index: current, captures: state.captures })
           }
           last_candidate = Some(current)
         }
@@ -1126,8 +1136,7 @@ fn match_repeat_first_simple_anchor_end(
   }
   if greedy {
     match last_candidate {
-      Some(index) =>
-        Some(MatchState::{ index, captures: state.captures })
+      Some(index) => Some(MatchState::{ index, captures: state.captures })
       None => None
     }
   } else {

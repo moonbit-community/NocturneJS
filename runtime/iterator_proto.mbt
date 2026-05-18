@@ -114,14 +114,13 @@ fn iterator_proto_for_env(env : Env) -> ObjectValue? {
                   match proto_prop.value {
                     Object(proto_obj) => {
                       match object_proto_for_env(env) {
-                        Some(obj_proto) =>
-                          {
-                            rc_replace_optional_value(
-                              proto_obj.proto,
-                              Some(Object(obj_proto)),
-                            )
-                            proto_obj.proto = Some(Object(obj_proto))
-                          }
+                        Some(obj_proto) => {
+                          rc_replace_optional_value(
+                            proto_obj.proto,
+                            Some(Object(obj_proto)),
+                          )
+                          proto_obj.proto = Some(Object(obj_proto))
+                        }
                         None => ()
                       }
                       Some(proto_obj)
@@ -136,14 +135,13 @@ fn iterator_proto_for_env(env : Env) -> ObjectValue? {
                   match proto_prop.value {
                     Object(proto_obj) => {
                       match object_proto_for_env(env) {
-                        Some(obj_proto) =>
-                          {
-                            rc_replace_optional_value(
-                              proto_obj.proto,
-                              Some(Object(obj_proto)),
-                            )
-                            proto_obj.proto = Some(Object(obj_proto))
-                          }
+                        Some(obj_proto) => {
+                          rc_replace_optional_value(
+                            proto_obj.proto,
+                            Some(Object(obj_proto)),
+                          )
+                          proto_obj.proto = Some(Object(obj_proto))
+                        }
                         None => ()
                       }
                       Some(proto_obj)

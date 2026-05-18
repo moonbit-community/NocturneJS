@@ -20,16 +20,26 @@ fn init_error_ctors(
   let error_ctor = new_builtin_value(BuiltinFunction::ErrorConstructor)
   match error_ctor {
     Builtin(builtin) => {
-      props_set(builtin.props, "prototype", property_data_const(error_proto_value))
-      props_set(builtin.props, 
+      props_set(
+        builtin.props,
+        "prototype",
+        property_data_const(error_proto_value),
+      )
+      props_set(
+        builtin.props,
         "isError",
         property_data_non_enum(new_builtin_value(BuiltinFunction::ErrorIsError)),
       )
     }
     _ => ()
   }
-  props_set(error_proto_obj.props, "constructor", property_data_non_enum(error_ctor))
-  props_set(error_proto_obj.props, 
+  props_set(
+    error_proto_obj.props,
+    "constructor",
+    property_data_non_enum(error_ctor),
+  )
+  props_set(
+    error_proto_obj.props,
     "toString",
     property_data_non_enum(new_builtin_value(BuiltinFunction::ErrorToString)),
   )
@@ -40,14 +50,16 @@ fn init_error_ctors(
     Builtin(builtin) => {
       rc_replace_optional_value(builtin.proto, Some(error_ctor))
       builtin.proto = Some(error_ctor)
-      props_set(builtin.props, 
+      props_set(
+        builtin.props,
         "prototype",
         property_data_const(aggregate_error_proto_value),
       )
     }
     _ => ()
   }
-  props_set(aggregate_error_proto_obj.props, 
+  props_set(
+    aggregate_error_proto_obj.props,
     "constructor",
     property_data_non_enum(aggregate_error_ctor),
   )
@@ -56,14 +68,16 @@ fn init_error_ctors(
     Builtin(builtin) => {
       rc_replace_optional_value(builtin.proto, Some(error_ctor))
       builtin.proto = Some(error_ctor)
-      props_set(builtin.props, 
+      props_set(
+        builtin.props,
         "prototype",
         property_data_const(eval_error_proto_value),
       )
     }
     _ => ()
   }
-  props_set(eval_error_proto_obj.props, 
+  props_set(
+    eval_error_proto_obj.props,
     "constructor",
     property_data_non_enum(eval_error_ctor),
   )
@@ -74,14 +88,16 @@ fn init_error_ctors(
     Builtin(builtin) => {
       rc_replace_optional_value(builtin.proto, Some(error_ctor))
       builtin.proto = Some(error_ctor)
-      props_set(builtin.props, 
+      props_set(
+        builtin.props,
         "prototype",
         property_data_const(syntax_error_proto_value),
       )
     }
     _ => ()
   }
-  props_set(syntax_error_proto_obj.props, 
+  props_set(
+    syntax_error_proto_obj.props,
     "constructor",
     property_data_non_enum(syntax_error_ctor),
   )
@@ -92,14 +108,16 @@ fn init_error_ctors(
     Builtin(builtin) => {
       rc_replace_optional_value(builtin.proto, Some(error_ctor))
       builtin.proto = Some(error_ctor)
-      props_set(builtin.props, 
+      props_set(
+        builtin.props,
         "prototype",
         property_data_const(range_error_proto_value),
       )
     }
     _ => ()
   }
-  props_set(range_error_proto_obj.props, 
+  props_set(
+    range_error_proto_obj.props,
     "constructor",
     property_data_non_enum(range_error_ctor),
   )
@@ -108,14 +126,16 @@ fn init_error_ctors(
     Builtin(builtin) => {
       rc_replace_optional_value(builtin.proto, Some(error_ctor))
       builtin.proto = Some(error_ctor)
-      props_set(builtin.props, 
+      props_set(
+        builtin.props,
         "prototype",
         property_data_const(type_error_proto_value),
       )
     }
     _ => ()
   }
-  props_set(type_error_proto_obj.props, 
+  props_set(
+    type_error_proto_obj.props,
     "constructor",
     property_data_non_enum(type_error_ctor),
   )
@@ -126,14 +146,16 @@ fn init_error_ctors(
     Builtin(builtin) => {
       rc_replace_optional_value(builtin.proto, Some(error_ctor))
       builtin.proto = Some(error_ctor)
-      props_set(builtin.props, 
+      props_set(
+        builtin.props,
         "prototype",
         property_data_const(reference_error_proto_value),
       )
     }
     _ => ()
   }
-  props_set(reference_error_proto_obj.props, 
+  props_set(
+    reference_error_proto_obj.props,
     "constructor",
     property_data_non_enum(reference_error_ctor),
   )
@@ -142,11 +164,16 @@ fn init_error_ctors(
     Builtin(builtin) => {
       rc_replace_optional_value(builtin.proto, Some(error_ctor))
       builtin.proto = Some(error_ctor)
-      props_set(builtin.props, "prototype", property_data_const(uri_error_proto_value))
+      props_set(
+        builtin.props,
+        "prototype",
+        property_data_const(uri_error_proto_value),
+      )
     }
     _ => ()
   }
-  props_set(uri_error_proto_obj.props, 
+  props_set(
+    uri_error_proto_obj.props,
     "constructor",
     property_data_non_enum(uri_error_ctor),
   )

@@ -48,7 +48,6 @@ fn destructure_array_pattern(
                   let (roots, assigner) = info
                   for root in roots {
                     let _ = gc_root_push(root)
-
                   }
                   match default {
                     Some(expr) =>
@@ -66,7 +65,6 @@ fn destructure_array_pattern(
                   assigner(element)
                   Undefined
                 })
-
               }
               None => {
                 let _ = with_gc_frame(fn() raise {
@@ -86,7 +84,6 @@ fn destructure_array_pattern(
                   assign_binding_value(env, binding, element, assign)
                   Undefined
                 })
-
               }
             }
           } catch {
@@ -116,7 +113,7 @@ fn destructure_array_pattern(
           }
           let rest_values : Array[Value?] = []
           if !done {
-            for {
+            for ;; {
               let (is_done, item) = iterator_step_value(iterator, next_method)
               if is_done {
                 done = true
@@ -132,14 +129,12 @@ fn destructure_array_pattern(
                   let (roots, assigner) = info
                   for root in roots {
                     let _ = gc_root_push(root)
-
                   }
                   let rest_value = new_array_value(rest_values)
                   let _ = gc_root_push(rest_value)
                   assigner(rest_value)
                   Undefined
                 })
-
               }
               None => {
                 let _ = with_gc_frame(fn() raise {
@@ -148,7 +143,6 @@ fn destructure_array_pattern(
                   assign_binding_value(env, binding, rest_value, assign)
                   Undefined
                 })
-
               }
             }
           } catch {
@@ -168,7 +162,6 @@ fn destructure_array_pattern(
     }
     Undefined
   })
-
 }
 
 ///|
@@ -321,7 +314,6 @@ fn destructure_object_pattern(
                 let (roots, assigner) = info
                 for root in roots {
                   let _ = gc_root_push(root)
-
                 }
                 match default {
                   Some(expr) =>
@@ -339,7 +331,6 @@ fn destructure_object_pattern(
                 assigner(prop_value)
                 Undefined
               })
-
             }
             None => {
               let _ = with_gc_frame(fn() raise {
@@ -369,7 +360,6 @@ fn destructure_object_pattern(
                                 prop_value,
                                 env.strict,
                               )
-
                             } else {
                               env_set_with_strict_no_with(
                                 env,
@@ -390,7 +380,6 @@ fn destructure_object_pattern(
                 }
                 Undefined
               })
-
             }
           }
         }
@@ -409,7 +398,6 @@ fn destructure_object_pattern(
                 let (roots, assigner) = info
                 for root in roots {
                   let _ = gc_root_push(root)
-
                 }
                 let rest_value = new_object_value()
                 match rest_value {
@@ -421,7 +409,6 @@ fn destructure_object_pattern(
                 assigner(rest_value)
                 Undefined
               })
-
             }
             None => {
               let _ = with_gc_frame(fn() raise {
@@ -435,7 +422,6 @@ fn destructure_object_pattern(
                 assign_binding_value(env, binding, rest_value, assign)
                 Undefined
               })
-
             }
           }
         }
@@ -443,5 +429,4 @@ fn destructure_object_pattern(
     }
     Undefined
   })
-
 }

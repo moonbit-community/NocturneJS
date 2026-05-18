@@ -31,7 +31,6 @@ fn regexp_symbol_match_value(rx : Value, input : String) -> Value raise {
             Number(Int64::to_double(next_index)),
             true,
           )
-
         }
       }
     }
@@ -73,13 +72,11 @@ fn regexp_symbol_search_value(rx : Value, input : String) -> Value raise {
   let previous_last_index = property_get(rx, "lastIndex")
   if !same_value(previous_last_index, Number(0.0)) {
     let _ = property_set(rx, "lastIndex", Number(0.0), true)
-
   }
   let result = regexp_exec_method(rx, String(input))
   let current_last_index = property_get(rx, "lastIndex")
   if !same_value(current_last_index, previous_last_index) {
     let _ = property_set(rx, "lastIndex", previous_last_index, true)
-
   }
   match result {
     Null => Number(-1.0)
@@ -108,7 +105,6 @@ fn regexp_symbol_replace_value(
     string_index_of(flags, "v", 0) >= 0
   if is_global {
     let _ = property_set(rx, "lastIndex", Number(0.0), true)
-
   }
   let results : Array[Value] = []
   while true {
@@ -133,7 +129,6 @@ fn regexp_symbol_replace_value(
         Number(Int64::to_double(next_index)),
         true,
       )
-
     }
   }
   if results.is_empty() {

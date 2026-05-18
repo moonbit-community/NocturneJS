@@ -65,7 +65,6 @@ fn eval_class(
         _ =>
           if !is_constructor_value(value) {
             let _ = throw_type_error("not a constructor")
-
           }
       }
     None => ()
@@ -201,7 +200,8 @@ fn eval_class(
       let fresh = new_object_value()
       match fresh {
         Object(obj) => {
-          props_set(ctor_func.props, 
+          props_set(
+            ctor_func.props,
             "prototype",
             property_data_non_enum_non_config(fresh),
           )
@@ -227,7 +227,6 @@ fn eval_class(
         proto_obj.proto = None
       } else {
         let _ = throw_type_error("parent prototype must be an object or null")
-
       }
     }
     None => ()
@@ -242,7 +241,6 @@ fn eval_class(
     match static_super_ctor {
       Some(value) => {
         let _ = gc_root_push(value)
-
       }
       None => ()
     }
@@ -294,18 +292,20 @@ fn eval_class(
                     func_value,
                     Some(Value::Object(proto_obj)),
                   )
-                  props_set(private_instance_props, 
+                  props_set(
+                    private_instance_props,
                     key_name,
                     property_data_readonly(func),
                   )
                 }
               }
               _ => {
-                let (name, key_value) = class_obj_key_property_name(class_env, key)
+                let (name, key_value) = class_obj_key_property_name(
+                  class_env, key,
+                )
                 match key_value {
                   Some(key_value_item) => {
                     let _ = gc_root_push(key_value_item)
-
                   }
                   None => ()
                 }
@@ -375,11 +375,12 @@ fn eval_class(
                 }
               }
               _ => {
-                let (name, key_value) = class_obj_key_property_name(class_env, key)
+                let (name, key_value) = class_obj_key_property_name(
+                  class_env, key,
+                )
                 match key_value {
                   Some(key_value_item) => {
                     let _ = gc_root_push(key_value_item)
-
                   }
                   None => ()
                 }
@@ -449,11 +450,12 @@ fn eval_class(
                 }
               }
               _ => {
-                let (name, key_value) = class_obj_key_property_name(class_env, key)
+                let (name, key_value) = class_obj_key_property_name(
+                  class_env, key,
+                )
                 match key_value {
                   Some(key_value_item) => {
                     let _ = gc_root_push(key_value_item)
-
                   }
                   None => ()
                 }
@@ -502,11 +504,12 @@ fn eval_class(
                 }
               }
               _ => {
-                let (name, key_value) = class_obj_key_property_name(class_env, key)
+                let (name, key_value) = class_obj_key_property_name(
+                  class_env, key,
+                )
                 match key_value {
                   Some(key_value_item) => {
                     let _ = gc_root_push(key_value_item)
-
                   }
                   None => ()
                 }
@@ -528,7 +531,6 @@ fn eval_class(
         }
         Undefined
       })
-
     }
     Undefined
   })
@@ -572,7 +574,6 @@ fn eval_class(
               prop_key_value_from_name(field.name),
               desc,
             )
-
           }
         }
         ClassStaticInit::Block(stmts) => {
@@ -642,7 +643,6 @@ fn gen_eval_class_static_inits(
                     prop_key_value_from_name(field.name),
                     desc,
                   )
-
                 }
                 gen_eval_class_static_inits(
                   field_env,
@@ -676,7 +676,6 @@ fn gen_eval_class_static_inits(
               prop_key_value_from_name(field.name),
               desc,
             )
-
           }
           gen_eval_class_static_inits(
             field_env,
@@ -775,11 +774,12 @@ fn gen_eval_class_members(
               property_data_readonly(func),
             )
           } else {
-            set_function_home_object(
-              func_value,
-              Some(Value::Object(proto_obj)),
+            set_function_home_object(func_value, Some(Value::Object(proto_obj)))
+            props_set(
+              private_instance_props,
+              key_name,
+              property_data_readonly(func),
             )
-            props_set(private_instance_props, key_name, property_data_readonly(func))
           }
           gen_eval_class_members(
             class_env,
@@ -821,7 +821,6 @@ fn gen_eval_class_members(
             match key_value {
               Some(key_value_item) => {
                 let _ = gen_root_push(key_value_item)
-
               }
               None => ()
             }
@@ -887,10 +886,7 @@ fn gen_eval_class_members(
             )
             set_accessor_property(ctor_func.props, key_name, Some(getter), None)
           } else {
-            set_function_home_object(
-              func_value,
-              Some(Value::Object(proto_obj)),
-            )
+            set_function_home_object(func_value, Some(Value::Object(proto_obj)))
             set_accessor_property(
               private_instance_props,
               key_name,
@@ -917,7 +913,6 @@ fn gen_eval_class_members(
             match key_value {
               Some(key_value_item) => {
                 let _ = gen_root_push(key_value_item)
-
               }
               None => ()
             }
@@ -982,10 +977,7 @@ fn gen_eval_class_members(
             )
             set_accessor_property(ctor_func.props, key_name, None, Some(setter))
           } else {
-            set_function_home_object(
-              func_value,
-              Some(Value::Object(proto_obj)),
-            )
+            set_function_home_object(func_value, Some(Value::Object(proto_obj)))
             set_accessor_property(
               private_instance_props,
               key_name,
@@ -1012,7 +1004,6 @@ fn gen_eval_class_members(
             match key_value {
               Some(key_value_item) => {
                 let _ = gen_root_push(key_value_item)
-
               }
               None => ()
             }
@@ -1091,7 +1082,6 @@ fn gen_eval_class_members(
             match key_value {
               Some(key_value_item) => {
                 let _ = gen_root_push(key_value_item)
-
               }
               None => ()
             }
@@ -1162,7 +1152,6 @@ fn gen_eval_class(
           _ =>
             if !is_constructor_value(value) {
               let _ = throw_type_error("not a constructor")
-
             }
         }
       None => ()
@@ -1297,7 +1286,8 @@ fn gen_eval_class(
         let fresh = new_object_value()
         match fresh {
           Object(obj) => {
-            props_set(ctor_func.props, 
+            props_set(
+              ctor_func.props,
               "prototype",
               property_data_non_enum_non_config(fresh),
             )
@@ -1323,7 +1313,6 @@ fn gen_eval_class(
           proto_obj.proto = None
         } else {
           let _ = throw_type_error("parent prototype must be an object or null")
-
         }
       }
       None => ()
@@ -1340,7 +1329,6 @@ fn gen_eval_class(
       match static_super_ctor {
         Some(value) => {
           let _ = gen_root_push(value)
-
         }
         None => ()
       }

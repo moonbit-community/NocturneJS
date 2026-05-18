@@ -427,10 +427,8 @@ fn json_internalize_property(
         let new_element = json_internalize_property(val, key, reviver)
         if new_element is Undefined {
           let _ = delete_property_value(val, key)
-
         } else {
           let _ = create_data_property(val, key, new_element)
-
         }
         i = i + 1
       }
@@ -440,10 +438,8 @@ fn json_internalize_property(
         let new_element = json_internalize_property(val, key, reviver)
         if new_element is Undefined {
           let _ = delete_property_value(val, key)
-
         } else {
           let _ = create_data_property(val, key, new_element)
-
         }
       }
     }

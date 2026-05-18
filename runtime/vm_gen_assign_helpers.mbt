@@ -100,7 +100,6 @@ fn gen_prepare_member_assignment_target(
               k(fn(value) raise {
                 let name = property_key_name(key_value)
                 let _ = set_property_for_value(target, name, value, env.strict)
-
               })
             })
           })
@@ -110,7 +109,6 @@ fn gen_prepare_member_assignment_target(
             gen_eval_member_key(env, key, fn(name) raise {
               k(fn(value) raise {
                 let _ = set_property_for_value(target, name, value, env.strict)
-
               })
             })
           })
@@ -206,7 +204,7 @@ fn gen_destructure_array_pattern_iter(
             target_assign = Some(assigner)
             Done(Normal(Undefined))
           })
-          gen_bind(prep_step, fn(control) {
+          gen_bind(prep_step, fn(control) raise {
             match control {
               Normal(_) => {
                 let assigner = match target_assign {
@@ -231,7 +229,7 @@ fn gen_destructure_array_pattern_iter(
                 let assign_step = match default {
                   Some(expr) =>
                     if element is Undefined {
-                      gen_eval_expr_cont(env, expr, fn(def_value) {
+                      gen_eval_expr_cont(env, expr, fn(def_value) raise {
                         gen_apply_assign_target(assigner, def_value)
                       })
                     } else {
@@ -239,7 +237,7 @@ fn gen_destructure_array_pattern_iter(
                     }
                   None => gen_apply_assign_target(assigner, element)
                 }
-                gen_bind(assign_step, fn(control) {
+                gen_bind(assign_step, fn(control) raise {
                   match control {
                     Normal(_) =>
                       gen_destructure_array_pattern_iter(
@@ -291,7 +289,7 @@ fn gen_destructure_array_pattern_iter(
                   @engine.VarBinding::Name(name) =>
                     gen_eval_named_expr_cont(env, expr, name, None, fn(
                       def_value,
-                    ) {
+                    ) raise {
                       gen_assign_binding_value(
                         env,
                         binding,
@@ -301,7 +299,7 @@ fn gen_destructure_array_pattern_iter(
                       )
                     })
                   _ =>
-                    gen_eval_expr_cont(env, expr, fn(def_value) {
+                    gen_eval_expr_cont(env, expr, fn(def_value) raise {
                       gen_assign_binding_value(
                         env,
                         binding,
@@ -321,7 +319,7 @@ fn gen_destructure_array_pattern_iter(
                 Done(Normal(Undefined))
               })
           }
-          gen_bind(assign_step, fn(control) {
+          gen_bind(assign_step, fn(control) raise {
             match control {
               Normal(_) =>
                 gen_destructure_array_pattern_iter(
@@ -354,7 +352,7 @@ fn gen_destructure_array_pattern_iter(
             target_assign = Some(assigner)
             Done(Normal(Undefined))
           })
-          gen_bind(prep_step, fn(control) {
+          gen_bind(prep_step, fn(control) raise {
             match control {
               Normal(_) => {
                 let assigner = match target_assign {
@@ -363,7 +361,7 @@ fn gen_destructure_array_pattern_iter(
                 }
                 let rest_values : Array[Value?] = []
                 if !done {
-                  for {
+                  for ;; {
                     let (is_done, item) = iterator_step_value(
                       iterator, next_method,
                     ) catch {
@@ -379,7 +377,7 @@ fn gen_destructure_array_pattern_iter(
                 let rest_value = new_array_value(rest_values)
                 gen_bind(gen_apply_assign_target(assigner, rest_value), fn(
                   control,
-                ) {
+                ) raise {
                   match control {
                     Normal(_) => k()
                     _ => Done(control)
@@ -398,7 +396,7 @@ fn gen_destructure_array_pattern_iter(
         _ => {
           let rest_values : Array[Value?] = []
           if !done {
-            for {
+            for ;; {
               let (is_done, item) = iterator_step_value(iterator, next_method) catch {
                 ThrowSignal(value) => return Done(Throw(value))
                 err => raise err
@@ -414,7 +412,7 @@ fn gen_destructure_array_pattern_iter(
             gen_assign_binding_value(env, binding, rest_value, assign, fn() {
               Done(Normal(Undefined))
             }),
-            fn(control) {
+            fn(control) raise {
               match control {
                 Normal(_) => k()
                 _ => Done(control)
@@ -488,7 +486,7 @@ fn gen_destructure_object_pattern_inner(
               target_assign = Some(assigner)
               Done(Normal(Undefined))
             })
-            gen_bind(prep_step, fn(control) {
+            gen_bind(prep_step, fn(control) raise {
               match control {
                 Normal(_) => {
                   let assigner = match target_assign {
@@ -499,7 +497,7 @@ fn gen_destructure_object_pattern_inner(
                   let assign_step = match default {
                     Some(expr) =>
                       if prop_value is Undefined {
-                        gen_eval_expr_cont(env, expr, fn(def_value) {
+                        gen_eval_expr_cont(env, expr, fn(def_value) raise {
                           gen_apply_assign_target(assigner, def_value)
                         })
                       } else {
@@ -507,7 +505,7 @@ fn gen_destructure_object_pattern_inner(
                       }
                     None => gen_apply_assign_target(assigner, prop_value)
                   }
-                  gen_bind(assign_step, fn(control) {
+                  gen_bind(assign_step, fn(control) raise {
                     match control {
                       Normal(_) =>
                         gen_destructure_object_pattern_inner(
@@ -536,13 +534,13 @@ fn gen_destructure_object_pattern_inner(
                     @engine.VarBinding::Name(name) =>
                       gen_eval_named_expr_cont(env, expr, name, None, fn(
                         def_value,
-                      ) {
+                      ) raise {
                         gen_assign_binding_value(
                           env,
                           binding,
                           def_value,
                           assign,
-                          fn() {
+                          fn() raise {
                             gen_destructure_object_pattern_inner(
                               env,
                               pattern,
@@ -556,13 +554,13 @@ fn gen_destructure_object_pattern_inner(
                         )
                       })
                     _ =>
-                      gen_eval_expr_cont(env, expr, fn(def_value) {
+                      gen_eval_expr_cont(env, expr, fn(def_value) raise {
                         gen_assign_binding_value(
                           env,
                           binding,
                           def_value,
                           assign,
-                          fn() {
+                          fn() raise {
                             gen_destructure_object_pattern_inner(
                               env,
                               pattern,
@@ -577,7 +575,7 @@ fn gen_destructure_object_pattern_inner(
                       })
                   }
                 } else {
-                  gen_assign_binding_value(env, binding, prop_value, assign, fn() {
+                  gen_assign_binding_value(env, binding, prop_value, assign, fn() raise {
                     gen_destructure_object_pattern_inner(
                       env,
                       pattern,
@@ -590,7 +588,7 @@ fn gen_destructure_object_pattern_inner(
                   })
                 }
               None =>
-                gen_assign_binding_value(env, binding, prop_value, assign, fn() {
+                gen_assign_binding_value(env, binding, prop_value, assign, fn() raise {
                   gen_destructure_object_pattern_inner(
                     env,
                     pattern,
@@ -607,7 +605,7 @@ fn gen_destructure_object_pattern_inner(
       }
       match key {
         @engine.ObjKey::Computed(expr) =>
-          gen_eval_expr_cont(env, expr, fn(value) {
+          gen_eval_expr_cont(env, expr, fn(value) raise {
             handle_key(property_key_name(value))
           })
         _ => handle_key(obj_key_simple_name(key))

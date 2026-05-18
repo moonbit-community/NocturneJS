@@ -13,28 +13,24 @@ fn parse_regexp_flags(flags : String) -> RegexpFlags raise {
       'g' =>
         if global {
           let _ = throw_syntax_error("invalid regexp flags")
-
         } else {
           global = true
         }
       'y' =>
         if sticky {
           let _ = throw_syntax_error("invalid regexp flags")
-
         } else {
           sticky = true
         }
       'u' =>
         if unicode || unicode_sets {
           let _ = throw_syntax_error("invalid regexp flags")
-
         } else {
           unicode = true
         }
       'v' =>
         if unicode || unicode_sets {
           let _ = throw_syntax_error("invalid regexp flags")
-
         } else {
           unicode_sets = true
           unicode = true
@@ -42,34 +38,29 @@ fn parse_regexp_flags(flags : String) -> RegexpFlags raise {
       's' =>
         if dot_all {
           let _ = throw_syntax_error("invalid regexp flags")
-
         } else {
           dot_all = true
         }
       'i' =>
         if ignore_case {
           let _ = throw_syntax_error("invalid regexp flags")
-
         } else {
           ignore_case = true
         }
       'm' =>
         if multiline {
           let _ = throw_syntax_error("invalid regexp flags")
-
         } else {
           multiline = true
         }
       'd' =>
         if has_indices {
           let _ = throw_syntax_error("invalid regexp flags")
-
         } else {
           has_indices = true
         }
       _ => {
         let _ = throw_syntax_error("invalid regexp flags")
-
       }
     }
   }
@@ -169,7 +160,6 @@ fn check_regexp_g_flag(value : Value) -> Unit raise {
   let flag_text = to_string_strict(flags)
   if string_index_of(flag_text, "g", 0) < 0 {
     let _ = throw_type_error("regexp must have the 'g' flag")
-
   }
 }
 
@@ -219,7 +209,6 @@ fn regexp_compile_value(
     Some((_, pattern_data)) => {
       if !(flags_value is Undefined) {
         let _ = throw_type_error("flags must be undefined")
-
       }
       pattern_data
     }

@@ -52,13 +52,10 @@ fn preload_module_import_expr(env : Env, expr : @engine.Expr) -> Unit raise {
         @engine.Expr::Ident(name, _) =>
           if name == "__import" || name == "__import_binding" {
             let _ = eval_expr(env, expr)
-
           } else if name == "__export_star" {
             let _ = eval_expr(env, expr)
-
           } else if name == "__export" && export_call_is_import(args) {
             let _ = eval_expr(env, expr)
-
           }
         _ => ()
       }
@@ -378,7 +375,6 @@ fn module_export_info_record_export(
   if info.local_exports.contains(export_name) ||
     info.indirect_exports.contains(export_name) {
     let _ = throw_syntax_error("duplicate exported name '\{export_name}'")
-
   }
   if args.length() > 2 {
     match args[2] {

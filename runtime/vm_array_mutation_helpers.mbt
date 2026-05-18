@@ -54,7 +54,6 @@ fn array_copy_within_value(
     if has_property_value(obj, from_name) {
       let value = property_get(obj, from_name)
       let _ = property_set(obj, to_name, value, true)
-
     } else {
       delete_property_or_throw(obj, to_name)
     }
@@ -112,7 +111,6 @@ fn array_splice_value(this_value : Value, args : Array[Value]) -> Value raise {
       if has_property_value(obj, from) {
         let value = property_get(obj, from)
         let _ = property_set(obj, to, value, true)
-
       } else {
         delete_property_or_throw(obj, to)
       }
@@ -132,7 +130,6 @@ fn array_splice_value(this_value : Value, args : Array[Value]) -> Value raise {
       if has_property_value(obj, from) {
         let value = property_get(obj, from)
         let _ = property_set(obj, to, value, true)
-
       } else {
         delete_property_or_throw(obj, to)
       }
@@ -213,11 +210,9 @@ fn array_reverse_value(this_value : Value) -> Value raise {
       if upper_present {
         let _ = property_set(obj, lower_name, upper_value, true)
         let _ = property_set(obj, upper_name, lower_value, true)
-
       } else {
         delete_property_or_throw(obj, lower_name)
         let _ = property_set(obj, upper_name, lower_value, true)
-
       }
     } else if upper_present {
       let _ = property_set(obj, lower_name, upper_value, true)
@@ -252,7 +247,6 @@ fn array_unshift_value(this_value : Value, args : Array[Value]) -> Value raise {
     if has_property_value(obj, from) {
       let value = property_get(obj, from)
       let _ = property_set(obj, to, value, true)
-
     } else {
       delete_property_or_throw(obj, to)
     }

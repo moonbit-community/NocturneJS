@@ -2,7 +2,7 @@
 pub struct Lexer {
   source : String
   chars : Array[Char]
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub fn Lexer::new(source : String) -> Lexer {

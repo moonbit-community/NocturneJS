@@ -193,11 +193,9 @@ fn call_builtin_promise(
       let (resolve, reject) = create_promise_resolving_functions(promise)
       try {
         let _ = call_value_with_this(then_func, [resolve, reject], thenable)
-
       } catch {
         ThrowSignal(value) => {
           let _ = call_value_with_this(reject, [value], Undefined)
-
         }
         err => raise err
       }
@@ -276,14 +274,12 @@ fn call_builtin_promise(
                 [error],
                 Undefined,
               )
-
             } else {
               let _ = call_value_with_this(
                 data.result_resolve,
                 [data.values],
                 Undefined,
               )
-
             }
           }
           Undefined

@@ -84,7 +84,6 @@ fn call_builtin_collection(
               [value, key, Object(obj)],
               this_arg,
             )
-
           }
           None => ()
         }
@@ -159,7 +158,6 @@ fn call_builtin_collection(
               [entry, entry, Object(obj)],
               this_arg,
             )
-
           }
           None => ()
         }

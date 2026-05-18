@@ -239,21 +239,21 @@ fn call_user_function_body_impl(
         !func.is_arrow,
       )
       with_top_level_function_decls(top_level_func_decls, fn() raise {
-          with_annex_b_var_func_decls(func_var_names, fn() raise {
-            hoist_decls(body_env, func.body, false, false)
-            merge_arg_env_bindings(arg_env, var_env)
-            with_env_value(body_env, fn() raise {
-              try {
-                let bytecode = bytecode_compile_function_body(func)
-                match bytecode {
-                  Some(code) => bytecode_exec(body_env, code)
-                  None => {
-                    let _ = throw_type_error("bytecode compile failed")
-                    Undefined
-                  }
+        with_annex_b_var_func_decls(func_var_names, fn() raise {
+          hoist_decls(body_env, func.body, false, false)
+          merge_arg_env_bindings(arg_env, var_env)
+          with_env_value(body_env, fn() raise {
+            try {
+              let bytecode = bytecode_compile_function_body(func)
+              match bytecode {
+                Some(code) => bytecode_exec(body_env, code)
+                None => {
+                  let _ = throw_type_error("bytecode compile failed")
+                  Undefined
                 }
-              } catch {
-                ThrowSignal(value) => raise ThrowSignal(value)
+              }
+            } catch {
+              ThrowSignal(value) => raise ThrowSignal(value)
               err => raise err
             }
           })
@@ -297,7 +297,6 @@ fn call_user_function_body_impl(
         init_instance_fields(func, frame, this_bound)
         Undefined
       })
-
     }
     let _ = with_env_value(frame, fn() raise {
       for i, param in func.params {
@@ -346,20 +345,20 @@ fn call_user_function_body_impl(
         !func.is_arrow,
       )
       with_top_level_function_decls(top_level_func_decls, fn() raise {
-      with_annex_b_var_func_decls(func_var_names, fn() raise {
-        hoist_decls(body_env, func.body, false, false)
-        with_env_value(body_env, fn() raise {
-          try {
-            let bytecode = bytecode_compile_function_body(func)
-            match bytecode {
-              Some(code) => bytecode_exec(body_env, code)
-              None => {
-                let _ = throw_type_error("bytecode compile failed")
-                Undefined
+        with_annex_b_var_func_decls(func_var_names, fn() raise {
+          hoist_decls(body_env, func.body, false, false)
+          with_env_value(body_env, fn() raise {
+            try {
+              let bytecode = bytecode_compile_function_body(func)
+              match bytecode {
+                Some(code) => bytecode_exec(body_env, code)
+                None => {
+                  let _ = throw_type_error("bytecode compile failed")
+                  Undefined
+                }
               }
-            }
-          } catch {
-            ThrowSignal(value) => raise ThrowSignal(value)
+            } catch {
+              ThrowSignal(value) => raise ThrowSignal(value)
               err => raise err
             }
           })
@@ -486,7 +485,9 @@ fn call_user_function_with_this_twoargs_arrow_simple_cached(
           }
           Undefined
         })
-      } catch { _ => () }
+      } catch {
+        _ => ()
+      }
       func.cached_param_env_busy = false
       raise err
     }
@@ -512,13 +513,7 @@ fn call_user_function_with_this_twoargs_arrow_simple_slow(
   let _ = with_env_value(frame, fn() raise {
     let mut i = 0
     while i < func.params.length() {
-      let value = if i == 0 {
-        arg0
-      } else if i == 1 {
-        arg1
-      } else {
-        Undefined
-      }
+      let value = if i == 0 { arg0 } else if i == 1 { arg1 } else { Undefined }
       assign_var_binding(frame, func.params[i].binding, value, false)
       i = i + 1
     }
@@ -562,9 +557,11 @@ fn call_user_function_with_this_twoargs_arrow_simple(
   arg0 : Value,
   arg1 : Value,
 ) -> Value raise {
-  match call_user_function_with_this_twoargs_arrow_simple_cached(func, arg0, arg1) {
+  match
+    call_user_function_with_this_twoargs_arrow_simple_cached(func, arg0, arg1) {
     Some(value) => value
-    None => call_user_function_with_this_twoargs_arrow_simple_slow(func, arg0, arg1)
+    None =>
+      call_user_function_with_this_twoargs_arrow_simple_slow(func, arg0, arg1)
   }
 }
 
@@ -582,7 +579,12 @@ fn call_user_function_with_this_twoargs(
     })
   }
   if func.is_generator || func.is_async {
-    return call_user_function_with_this(func, [arg0, arg1], this_value, new_target)
+    return call_user_function_with_this(
+      func,
+      [arg0, arg1],
+      this_value,
+      new_target,
+    )
   }
   if func.is_arrow &&
     has_simple_parameter_list(func) &&
@@ -602,7 +604,9 @@ fn call_value_with_this_twoargs(
 ) -> Value raise {
   match value {
     Function(func) =>
-      call_user_function_with_this_twoargs(func, arg0, arg1, this_value, new_target)
+      call_user_function_with_this_twoargs(
+        func, arg0, arg1, this_value, new_target,
+      )
     BoundFunction(bound) => {
       let final_args : Array[Value] = []
       for value in bound.bound_args {
@@ -610,7 +614,12 @@ fn call_value_with_this_twoargs(
       }
       final_args.push(arg0)
       final_args.push(arg1)
-      call_value_with_this(bound.target, final_args, bound.bound_this, new_target~)
+      call_value_with_this(
+        bound.target,
+        final_args,
+        bound.bound_this,
+        new_target~,
+      )
     }
     Builtin(_) => call_value_with_this(value, [arg0, arg1], this_value)
     Object(obj) =>
@@ -643,13 +652,11 @@ fn call_async_function(
           [type_error_value("async function setup failed")],
           Undefined,
         )
-
       }
     }
   } catch {
     ThrowSignal(err) => {
       let _ = call_value_with_this(reject, [err], Undefined)
-
     }
     err => raise err
   }

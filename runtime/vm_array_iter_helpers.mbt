@@ -18,10 +18,7 @@ fn array_iterate(
   let mut k = 0L
   let mut fast_array : ArrayValue? = None
   match obj {
-    Array(arr) =>
-      if arr.typed_array_data is None {
-        fast_array = Some(arr)
-      }
+    Array(arr) => if arr.typed_array_data is None { fast_array = Some(arr) }
     _ => ()
   }
   while k < len {
@@ -29,7 +26,7 @@ fn array_iterate(
     let mut present = false
     let mut value = Undefined
     match fast_array {
-      Some(arr) => {
+      Some(arr) =>
         if props_contains(arr.props, key) {
           present = true
           value = property_get(obj, key)
@@ -50,7 +47,6 @@ fn array_iterate(
             value = property_get(obj, key)
           }
         }
-      }
       None =>
         if has_property_value(obj, key) {
           present = true
@@ -102,7 +98,7 @@ fn array_reduce_impl(
   let mut k = 0L
   let mut acc : Value? = initial
   if acc is None {
-    for {
+    for ;; {
       if k >= len {
         return throw_type_error("Reduce of empty array with no initial value")
       }

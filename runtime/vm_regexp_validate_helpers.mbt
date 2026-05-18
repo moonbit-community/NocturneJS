@@ -450,5 +450,4 @@ fn validate_regexp_in_expr(expr : @engine.Expr) -> Unit raise {
 ///|
 fn validate_regexp_literal(pattern : String, flags : String) -> Unit raise {
   let _ = regexp_data_from_pattern(pattern, flags)
-
 }

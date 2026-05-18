@@ -54,7 +54,6 @@ fn module_eval_resolve(path : String) -> Unit raise {
         match info.resolve {
           Some(resolve) => {
             let _ = call_value_with_this(resolve, [Undefined], Undefined)
-
           }
           None => ()
         }
@@ -71,7 +70,6 @@ fn module_eval_reject(path : String, error : Value) -> Unit raise {
         match info.reject {
           Some(reject) => {
             let _ = call_value_with_this(reject, [error], Undefined)
-
           }
           None => ()
         }
@@ -162,7 +160,6 @@ fn module_import_dynamic_job_data_take(id : Int) -> ModuleImportDynamicJobData? 
     match value {
       Some(_) => {
         let _ = table.remove(id)
-
       }
       None => ()
     }
@@ -221,7 +218,6 @@ fn module_execute_async(path : String) -> Unit raise {
   let on_fulfilled = new_module_async_callback(path, false)
   let on_rejected = new_module_async_callback(path, true)
   let _ = promise_invoke_then(promise, on_fulfilled, on_rejected)
-
 }
 
 ///|
@@ -516,7 +512,6 @@ fn module_evaluate(path : String) -> Value raise {
       let stack : Array[String] = []
       try {
         let _ = module_inner_evaluation(root_path, 0, stack)
-
       } catch {
         ThrowSignal(err) => {
           for entry in stack {
