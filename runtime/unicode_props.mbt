@@ -84,39 +84,35 @@ fn ranges_invert(ranges : Array[Range]) -> Array[Range] {
 }
 
 ///|
-let unicode_prop_name_map_ref : Ref[Map[String, Int]?] = Ref::new(None)
+let unicode_prop_name_map_ref : Ref[Map[String, Int]?] = Ref(None)
 
 ///|
-let unicode_gc_name_map_ref : Ref[Map[String, Int]?] = Ref::new(None)
+let unicode_gc_name_map_ref : Ref[Map[String, Int]?] = Ref(None)
 
 ///|
-let unicode_script_name_map_ref : Ref[Map[String, Int]?] = Ref::new(None)
+let unicode_script_name_map_ref : Ref[Map[String, Int]?] = Ref(None)
 
 ///|
-let unicode_sequence_name_map_ref : Ref[Map[String, Int]?] = Ref::new(None)
+let unicode_sequence_name_map_ref : Ref[Map[String, Int]?] = Ref(None)
 
 ///|
-let unicode_prop_set_cache_ref : Ref[Map[String, ClassSet]?] = Ref::new(None)
+let unicode_prop_set_cache_ref : Ref[Map[String, ClassSet]?] = Ref(None)
 
 ///|
-let unicode_gc_set_cache_ref : Ref[Map[String, ClassSet]?] = Ref::new(None)
+let unicode_gc_set_cache_ref : Ref[Map[String, ClassSet]?] = Ref(None)
 
 ///|
-let unicode_script_set_cache_ref : Ref[Map[String, ClassSet]?] = Ref::new(None)
+let unicode_script_set_cache_ref : Ref[Map[String, ClassSet]?] = Ref(None)
 
 ///|
-let unicode_sequence_set_cache_ref : Ref[Map[String, ClassSet]?] = Ref::new(
-  None,
-)
+let unicode_sequence_set_cache_ref : Ref[Map[String, ClassSet]?] = Ref(None)
 
 ///|
-let unicode_script_ext_set_cache_ref : Ref[Map[String, ClassSet]?] = Ref::new(
-  None,
-)
+let unicode_script_ext_set_cache_ref : Ref[Map[String, ClassSet]?] = Ref(None)
 
 ///|
 fn unicode_name_map(table : String) -> Map[String, Int] {
-  let map = Map::new()
+  let map = Map::Map([])
   let len = table.length()
   let mut pos = 0
   let mut entry = 0
@@ -149,7 +145,7 @@ fn unicode_name_map_from_ref(
   cell : Ref[Map[String, Int]?],
   table : String,
 ) -> Map[String, Int] {
-  let mut result : Map[String, Int] = Map::new()
+  let mut result : Map[String, Int] = Map::Map([])
   cell.update(fn(current) {
     match current {
       Some(map) => {
@@ -197,7 +193,7 @@ fn unicode_class_set_cache_set(
   cell.update(fn(current) {
     let map : Map[String, ClassSet] = match current {
       Some(map) => map
-      None => Map::new()
+      None => Map::Map([])
     }
     map.set(name, value)
     Some(map)
@@ -862,7 +858,7 @@ fn unicode_sequence_prop_set(name : String) -> ClassSet? {
     None => None
     Some(index) => {
       let strings : Array[String] = []
-      let seen = Map::new()
+      let seen = Map::Map([])
       let seq : Array[Int] = Array::make(32, 0)
       match index {
         UNICODE_SEQUENCE_PROP_Basic_Emoji => {

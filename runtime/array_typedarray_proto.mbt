@@ -1,53 +1,53 @@
 ///|
-let array_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let array_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let array_buffer_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let array_buffer_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let shared_array_buffer_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let shared_array_buffer_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let dataview_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let dataview_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let typed_array_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let typed_array_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let uint8_array_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let uint8_array_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let int8_array_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let int8_array_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let uint8_clamped_array_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let uint8_clamped_array_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let uint16_array_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let uint16_array_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let int16_array_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let int16_array_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let uint32_array_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let uint32_array_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let int32_array_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let int32_array_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let bigint64_array_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let bigint64_array_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let biguint64_array_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let biguint64_array_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let float16_array_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let float16_array_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let float32_array_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let float32_array_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let float64_array_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let float64_array_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
 fn array_proto() -> ObjectValue? {

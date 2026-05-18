@@ -76,7 +76,7 @@ fn parse_array_index(name : String) -> Int? {
       first = false
     }
   }
-  try @strconv.parse_int64(name, base=10) catch {
+  try @string.parse_int64(name, base=10) catch {
     _ => None
   } noraise {
     value => {
@@ -106,7 +106,7 @@ fn canonical_numeric_index_string(name : String) -> Double? {
 
 ///|
 fn array_index_from_name(name : String) -> Int64? {
-  try @strconv.parse_int64(name, base=10) catch {
+  try @string.parse_int64(name, base=10) catch {
     _ => None
   } noraise {
     value =>

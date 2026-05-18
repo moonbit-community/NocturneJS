@@ -1478,7 +1478,7 @@ fn match_repeat_string_set(
   let input_len = input.length()
   let max_count = if max == -1 || max > input_len { input_len } else { max }
   let positions_by_count : Array[Array[Int]] = [[state.index]]
-  let next_cache : Map[Int, Array[Int]] = Map::new()
+  let next_cache : Map[Int, Array[Int]] = Map([])
   let mut count = 0
   while count < max_count {
     let current = positions_by_count[count]
@@ -1486,7 +1486,7 @@ fn match_repeat_string_set(
       break
     }
     let next_positions : Array[Int] = []
-    let seen : Map[Int, Bool] = Map::new()
+    let seen : Map[Int, Bool] = Map([])
     for pos in current {
       let nexts = match next_cache.get(pos) {
         Some(value) => value

@@ -667,8 +667,8 @@ fn fixup_realm_value(
 
 ///|
 fn fixup_realm_builtins(env : Env) -> Unit {
-  let seen_objects : Map[Int, Bool] = Map::new()
-  let seen_builtins : Map[Int, Bool] = Map::new()
+  let seen_objects : Map[Int, Bool] = Map([])
+  let seen_builtins : Map[Int, Bool] = Map([])
   match global_object_value(env) {
     Undefined => ()
     value => fixup_realm_value(value, env, seen_objects, seen_builtins)

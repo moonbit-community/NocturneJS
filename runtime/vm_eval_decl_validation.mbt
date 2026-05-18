@@ -190,7 +190,7 @@ fn eval_body_has_lexical_decls(body : Array[@engine.Stmt]) -> Bool {
 fn collect_top_level_function_decls(
   body : Array[@engine.Stmt],
 ) -> @hashmap.HashMap[Int, Bool] {
-  let out : @hashmap.HashMap[Int, Bool] = @hashmap.new()
+  let out : @hashmap.HashMap[Int, Bool] = @hashmap.HashMap([])
   for stmt in body {
     match stmt {
       FunctionDecl(func) => out.set(func.offset, true)
@@ -564,7 +564,7 @@ fn eval_check_global_function_decls(
     return
   }
   let decls = eval_collect_function_decls(body, is_strict)
-  let seen = Map::new()
+  let seen = Map::Map([])
   let mut i = decls.length()
   while i > 0 {
     i = i - 1

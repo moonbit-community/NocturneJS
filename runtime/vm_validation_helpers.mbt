@@ -796,7 +796,7 @@ fn validate_for_head_lexical_conflicts(
         if !bound_names.is_empty() {
           let var_names : Array[String] = []
           eval_collect_var_names_in_stmt(body, var_names)
-          let seen : Map[String, Bool] = Map::new()
+          let seen : Map[String, Bool] = Map([])
           for name in var_names {
             seen.set(name, true)
           }

@@ -1,17 +1,17 @@
 ///|
-let string_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let string_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let bool_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let bool_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let number_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let number_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let bigint_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let bigint_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let symbol_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let symbol_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
 fn string_proto() -> ObjectValue? {

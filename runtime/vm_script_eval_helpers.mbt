@@ -41,7 +41,7 @@ fn eval_script_with_strict(
       let func_var_names = compute_annex_b_var_func_decls(
         script.body,
         env.strict,
-        @hashmap.new(),
+        @hashmap.HashMap([]),
         false,
       )
       with_top_level_function_decls(top_level_func_decls, fn() raise {

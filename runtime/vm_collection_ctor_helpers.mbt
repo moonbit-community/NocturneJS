@@ -117,7 +117,7 @@ fn new_weakmap_value_with_proto(proto : Value?) -> Value {
     iterator_wrap_data: None,
     iterator_concat_data: None,
     iterator_helper_data: None,
-    weakmap_data: Some(WeakMapData::{ entries: [], index: Map::new() }),
+    weakmap_data: Some(WeakMapData::{ entries: [], index: Map([]) }),
     weakset_data: None,
     weakref_data: None,
     finreg_data: None,

@@ -50,24 +50,21 @@ pub impl Debug for RuntimeState with to_repr(_) {
 ///|
 fn RuntimeState::new() -> RuntimeState {
   RuntimeState::{
-    gc_registry_ref: Ref::new(GcRegistry::{
-      envs: Map::new(),
-      values: Map::new(),
-    }),
-    gc_alloc_count_ref: Ref::new(0),
-    gc_threshold_ref: Ref::new(gc_default_threshold),
-    gc_debug_ref: Ref::new(false),
-    gc_value_root_ref: Ref::new([]),
-    gc_pending_ref: Ref::new(false),
-    gc_rc_meta_ref: Ref::new(Map::new()),
-    print_log_ref: Ref::new([]),
-    async_done_ref: Ref::new(0),
-    can_block_ref: Ref::new(true),
+    gc_registry_ref: Ref(GcRegistry::{ envs: Map([]), values: Map([]) }),
+    gc_alloc_count_ref: Ref(0),
+    gc_threshold_ref: Ref(gc_default_threshold),
+    gc_debug_ref: Ref(false),
+    gc_value_root_ref: Ref([]),
+    gc_pending_ref: Ref(false),
+    gc_rc_meta_ref: Ref(Map([])),
+    print_log_ref: Ref([]),
+    async_done_ref: Ref(0),
+    can_block_ref: Ref(true),
   }
 }
 
 ///|
-let current_runtime_ref : Ref[RuntimeState?] = Ref::new(None)
+let current_runtime_ref : Ref[RuntimeState?] = Ref(None)
 
 ///|
 let fallback_runtime_state : RuntimeState = RuntimeState::new()
@@ -153,7 +150,7 @@ fn can_block_ref() -> Ref[Bool] {
 ///|
 fn new_gc_state() -> GcState {
   GcState::{
-    meta: Map::new(),
+    meta: Map([]),
     weakrefs: [],
     weakmaps: [],
     weaksets: [],

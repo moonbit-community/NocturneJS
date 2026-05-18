@@ -138,63 +138,57 @@ fn rc_decref_module_import_dynamic_job_data(
 }
 
 ///|
-let module_table_ref : Ref[Map[String, ModuleRecord]] = Ref::new(Map::new())
+let module_table_ref : Ref[Map[String, ModuleRecord]] = Ref(Map([]))
 
 ///|
-let module_exports_stack_ref : Ref[Array[ObjectValue]] = Ref::new([])
+let module_exports_stack_ref : Ref[Array[ObjectValue]] = Ref([])
 
 ///|
-let module_export_info_ref : Ref[Map[String, ModuleExportInfo]] = Ref::new(
-  Map::new(),
-)
+let module_export_info_ref : Ref[Map[String, ModuleExportInfo]] = Ref(Map([]))
 
 ///|
-let module_eval_info_ref : Ref[Map[String, ModuleEvalInfo]] = Ref::new(
-  Map::new(),
-)
+let module_eval_info_ref : Ref[Map[String, ModuleEvalInfo]] = Ref(Map([]))
 
 ///|
-let module_async_eval_timestamp_ref : Ref[Int64] = Ref::new(1)
+let module_async_eval_timestamp_ref : Ref[Int64] = Ref(1)
 
 ///|
-let module_async_callback_data_ref : Ref[Map[Int, String]] = Ref::new(
-  Map::new(),
-)
+let module_async_callback_data_ref : Ref[Map[Int, String]] = Ref(Map([]))
 
 ///|
 let module_import_dynamic_job_data_ref : Ref[
   Map[Int, ModuleImportDynamicJobData],
-] = Ref::new(Map::new())
+] = Ref(Map([]))
 
 ///|
-let module_builtin_namespace_ref : Ref[Map[Int, Map[String, ObjectValue]]] = Ref::new(
-  Map::new(),
+let module_builtin_namespace_ref : Ref[Map[Int, Map[String, ObjectValue]]] = Ref(
+  Map([]),
 )
 
 ///|
-let module_env_stack_ref : Ref[Array[Int]] = Ref::new([])
+let module_env_stack_ref : Ref[Array[Int]] = Ref([])
 
 ///|
-let module_import_stack_ref : Ref[Array[Array[String]]] = Ref::new([])
+let module_import_stack_ref : Ref[Array[Array[String]]] = Ref([])
 
 ///|
-let module_env_exports_ref : Ref[Map[Int, ObjectValue]] = Ref::new(Map::new())
+let module_env_exports_ref : Ref[Map[Int, ObjectValue]] = Ref(Map([]))
 
 ///|
-let module_env_exports_by_obj_ref : Ref[Map[Int, Int]] = Ref::new(Map::new())
+let module_env_exports_by_obj_ref : Ref[Map[Int, Int]] = Ref(Map([]))
 
 ///|
-let module_env_export_names_ref : Ref[Map[Int, Map[String, Array[String]]]] = Ref::new(
-  Map::new(),
+let module_env_export_names_ref : Ref[Map[Int, Map[String, Array[String]]]] = Ref(
+  Map([]),
 )
 
 ///|
-let module_env_export_uninitialized_ref : Ref[Map[Int, Map[String, Bool]]] = Ref::new(
-  Map::new(),
+let module_env_export_uninitialized_ref : Ref[Map[Int, Map[String, Bool]]] = Ref(
+  Map([]),
 )
 
 ///|
-let module_env_ref : Ref[Map[Int, Env]] = Ref::new(Map::new())
+let module_env_ref : Ref[Map[Int, Env]] = Ref(Map([]))
 
 ///|
 fn module_table_clear() -> Unit {
@@ -202,7 +196,7 @@ fn module_table_clear() -> Unit {
     for _, record in table {
       rc_decref_module_record(record)
     }
-    Map::new()
+    Map([])
   })
 }
 
@@ -222,7 +216,7 @@ fn module_eval_info_clear() -> Unit {
     for _, info in table {
       rc_decref_module_eval_info(info)
     }
-    Map::new()
+    Map([])
   })
 }
 
@@ -232,7 +226,7 @@ fn module_import_dynamic_job_data_clear() -> Unit {
     for _, data in table {
       rc_decref_module_import_dynamic_job_data(data)
     }
-    Map::new()
+    Map([])
   })
 }
 
@@ -244,7 +238,7 @@ fn module_builtin_namespace_clear() -> Unit {
         rc_decref_value(Object(obj))
       }
     }
-    Map::new()
+    Map([])
   })
 }
 
@@ -254,7 +248,7 @@ fn module_env_exports_clear() -> Unit {
     for _, exports in table {
       rc_decref_value(Object(exports))
     }
-    Map::new()
+    Map([])
   })
 }
 
@@ -264,7 +258,7 @@ fn module_env_clear() -> Unit {
     for _, env in table {
       rc_decref_env(env)
     }
-    Map::new()
+    Map([])
   })
 }
 
@@ -545,7 +539,7 @@ fn module_env_export_names_add(
   module_env_export_names_ref.update(fn(table) {
     let names = match table.get(env_id) {
       Some(existing) => existing
-      None => Map::new()
+      None => Map([])
     }
     let exports = match names.get(binding) {
       Some(existing) => existing
@@ -568,7 +562,7 @@ fn module_env_export_uninitialized_add(
   module_env_export_uninitialized_ref.update(fn(table) {
     let names = match table.get(env_id) {
       Some(existing) => existing
-      None => Map::new()
+      None => Map([])
     }
     names.set(export_name, true)
     table.set(env_id, names)
@@ -852,7 +846,7 @@ fn module_builtin_namespace_set(
   module_builtin_namespace_ref.update(fn(table) {
     let namespaces = match table.get(env_id) {
       Some(existing) => existing
-      None => Map::new()
+      None => Map([])
     }
     match namespaces.get(name) {
       Some(existing) => rc_replace_value(Object(existing), Object(value))

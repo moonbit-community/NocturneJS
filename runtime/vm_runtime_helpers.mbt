@@ -99,7 +99,7 @@ fn template_registry_for_env(env : Env) -> Map[Int, Value] {
   match registry {
     Some(existing) => existing
     None => {
-      let created = Map::new()
+      let created = Map::Map([])
       template_registry_ref.update(fn(table) {
         table.set(realm_env.id, created)
         table
@@ -128,7 +128,7 @@ fn throw_type_error_clear() -> Unit {
     for _, value in table {
       rc_decref_value(value)
     }
-    Map::new()
+    Map::Map([])
   })
 }
 
@@ -154,7 +154,7 @@ fn template_registry_clear() -> Unit {
         rc_decref_value(value)
       }
     }
-    Map::new()
+    Map::Map([])
   })
 }
 

@@ -35,22 +35,22 @@ priv struct ProcessInfo {
 }
 
 ///|
-let fd_table_ref : Ref[Map[Int, FdHandle]] = Ref::new({})
+let fd_table_ref : Ref[Map[Int, FdHandle]] = Ref({})
 
 ///|
-let next_fd_ref : Ref[Int] = Ref::new(3)
+let next_fd_ref : Ref[Int] = Ref(3)
 
 ///|
-let symlink_table_ref : Ref[Map[String, String]] = Ref::new({})
+let symlink_table_ref : Ref[Map[String, String]] = Ref({})
 
 ///|
-let mtime_table_ref : Ref[Map[String, Int64]] = Ref::new({})
+let mtime_table_ref : Ref[Map[String, Int64]] = Ref({})
 
 ///|
-let process_table_ref : Ref[Map[Int, ProcessInfo]] = Ref::new({})
+let process_table_ref : Ref[Map[Int, ProcessInfo]] = Ref({})
 
 ///|
-let next_pid_ref : Ref[Int] = Ref::new(1)
+let next_pid_ref : Ref[Int] = Ref(1)
 
 ///|
 let os_flag_rdonly : Int = 0

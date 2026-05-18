@@ -848,7 +848,7 @@ fn month_from_name(token : String) -> Int? {
 
 ///|
 fn date_parse_string(text : String) -> Double {
-  let trimmed = text.trim().to_string()
+  let trimmed = text.trim().to_owned()
   if trimmed.is_empty() {
     return nan()
   }

@@ -12,7 +12,7 @@ fn parse_negative_type(source : String) -> String? {
       let mut in_negative = false
       for line in lines {
         let trimmed_view = line.trim()
-        let trimmed = trimmed_view.to_string()
+        let trimmed = trimmed_view.to_owned()
         if trimmed.is_empty() {
           continue
         }
@@ -28,7 +28,7 @@ fn parse_negative_type(source : String) -> String? {
             let value = trimmed
               .unsafe_substring(start=5, end=trimmed.length())
               .trim()
-              .to_string()
+              .to_owned()
             if value.is_empty() {
               return None
             }
@@ -107,7 +107,9 @@ async fn main {
     Ok(value) =>
       match expected_error {
         Some(expected) =>
-          println("error: expected \{expected} but got ok: " + @debug.to_string(value))
+          println(
+            "error: expected \{expected} but got ok: " + @debug.to_string(value),
+          )
         None => println("ok: " + @debug.to_string(value))
       }
     Err(error_value) =>

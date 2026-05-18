@@ -97,7 +97,7 @@ fn deliver_worker_message_worker(
 
 ///|
 fn clone_worker_value(value : Value) -> Value raise {
-  let seen : Map[Int, Value] = Map::new()
+  let seen : Map[Int, Value] = Map([])
   clone_worker_value_inner(value, seen)
 }
 

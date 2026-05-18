@@ -1,26 +1,26 @@
 ///|
-let error_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let error_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let aggregate_error_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let aggregate_error_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let eval_error_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let eval_error_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let syntax_error_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let syntax_error_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let range_error_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let range_error_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let type_error_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let type_error_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let reference_error_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let reference_error_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let uri_error_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let uri_error_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
 fn error_proto() -> ObjectValue? {

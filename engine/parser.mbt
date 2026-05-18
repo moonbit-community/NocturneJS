@@ -21,37 +21,37 @@ fn[T] parse_fail_offset(offset : Int, message : String) -> T raise {
 }
 
 ///|
-let yield_expr_allowed_ref : Ref[Bool] = Ref::new(false)
+let yield_expr_allowed_ref : Ref[Bool] = Ref(false)
 
 ///|
-let yield_ident_allowed_ref : Ref[Bool] = Ref::new(true)
+let yield_ident_allowed_ref : Ref[Bool] = Ref(true)
 
 ///|
-let await_expr_allowed_ref : Ref[Bool] = Ref::new(false)
+let await_expr_allowed_ref : Ref[Bool] = Ref(false)
 
 ///|
-let await_ident_allowed_ref : Ref[Bool] = Ref::new(true)
+let await_ident_allowed_ref : Ref[Bool] = Ref(true)
 
 ///|
-let await_param_override_ref : Ref[Bool] = Ref::new(false)
+let await_param_override_ref : Ref[Bool] = Ref(false)
 
 ///|
-let return_allowed_ref : Ref[Bool] = Ref::new(false)
+let return_allowed_ref : Ref[Bool] = Ref(false)
 
 ///|
-let module_context_ref : Ref[Bool] = Ref::new(false)
+let module_context_ref : Ref[Bool] = Ref(false)
 
 ///|
-let in_expr_allowed_ref : Ref[Bool] = Ref::new(true)
+let in_expr_allowed_ref : Ref[Bool] = Ref(true)
 
 ///|
-let strict_context_ref : Ref[Bool] = Ref::new(false)
+let strict_context_ref : Ref[Bool] = Ref(false)
 
 ///|
-let template_site_id_ref : Ref[Int] = Ref::new(1)
+let template_site_id_ref : Ref[Int] = Ref(1)
 
 ///|
-let source_chars_ref : Ref[Array[Char]] = Ref::new([])
+let source_chars_ref : Ref[Array[Char]] = Ref([])
 
 ///|
 fn next_template_site_id() -> Int {
@@ -457,7 +457,7 @@ fn parse_script_with_mode(
 fn private_name_map_from_list(
   private_names : Array[String],
 ) -> Map[String, (Bool, Int)] {
-  let names : Map[String, (Bool, Int)] = Map::new()
+  let names : Map[String, (Bool, Int)] = Map([])
   for name in private_names {
     names.set(name, (false, 0))
   }
@@ -933,7 +933,7 @@ fn merge_private_names(
   outer_names : Map[String, (Bool, Int)]?,
   current_names : Map[String, (Bool, Int)],
 ) -> Map[String, (Bool, Int)] {
-  let merged : Map[String, (Bool, Int)] = Map::new()
+  let merged : Map[String, (Bool, Int)] = Map([])
   match outer_names {
     Some(names) =>
       for name, value in names {
@@ -986,7 +986,7 @@ fn validate_private_names_in_class(
 fn collect_private_names(
   class_def : ClassDef,
 ) -> Map[String, (Bool, Int)] raise {
-  let names : Map[String, (Bool, Int)] = Map::new()
+  let names : Map[String, (Bool, Int)] = Map([])
   for class_member in class_def.body {
     match class_member {
       ClassMember::Method(ObjKey::Private(name), _, is_static) =>
@@ -1752,7 +1752,7 @@ fn check_for_head_lex_var_conflicts(init : ForInit, body : Stmt) -> Unit raise {
         if !bound_names.is_empty() {
           let var_names : Array[String] = []
           collect_block_var_names(body, var_names, false)
-          let bound_seen : Map[String, Bool] = Map::new()
+          let bound_seen : Map[String, Bool] = Map([])
           for name in bound_names {
             bound_seen.set(name, true)
           }
@@ -2125,7 +2125,7 @@ fn check_block_redeclarations(
   in_block : Bool,
 ) -> Unit raise {
   let is_strict = strict_context()
-  let lex_decl_kinds : Map[String, LexDeclKind] = Map::new()
+  let lex_decl_kinds : Map[String, LexDeclKind] = Map([])
   for stmt in stmts {
     let lex_decls : Array[(String, LexDeclKind)] = []
     collect_block_lex_decl_kinds(stmt, lex_decls, in_block)
@@ -2142,7 +2142,7 @@ fn check_block_redeclarations(
       }
     }
   }
-  let var_seen : Map[String, Bool] = Map::new()
+  let var_seen : Map[String, Bool] = Map([])
   for stmt in stmts {
     let var_names : Array[String] = []
     collect_block_var_names(stmt, var_names, false)
@@ -2151,11 +2151,11 @@ fn check_block_redeclarations(
     }
   }
   if !in_block {
-    let scope_lex : Map[String, Bool] = Map::new()
+    let scope_lex : Map[String, Bool] = Map([])
     for name, _ in lex_decl_kinds {
       scope_lex.set(name, true)
     }
-    let func_var_seen : Map[String, Bool] = Map::new()
+    let func_var_seen : Map[String, Bool] = Map([])
     for stmt in stmts {
       collect_annex_b_var_func_names_in_stmt(
         stmt, func_var_seen, scope_lex, in_block, is_strict,
@@ -3799,7 +3799,7 @@ fn parse_with_clause(tokens : Array[Token], index : Int) -> (Expr?, Int) raise {
   }
   i = i + 1
   let props : Array[ObjectProp] = []
-  let seen : Map[String, Bool] = Map::new()
+  let seen : Map[String, Bool] = Map([])
   while !match_punct(tokens, i, '}') {
     let key_index = i
     let key_tok = peek(tokens, i)
@@ -6472,7 +6472,7 @@ fn check_for_decl_duplicates(
     let (binding, _) = decl
     collect_binding_names(binding, names)
   }
-  let seen : Map[String, Bool] = Map::new()
+  let seen : Map[String, Bool] = Map([])
   for name in names {
     if seen.contains(name) {
       parse_fail(tokens, index, "duplicate lexical declaration")
@@ -6987,7 +6987,7 @@ fn parse_try(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
         let bound_names : Array[String] = []
         collect_binding_names(value, bound_names)
         if !bound_names.is_empty() {
-          let lex_seen : Map[String, Bool] = Map::new()
+          let lex_seen : Map[String, Bool] = Map([])
           match catch_body {
             Block(stmts) =>
               for stmt in stmts {
@@ -8146,7 +8146,7 @@ fn collect_binding_names(binding : VarBinding, out : Array[String]) -> Unit {
 
 ///|
 fn params_have_duplicates(names : Array[String]) -> Bool {
-  let seen : Map[String, Bool] = Map::new()
+  let seen : Map[String, Bool] = Map([])
   for name in names {
     if name.is_empty() {
       continue
@@ -9586,7 +9586,7 @@ fn check_param_lexical_conflicts(
   if param_names.is_empty() {
     return
   }
-  let lex_seen : Map[String, Bool] = Map::new()
+  let lex_seen : Map[String, Bool] = Map([])
   for stmt in body {
     let lex_names : Array[String] = []
     collect_block_lex_names(stmt, lex_names, false)
@@ -10291,17 +10291,17 @@ fn parse_number_literal(lexeme : String, offset : Int) -> Double raise {
   let lexeme = strip_numeric_separators(lexeme, offset)
   if lexeme.has_prefix("0x") || lexeme.has_prefix("0X") {
     let digits = lexeme.op_as_view(start=2)
-    let value = @strconv.parse_uint64(digits, base=16)
+    let value = @string.parse_uint64(digits, base=16)
     return Double::convert_uint64(value)
   }
   if lexeme.has_prefix("0o") || lexeme.has_prefix("0O") {
     let digits = lexeme.op_as_view(start=2)
-    let value = @strconv.parse_uint64(digits, base=8)
+    let value = @string.parse_uint64(digits, base=8)
     return Double::convert_uint64(value)
   }
   if lexeme.has_prefix("0b") || lexeme.has_prefix("0B") {
     let digits = lexeme.op_as_view(start=2)
-    let value = @strconv.parse_uint64(digits, base=2)
+    let value = @string.parse_uint64(digits, base=2)
     return Double::convert_uint64(value)
   }
   if lexeme.length() > 1 &&
@@ -10320,11 +10320,11 @@ fn parse_number_literal(lexeme : String, offset : Int) -> Double raise {
       i = i + 1
     }
     if is_octal {
-      let value = @strconv.parse_uint64(lexeme.op_as_view(), base=8)
+      let value = @string.parse_uint64(lexeme.op_as_view(), base=8)
       return Double::convert_uint64(value)
     }
   }
-  try @strconv.parse_double(lexeme) catch {
+  try @string.parse_double(lexeme) catch {
     _ =>
       match decimal_overflow_literal(lexeme) {
         Some(value) => value

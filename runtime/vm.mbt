@@ -38,15 +38,13 @@ priv suberror ThrowSignal {
 }
 
 ///|
-let id_ref : Ref[Int] = Ref::new(1)
+let id_ref : Ref[Int] = Ref(1)
 
 ///|
-let throw_type_error_ref : Ref[Map[Int, Value]] = Ref::new(Map::new())
+let throw_type_error_ref : Ref[Map[Int, Value]] = Ref(Map([]))
 
 ///|
-let template_registry_ref : Ref[Map[Int, Map[Int, Value]]] = Ref::new(
-  Map::new(),
-)
+let template_registry_ref : Ref[Map[Int, Map[Int, Value]]] = Ref(Map([]))
 
 ///|
 let js_string_len_max : Int = (1 << 30) - 1
@@ -84,10 +82,10 @@ pub fn Env::new(parent : Env?) -> Env {
   let env = Env::{
     id: alloc_id(),
     parent,
-    bindings: @hashmap.new(),
-    readonly_bindings: @hashmap.new(),
-    deletable_bindings: @hashmap.new(),
-    private_bindings: @hashmap.new(),
+    bindings: @hashmap.HashMap([]),
+    readonly_bindings: @hashmap.HashMap([]),
+    deletable_bindings: @hashmap.HashMap([]),
+    private_bindings: @hashmap.HashMap([]),
     strict,
     with_object: None,
     var_object: None,
@@ -98,8 +96,8 @@ pub fn Env::new(parent : Env?) -> Env {
     this_uninitialized: false,
     is_param_env: false,
     is_catch_env: false,
-    param_binding_names: @hashmap.new(),
-    uninitialized_bindings: @hashmap.new(),
+    param_binding_names: @hashmap.HashMap([]),
+    uninitialized_bindings: @hashmap.HashMap([]),
     var_env: None,
   }
   register_env(env)
@@ -117,7 +115,7 @@ pub fn reset_runtime_state() -> Unit {
   gc_threshold_ref().update(fn(_) { gc_default_threshold })
   gc_value_root_ref().update(fn(_) { [] })
   gc_pending_ref().update(fn(_) { false })
-  gc_rc_meta_ref().update(fn(_) { Map::new() })
+  gc_rc_meta_ref().update(fn(_) { Map([]) })
   id_ref.update(fn(_) { 1 })
   symbol_registry_clear()
   symbol_table_clear()
@@ -217,7 +215,7 @@ pub fn reset_runtime_state() -> Unit {
   promise_executor_data_clear_all()
   promise_all_element_data_clear_all()
   promise_then_finally_data_clear_all()
-  async_from_sync_unwrap_data_ref.update(fn(_) { Map::new() })
+  async_from_sync_unwrap_data_ref.update(fn(_) { Map([]) })
   async_from_sync_close_wrap_data_clear_all()
   async_generator_resolve_func_data_clear_all()
   async_function_resolve_func_data_clear_all()
@@ -231,32 +229,32 @@ pub fn reset_runtime_state() -> Unit {
   agent_table_clear()
   agent_report_queue_ref.update(fn(_) { [] })
   agent_lock_queue_ref.update(fn(_) { [] })
-  agent_spin_load_ref.update(fn(_) { Map::new() })
+  agent_spin_load_ref.update(fn(_) { Map([]) })
   next_agent_id_ref.update(fn(_) { 1 })
   current_agent_id_ref.update(fn(_) { None })
   agent_clock_ref.update(fn(_) { 0 })
-  agent_local_clock_ref.update(fn(_) { Map::new() })
+  agent_local_clock_ref.update(fn(_) { Map([]) })
   can_block_ref().update(fn(_) { true })
-  atomics_waiter_table_ref.update(fn(_) { Map::new() })
+  atomics_waiter_table_ref.update(fn(_) { Map([]) })
   atomics_waiter_list_ref.update(fn(_) { [] })
   atomics_waiter_next_id_ref.update(fn(_) { 1 })
-  atomics_waiter_stack_ref.update(fn(_) { Map::new() })
-  atomics_waiter_pending_duration_ref.update(fn(_) { Map::new() })
-  atomics_notify_time_ref.update(fn(_) { Map::new() })
+  atomics_waiter_stack_ref.update(fn(_) { Map([]) })
+  atomics_waiter_pending_duration_ref.update(fn(_) { Map([]) })
+  atomics_notify_time_ref.update(fn(_) { Map([]) })
   module_table_clear()
   module_exports_stack_clear()
-  module_export_info_ref.update(fn(_) { Map::new() })
+  module_export_info_ref.update(fn(_) { Map([]) })
   module_eval_info_clear()
   module_async_eval_timestamp_ref.update(fn(_) { 1 })
-  module_async_callback_data_ref.update(fn(_) { Map::new() })
+  module_async_callback_data_ref.update(fn(_) { Map([]) })
   module_import_dynamic_job_data_clear()
   module_builtin_namespace_clear()
   module_env_stack_ref.update(fn(_) { [] })
   module_import_stack_ref.update(fn(_) { [] })
   module_env_exports_clear()
-  module_env_exports_by_obj_ref.update(fn(_) { Map::new() })
-  module_env_export_names_ref.update(fn(_) { Map::new() })
-  module_env_export_uninitialized_ref.update(fn(_) { Map::new() })
+  module_env_exports_by_obj_ref.update(fn(_) { Map([]) })
+  module_env_export_names_ref.update(fn(_) { Map([]) })
+  module_env_export_uninitialized_ref.update(fn(_) { Map([]) })
   module_env_clear()
 }
 

@@ -46,7 +46,7 @@ fn module_binding_info(value : Value) -> (Value, String, Int)? {
 ///|
 fn module_binding_deref(value : Value) -> Value raise {
   let mut current = value
-  let seen : Map[Int, Bool] = Map::new()
+  let seen : Map[Int, Bool] = Map([])
   while true {
     match module_binding_info(current) {
       Some((target, name, binding_id)) => {

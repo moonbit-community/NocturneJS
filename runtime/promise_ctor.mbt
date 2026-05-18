@@ -1,8 +1,8 @@
 ///|
-let promise_ctor_env_ref : Ref[Map[Int, BuiltinValue]] = Ref::new(Map::new())
+let promise_ctor_env_ref : Ref[Map[Int, BuiltinValue]] = Ref(Map([]))
 
 ///|
-let promise_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let promise_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
 fn promise_proto() -> ObjectValue? {
@@ -70,7 +70,7 @@ fn promise_ctor_env_clear() -> Unit {
     for _, ctor in table {
       rc_decref_value(Builtin(ctor))
     }
-    Map::new()
+    Map([])
   })
 }
 

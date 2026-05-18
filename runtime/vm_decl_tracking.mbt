@@ -1,10 +1,8 @@
 ///|
-let annex_b_var_func_decls_ref : Ref[Array[@hashmap.HashMap[Int, Bool]]] = Ref::new([],
-)
+let annex_b_var_func_decls_ref : Ref[Array[@hashmap.HashMap[Int, Bool]]] = Ref([])
 
 ///|
-let top_level_func_decls_ref : Ref[Array[@hashmap.HashMap[Int, Bool]]] = Ref::new([],
-)
+let top_level_func_decls_ref : Ref[Array[@hashmap.HashMap[Int, Bool]]] = Ref([])
 
 ///|
 fn annex_b_var_func_decl_contains(func : @engine.FunctionDef) -> Bool {

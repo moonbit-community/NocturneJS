@@ -1,8 +1,8 @@
 ///|
-let object_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let object_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let function_proto_ref : Ref[Value?] = Ref::new(None)
+let function_proto_ref : Ref[Value?] = Ref(None)
 
 ///|
 fn object_proto() -> ObjectValue? {

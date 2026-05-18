@@ -155,7 +155,7 @@ fn same_proto(left : Value?, right : Value?) -> Bool {
 
 ///|
 fn proto_chain_contains(start : Value?, target_id : Int) -> Bool {
-  let seen : Map[Int, Bool] = Map::new()
+  let seen : Map[Int, Bool] = Map([])
   fn walk(current : Value?) -> Bool {
     match current {
       None => false

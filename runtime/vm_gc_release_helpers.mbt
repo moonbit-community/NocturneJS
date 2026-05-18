@@ -282,8 +282,8 @@ fn gc_release_all() -> Unit {
   gc_registry_ref().update(fn(registry) {
     registry.values.each(fn(_, value) { gc_release_value(value) })
     registry.envs.each(fn(_, env) { gc_release_env(env) })
-    GcRegistry::{ envs: Map::new(), values: Map::new() }
+    GcRegistry::{ envs: Map([]), values: Map([]) }
   })
   gc_alloc_count_ref().update(fn(_) { 0 })
-  gc_rc_meta_ref().update(fn(_) { Map::new() })
+  gc_rc_meta_ref().update(fn(_) { Map([]) })
 }

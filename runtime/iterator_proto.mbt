@@ -1,40 +1,38 @@
 ///|
-let iterator_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let iterator_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let async_iterator_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let async_iterator_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let async_from_sync_iterator_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let async_from_sync_iterator_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let async_iterator_proto_env_ref : Ref[Map[Int, ObjectValue]] = Ref::new(
-  Map::new(),
-)
+let async_iterator_proto_env_ref : Ref[Map[Int, ObjectValue]] = Ref(Map([]))
 
 ///|
-let iterator_concat_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let iterator_concat_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let iterator_helper_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let iterator_helper_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let iterator_wrap_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let iterator_wrap_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let array_iterator_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let array_iterator_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let string_iterator_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let string_iterator_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let regexp_string_iterator_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let regexp_string_iterator_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let map_iterator_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let map_iterator_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let set_iterator_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let set_iterator_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
 fn async_iterator_proto_env_clear() -> Unit {
@@ -42,7 +40,7 @@ fn async_iterator_proto_env_clear() -> Unit {
     for _, obj in table {
       rc_decref_value(Object(obj))
     }
-    Map::new()
+    Map([])
   })
 }
 

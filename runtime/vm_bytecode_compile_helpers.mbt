@@ -3621,7 +3621,7 @@ fn bytecode_collect_block_env(
 
 ///|
 fn bytecode_for_init_binding_names(init : @engine.ForInit) -> Array[String] {
-  let names : @hashmap.HashMap[String, Bool] = @hashmap.new()
+  let names : @hashmap.HashMap[String, Bool] = @hashmap.HashMap([])
   match init {
     @engine.ForInit::Var(_, decls) =>
       for decl in decls {
@@ -6752,7 +6752,7 @@ fn bytecode_compile_script(script : @engine.Script) -> BytecodeFunction? {
   let loop_breaks : Array[Array[Int]] = []
   let loop_continues : Array[Array[Int]] = []
   let loop_for_of_depths : Array[LoopForOfEntry] = []
-  let for_of_depth_ref : Ref[Int] = Ref::new(0)
+  let for_of_depth_ref : Ref[Int] = Ref(0)
   let label_stack : Array[LabelEntry] = []
   let mut last_completion_index = -1
   let mut scan = 0
@@ -6808,7 +6808,7 @@ fn bytecode_compile_function_body(func : FunctionValue) -> BytecodeFunction? {
   let loop_breaks : Array[Array[Int]] = []
   let loop_continues : Array[Array[Int]] = []
   let loop_for_of_depths : Array[LoopForOfEntry] = []
-  let for_of_depth_ref : Ref[Int] = Ref::new(0)
+  let for_of_depth_ref : Ref[Int] = Ref(0)
   let label_stack : Array[LabelEntry] = []
   let mut i = 0
   while i < func.body.length() {
@@ -6882,7 +6882,7 @@ fn bytecode_compile_block(
   let loop_breaks : Array[Array[Int]] = []
   let loop_continues : Array[Array[Int]] = []
   let loop_for_of_depths : Array[LoopForOfEntry] = []
-  let for_of_depth_ref : Ref[Int] = Ref::new(0)
+  let for_of_depth_ref : Ref[Int] = Ref(0)
   let label_stack : Array[LabelEntry] = []
   let mut i = 0
   while i < stmts.length() {

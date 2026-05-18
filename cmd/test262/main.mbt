@@ -61,9 +61,9 @@ fn default_config() -> RunnerConfig {
     skip_module: false,
     verbose: false,
     harness_dir: "",
-    harness_exclude: Map::new(),
-    features: Map::new(),
-    skip_features: Map::new(),
+    harness_exclude: Map([]),
+    features: Map([]),
+    skip_features: Map([]),
     tests: [],
     excludes: [],
   }
@@ -123,11 +123,11 @@ fn split_words(value : String) -> Array[String] {
 fn split_key_value(line : String) -> (String, String?) {
   match line.find("=") {
     Some(idx) => {
-      let key = line.unsafe_substring(start=0, end=idx).trim().to_string()
+      let key = line.unsafe_substring(start=0, end=idx).trim().to_owned()
       let value = line
         .unsafe_substring(start=idx + 1, end=line.length())
         .trim()
-        .to_string()
+        .to_owned()
       (key, Some(value))
     }
     None => (line, None)
@@ -139,7 +139,7 @@ fn load_list_file(path : String, out : Array[String]) -> Unit raise {
   let base = @path.Path(path).dirname().to_string()
   let text = @fs.read_file_to_string(path)
   for line in text.split("\n") {
-    let trimmed = line.trim().to_string()
+    let trimmed = line.trim().to_owned()
     if trimmed.is_empty() || trimmed.has_prefix("#") || trimmed.has_prefix(";") {
       continue
     }
@@ -151,7 +151,7 @@ fn load_list_file(path : String, out : Array[String]) -> Unit raise {
 fn load_tests_file(path : String, out : Array[String]) -> Unit raise {
   let text = @fs.read_file_to_string(path)
   for line in text.split("\n") {
-    let trimmed = line.trim().to_string()
+    let trimmed = line.trim().to_owned()
     if trimmed.is_empty() || trimmed.has_prefix("#") || trimmed.has_prefix(";") {
       continue
     }
@@ -202,14 +202,14 @@ fn parse_config(path : String, ignore_testdir : Bool) -> RunnerConfig raise {
   let mut section = ConfigSection::None
   let text = @fs.read_file_to_string(path)
   for raw_line in text.split("\n") {
-    let trimmed = raw_line.trim().to_string()
+    let trimmed = raw_line.trim().to_owned()
     if trimmed.is_empty() || trimmed.has_prefix("#") || trimmed.has_prefix(";") {
       continue
     }
     if trimmed.has_prefix("[") {
       match trimmed.find("]") {
         Some(end) => {
-          let name = trimmed.unsafe_substring(start=1, end~).trim().to_string()
+          let name = trimmed.unsafe_substring(start=1, end~).trim().to_owned()
           section = match name {
             "config" => ConfigSection::Config
             "exclude" => ConfigSection::Exclude
@@ -303,7 +303,7 @@ fn build_exclude_sets(
   excludes : Array[String],
 ) -> (Array[String], Map[String, Bool]) {
   let dirs : Array[String] = []
-  let files : Map[String, Bool] = Map::new()
+  let files : Map[String, Bool] = Map([])
   for entry in excludes {
     if entry.has_suffix("/") {
       dirs.push(entry)
@@ -1041,7 +1041,7 @@ fn parse_args(
 
 ///|
 fn parse_int_value(value : String) -> Int? {
-  let parsed : Result[Int, Error] = try? @strconv.parse_int(value, base=10)
+  let parsed : Result[Int, Error] = try? @string.parse_int(value, base=10)
   match parsed {
     Ok(index) => Some(index)
     Err(_) => None
@@ -1050,7 +1050,7 @@ fn parse_int_value(value : String) -> Int? {
 
 ///|
 fn parse_bool_value(value : String) -> Bool? {
-  let trimmed = value.trim().to_string()
+  let trimmed = value.trim().to_owned()
   if trimmed == "yes" || trimmed == "true" || trimmed == "1" {
     Some(true)
   } else if trimmed == "no" || trimmed == "false" || trimmed == "0" {
@@ -1062,7 +1062,7 @@ fn parse_bool_value(value : String) -> Bool? {
 
 ///|
 fn parse_nonneg_int(value : String) -> Int? {
-  let parsed : Result[Int, Error] = try? @strconv.parse_int(value, base=10)
+  let parsed : Result[Int, Error] = try? @string.parse_int(value, base=10)
   match parsed {
     Ok(index) => if index >= 0 { Some(index) } else { None }
     Err(_) => None

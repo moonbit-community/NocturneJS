@@ -242,7 +242,7 @@ fn predeclare_module_export_call(
 fn module_imported_bindings_from_script(
   script : @engine.Script,
 ) -> Map[String, (String, String)] {
-  let imported : Map[String, (String, String)] = Map::new()
+  let imported : Map[String, (String, String)] = Map([])
   for stmt in script.body {
     match stmt {
       @engine.Stmt::VarDecl(_, decls) =>
@@ -271,8 +271,8 @@ fn module_export_info_from_script(
   script : @engine.Script,
 ) -> ModuleExportInfo raise {
   let info = ModuleExportInfo::{
-    local_exports: Map::new(),
-    indirect_exports: Map::new(),
+    local_exports: Map([]),
+    indirect_exports: Map([]),
     star_exports: [],
   }
   let imported_bindings = module_imported_bindings_from_script(script)

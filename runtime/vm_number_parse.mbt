@@ -138,7 +138,7 @@ fn parse_float_string(text : String) -> Double {
     }
   }
   let slice = view.view(start_offset=0, end_offset=end)
-  try @strconv.parse_double(slice) catch {
+  try @string.parse_double(slice) catch {
     _ => nan()
   } noraise {
     value => value

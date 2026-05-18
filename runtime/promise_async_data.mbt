@@ -57,7 +57,7 @@ fn rc_decref_promise_data(data : PromiseData) -> Unit {
 }
 
 ///|
-let promise_table_ref : Ref[Map[Int, PromiseData]] = Ref::new(Map::new())
+let promise_table_ref : Ref[Map[Int, PromiseData]] = Ref(Map([]))
 
 ///|
 priv struct PromiseResolveShared {
@@ -72,8 +72,8 @@ priv struct PromiseResolveFunctionData {
 }
 
 ///|
-let promise_resolve_func_data_ref : Ref[Map[Int, PromiseResolveFunctionData]] = Ref::new(
-  Map::new(),
+let promise_resolve_func_data_ref : Ref[Map[Int, PromiseResolveFunctionData]] = Ref(
+  Map([]),
 )
 
 ///|
@@ -83,8 +83,8 @@ priv struct PromiseExecutorData {
 }
 
 ///|
-let promise_executor_data_ref : Ref[Map[Int, PromiseExecutorData]] = Ref::new(
-  Map::new(),
+let promise_executor_data_ref : Ref[Map[Int, PromiseExecutorData]] = Ref(
+  Map([]),
 )
 
 ///|
@@ -109,8 +109,8 @@ priv struct PromiseAllElementData {
 }
 
 ///|
-let promise_all_element_data_ref : Ref[Map[Int, PromiseAllElementData]] = Ref::new(
-  Map::new(),
+let promise_all_element_data_ref : Ref[Map[Int, PromiseAllElementData]] = Ref(
+  Map([]),
 )
 
 ///|
@@ -121,8 +121,8 @@ priv struct PromiseThenFinallyData {
 }
 
 ///|
-let promise_then_finally_data_ref : Ref[Map[Int, PromiseThenFinallyData]] = Ref::new(
-  Map::new(),
+let promise_then_finally_data_ref : Ref[Map[Int, PromiseThenFinallyData]] = Ref(
+  Map([]),
 )
 
 ///|
@@ -133,7 +133,7 @@ priv struct AsyncFromSyncIteratorUnwrapData {
 ///|
 let async_from_sync_unwrap_data_ref : Ref[
   Map[Int, AsyncFromSyncIteratorUnwrapData],
-] = Ref::new(Map::new())
+] = Ref(Map([]))
 
 ///|
 priv struct AsyncFromSyncIteratorCloseWrapData {
@@ -143,7 +143,7 @@ priv struct AsyncFromSyncIteratorCloseWrapData {
 ///|
 let async_from_sync_close_wrap_data_ref : Ref[
   Map[Int, AsyncFromSyncIteratorCloseWrapData],
-] = Ref::new(Map::new())
+] = Ref(Map([]))
 
 ///|
 priv struct AsyncGeneratorResolveFunctionData {
@@ -155,7 +155,7 @@ priv struct AsyncGeneratorResolveFunctionData {
 ///|
 let async_generator_resolve_func_data_ref : Ref[
   Map[Int, AsyncGeneratorResolveFunctionData],
-] = Ref::new(Map::new())
+] = Ref(Map([]))
 
 ///|
 priv struct AsyncFunctionResolveFunctionData {
@@ -166,7 +166,7 @@ priv struct AsyncFunctionResolveFunctionData {
 ///|
 let async_function_resolve_func_data_ref : Ref[
   Map[Int, AsyncFunctionResolveFunctionData],
-] = Ref::new(Map::new())
+] = Ref(Map([]))
 
 ///|
 priv struct AsyncFunctionData {
@@ -175,12 +175,10 @@ priv struct AsyncFunctionData {
 }
 
 ///|
-let async_function_data_ref : Ref[Map[Int, AsyncFunctionData]] = Ref::new(
-  Map::new(),
-)
+let async_function_data_ref : Ref[Map[Int, AsyncFunctionData]] = Ref(Map([]))
 
 ///|
-let promise_finally_value_data_ref : Ref[Map[Int, Value]] = Ref::new(Map::new())
+let promise_finally_value_data_ref : Ref[Map[Int, Value]] = Ref(Map([]))
 
 ///|
 fn promise_table_set(id : Int, data : PromiseData) -> Unit {
@@ -213,7 +211,7 @@ fn promise_table_clear() -> Unit {
     for _, data in table {
       rc_decref_promise_data(data)
     }
-    Map::new()
+    Map([])
   })
 }
 
@@ -307,7 +305,7 @@ fn promise_resolve_func_data_clear_all() -> Unit {
     for _, data in table {
       rc_decref_value(data.promise)
     }
-    Map::new()
+    Map([])
   })
 }
 
@@ -357,7 +355,7 @@ fn async_generator_resolve_func_data_clear_all() -> Unit {
     for _, data in table {
       rc_decref_value(data.generator)
     }
-    Map::new()
+    Map([])
   })
 }
 
@@ -407,7 +405,7 @@ fn async_function_resolve_func_data_clear_all() -> Unit {
     for _, data in table {
       rc_decref_value(data.generator)
     }
-    Map::new()
+    Map([])
   })
 }
 
@@ -460,7 +458,7 @@ fn async_function_data_clear_all() -> Unit {
       rc_decref_value(data.resolve)
       rc_decref_value(data.reject)
     }
-    Map::new()
+    Map([])
   })
 }
 
@@ -513,7 +511,7 @@ fn promise_executor_data_clear_all() -> Unit {
       rc_decref_optional_value(data.resolve)
       rc_decref_optional_value(data.reject)
     }
-    Map::new()
+    Map([])
   })
 }
 
@@ -566,7 +564,7 @@ fn promise_all_element_data_clear_all() -> Unit {
       rc_decref_value(data.values)
       rc_decref_value(data.result_resolve)
     }
-    Map::new()
+    Map([])
   })
 }
 
@@ -622,7 +620,7 @@ fn promise_then_finally_data_clear_all() -> Unit {
       rc_decref_value(data.ctor)
       rc_decref_value(data.on_finally)
     }
-    Map::new()
+    Map([])
   })
 }
 
@@ -695,7 +693,7 @@ fn async_from_sync_close_wrap_data_clear_all() -> Unit {
     for _, data in table {
       rc_decref_value(data.sync_iter)
     }
-    Map::new()
+    Map([])
   })
 }
 
@@ -740,6 +738,6 @@ fn promise_finally_value_data_clear_all() -> Unit {
     for _, value in table {
       rc_decref_value(value)
     }
-    Map::new()
+    Map([])
   })
 }

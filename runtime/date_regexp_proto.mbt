@@ -1,8 +1,8 @@
 ///|
-let regexp_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let regexp_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let date_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let date_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
 fn regexp_proto() -> ObjectValue? {

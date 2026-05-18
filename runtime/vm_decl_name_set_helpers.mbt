@@ -2,7 +2,7 @@
 fn clone_name_set(
   source : @hashmap.HashMap[String, Bool],
 ) -> @hashmap.HashMap[String, Bool] {
-  let next : @hashmap.HashMap[String, Bool] = @hashmap.new()
+  let next : @hashmap.HashMap[String, Bool] = @hashmap.HashMap([])
   for name, _ in source {
     next.set(name, true)
   }
@@ -38,7 +38,7 @@ fn lex_name_contains(
 fn collect_global_lex_names(
   body : Array[@engine.Stmt],
 ) -> @hashmap.HashMap[String, Bool] {
-  let names : @hashmap.HashMap[String, Bool] = @hashmap.new()
+  let names : @hashmap.HashMap[String, Bool] = @hashmap.HashMap([])
   for stmt in body {
     collect_global_lex_names_in_stmt(stmt, names)
   }
@@ -111,7 +111,7 @@ fn collect_annex_b_var_func_names_in_stmt(
       }
     @engine.Stmt::Block(stmts) => {
       let block_outer = merge_name_sets(outer_lex, local_lex)
-      let block_local : @hashmap.HashMap[String, Bool] = @hashmap.new()
+      let block_local : @hashmap.HashMap[String, Bool] = @hashmap.HashMap([])
       for inner in stmts {
         collect_annex_b_var_func_names_in_stmt(
           inner, out, block_outer, block_local, blocked, true, is_strict, has_arguments_binding,
@@ -124,14 +124,14 @@ fn collect_annex_b_var_func_names_in_stmt(
       )
     @engine.Stmt::With(_, body) => {
       let with_outer = merge_name_sets(outer_lex, local_lex)
-      let with_local : @hashmap.HashMap[String, Bool] = @hashmap.new()
+      let with_local : @hashmap.HashMap[String, Bool] = @hashmap.HashMap([])
       collect_annex_b_var_func_names_in_stmt(
         body, out, with_outer, with_local, blocked, true, is_strict, has_arguments_binding,
       )
     }
     @engine.Stmt::If(_, conseq, alt) => {
       let if_outer = merge_name_sets(outer_lex, local_lex)
-      let if_local : @hashmap.HashMap[String, Bool] = @hashmap.new()
+      let if_local : @hashmap.HashMap[String, Bool] = @hashmap.HashMap([])
       collect_annex_b_var_func_names_in_stmt(
         conseq, out, if_outer, if_local, blocked, true, is_strict, has_arguments_binding,
       )
@@ -149,7 +149,7 @@ fn collect_annex_b_var_func_names_in_stmt(
       )
     @engine.Stmt::For(init, _, _, body) => {
       let for_outer = merge_name_sets(outer_lex, local_lex)
-      let for_local : @hashmap.HashMap[String, Bool] = @hashmap.new()
+      let for_local : @hashmap.HashMap[String, Bool] = @hashmap.HashMap([])
       match init {
         @engine.ForInit::Var(kind, decls) =>
           if !(kind is @engine.VarKind::Var) {
@@ -168,7 +168,7 @@ fn collect_annex_b_var_func_names_in_stmt(
     | @engine.Stmt::ForOf(init, _, body)
     | @engine.Stmt::ForAwaitOf(init, _, body) => {
       let for_outer = merge_name_sets(outer_lex, local_lex)
-      let for_local : @hashmap.HashMap[String, Bool] = @hashmap.new()
+      let for_local : @hashmap.HashMap[String, Bool] = @hashmap.HashMap([])
       match init {
         @engine.ForInit::Var(kind, decls) =>
           if !(kind is @engine.VarKind::Var) {
@@ -189,7 +189,7 @@ fn collect_annex_b_var_func_names_in_stmt(
       )
     @engine.Stmt::Switch(_, cases) => {
       let switch_outer = merge_name_sets(outer_lex, local_lex)
-      let switch_local : @hashmap.HashMap[String, Bool] = @hashmap.new()
+      let switch_local : @hashmap.HashMap[String, Bool] = @hashmap.HashMap([])
       for clause in cases {
         let body = match clause {
           @engine.SwitchCase::Case(_, stmts) => stmts
@@ -240,12 +240,12 @@ fn compute_annex_b_var_func_decls(
   has_arguments_binding : Bool,
 ) -> @hashmap.HashMap[Int, Bool] {
   if is_strict {
-    return @hashmap.new()
+    return @hashmap.HashMap([])
   }
-  let out : @hashmap.HashMap[Int, Bool] = @hashmap.new()
+  let out : @hashmap.HashMap[Int, Bool] = @hashmap.HashMap([])
   let blocked : @hashmap.HashMap[String, Bool] = clone_name_set(param_names)
-  let outer_lex : @hashmap.HashMap[String, Bool] = @hashmap.new()
-  let local_lex : @hashmap.HashMap[String, Bool] = @hashmap.new()
+  let outer_lex : @hashmap.HashMap[String, Bool] = @hashmap.HashMap([])
+  let local_lex : @hashmap.HashMap[String, Bool] = @hashmap.HashMap([])
   for stmt in body {
     collect_annex_b_var_func_names_in_stmt(
       stmt, out, outer_lex, local_lex, blocked, false, is_strict, has_arguments_binding,
