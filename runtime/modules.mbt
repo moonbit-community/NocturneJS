@@ -680,7 +680,7 @@ fn update_module_export_binding(
           for export_name in names {
             match props_get(exports.props, export_name) {
               Some(prop) =>
-                props_set(exports.props, export_name, Property::{
+                props_set(exports.props, export_name, {
                   value,
                   writable: prop.writable,
                   configurable: prop.configurable,
@@ -736,7 +736,7 @@ fn module_eval_promise_get(path : String) -> Value? {
 fn module_eval_promise_set(path : String, promise : Value?) -> Unit {
   match module_record_get(path) {
     Some(record) =>
-      module_record_set(path, ModuleRecord::{
+      module_record_set(path, {
         exports: record.exports,
         state: record.state,
         module_ns: record.module_ns,

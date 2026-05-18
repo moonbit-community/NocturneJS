@@ -1,17 +1,17 @@
 ///|
 fn builtin_name_number(func : BuiltinFunction) -> String {
   match func {
-    BuiltinFunction::NumberConstructor => "Number"
-    BuiltinFunction::NumberIsNaN => "isNaN"
-    BuiltinFunction::NumberIsFinite => "isFinite"
-    BuiltinFunction::NumberIsInteger => "isInteger"
-    BuiltinFunction::NumberIsSafeInteger => "isSafeInteger"
-    BuiltinFunction::NumberToString => "toString"
-    BuiltinFunction::NumberToLocaleString => "toLocaleString"
-    BuiltinFunction::NumberToFixed => "toFixed"
-    BuiltinFunction::NumberToExponential => "toExponential"
-    BuiltinFunction::NumberToPrecision => "toPrecision"
-    BuiltinFunction::NumberValueOf => "valueOf"
+    NumberConstructor => "Number"
+    NumberIsNaN => "isNaN"
+    NumberIsFinite => "isFinite"
+    NumberIsInteger => "isInteger"
+    NumberIsSafeInteger => "isSafeInteger"
+    NumberToString => "toString"
+    NumberToLocaleString => "toLocaleString"
+    NumberToFixed => "toFixed"
+    NumberToExponential => "toExponential"
+    NumberToPrecision => "toPrecision"
+    NumberValueOf => "valueOf"
     _ => ""
   }
 }
@@ -19,17 +19,17 @@ fn builtin_name_number(func : BuiltinFunction) -> String {
 ///|
 fn builtin_length_number(func : BuiltinFunction) -> Int {
   match func {
-    BuiltinFunction::NumberConstructor => 1
-    BuiltinFunction::NumberIsNaN => 1
-    BuiltinFunction::NumberIsFinite => 1
-    BuiltinFunction::NumberIsInteger => 1
-    BuiltinFunction::NumberIsSafeInteger => 1
-    BuiltinFunction::NumberToString => 1
-    BuiltinFunction::NumberToLocaleString => 0
-    BuiltinFunction::NumberToFixed => 1
-    BuiltinFunction::NumberToExponential => 1
-    BuiltinFunction::NumberToPrecision => 1
-    BuiltinFunction::NumberValueOf => 0
+    NumberConstructor => 1
+    NumberIsNaN => 1
+    NumberIsFinite => 1
+    NumberIsInteger => 1
+    NumberIsSafeInteger => 1
+    NumberToString => 1
+    NumberToLocaleString => 0
+    NumberToFixed => 1
+    NumberToExponential => 1
+    NumberToPrecision => 1
+    NumberValueOf => 0
     _ => 0
   }
 }

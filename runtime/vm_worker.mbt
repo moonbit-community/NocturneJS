@@ -52,9 +52,7 @@ fn new_worker_port_value(worker_id : Int, to_main : Bool) -> Value {
       props_set(
         port.props,
         "postMessage",
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::WorkerPostMessage),
-        ),
+        property_data_non_enum(new_builtin_value(WorkerPostMessage)),
       )
       props_set(port.props, "onmessage", property_data_non_enum(Null))
     }

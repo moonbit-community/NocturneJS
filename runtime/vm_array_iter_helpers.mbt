@@ -10,8 +10,8 @@ fn array_iterate(
     return throw_type_error("not a function")
   }
   let result = match kind {
-    ArrayIterKind::Map => array_species_create64(obj, len)
-    ArrayIterKind::Filter => array_species_create64(obj, 0L)
+    Map => array_species_create64(obj, len)
+    Filter => array_species_create64(obj, 0L)
     _ => Undefined
   }
   let mut out_index = 0L
@@ -60,9 +60,9 @@ fn array_iterate(
         this_arg,
       )
       match kind {
-        ArrayIterKind::ForEach => ()
-        ArrayIterKind::Map => create_data_property_or_throw(result, key, res)
-        ArrayIterKind::Filter =>
+        ForEach => ()
+        Map => create_data_property_or_throw(result, key, res)
+        Filter =>
           if is_truthy(res) {
             create_data_property_or_throw(
               result,
@@ -71,15 +71,15 @@ fn array_iterate(
             )
             out_index = out_index + 1
           }
-        ArrayIterKind::Every => if !is_truthy(res) { return Bool(false) }
-        ArrayIterKind::SomeMatch => if is_truthy(res) { return Bool(true) }
+        Every => if !is_truthy(res) { return Bool(false) }
+        SomeMatch => if is_truthy(res) { return Bool(true) }
       }
     }
     k = k + 1
   }
   match kind {
-    ArrayIterKind::Every => Bool(true)
-    ArrayIterKind::SomeMatch => Bool(false)
+    Every => Bool(true)
+    SomeMatch => Bool(false)
     _ => result
   }
 }

@@ -66,7 +66,7 @@ fn gc_remove_weak_objects(state : GcState) -> Unit {
     match obj.weakref_data {
       Some(data) =>
         if !is_live_value(state, data.target) {
-          obj.weakref_data = Some(WeakRefData::{ target: Undefined })
+          obj.weakref_data = Some({ target: Undefined })
         }
       None => ()
     }

@@ -32,7 +32,7 @@ fn iterator_internal_value(
   key : String,
   error_msg : String,
 ) -> (Value, Bool) raise {
-  let desc = get_own_property_descriptor(Value::Object(iter_obj), key)
+  let desc = get_own_property_descriptor(Object(iter_obj), key)
   match desc {
     Undefined => {
       let _ = throw_type_error(error_msg)

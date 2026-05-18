@@ -10,7 +10,7 @@ fn get_own_property_descriptor(target : Value, name : String) -> Value raise {
               if obj.is_module_namespace {
                 match module_binding_info(prop.value) {
                   Some(_) =>
-                    property_descriptor_object(Property::{
+                    property_descriptor_object({
                       value: module_binding_deref(prop.value),
                       writable: true,
                       configurable: prop.configurable,
@@ -36,7 +36,7 @@ fn get_own_property_descriptor(target : Value, name : String) -> Value raise {
                     match parse_array_index(name) {
                       Some(index) =>
                         if index >= 0 && index < value.length() {
-                          property_descriptor_object(Property::{
+                          property_descriptor_object({
                             value: String(
                               value.unsafe_substring(start=index, end=index + 1),
                             ),
@@ -82,7 +82,7 @@ fn get_own_property_descriptor(target : Value, name : String) -> Value raise {
             Some(index) =>
               if typed_array_is_valid_integer_index(data, index) {
                 let value = typed_array_get_index(data, Double::to_int(index))
-                property_descriptor_object(Property::{
+                property_descriptor_object({
                   value,
                   writable: true,
                   configurable: true,
@@ -129,7 +129,7 @@ fn get_own_property_descriptor(target : Value, name : String) -> Value raise {
                 prop.getter is None &&
                 prop.setter is None {
                 let value = arguments_index_value(args, index)
-                property_descriptor_object(Property::{
+                property_descriptor_object({
                   value,
                   writable: prop.writable,
                   configurable: prop.configurable,

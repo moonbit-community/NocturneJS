@@ -72,18 +72,18 @@ fn dataview_proto() -> ObjectValue? {
 ///|
 fn typed_array_proto_for_kind(kind : TypedArrayKind) -> ObjectValue? {
   match kind {
-    TypedArrayKind::Uint8 => get_proto_ref(uint8_array_proto_ref)
-    TypedArrayKind::Int8 => get_proto_ref(int8_array_proto_ref)
-    TypedArrayKind::Uint8Clamped => get_proto_ref(uint8_clamped_array_proto_ref)
-    TypedArrayKind::Uint16 => get_proto_ref(uint16_array_proto_ref)
-    TypedArrayKind::Int16 => get_proto_ref(int16_array_proto_ref)
-    TypedArrayKind::Uint32 => get_proto_ref(uint32_array_proto_ref)
-    TypedArrayKind::Int32 => get_proto_ref(int32_array_proto_ref)
-    TypedArrayKind::BigInt64 => get_proto_ref(bigint64_array_proto_ref)
-    TypedArrayKind::BigUint64 => get_proto_ref(biguint64_array_proto_ref)
-    TypedArrayKind::Float16 => get_proto_ref(float16_array_proto_ref)
-    TypedArrayKind::Float32 => get_proto_ref(float32_array_proto_ref)
-    TypedArrayKind::Float64 => get_proto_ref(float64_array_proto_ref)
+    Uint8 => get_proto_ref(uint8_array_proto_ref)
+    Int8 => get_proto_ref(int8_array_proto_ref)
+    Uint8Clamped => get_proto_ref(uint8_clamped_array_proto_ref)
+    Uint16 => get_proto_ref(uint16_array_proto_ref)
+    Int16 => get_proto_ref(int16_array_proto_ref)
+    Uint32 => get_proto_ref(uint32_array_proto_ref)
+    Int32 => get_proto_ref(int32_array_proto_ref)
+    BigInt64 => get_proto_ref(bigint64_array_proto_ref)
+    BigUint64 => get_proto_ref(biguint64_array_proto_ref)
+    Float16 => get_proto_ref(float16_array_proto_ref)
+    Float32 => get_proto_ref(float32_array_proto_ref)
+    Float64 => get_proto_ref(float64_array_proto_ref)
   }
 }
 

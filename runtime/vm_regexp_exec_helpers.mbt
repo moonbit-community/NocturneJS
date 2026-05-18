@@ -23,7 +23,7 @@ fn regexp_test_method(rx : Value, input : Value) -> Bool raise {
   if is_callable(exec_method) {
     match exec_method {
       Builtin(builtin) =>
-        if builtin.kind == BuiltinFunction::RegExpExec {
+        if builtin.kind == RegExpExec {
           return regexp_test_builtin(rx, input)
         }
       _ => ()
@@ -326,14 +326,14 @@ fn build_regexp_indices(
 
 ///|
 fn regexp_last_index(obj : ObjectValue) -> Int64 raise {
-  let value = property_get(Value::Object(obj), "lastIndex")
+  let value = property_get(Object(obj), "lastIndex")
   to_length_int64(to_number(value))
 }
 
 ///|
 fn set_regexp_last_index(obj : ObjectValue, index : Int) -> Unit raise {
   let _ = property_set(
-    Value::Object(obj),
+    Object(obj),
     "lastIndex",
     Number(Double::from_int(index)),
     true,

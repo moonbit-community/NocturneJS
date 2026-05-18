@@ -164,7 +164,7 @@ fn open_file_handle(
     readable,
     writable,
   }
-  Some(alloc_fd(FdHandle::{ kind: FdKind::File, file: Some(file), pipe: None }))
+  Some(alloc_fd({ kind: File, file: Some(file), pipe: None }))
 }
 
 ///|
@@ -177,22 +177,14 @@ fn tmp_file_handle() -> Int {
     readable: true,
     writable: true,
   }
-  alloc_fd(FdHandle::{ kind: FdKind::File, file: Some(file), pipe: None })
+  alloc_fd({ kind: File, file: Some(file), pipe: None })
 }
 
 ///|
 fn pipe_handle_pair() -> (Int, Int) {
   let state = PipeState::{ buffer: [], read_pos: 0, closed_write: false }
-  let read_fd = alloc_fd(FdHandle::{
-    kind: FdKind::PipeRead,
-    file: None,
-    pipe: Some(state),
-  })
-  let write_fd = alloc_fd(FdHandle::{
-    kind: FdKind::PipeWrite,
-    file: None,
-    pipe: Some(state),
-  })
+  let read_fd = alloc_fd({ kind: PipeRead, file: None, pipe: Some(state) })
+  let write_fd = alloc_fd({ kind: PipeWrite, file: None, pipe: Some(state) })
   (read_fd, write_fd)
 }
 
@@ -357,17 +349,17 @@ fn fd_read_bytes(fd : Int, len : Int) -> Array[Byte]? {
   match get_fd_handle(fd) {
     Some(handle) =>
       match handle.kind {
-        FdKind::File =>
+        File =>
           match handle.file {
             Some(file) => Some(file_read_bytes(file, len))
             None => None
           }
-        FdKind::PipeRead =>
+        PipeRead =>
           match handle.pipe {
             Some(pipe) => Some(pipe_read_bytes(pipe, len))
             None => None
           }
-        FdKind::PipeWrite => Some([])
+        PipeWrite => Some([])
       }
     None => None
   }
@@ -383,17 +375,17 @@ fn fd_write_bytes(
   match get_fd_handle(fd) {
     Some(handle) =>
       match handle.kind {
-        FdKind::File =>
+        File =>
           match handle.file {
             Some(file) => file_write_bytes(file, bytes, offset, len)
             None => -1
           }
-        FdKind::PipeWrite =>
+        PipeWrite =>
           match handle.pipe {
             Some(pipe) => pipe_write_bytes(pipe, bytes, offset, len)
             None => -1
           }
-        FdKind::PipeRead => -1
+        PipeRead => -1
       }
     None => -1
   }
@@ -404,7 +396,7 @@ fn fd_seek(fd : Int, offset : Int, whence : Int) -> Int? {
   match get_fd_handle(fd) {
     Some(handle) =>
       match handle.kind {
-        FdKind::File =>
+        File =>
           match handle.file {
             Some(file) => Some(file_seek(file, offset, whence))
             None => None
@@ -420,17 +412,17 @@ fn fd_tell(fd : Int) -> Int? {
   match get_fd_handle(fd) {
     Some(handle) =>
       match handle.kind {
-        FdKind::File =>
+        File =>
           match handle.file {
             Some(file) => Some(file.pos)
             None => None
           }
-        FdKind::PipeRead =>
+        PipeRead =>
           match handle.pipe {
             Some(pipe) => Some(pipe.read_pos)
             None => None
           }
-        FdKind::PipeWrite => Some(0)
+        PipeWrite => Some(0)
       }
     None => None
   }
@@ -441,17 +433,17 @@ fn fd_read_line(fd : Int) -> String? {
   match get_fd_handle(fd) {
     Some(handle) =>
       match handle.kind {
-        FdKind::File =>
+        File =>
           match handle.file {
             Some(file) => file_read_line(file)
             None => None
           }
-        FdKind::PipeRead =>
+        PipeRead =>
           match handle.pipe {
             Some(pipe) => pipe_read_line(pipe)
             None => None
           }
-        FdKind::PipeWrite => None
+        PipeWrite => None
       }
     None => None
   }
@@ -462,18 +454,18 @@ fn fd_eof(fd : Int) -> Bool? {
   match get_fd_handle(fd) {
     Some(handle) =>
       match handle.kind {
-        FdKind::File =>
+        File =>
           match handle.file {
             Some(file) => Some(file.pos >= file.buffer.length())
             None => None
           }
-        FdKind::PipeRead =>
+        PipeRead =>
           match handle.pipe {
             Some(pipe) =>
               Some(pipe.read_pos >= pipe.buffer.length() && pipe.closed_write)
             None => None
           }
-        FdKind::PipeWrite => Some(false)
+        PipeWrite => Some(false)
       }
     None => None
   }
@@ -484,7 +476,7 @@ fn fd_close(fd : Int) -> Int {
   match get_fd_handle(fd) {
     Some(handle) => {
       match handle.kind {
-        FdKind::File =>
+        File =>
           match handle.file {
             Some(file) => {
               if file.closed {
@@ -508,12 +500,12 @@ fn fd_close(fd : Int) -> Int {
             }
             None => ()
           }
-        FdKind::PipeRead =>
+        PipeRead =>
           match handle.pipe {
             Some(_) => ()
             None => ()
           }
-        FdKind::PipeWrite =>
+        PipeWrite =>
           match handle.pipe {
             Some(pipe) => pipe.closed_write = true
             None => ()

@@ -4,7 +4,7 @@ fn call_builtin_number(
   args : Array[Value],
 ) -> Value raise {
   match builtin.kind {
-    BuiltinFunction::NumberConstructor => {
+    NumberConstructor => {
       if args.is_empty() {
         return Number(0.0)
       }
@@ -19,7 +19,7 @@ fn call_builtin_number(
         _ => Number(to_number(prim))
       }
     }
-    BuiltinFunction::NumberIsNaN => {
+    NumberIsNaN => {
       if args.is_empty() {
         return Bool(false)
       }
@@ -28,7 +28,7 @@ fn call_builtin_number(
         _ => Bool(false)
       }
     }
-    BuiltinFunction::NumberIsFinite => {
+    NumberIsFinite => {
       if args.is_empty() {
         return Bool(false)
       }
@@ -37,7 +37,7 @@ fn call_builtin_number(
         _ => Bool(false)
       }
     }
-    BuiltinFunction::NumberIsInteger => {
+    NumberIsInteger => {
       if args.is_empty() {
         return Bool(false)
       }
@@ -51,7 +51,7 @@ fn call_builtin_number(
         _ => Bool(false)
       }
     }
-    BuiltinFunction::NumberIsSafeInteger => {
+    NumberIsSafeInteger => {
       if args.is_empty() {
         return Bool(false)
       }
@@ -67,7 +67,7 @@ fn call_builtin_number(
         _ => Bool(false)
       }
     }
-    BuiltinFunction::NumberToString => {
+    NumberToString => {
       let value = this_to_number(builtin.this_value)
       if args.is_empty() || args[0] is Undefined {
         String(number_to_string_radix(value, 10))
@@ -80,11 +80,11 @@ fn call_builtin_number(
         }
       }
     }
-    BuiltinFunction::NumberToLocaleString => {
+    NumberToLocaleString => {
       let value = this_to_number(builtin.this_value)
       String(number_to_string_radix(value, 10))
     }
-    BuiltinFunction::NumberToFixed => {
+    NumberToFixed => {
       let value = this_to_number(builtin.this_value)
       let arg = if args.is_empty() { Undefined } else { args[0] }
       let digits = to_int32_sat(to_number(arg))
@@ -94,7 +94,7 @@ fn call_builtin_number(
         String(number_to_fixed(value, digits))
       }
     }
-    BuiltinFunction::NumberToExponential => {
+    NumberToExponential => {
       let value = this_to_number(builtin.this_value)
       let arg = if args.is_empty() { Undefined } else { args[0] }
       let digits = to_int32_sat(to_number(arg))
@@ -108,7 +108,7 @@ fn call_builtin_number(
         String(number_to_exponential(value, digits))
       }
     }
-    BuiltinFunction::NumberToPrecision => {
+    NumberToPrecision => {
       let value = this_to_number(builtin.this_value)
       let arg = if args.is_empty() { Undefined } else { args[0] }
       let precision = to_int32_sat(to_number(arg))
@@ -122,7 +122,7 @@ fn call_builtin_number(
         String(number_to_precision(value, precision))
       }
     }
-    BuiltinFunction::NumberValueOf => Number(this_to_number(builtin.this_value))
+    NumberValueOf => Number(this_to_number(builtin.this_value))
     _ => throw_type_error("invalid builtin")
   }
 }

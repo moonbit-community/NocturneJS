@@ -158,19 +158,19 @@ fn normalize_ext_json(text : String) -> String {
 ///|
 fn json_to_value(value : Json) -> Value {
   match value {
-    Json::Null => Null
-    Json::True => Bool(true)
-    Json::False => Bool(false)
-    Json::Number(num, ..) => Number(num)
-    Json::String(text) => String(text)
-    Json::Array(items) => {
+    Null => Null
+    True => Bool(true)
+    False => Bool(false)
+    Number(num, ..) => Number(num)
+    String(text) => String(text)
+    Array(items) => {
       let elements : Array[Value?] = []
       for item in items {
         elements.push(Some(json_to_value(item)))
       }
       new_array_value(elements)
     }
-    Json::Object(entries) => {
+    Object(entries) => {
       let obj = new_object_value()
       match obj {
         Object(object) =>
@@ -187,11 +187,11 @@ fn json_to_value(value : Json) -> Value {
 ///|
 fn json_parse_error_pos(err : @json.ParseError) -> (Int, Int) {
   match err {
-    @json.ParseError::InvalidChar(pos, _) => (pos.line, pos.column)
-    @json.ParseError::InvalidNumber(pos, _) => (pos.line, pos.column)
-    @json.ParseError::InvalidIdentEscape(pos) => (pos.line, pos.column)
-    @json.ParseError::InvalidEof => (1, 0)
-    @json.ParseError::DepthLimitExceeded => (1, 0)
+    InvalidChar(pos, _) => (pos.line, pos.column)
+    InvalidNumber(pos, _) => (pos.line, pos.column)
+    InvalidIdentEscape(pos) => (pos.line, pos.column)
+    InvalidEof => (1, 0)
+    DepthLimitExceeded => (1, 0)
   }
 }
 
@@ -347,16 +347,16 @@ fn json_to_value_with_number_flags(
   index : Int,
 ) -> (Value, Int) {
   match value {
-    Json::Null => (Null, index)
-    Json::True => (Bool(true), index)
-    Json::False => (Bool(false), index)
-    Json::Number(num, ..) => {
+    Null => (Null, index)
+    True => (Bool(true), index)
+    False => (Bool(false), index)
+    Number(num, ..) => {
       let use_negative_zero = index < flags.length() && flags[index]
       let number_value = if use_negative_zero { negative_zero() } else { num }
       (Number(number_value), index + 1)
     }
-    Json::String(text) => (String(text), index)
-    Json::Array(items) => {
+    String(text) => (String(text), index)
+    Array(items) => {
       let elements : Array[Value?] = []
       let mut current = index
       for item in items {
@@ -368,7 +368,7 @@ fn json_to_value_with_number_flags(
       }
       (new_array_value(elements), current)
     }
-    Json::Object(entries) => {
+    Object(entries) => {
       let obj = new_object_value()
       let mut current = index
       match obj {

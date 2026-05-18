@@ -27,7 +27,7 @@ fn new_array_buffer_value_with_options(
   match value {
     Object(obj) => {
       let bytes = Array::make(byte_length, Int::to_byte(0))
-      obj.array_buffer_data = Some(ArrayBufferData::{
+      obj.array_buffer_data = Some({
         bytes,
         detached: false,
         shared: false,
@@ -60,7 +60,7 @@ fn new_shared_array_buffer_value_with_options(
   match value {
     Object(obj) => {
       let bytes = Array::make(byte_length, Int::to_byte(0))
-      obj.array_buffer_data = Some(ArrayBufferData::{
+      obj.array_buffer_data = Some({
         bytes,
         detached: false,
         shared: true,
@@ -84,7 +84,7 @@ fn new_dataview_value_with_proto(
   let value = new_object_value_with_proto(proto)
   match value {
     Object(obj) =>
-      obj.dataview_data = Some(DataViewData::{
+      obj.dataview_data = Some({
         buffer,
         byte_offset,
         byte_length,

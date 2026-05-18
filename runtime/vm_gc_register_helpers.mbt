@@ -94,7 +94,7 @@ fn gc_prepare_meta(state : GcState) -> Unit {
         Some(meta) => ref_count = meta.ref_count
         None => ()
       }
-      state.meta.set(id, GcMeta::{ ref_count, mark: false, in_tmp: false })
+      state.meta.set(id, { ref_count, mark: false, in_tmp: false })
     })
     registry.envs.each(fn(id, _) {
       let mut ref_count = 0
@@ -102,7 +102,7 @@ fn gc_prepare_meta(state : GcState) -> Unit {
         Some(meta) => ref_count = meta.ref_count
         None => ()
       }
-      state.meta.set(id, GcMeta::{ ref_count, mark: false, in_tmp: false })
+      state.meta.set(id, { ref_count, mark: false, in_tmp: false })
     })
     registry
   })

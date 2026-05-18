@@ -68,42 +68,24 @@ fn fast_iterator_for_value(value : Value) -> (Value, Value)? raise {
     Array(arr) => {
       let mut own_ok : Bool? = None
       if arr.typed_array_data is Some(_) {
-        match
-          props_has_builtin_iter(
-            arr.props,
-            iter_key,
-            BuiltinFunction::TypedArrayValues,
-          ) {
+        match props_has_builtin_iter(arr.props, iter_key, TypedArrayValues) {
           Some(ok) => if ok { own_ok = Some(true) } else { return None }
           None => ()
         }
         if own_ok is None &&
-          !proto_chain_has_builtin_iter(
-            arr.proto,
-            iter_key,
-            BuiltinFunction::TypedArrayValues,
-          ) {
+          !proto_chain_has_builtin_iter(arr.proto, iter_key, TypedArrayValues) {
           return None
         }
         let iterator = new_array_iterator(Array(arr), 1)
         let next_method = property_get(iterator, "next")
         return Some((iterator, next_method))
       }
-      match
-        props_has_builtin_iter(
-          arr.props,
-          iter_key,
-          BuiltinFunction::ArrayValues,
-        ) {
+      match props_has_builtin_iter(arr.props, iter_key, ArrayValues) {
         Some(ok) => if ok { own_ok = Some(true) } else { return None }
         None => ()
       }
       if own_ok is None &&
-        !proto_chain_has_builtin_iter(
-          arr.proto,
-          iter_key,
-          BuiltinFunction::ArrayValues,
-        ) {
+        !proto_chain_has_builtin_iter(arr.proto, iter_key, ArrayValues) {
         return None
       }
       let iterator = new_array_iterator(Array(arr), 1)
@@ -118,11 +100,7 @@ fn fast_iterator_for_value(value : Value) -> (Value, Value)? raise {
       match proto {
         Some(proto_obj) =>
           match
-            props_has_builtin_iter(
-              proto_obj.props,
-              iter_key,
-              BuiltinFunction::StringIterator,
-            ) {
+            props_has_builtin_iter(proto_obj.props, iter_key, StringIterator) {
             Some(true) => {
               let text = to_string_strict(value)
               let iterator = new_string_iterator(String(text))
@@ -137,19 +115,14 @@ fn fast_iterator_for_value(value : Value) -> (Value, Value)? raise {
     Object(obj) =>
       match obj.string_data {
         Some(_) => {
-          match
-            props_has_builtin_iter(
-              obj.props,
-              iter_key,
-              BuiltinFunction::StringIterator,
-            ) {
+          match props_has_builtin_iter(obj.props, iter_key, StringIterator) {
             Some(true) => ()
             Some(false) => return None
             None =>
               if !proto_chain_has_builtin_iter(
                   obj.proto,
                   iter_key,
-                  BuiltinFunction::StringIterator,
+                  StringIterator,
                 ) {
                 return None
               }

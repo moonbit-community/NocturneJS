@@ -6,14 +6,12 @@ fn init_json_object(object_proto_obj : ObjectValue) -> Value {
       props_set(
         obj.props,
         "stringify",
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::JsonStringify),
-        ),
+        property_data_non_enum(new_builtin_value(JsonStringify)),
       )
       props_set(
         obj.props,
         "parse",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::JsonParse)),
+        property_data_non_enum(new_builtin_value(JsonParse)),
       )
       match symbol_to_string_tag_key() {
         Some(key) =>
@@ -34,85 +32,69 @@ fn init_reflect_object(object_proto_obj : ObjectValue) -> Value {
       props_set(
         obj.props,
         "apply",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::ReflectApply)),
+        property_data_non_enum(new_builtin_value(ReflectApply)),
       )
       props_set(
         obj.props,
         "construct",
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::ReflectConstruct),
-        ),
+        property_data_non_enum(new_builtin_value(ReflectConstruct)),
       )
       props_set(
         obj.props,
         "get",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::ReflectGet)),
+        property_data_non_enum(new_builtin_value(ReflectGet)),
       )
       props_set(
         obj.props,
         "getOwnPropertyDescriptor",
         property_data_non_enum(
-          new_builtin_value(BuiltinFunction::ReflectGetOwnPropertyDescriptor),
+          new_builtin_value(ReflectGetOwnPropertyDescriptor),
         ),
       )
       props_set(
         obj.props,
         "getPrototypeOf",
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::ReflectGetPrototypeOf),
-        ),
+        property_data_non_enum(new_builtin_value(ReflectGetPrototypeOf)),
       )
       props_set(
         obj.props,
         "defineProperty",
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::ReflectDefineProperty),
-        ),
+        property_data_non_enum(new_builtin_value(ReflectDefineProperty)),
       )
       props_set(
         obj.props,
         "has",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::ReflectHas)),
+        property_data_non_enum(new_builtin_value(ReflectHas)),
       )
       props_set(
         obj.props,
         "isExtensible",
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::ReflectIsExtensible),
-        ),
+        property_data_non_enum(new_builtin_value(ReflectIsExtensible)),
       )
       props_set(
         obj.props,
         "set",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::ReflectSet)),
+        property_data_non_enum(new_builtin_value(ReflectSet)),
       )
       props_set(
         obj.props,
         "setPrototypeOf",
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::ReflectSetPrototypeOf),
-        ),
+        property_data_non_enum(new_builtin_value(ReflectSetPrototypeOf)),
       )
       props_set(
         obj.props,
         "deleteProperty",
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::ReflectDeleteProperty),
-        ),
+        property_data_non_enum(new_builtin_value(ReflectDeleteProperty)),
       )
       props_set(
         obj.props,
         "preventExtensions",
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::ReflectPreventExtensions),
-        ),
+        property_data_non_enum(new_builtin_value(ReflectPreventExtensions)),
       )
       props_set(
         obj.props,
         "ownKeys",
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::ReflectOwnKeys),
-        ),
+        property_data_non_enum(new_builtin_value(ReflectOwnKeys)),
       )
       match symbol_to_string_tag_key() {
         Some(key) =>
@@ -133,75 +115,67 @@ fn init_atomics_object(object_proto_obj : ObjectValue) -> Value {
       props_set(
         obj.props,
         "add",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::AtomicsAdd)),
+        property_data_non_enum(new_builtin_value(AtomicsAdd)),
       )
       props_set(
         obj.props,
         "and",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::AtomicsAnd)),
+        property_data_non_enum(new_builtin_value(AtomicsAnd)),
       )
       props_set(
         obj.props,
         "or",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::AtomicsOr)),
+        property_data_non_enum(new_builtin_value(AtomicsOr)),
       )
       props_set(
         obj.props,
         "sub",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::AtomicsSub)),
+        property_data_non_enum(new_builtin_value(AtomicsSub)),
       )
       props_set(
         obj.props,
         "xor",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::AtomicsXor)),
+        property_data_non_enum(new_builtin_value(AtomicsXor)),
       )
       props_set(
         obj.props,
         "exchange",
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::AtomicsExchange),
-        ),
+        property_data_non_enum(new_builtin_value(AtomicsExchange)),
       )
       props_set(
         obj.props,
         "compareExchange",
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::AtomicsCompareExchange),
-        ),
+        property_data_non_enum(new_builtin_value(AtomicsCompareExchange)),
       )
       props_set(
         obj.props,
         "load",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::AtomicsLoad)),
+        property_data_non_enum(new_builtin_value(AtomicsLoad)),
       )
       props_set(
         obj.props,
         "store",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::AtomicsStore)),
+        property_data_non_enum(new_builtin_value(AtomicsStore)),
       )
       props_set(
         obj.props,
         "isLockFree",
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::AtomicsIsLockFree),
-        ),
+        property_data_non_enum(new_builtin_value(AtomicsIsLockFree)),
       )
       props_set(
         obj.props,
         "pause",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::AtomicsPause)),
+        property_data_non_enum(new_builtin_value(AtomicsPause)),
       )
       props_set(
         obj.props,
         "wait",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::AtomicsWait)),
+        property_data_non_enum(new_builtin_value(AtomicsWait)),
       )
       props_set(
         obj.props,
         "notify",
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::AtomicsNotify),
-        ),
+        property_data_non_enum(new_builtin_value(AtomicsNotify)),
       )
       match symbol_to_string_tag_key() {
         Some(key) =>
@@ -254,189 +228,187 @@ fn init_math_object(object_proto_obj : ObjectValue) -> Value {
       props_set(
         obj.props,
         "abs",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::MathAbs)),
+        property_data_non_enum(new_builtin_value(MathAbs)),
       )
       props_set(
         obj.props,
         "acos",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::MathAcos)),
+        property_data_non_enum(new_builtin_value(MathAcos)),
       )
       props_set(
         obj.props,
         "acosh",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::MathAcosh)),
+        property_data_non_enum(new_builtin_value(MathAcosh)),
       )
       props_set(
         obj.props,
         "asin",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::MathAsin)),
+        property_data_non_enum(new_builtin_value(MathAsin)),
       )
       props_set(
         obj.props,
         "asinh",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::MathAsinh)),
+        property_data_non_enum(new_builtin_value(MathAsinh)),
       )
       props_set(
         obj.props,
         "atan",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::MathAtan)),
+        property_data_non_enum(new_builtin_value(MathAtan)),
       )
       props_set(
         obj.props,
         "atan2",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::MathAtan2)),
+        property_data_non_enum(new_builtin_value(MathAtan2)),
       )
       props_set(
         obj.props,
         "atanh",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::MathAtanh)),
+        property_data_non_enum(new_builtin_value(MathAtanh)),
       )
       props_set(
         obj.props,
         "cbrt",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::MathCbrt)),
+        property_data_non_enum(new_builtin_value(MathCbrt)),
       )
       props_set(
         obj.props,
         "ceil",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::MathCeil)),
+        property_data_non_enum(new_builtin_value(MathCeil)),
       )
       props_set(
         obj.props,
         "clz32",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::MathClz32)),
+        property_data_non_enum(new_builtin_value(MathClz32)),
       )
       props_set(
         obj.props,
         "cos",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::MathCos)),
+        property_data_non_enum(new_builtin_value(MathCos)),
       )
       props_set(
         obj.props,
         "cosh",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::MathCosh)),
+        property_data_non_enum(new_builtin_value(MathCosh)),
       )
       props_set(
         obj.props,
         "exp",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::MathExp)),
+        property_data_non_enum(new_builtin_value(MathExp)),
       )
       props_set(
         obj.props,
         "expm1",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::MathExpm1)),
+        property_data_non_enum(new_builtin_value(MathExpm1)),
       )
       props_set(
         obj.props,
         "floor",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::MathFloor)),
+        property_data_non_enum(new_builtin_value(MathFloor)),
       )
       props_set(
         obj.props,
         "fround",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::MathFround)),
+        property_data_non_enum(new_builtin_value(MathFround)),
       )
       props_set(
         obj.props,
         "f16round",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::MathF16Round)),
+        property_data_non_enum(new_builtin_value(MathF16Round)),
       )
       props_set(
         obj.props,
         "hypot",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::MathHypot)),
+        property_data_non_enum(new_builtin_value(MathHypot)),
       )
       props_set(
         obj.props,
         "imul",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::MathImul)),
+        property_data_non_enum(new_builtin_value(MathImul)),
       )
       props_set(
         obj.props,
         "log",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::MathLog)),
+        property_data_non_enum(new_builtin_value(MathLog)),
       )
       props_set(
         obj.props,
         "log1p",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::MathLog1p)),
+        property_data_non_enum(new_builtin_value(MathLog1p)),
       )
       props_set(
         obj.props,
         "log2",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::MathLog2)),
+        property_data_non_enum(new_builtin_value(MathLog2)),
       )
       props_set(
         obj.props,
         "log10",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::MathLog10)),
+        property_data_non_enum(new_builtin_value(MathLog10)),
       )
       props_set(
         obj.props,
         "max",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::MathMax)),
+        property_data_non_enum(new_builtin_value(MathMax)),
       )
       props_set(
         obj.props,
         "min",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::MathMin)),
+        property_data_non_enum(new_builtin_value(MathMin)),
       )
       props_set(
         obj.props,
         "pow",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::MathPow)),
+        property_data_non_enum(new_builtin_value(MathPow)),
       )
       props_set(
         obj.props,
         "random",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::MathRandom)),
+        property_data_non_enum(new_builtin_value(MathRandom)),
       )
       props_set(
         obj.props,
         "round",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::MathRound)),
+        property_data_non_enum(new_builtin_value(MathRound)),
       )
       props_set(
         obj.props,
         "sign",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::MathSign)),
+        property_data_non_enum(new_builtin_value(MathSign)),
       )
       props_set(
         obj.props,
         "sin",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::MathSin)),
+        property_data_non_enum(new_builtin_value(MathSin)),
       )
       props_set(
         obj.props,
         "sinh",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::MathSinh)),
+        property_data_non_enum(new_builtin_value(MathSinh)),
       )
       props_set(
         obj.props,
         "sqrt",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::MathSqrt)),
+        property_data_non_enum(new_builtin_value(MathSqrt)),
       )
       props_set(
         obj.props,
         "tan",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::MathTan)),
+        property_data_non_enum(new_builtin_value(MathTan)),
       )
       props_set(
         obj.props,
         "tanh",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::MathTanh)),
+        property_data_non_enum(new_builtin_value(MathTanh)),
       )
       props_set(
         obj.props,
         "trunc",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::MathTrunc)),
+        property_data_non_enum(new_builtin_value(MathTrunc)),
       )
       props_set(
         obj.props,
         "sumPrecise",
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::MathSumPrecise),
-        ),
+        property_data_non_enum(new_builtin_value(MathSumPrecise)),
       )
       match symbol_to_string_tag_key() {
         Some(key) =>

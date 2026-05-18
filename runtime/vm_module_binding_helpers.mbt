@@ -119,7 +119,7 @@ fn import_meta_value() -> Value raise {
             Some(meta_obj) => Object(meta_obj)
             None => {
               let meta_obj = module_meta_object(path, false)
-              module_record_set(path, ModuleRecord::{
+              module_record_set(path, {
                 exports: record.exports,
                 state: record.state,
                 module_ns: record.module_ns,

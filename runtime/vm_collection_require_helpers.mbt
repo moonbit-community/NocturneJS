@@ -6,12 +6,12 @@ fn require_map(this_value : Value?) -> (ObjectValue, MapData) raise {
         Some(data) => (obj, data)
         None => {
           let _ = throw_type_error("not a map")
-          (obj, MapData::{ entries: [] })
+          (obj, { entries: [] })
         }
       }
     _ => {
       let _ = throw_type_error("not a map")
-      (new_object_struct(None), MapData::{ entries: [] })
+      (new_object_struct(None), { entries: [] })
     }
   }
 }
@@ -24,12 +24,12 @@ fn require_set(this_value : Value?) -> (ObjectValue, SetData) raise {
         Some(data) => (obj, data)
         None => {
           let _ = throw_type_error("not a set")
-          (obj, SetData::{ entries: [] })
+          (obj, { entries: [] })
         }
       }
     _ => {
       let _ = throw_type_error("not a set")
-      (new_object_struct(None), SetData::{ entries: [] })
+      (new_object_struct(None), { entries: [] })
     }
   }
 }
@@ -42,12 +42,12 @@ fn require_weakmap(this_value : Value?) -> (ObjectValue, WeakMapData) raise {
         Some(data) => (obj, data)
         None => {
           let _ = throw_type_error("not a weakmap")
-          (obj, WeakMapData::{ entries: [], index: Map([]) })
+          (obj, { entries: [], index: Map([]) })
         }
       }
     _ => {
       let _ = throw_type_error("not a weakmap")
-      (new_object_struct(None), WeakMapData::{ entries: [], index: Map([]) })
+      (new_object_struct(None), { entries: [], index: Map([]) })
     }
   }
 }
@@ -60,12 +60,12 @@ fn require_weakset(this_value : Value?) -> (ObjectValue, WeakSetData) raise {
         Some(data) => (obj, data)
         None => {
           let _ = throw_type_error("not a weakset")
-          (obj, WeakSetData::{ entries: [] })
+          (obj, { entries: [] })
         }
       }
     _ => {
       let _ = throw_type_error("not a weakset")
-      (new_object_struct(None), WeakSetData::{ entries: [] })
+      (new_object_struct(None), { entries: [] })
     }
   }
 }
@@ -78,12 +78,12 @@ fn require_weakref(this_value : Value?) -> WeakRefData raise {
         Some(data) => data
         None => {
           let _ = throw_type_error("not a WeakRef")
-          WeakRefData::{ target: Undefined }
+          { target: Undefined }
         }
       }
     _ => {
       let _ = throw_type_error("not a WeakRef")
-      WeakRefData::{ target: Undefined }
+      { target: Undefined }
     }
   }
 }
@@ -100,20 +100,12 @@ fn require_finreg(this_value : Value?) -> FinalizationRegistryData raise {
         Some(data) => data
         None => {
           let _ = throw_type_error("not a FinalizationRegistry")
-          FinalizationRegistryData::{
-            callback: Undefined,
-            entries: [],
-            realm_env: fallback_env,
-          }
+          { callback: Undefined, entries: [], realm_env: fallback_env }
         }
       }
     _ => {
       let _ = throw_type_error("not a FinalizationRegistry")
-      FinalizationRegistryData::{
-        callback: Undefined,
-        entries: [],
-        realm_env: fallback_env,
-      }
+      { callback: Undefined, entries: [], realm_env: fallback_env }
     }
   }
 }

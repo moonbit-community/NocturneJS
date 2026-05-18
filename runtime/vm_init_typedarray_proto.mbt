@@ -4,9 +4,7 @@ fn init_typed_array_proto(
   array_proto_obj : ObjectValue,
   species_key : String,
 ) -> Value {
-  let typed_array_ctor = new_builtin_value(
-    BuiltinFunction::TypedArrayConstructor,
-  )
+  let typed_array_ctor = new_builtin_value(TypedArrayConstructor)
   match typed_array_ctor {
     Builtin(builtin) => {
       props_set(
@@ -17,19 +15,17 @@ fn init_typed_array_proto(
       props_set(
         builtin.props,
         "from",
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::TypedArrayFrom),
-        ),
+        property_data_non_enum(new_builtin_value(TypedArrayFrom)),
       )
       props_set(
         builtin.props,
         "of",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::TypedArrayOf)),
+        property_data_non_enum(new_builtin_value(TypedArrayOf)),
       )
       set_accessor_property_with_enum(
         builtin.props,
         species_key,
-        Some(new_builtin_value(BuiltinFunction::SpeciesGetter)),
+        Some(new_builtin_value(SpeciesGetter)),
         None,
         false,
       )
@@ -44,49 +40,47 @@ fn init_typed_array_proto(
   set_accessor_property_with_enum(
     typed_array_proto_obj.props,
     "length",
-    Some(new_builtin_value(BuiltinFunction::TypedArrayGetLength)),
+    Some(new_builtin_value(TypedArrayGetLength)),
     None,
     false,
   )
   props_set(
     typed_array_proto_obj.props,
     "at",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::TypedArrayAt)),
+    property_data_non_enum(new_builtin_value(TypedArrayAt)),
   )
   props_set(
     typed_array_proto_obj.props,
     "with",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::TypedArrayWith)),
+    property_data_non_enum(new_builtin_value(TypedArrayWith)),
   )
   set_accessor_property_with_enum(
     typed_array_proto_obj.props,
     "buffer",
-    Some(new_builtin_value(BuiltinFunction::TypedArrayGetBuffer)),
+    Some(new_builtin_value(TypedArrayGetBuffer)),
     None,
     false,
   )
   set_accessor_property_with_enum(
     typed_array_proto_obj.props,
     "byteLength",
-    Some(new_builtin_value(BuiltinFunction::TypedArrayGetByteLength)),
+    Some(new_builtin_value(TypedArrayGetByteLength)),
     None,
     false,
   )
   set_accessor_property_with_enum(
     typed_array_proto_obj.props,
     "byteOffset",
-    Some(new_builtin_value(BuiltinFunction::TypedArrayGetByteOffset)),
+    Some(new_builtin_value(TypedArrayGetByteOffset)),
     None,
     false,
   )
   props_set(
     typed_array_proto_obj.props,
     "set",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::TypedArraySet)),
+    property_data_non_enum(new_builtin_value(TypedArraySet)),
   )
-  let typed_array_values_func = new_builtin_value(
-    BuiltinFunction::TypedArrayValues,
-  )
+  let typed_array_values_func = new_builtin_value(TypedArrayValues)
   props_set(
     typed_array_proto_obj.props,
     "values",
@@ -95,14 +89,12 @@ fn init_typed_array_proto(
   props_set(
     typed_array_proto_obj.props,
     "keys",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::TypedArrayKeys)),
+    property_data_non_enum(new_builtin_value(TypedArrayKeys)),
   )
   props_set(
     typed_array_proto_obj.props,
     "entries",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::TypedArrayEntries),
-    ),
+    property_data_non_enum(new_builtin_value(TypedArrayEntries)),
   )
   match symbol_iterator_key() {
     Some(key) =>
@@ -118,7 +110,7 @@ fn init_typed_array_proto(
       set_accessor_property_with_enum(
         typed_array_proto_obj.props,
         key,
-        Some(new_builtin_value(BuiltinFunction::TypedArrayGetToStringTag)),
+        Some(new_builtin_value(TypedArrayGetToStringTag)),
         None,
         false,
       )
@@ -127,150 +119,122 @@ fn init_typed_array_proto(
   props_set(
     typed_array_proto_obj.props,
     "copyWithin",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::TypedArrayCopyWithin),
-    ),
+    property_data_non_enum(new_builtin_value(TypedArrayCopyWithin)),
   )
   props_set(
     typed_array_proto_obj.props,
     "every",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::TypedArrayEvery)),
+    property_data_non_enum(new_builtin_value(TypedArrayEvery)),
   )
   props_set(
     typed_array_proto_obj.props,
     "some",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::TypedArraySome)),
+    property_data_non_enum(new_builtin_value(TypedArraySome)),
   )
   props_set(
     typed_array_proto_obj.props,
     "forEach",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::TypedArrayForEach),
-    ),
+    property_data_non_enum(new_builtin_value(TypedArrayForEach)),
   )
   props_set(
     typed_array_proto_obj.props,
     "map",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::TypedArrayMap)),
+    property_data_non_enum(new_builtin_value(TypedArrayMap)),
   )
   props_set(
     typed_array_proto_obj.props,
     "filter",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::TypedArrayFilter)),
+    property_data_non_enum(new_builtin_value(TypedArrayFilter)),
   )
   props_set(
     typed_array_proto_obj.props,
     "reduce",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::TypedArrayReduce)),
+    property_data_non_enum(new_builtin_value(TypedArrayReduce)),
   )
   props_set(
     typed_array_proto_obj.props,
     "reduceRight",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::TypedArrayReduceRight),
-    ),
+    property_data_non_enum(new_builtin_value(TypedArrayReduceRight)),
   )
   props_set(
     typed_array_proto_obj.props,
     "fill",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::TypedArrayFill)),
+    property_data_non_enum(new_builtin_value(TypedArrayFill)),
   )
   props_set(
     typed_array_proto_obj.props,
     "find",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::TypedArrayFind)),
+    property_data_non_enum(new_builtin_value(TypedArrayFind)),
   )
   props_set(
     typed_array_proto_obj.props,
     "findIndex",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::TypedArrayFindIndex),
-    ),
+    property_data_non_enum(new_builtin_value(TypedArrayFindIndex)),
   )
   props_set(
     typed_array_proto_obj.props,
     "findLast",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::TypedArrayFindLast),
-    ),
+    property_data_non_enum(new_builtin_value(TypedArrayFindLast)),
   )
   props_set(
     typed_array_proto_obj.props,
     "findLastIndex",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::TypedArrayFindLastIndex),
-    ),
+    property_data_non_enum(new_builtin_value(TypedArrayFindLastIndex)),
   )
   props_set(
     typed_array_proto_obj.props,
     "reverse",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::TypedArrayReverse),
-    ),
+    property_data_non_enum(new_builtin_value(TypedArrayReverse)),
   )
   props_set(
     typed_array_proto_obj.props,
     "toReversed",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::TypedArrayToReversed),
-    ),
+    property_data_non_enum(new_builtin_value(TypedArrayToReversed)),
   )
   props_set(
     typed_array_proto_obj.props,
     "slice",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::TypedArraySlice)),
+    property_data_non_enum(new_builtin_value(TypedArraySlice)),
   )
   props_set(
     typed_array_proto_obj.props,
     "subarray",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::TypedArraySubarray),
-    ),
+    property_data_non_enum(new_builtin_value(TypedArraySubarray)),
   )
   props_set(
     typed_array_proto_obj.props,
     "sort",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::TypedArraySort)),
+    property_data_non_enum(new_builtin_value(TypedArraySort)),
   )
   props_set(
     typed_array_proto_obj.props,
     "toSorted",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::TypedArrayToSorted),
-    ),
+    property_data_non_enum(new_builtin_value(TypedArrayToSorted)),
   )
   props_set(
     typed_array_proto_obj.props,
     "join",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::TypedArrayJoin)),
+    property_data_non_enum(new_builtin_value(TypedArrayJoin)),
   )
   props_set(
     typed_array_proto_obj.props,
     "toLocaleString",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::TypedArrayToLocaleString),
-    ),
+    property_data_non_enum(new_builtin_value(TypedArrayToLocaleString)),
   )
   props_set(
     typed_array_proto_obj.props,
     "indexOf",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::TypedArrayIndexOf),
-    ),
+    property_data_non_enum(new_builtin_value(TypedArrayIndexOf)),
   )
   props_set(
     typed_array_proto_obj.props,
     "lastIndexOf",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::TypedArrayLastIndexOf),
-    ),
+    property_data_non_enum(new_builtin_value(TypedArrayLastIndexOf)),
   )
   props_set(
     typed_array_proto_obj.props,
     "includes",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::TypedArrayIncludes),
-    ),
+    property_data_non_enum(new_builtin_value(TypedArrayIncludes)),
   )
   match props_get(array_proto_obj.props, "toString") {
     Some(prop) =>

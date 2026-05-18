@@ -34,17 +34,17 @@ fn init_generator_and_iterator_protos(
   props_set(
     generator_proto_obj.props,
     "next",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::GeneratorNext)),
+    property_data_non_enum(new_builtin_value(GeneratorNext)),
   )
   props_set(
     generator_proto_obj.props,
     "return",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::GeneratorReturn)),
+    property_data_non_enum(new_builtin_value(GeneratorReturn)),
   )
   props_set(
     generator_proto_obj.props,
     "throw",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::GeneratorThrow)),
+    property_data_non_enum(new_builtin_value(GeneratorThrow)),
   )
   let async_generator_proto_value = new_object_value_with_proto(
     Some(Object(object_proto_obj)),
@@ -76,32 +76,24 @@ fn init_generator_and_iterator_protos(
   props_set(
     async_generator_proto_obj.props,
     "next",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::AsyncGeneratorNext),
-    ),
+    property_data_non_enum(new_builtin_value(AsyncGeneratorNext)),
   )
   props_set(
     async_generator_proto_obj.props,
     "return",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::AsyncGeneratorReturn),
-    ),
+    property_data_non_enum(new_builtin_value(AsyncGeneratorReturn)),
   )
   props_set(
     async_generator_proto_obj.props,
     "throw",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::AsyncGeneratorThrow),
-    ),
+    property_data_non_enum(new_builtin_value(AsyncGeneratorThrow)),
   )
   match symbol_async_iterator_key() {
     Some(key) =>
       props_set(
         async_generator_proto_obj.props,
         key,
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::AsyncIteratorReturnSelf),
-        ),
+        property_data_non_enum(new_builtin_value(AsyncIteratorReturnSelf)),
       )
     None => ()
   }
@@ -147,86 +139,80 @@ fn init_generator_and_iterator_protos(
   props_set(
     async_from_sync_iterator_proto_obj.props,
     "next",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::AsyncFromSyncIteratorNext),
-    ),
+    property_data_non_enum(new_builtin_value(AsyncFromSyncIteratorNext)),
   )
   props_set(
     async_from_sync_iterator_proto_obj.props,
     "return",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::AsyncFromSyncIteratorReturn),
-    ),
+    property_data_non_enum(new_builtin_value(AsyncFromSyncIteratorReturn)),
   )
   props_set(
     async_from_sync_iterator_proto_obj.props,
     "throw",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::AsyncFromSyncIteratorThrow),
-    ),
+    property_data_non_enum(new_builtin_value(AsyncFromSyncIteratorThrow)),
   )
   props_set(
     iterator_proto_obj.props,
     "drop",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::IteratorDrop)),
+    property_data_non_enum(new_builtin_value(IteratorDrop)),
   )
   props_set(
     iterator_proto_obj.props,
     "filter",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::IteratorFilter)),
+    property_data_non_enum(new_builtin_value(IteratorFilter)),
   )
   props_set(
     iterator_proto_obj.props,
     "flatMap",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::IteratorFlatMap)),
+    property_data_non_enum(new_builtin_value(IteratorFlatMap)),
   )
   props_set(
     iterator_proto_obj.props,
     "map",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::IteratorMap)),
+    property_data_non_enum(new_builtin_value(IteratorMap)),
   )
   props_set(
     iterator_proto_obj.props,
     "take",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::IteratorTake)),
+    property_data_non_enum(new_builtin_value(IteratorTake)),
   )
   props_set(
     iterator_proto_obj.props,
     "every",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::IteratorEvery)),
+    property_data_non_enum(new_builtin_value(IteratorEvery)),
   )
   props_set(
     iterator_proto_obj.props,
     "find",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::IteratorFind)),
+    property_data_non_enum(new_builtin_value(IteratorFind)),
   )
   props_set(
     iterator_proto_obj.props,
     "forEach",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::IteratorForEach)),
+    property_data_non_enum(new_builtin_value(IteratorForEach)),
   )
   props_set(
     iterator_proto_obj.props,
     "some",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::IteratorSome)),
+    property_data_non_enum(new_builtin_value(IteratorSome)),
   )
   props_set(
     iterator_proto_obj.props,
     "reduce",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::IteratorReduce)),
+    property_data_non_enum(new_builtin_value(IteratorReduce)),
   )
   props_set(
     iterator_proto_obj.props,
     "toArray",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::IteratorToArray)),
+    property_data_non_enum(new_builtin_value(IteratorToArray)),
   )
-  props_set(iterator_proto_obj.props, "constructor", Property::{
+  props_set(iterator_proto_obj.props, "constructor", {
     value: Undefined,
     writable: false,
     configurable: true,
     enumerable: false,
-    getter: Some(new_builtin_value(BuiltinFunction::IteratorConstructorGetter)),
-    setter: Some(new_builtin_value(BuiltinFunction::IteratorConstructorSetter)),
+    getter: Some(new_builtin_value(IteratorConstructorGetter)),
+    setter: Some(new_builtin_value(IteratorConstructorSetter)),
   })
   match generator_proto() {
     Some(obj) => {
@@ -247,16 +233,12 @@ fn init_generator_and_iterator_protos(
   props_set(
     iterator_helper_proto_obj.props,
     "next",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::IteratorHelperNext),
-    ),
+    property_data_non_enum(new_builtin_value(IteratorHelperNext)),
   )
   props_set(
     iterator_helper_proto_obj.props,
     "return",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::IteratorHelperReturn),
-    ),
+    property_data_non_enum(new_builtin_value(IteratorHelperReturn)),
   )
   let iterator_concat_proto_value = new_object_value_with_proto(
     Some(Object(iterator_helper_proto_obj)),
@@ -269,16 +251,12 @@ fn init_generator_and_iterator_protos(
   props_set(
     iterator_concat_proto_obj.props,
     "next",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::IteratorConcatNext),
-    ),
+    property_data_non_enum(new_builtin_value(IteratorConcatNext)),
   )
   props_set(
     iterator_concat_proto_obj.props,
     "return",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::IteratorConcatReturn),
-    ),
+    property_data_non_enum(new_builtin_value(IteratorConcatReturn)),
   )
   let iterator_wrap_proto_value = new_object_value_with_proto(
     Some(Object(iterator_proto_obj)),
@@ -291,14 +269,12 @@ fn init_generator_and_iterator_protos(
   props_set(
     iterator_wrap_proto_obj.props,
     "next",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::IteratorWrapNext)),
+    property_data_non_enum(new_builtin_value(IteratorWrapNext)),
   )
   props_set(
     iterator_wrap_proto_obj.props,
     "return",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::IteratorWrapReturn),
-    ),
+    property_data_non_enum(new_builtin_value(IteratorWrapReturn)),
   )
   let array_iterator_proto_value = new_object_value_with_proto(
     Some(Object(iterator_proto_obj)),
@@ -311,9 +287,7 @@ fn init_generator_and_iterator_protos(
   props_set(
     array_iterator_proto_obj.props,
     "next",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::ArrayIteratorNext),
-    ),
+    property_data_non_enum(new_builtin_value(ArrayIteratorNext)),
   )
   let string_iterator_proto_value = new_object_value_with_proto(
     Some(Object(iterator_proto_obj)),
@@ -326,9 +300,7 @@ fn init_generator_and_iterator_protos(
   props_set(
     string_iterator_proto_obj.props,
     "next",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::StringIteratorNext),
-    ),
+    property_data_non_enum(new_builtin_value(StringIteratorNext)),
   )
   let regexp_string_iterator_proto_value = new_object_value_with_proto(
     Some(Object(iterator_proto_obj)),
@@ -345,9 +317,7 @@ fn init_generator_and_iterator_protos(
   props_set(
     regexp_string_iterator_proto_obj.props,
     "next",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::RegExpStringIteratorNext),
-    ),
+    property_data_non_enum(new_builtin_value(RegExpStringIteratorNext)),
   )
   let map_iterator_proto_value = new_object_value_with_proto(
     Some(Object(iterator_proto_obj)),
@@ -360,7 +330,7 @@ fn init_generator_and_iterator_protos(
   props_set(
     map_iterator_proto_obj.props,
     "next",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::MapIteratorNext)),
+    property_data_non_enum(new_builtin_value(MapIteratorNext)),
   )
   let set_iterator_proto_value = new_object_value_with_proto(
     Some(Object(iterator_proto_obj)),
@@ -373,7 +343,7 @@ fn init_generator_and_iterator_protos(
   props_set(
     set_iterator_proto_obj.props,
     "next",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::SetIteratorNext)),
+    property_data_non_enum(new_builtin_value(SetIteratorNext)),
   )
   iterator_proto_obj
 }

@@ -106,7 +106,7 @@ fn array_find_value(
   let mut dir = 1L
   let mut is_last = false
   match kind {
-    ArrayFindKind::FindLast | ArrayFindKind::FindLastIndex => is_last = true
+    FindLast | FindLastIndex => is_last = true
     _ => ()
   }
   if is_last {
@@ -123,15 +123,14 @@ fn array_find_value(
     )
     if is_truthy(result) {
       return match kind {
-        ArrayFindKind::FindIndex | ArrayFindKind::FindLastIndex =>
-          Number(Int64::to_double(k))
+        FindIndex | FindLastIndex => Number(Int64::to_double(k))
         _ => value
       }
     }
     k = k + dir
   }
   match kind {
-    ArrayFindKind::FindIndex | ArrayFindKind::FindLastIndex => Number(-1.0)
+    FindIndex | FindLastIndex => Number(-1.0)
     _ => Undefined
   }
 }

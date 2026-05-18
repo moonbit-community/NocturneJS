@@ -54,9 +54,9 @@ enum TestOutcome {
 
 ///|
 fn default_config() -> RunnerConfig {
-  RunnerConfig::{
+  {
     new_style: false,
-    test_mode: TestMode::DefaultNoStrict,
+    test_mode: DefaultNoStrict,
     skip_async: false,
     skip_module: false,
     verbose: false,
@@ -211,19 +211,19 @@ fn parse_config(path : String, ignore_testdir : Bool) -> RunnerConfig raise {
         Some(end) => {
           let name = trimmed.unsafe_substring(start=1, end~).trim().to_owned()
           section = match name {
-            "config" => ConfigSection::Config
-            "exclude" => ConfigSection::Exclude
-            "features" => ConfigSection::Features
-            "tests" => ConfigSection::Tests
-            _ => ConfigSection::None
+            "config" => Config
+            "exclude" => Exclude
+            "features" => Features
+            "tests" => Tests
+            _ => None
           }
         }
-        None => section = ConfigSection::None
+        None => section = None
       }
       continue
     }
     match section {
-      ConfigSection::Config => {
+      Config => {
         let (key, value_opt) = split_key_value(trimmed)
         match value_opt {
           Some(value) =>
@@ -249,20 +249,20 @@ fn parse_config(path : String, ignore_testdir : Bool) -> RunnerConfig raise {
                 }
               "mode" =>
                 cfg.test_mode = match value {
-                  "default" | "default-nostrict" => TestMode::DefaultNoStrict
-                  "default-strict" => TestMode::DefaultStrict
-                  "nostrict" => TestMode::NoStrict
-                  "strict" => TestMode::Strict
-                  "all" | "both" => TestMode::All
+                  "default" | "default-nostrict" => DefaultNoStrict
+                  "default-strict" => DefaultStrict
+                  "nostrict" => NoStrict
+                  "strict" => Strict
+                  "all" | "both" => All
                   _ => cfg.test_mode
                 }
               "strict" =>
                 if value == "skip" || value == "no" {
-                  cfg.test_mode = TestMode::NoStrict
+                  cfg.test_mode = NoStrict
                 }
               "nostrict" =>
                 if value == "skip" || value == "no" {
-                  cfg.test_mode = TestMode::Strict
+                  cfg.test_mode = Strict
                 }
               "async" => cfg.skip_async = value != "yes"
               "module" => cfg.skip_module = value != "yes"
@@ -278,8 +278,8 @@ fn parse_config(path : String, ignore_testdir : Bool) -> RunnerConfig raise {
           None => ()
         }
       }
-      ConfigSection::Exclude => cfg.excludes.push(compose_path(base, trimmed))
-      ConfigSection::Features => {
+      Exclude => cfg.excludes.push(compose_path(base, trimmed))
+      Features => {
         let (key, value_opt) = split_key_value(trimmed)
         match value_opt {
           None => cfg.features.set(key, true)
@@ -291,8 +291,8 @@ fn parse_config(path : String, ignore_testdir : Bool) -> RunnerConfig raise {
             }
         }
       }
-      ConfigSection::Tests => cfg.tests.push(compose_path(base, trimmed))
-      ConfigSection::None => ()
+      Tests => cfg.tests.push(compose_path(base, trimmed))
+      None => ()
     }
   }
   cfg
@@ -515,7 +515,7 @@ fn find_include_entries(source : String) -> Array[String] {
 ///|
 fn new_test_meta(new_style : Bool) -> TestMeta {
   let includes = if new_style { ["sta.js", "assert.js"] } else { ["sta.js"] }
-  TestMeta::{
+  {
     is_nostrict: false,
     is_onlystrict: false,
     is_negative: false,
@@ -570,12 +570,12 @@ fn parse_test_meta(
                 Some(flag) =>
                   if flag == "noStrict" || flag == "raw" {
                     meta.is_nostrict = true
-                    if cfg.test_mode == TestMode::Strict {
+                    if cfg.test_mode == Strict {
                       meta.skip = true
                     }
                   } else if flag == "onlyStrict" {
                     meta.is_onlystrict = true
-                    if cfg.test_mode == TestMode::NoStrict {
+                    if cfg.test_mode == NoStrict {
                       meta.skip = true
                     }
                   } else if flag == "async" {
@@ -654,13 +654,13 @@ fn parse_test_meta(
       Some(desc) => {
         if desc.contains("@noStrict") {
           meta.is_nostrict = true
-          if cfg.test_mode == TestMode::Strict {
+          if cfg.test_mode == Strict {
             meta.skip = true
           }
         }
         if desc.contains("@onlyStrict") {
           meta.is_onlystrict = true
-          if cfg.test_mode == TestMode::NoStrict {
+          if cfg.test_mode == NoStrict {
             meta.skip = true
           }
         }
@@ -679,21 +679,21 @@ fn compute_modes(cfg : RunnerConfig, meta : TestMeta) -> (Bool, Bool) {
   let mut use_strict = false
   let mut use_nostrict = false
   match cfg.test_mode {
-    TestMode::DefaultNoStrict =>
+    DefaultNoStrict =>
       if meta.is_onlystrict {
         use_strict = true
       } else {
         use_nostrict = true
       }
-    TestMode::DefaultStrict =>
+    DefaultStrict =>
       if meta.is_nostrict {
         use_nostrict = true
       } else {
         use_strict = true
       }
-    TestMode::NoStrict => if !meta.is_onlystrict { use_nostrict = true }
-    TestMode::Strict => if !meta.is_nostrict { use_strict = true }
-    TestMode::All =>
+    NoStrict => if !meta.is_onlystrict { use_nostrict = true }
+    Strict => if !meta.is_nostrict { use_strict = true }
+    All =>
       if meta.is_module {
         use_nostrict = true
       } else {
@@ -730,7 +730,7 @@ fn join_harness_path(harness_dir : String, name : String) -> String {
     return name
   }
   let base = @path.Path(harness_dir)
-  base.join(@path.Path(name)).to_string()
+  base.join(Path(name)).to_string()
 }
 
 ///|
@@ -872,7 +872,7 @@ fn run_test(
     if verbose {
       println("EXCLUDE \{filename}")
     }
-    return TestOutcome::Excluded
+    return Excluded
   }
   let source = match read_text(filename) {
     Ok(text) => text
@@ -881,7 +881,7 @@ fn run_test(
         println("ERROR \{filename}")
       }
       println("error: \{filename}: \{msg}")
-      return TestOutcome::Failed
+      return Failed
     }
   }
   let meta = parse_test_meta(cfg, filename, source)
@@ -890,7 +890,7 @@ fn run_test(
     if verbose {
       println("SKIP \{filename}")
     }
-    return TestOutcome::Skipped
+    return Skipped
   }
   if verbose {
     println("RUN \{filename}")
@@ -922,9 +922,9 @@ fn run_test(
   match failed {
     Some(msg) => {
       println("FAIL \{filename}: \{msg}")
-      TestOutcome::Failed
+      Failed
     }
-    None => TestOutcome::Passed
+    None => Passed
   }
 }
 
@@ -1166,16 +1166,16 @@ fn main {
       cfg.verbose,
     )
     match outcome {
-      TestOutcome::Passed => total = total + 1
-      TestOutcome::Failed => {
+      Passed => total = total + 1
+      Failed => {
         total = total + 1
         failed = failed + 1
       }
-      TestOutcome::Skipped => {
+      Skipped => {
         total = total + 1
         skipped = skipped + 1
       }
-      TestOutcome::Excluded => excluded = excluded + 1
+      Excluded => excluded = excluded + 1
     }
   }
   println(

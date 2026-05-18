@@ -22,12 +22,12 @@ fn call_constructor(
   match callee {
     Function(func) => {
       if !func.is_constructor {
-        let _ = throw_not_constructor(Value::Function(func))
+        let _ = throw_not_constructor(Function(func))
       }
       if func.is_default_constructor {
         match func.super_constructor {
           Some(_) => {
-            let super_ctor = match get_proto_of_value(Value::Function(func)) {
+            let super_ctor = match get_proto_of_value(Function(func)) {
               Some(value) => value
               None => Null
             }
@@ -83,7 +83,7 @@ fn call_constructor(
     }
     BoundFunction(bound) => {
       if !bound.is_constructor {
-        let _ = throw_not_constructor(Value::BoundFunction(bound))
+        let _ = throw_not_constructor(BoundFunction(bound))
         return Undefined
       }
       let final_args : Array[Value] = []
@@ -110,19 +110,19 @@ fn call_constructor(
       match obj.proxy_data {
         Some(data) => proxy_construct_value(data, args, target_value)
         None => {
-          let _ = throw_not_constructor(Value::Object(obj))
+          let _ = throw_not_constructor(Object(obj))
           Undefined
         }
       }
     Builtin(builtin) =>
       if !is_constructor_builtin(builtin.kind) {
-        let _ = throw_not_constructor(Value::Builtin(builtin))
+        let _ = throw_not_constructor(Builtin(builtin))
         Undefined
       } else {
         match builtin.kind {
-          BuiltinFunction::ObjectConstructor =>
+          ObjectConstructor =>
             if !(new_target is Undefined) &&
-              !same_value(Value::Builtin(builtin), new_target) {
+              !same_value(Builtin(builtin), new_target) {
               let realm_env = function_realm_env_checked(new_target)
               let default_proto = match
                 value_from_object(object_proto_for_env(realm_env)) {
@@ -142,13 +142,13 @@ fn call_constructor(
                 _ => to_object(args[0])
               }
             }
-          BuiltinFunction::ProxyConstructor =>
+          ProxyConstructor =>
             if args.length() < 2 {
               throw_type_error("invalid Proxy arguments")
             } else {
               new_proxy_value(args[0], args[1])
             }
-          BuiltinFunction::ArrayConstructor => {
+          ArrayConstructor => {
             let realm_env = function_realm_env_checked(target_value)
             let default_proto = match
               value_from_object(array_proto_for_env(realm_env)) {
@@ -160,8 +160,8 @@ fn call_constructor(
             )
             array_from_args_with_proto(args, proto)
           }
-          BuiltinFunction::IteratorConstructor => {
-            if same_value(Value::Builtin(builtin), target_value) {
+          IteratorConstructor => {
+            if same_value(Builtin(builtin), target_value) {
               return throw_type_error("abstract class not constructable")
             }
             let realm_env = function_realm_env_checked(target_value)
@@ -175,8 +175,8 @@ fn call_constructor(
             )
             new_object_value_with_proto(proto)
           }
-          BuiltinFunction::FunctionConstructor => {
-            let ctor_env = match function_realm_env(Value::Builtin(builtin)) {
+          FunctionConstructor => {
+            let ctor_env = match function_realm_env(Builtin(builtin)) {
               Some(env) => env
               None =>
                 match root_env() {
@@ -204,8 +204,8 @@ fn call_constructor(
             }
             func_value
           }
-          BuiltinFunction::GeneratorFunctionConstructor => {
-            let ctor_env = match function_realm_env(Value::Builtin(builtin)) {
+          GeneratorFunctionConstructor => {
+            let ctor_env = match function_realm_env(Builtin(builtin)) {
               Some(env) => env
               None =>
                 match root_env() {
@@ -239,8 +239,8 @@ fn call_constructor(
             }
             func_value
           }
-          BuiltinFunction::AsyncGeneratorFunctionConstructor => {
-            let ctor_env = match function_realm_env(Value::Builtin(builtin)) {
+          AsyncGeneratorFunctionConstructor => {
+            let ctor_env = match function_realm_env(Builtin(builtin)) {
               Some(env) => env
               None =>
                 match root_env() {
@@ -274,8 +274,8 @@ fn call_constructor(
             }
             func_value
           }
-          BuiltinFunction::AsyncFunctionConstructor => {
-            let ctor_env = match function_realm_env(Value::Builtin(builtin)) {
+          AsyncFunctionConstructor => {
+            let ctor_env = match function_realm_env(Builtin(builtin)) {
               Some(env) => env
               None =>
                 match root_env() {
@@ -309,7 +309,7 @@ fn call_constructor(
             }
             func_value
           }
-          BuiltinFunction::StringConstructor => {
+          StringConstructor => {
             let proto_value = property_get(target_value, "prototype")
             let default_proto = {
               let realm_env = function_realm_env_checked(target_value)
@@ -331,7 +331,7 @@ fn call_constructor(
               new_string_object(to_string_strict(args[0]), proto~)
             }
           }
-          BuiltinFunction::NumberConstructor => {
+          NumberConstructor => {
             let proto_value = property_get(target_value, "prototype")
             let default_proto = {
               let realm_env = function_realm_env_checked(target_value)
@@ -360,7 +360,7 @@ fn call_constructor(
               }
             }
           }
-          BuiltinFunction::BooleanConstructor => {
+          BooleanConstructor => {
             let proto_value = property_get(target_value, "prototype")
             let default_proto = {
               let realm_env = function_realm_env_checked(target_value)
@@ -380,13 +380,11 @@ fn call_constructor(
               new_bool_object(is_truthy(args[0]), proto~)
             }
           }
-          BuiltinFunction::BigIntConstructor =>
-            throw_type_error("BigInt is not a constructor")
-          BuiltinFunction::SymbolConstructor =>
-            throw_type_error("Symbol is not a constructor")
-          BuiltinFunction::RegExpConstructor =>
+          BigIntConstructor => throw_type_error("BigInt is not a constructor")
+          SymbolConstructor => throw_type_error("Symbol is not a constructor")
+          RegExpConstructor =>
             regexp_from_args(args, true, new_target=target_value)
-          BuiltinFunction::DateConstructor => {
+          DateConstructor => {
             let proto_value = property_get(target_value, "prototype")
             let default_proto = {
               let realm_env = function_realm_env_checked(target_value)
@@ -402,7 +400,7 @@ fn call_constructor(
             }
             new_date_value(date_from_args(args), proto~)
           }
-          BuiltinFunction::ArrayBufferConstructor => {
+          ArrayBufferConstructor => {
             let len64 = if args.is_empty() {
               0L
             } else {
@@ -453,7 +451,7 @@ fn call_constructor(
             let max_len = Int64::to_int(max_len64)
             new_array_buffer_value_with_options(len, max_len, resizable, proto~)
           }
-          BuiltinFunction::SharedArrayBufferConstructor => {
+          SharedArrayBufferConstructor => {
             let len64 = if args.is_empty() {
               0L
             } else {
@@ -507,67 +505,33 @@ fn call_constructor(
               len, max_len, resizable, proto,
             )
           }
-          BuiltinFunction::DataViewConstructor =>
-            new_dataview_from_args(args, target_value)
-          BuiltinFunction::TypedArrayConstructor =>
-            throw_type_error("cannot be called")
-          BuiltinFunction::Uint8ArrayConstructor =>
-            new_typed_array_from_args(TypedArrayKind::Uint8, args, target_value)
-          BuiltinFunction::Int8ArrayConstructor =>
-            new_typed_array_from_args(TypedArrayKind::Int8, args, target_value)
-          BuiltinFunction::Uint8ClampedArrayConstructor =>
-            new_typed_array_from_args(
-              TypedArrayKind::Uint8Clamped,
-              args,
-              target_value,
-            )
-          BuiltinFunction::Uint16ArrayConstructor =>
-            new_typed_array_from_args(
-              TypedArrayKind::Uint16,
-              args,
-              target_value,
-            )
-          BuiltinFunction::Int16ArrayConstructor =>
-            new_typed_array_from_args(TypedArrayKind::Int16, args, target_value)
-          BuiltinFunction::Uint32ArrayConstructor =>
-            new_typed_array_from_args(
-              TypedArrayKind::Uint32,
-              args,
-              target_value,
-            )
-          BuiltinFunction::Int32ArrayConstructor =>
-            new_typed_array_from_args(TypedArrayKind::Int32, args, target_value)
-          BuiltinFunction::BigInt64ArrayConstructor =>
-            new_typed_array_from_args(
-              TypedArrayKind::BigInt64,
-              args,
-              target_value,
-            )
-          BuiltinFunction::BigUint64ArrayConstructor =>
-            new_typed_array_from_args(
-              TypedArrayKind::BigUint64,
-              args,
-              target_value,
-            )
-          BuiltinFunction::Float16ArrayConstructor =>
-            new_typed_array_from_args(
-              TypedArrayKind::Float16,
-              args,
-              target_value,
-            )
-          BuiltinFunction::Float32ArrayConstructor =>
-            new_typed_array_from_args(
-              TypedArrayKind::Float32,
-              args,
-              target_value,
-            )
-          BuiltinFunction::Float64ArrayConstructor =>
-            new_typed_array_from_args(
-              TypedArrayKind::Float64,
-              args,
-              target_value,
-            )
-          BuiltinFunction::MapConstructor => {
+          DataViewConstructor => new_dataview_from_args(args, target_value)
+          TypedArrayConstructor => throw_type_error("cannot be called")
+          Uint8ArrayConstructor =>
+            new_typed_array_from_args(Uint8, args, target_value)
+          Int8ArrayConstructor =>
+            new_typed_array_from_args(Int8, args, target_value)
+          Uint8ClampedArrayConstructor =>
+            new_typed_array_from_args(Uint8Clamped, args, target_value)
+          Uint16ArrayConstructor =>
+            new_typed_array_from_args(Uint16, args, target_value)
+          Int16ArrayConstructor =>
+            new_typed_array_from_args(Int16, args, target_value)
+          Uint32ArrayConstructor =>
+            new_typed_array_from_args(Uint32, args, target_value)
+          Int32ArrayConstructor =>
+            new_typed_array_from_args(Int32, args, target_value)
+          BigInt64ArrayConstructor =>
+            new_typed_array_from_args(BigInt64, args, target_value)
+          BigUint64ArrayConstructor =>
+            new_typed_array_from_args(BigUint64, args, target_value)
+          Float16ArrayConstructor =>
+            new_typed_array_from_args(Float16, args, target_value)
+          Float32ArrayConstructor =>
+            new_typed_array_from_args(Float32, args, target_value)
+          Float64ArrayConstructor =>
+            new_typed_array_from_args(Float64, args, target_value)
+          MapConstructor => {
             let target_env = function_realm_env_checked(target_value)
             let fallback_proto = match
               value_from_object(map_proto_for_env(target_env)) {
@@ -583,7 +547,7 @@ fn call_constructor(
             }
             obj
           }
-          BuiltinFunction::SetConstructor => {
+          SetConstructor => {
             let target_env = function_realm_env_checked(target_value)
             let fallback_proto = match
               value_from_object(set_proto_for_env(target_env)) {
@@ -599,7 +563,7 @@ fn call_constructor(
             }
             obj
           }
-          BuiltinFunction::WeakMapConstructor => {
+          WeakMapConstructor => {
             let target_env = function_realm_env_checked(target_value)
             let fallback_proto = match
               value_from_object(weakmap_proto_for_env(target_env)) {
@@ -615,7 +579,7 @@ fn call_constructor(
             }
             obj
           }
-          BuiltinFunction::WeakSetConstructor => {
+          WeakSetConstructor => {
             let target_env = function_realm_env_checked(target_value)
             let fallback_proto = match
               value_from_object(weakset_proto_for_env(target_env)) {
@@ -631,7 +595,7 @@ fn call_constructor(
             }
             obj
           }
-          BuiltinFunction::WeakRefConstructor => {
+          WeakRefConstructor => {
             if args.is_empty() || !is_weakref_target(args[0]) {
               return throw_type_error("invalid target")
             }
@@ -646,7 +610,7 @@ fn call_constructor(
             )
             new_weakref_value(args[0], proto)
           }
-          BuiltinFunction::FinalizationRegistryConstructor => {
+          FinalizationRegistryConstructor => {
             if args.is_empty() || !is_callable(args[0]) {
               return throw_type_error("argument must be a function")
             }
@@ -661,7 +625,7 @@ fn call_constructor(
             )
             new_finreg_value(args[0], target_env, proto)
           }
-          BuiltinFunction::PromiseConstructor => {
+          PromiseConstructor => {
             if args.is_empty() || !is_callable(args[0]) {
               return throw_type_error("argument must be a function")
             }
@@ -690,8 +654,8 @@ fn call_constructor(
             }
             obj
           }
-          BuiltinFunction::WorkerConstructor => create_worker_from_args(args)
-          BuiltinFunction::ErrorConstructor => {
+          WorkerConstructor => create_worker_from_args(args)
+          ErrorConstructor => {
             let target_env = function_realm_env_checked(target_value)
             let fallback = match error_proto_for_env_name(target_env, "Error") {
               Some(proto) => Some(proto)
@@ -712,7 +676,7 @@ fn call_constructor(
             }
             obj
           }
-          BuiltinFunction::AggregateErrorConstructor => {
+          AggregateErrorConstructor => {
             let target_env = function_realm_env_checked(target_value)
             let fallback = match
               error_proto_for_env_name(target_env, "AggregateError") {
@@ -736,7 +700,7 @@ fn call_constructor(
             }
             obj
           }
-          BuiltinFunction::EvalErrorConstructor => {
+          EvalErrorConstructor => {
             let target_env = function_realm_env_checked(target_value)
             let fallback = match
               error_proto_for_env_name(target_env, "EvalError") {
@@ -758,7 +722,7 @@ fn call_constructor(
             }
             obj
           }
-          BuiltinFunction::SyntaxErrorConstructor => {
+          SyntaxErrorConstructor => {
             let target_env = function_realm_env_checked(target_value)
             let fallback = match syntax_error_proto_for_env(target_env) {
               Some(proto) => Some(proto)
@@ -779,7 +743,7 @@ fn call_constructor(
             }
             obj
           }
-          BuiltinFunction::RangeErrorConstructor => {
+          RangeErrorConstructor => {
             let target_env = function_realm_env_checked(target_value)
             let fallback = match range_error_proto_for_env(target_env) {
               Some(proto) => Some(proto)
@@ -800,7 +764,7 @@ fn call_constructor(
             }
             obj
           }
-          BuiltinFunction::TypeErrorConstructor => {
+          TypeErrorConstructor => {
             let target_env = function_realm_env_checked(target_value)
             let fallback = match type_error_proto_for_env(target_env) {
               Some(proto) => Some(proto)
@@ -821,7 +785,7 @@ fn call_constructor(
             }
             obj
           }
-          BuiltinFunction::ReferenceErrorConstructor => {
+          ReferenceErrorConstructor => {
             let target_env = function_realm_env_checked(target_value)
             let fallback = match reference_error_proto_for_env(target_env) {
               Some(proto) => Some(proto)
@@ -842,7 +806,7 @@ fn call_constructor(
             }
             obj
           }
-          BuiltinFunction::UriErrorConstructor => {
+          UriErrorConstructor => {
             let target_env = function_realm_env_checked(target_value)
             let fallback = match uri_error_proto_for_env(target_env) {
               Some(proto) => Some(proto)

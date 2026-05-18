@@ -205,7 +205,7 @@ fn define_property_value(
               if index >= 0 &&
                 index < value.length() &&
                 !props_contains(obj.props, name) {
-                props_set(obj.props, name, Property::{
+                props_set(obj.props, name, {
                   value: String(
                     value.unsafe_substring(start=index, end=index + 1),
                   ),
@@ -427,7 +427,7 @@ fn arguments_define_property(
           match props_get(args.props, name) {
             Some(prop) =>
               if prop.getter is None && prop.setter is None {
-                props_set(args.props, name, Property::{
+                props_set(args.props, name, {
                   value: current,
                   writable: prop.writable,
                   configurable: prop.configurable,
@@ -546,7 +546,7 @@ fn define_array_property(
             let len_value = Number(
               Int64::to_double(array_length_from_props(arr)),
             )
-            props_set(arr.props, "length", Property::{
+            props_set(arr.props, "length", {
               value: len_value,
               writable: false,
               configurable: false,
@@ -562,7 +562,7 @@ fn define_array_property(
       None => ()
     }
     let len_value = Number(Int64::to_double(array_length_from_props(arr)))
-    props_set(arr.props, "length", Property::{
+    props_set(arr.props, "length", {
       value: len_value,
       writable,
       configurable: false,
@@ -715,7 +715,7 @@ fn define_property_in(
     value = Undefined
     writable = false
   }
-  props_set(props, name, Property::{
+  props_set(props, name, {
     value,
     writable,
     configurable,

@@ -8,30 +8,26 @@ fn ensure_strict_binding_name(env : Env, name : String) -> Unit raise {
 ///|
 fn declare_binding_names(env : Env, binding : @engine.VarBinding) -> Unit raise {
   match binding {
-    @engine.VarBinding::Name(name) => {
+    Name(name) => {
       ensure_strict_binding_name(env, name)
       env_declare(env, name, Undefined)
     }
-    @engine.VarBinding::ArrayPattern(pattern) =>
+    ArrayPattern(pattern) =>
       for elem in pattern {
         match elem {
-          @engine.ArrayPatternElem::Bind(inner, _) =>
-            declare_binding_names(env, inner)
-          @engine.ArrayPatternElem::Rest(inner) =>
-            declare_binding_names(env, inner)
-          @engine.ArrayPatternElem::Hole => ()
+          Bind(inner, _) => declare_binding_names(env, inner)
+          Rest(inner) => declare_binding_names(env, inner)
+          Hole => ()
         }
       }
-    @engine.VarBinding::ObjectPattern(pattern) =>
+    ObjectPattern(pattern) =>
       for elem in pattern {
         match elem {
-          @engine.ObjectPatternElem::Bind(_, inner, _) =>
-            declare_binding_names(env, inner)
-          @engine.ObjectPatternElem::Rest(inner) =>
-            declare_binding_names(env, inner)
+          Bind(_, inner, _) => declare_binding_names(env, inner)
+          Rest(inner) => declare_binding_names(env, inner)
         }
       }
-    @engine.VarBinding::Target(_) => ()
+    Target(_) => ()
   }
 }
 
@@ -42,30 +38,27 @@ fn declare_var_binding_names(
   configurable : Bool,
 ) -> Unit raise {
   match binding {
-    @engine.VarBinding::Name(name) => {
+    Name(name) => {
       ensure_strict_binding_name(env, name)
       env_declare_var(env, name, configurable)
     }
-    @engine.VarBinding::ArrayPattern(pattern) =>
+    ArrayPattern(pattern) =>
       for elem in pattern {
         match elem {
-          @engine.ArrayPatternElem::Bind(inner, _) =>
-            declare_var_binding_names(env, inner, configurable)
-          @engine.ArrayPatternElem::Rest(inner) =>
-            declare_var_binding_names(env, inner, configurable)
-          @engine.ArrayPatternElem::Hole => ()
+          Bind(inner, _) => declare_var_binding_names(env, inner, configurable)
+          Rest(inner) => declare_var_binding_names(env, inner, configurable)
+          Hole => ()
         }
       }
-    @engine.VarBinding::ObjectPattern(pattern) =>
+    ObjectPattern(pattern) =>
       for elem in pattern {
         match elem {
-          @engine.ObjectPatternElem::Bind(_, inner, _) =>
+          Bind(_, inner, _) =>
             declare_var_binding_names(env, inner, configurable)
-          @engine.ObjectPatternElem::Rest(inner) =>
-            declare_var_binding_names(env, inner, configurable)
+          Rest(inner) => declare_var_binding_names(env, inner, configurable)
         }
       }
-    @engine.VarBinding::Target(_) => ()
+    Target(_) => ()
   }
 }
 
@@ -86,40 +79,40 @@ fn declare_var_binding_names_skip_outer_var(
   configurable : Bool,
 ) -> Unit raise {
   match binding {
-    @engine.VarBinding::Name(name) => {
+    Name(name) => {
       ensure_strict_binding_name(env, name)
       if !has_outer_non_global_var_binding(origin_env, name) {
         env_declare_var(env, name, configurable)
       }
     }
-    @engine.VarBinding::ArrayPattern(pattern) =>
+    ArrayPattern(pattern) =>
       for elem in pattern {
         match elem {
-          @engine.ArrayPatternElem::Bind(inner, _) =>
+          Bind(inner, _) =>
             declare_var_binding_names_skip_outer_var(
               origin_env, env, inner, configurable,
             )
-          @engine.ArrayPatternElem::Rest(inner) =>
+          Rest(inner) =>
             declare_var_binding_names_skip_outer_var(
               origin_env, env, inner, configurable,
             )
-          @engine.ArrayPatternElem::Hole => ()
+          Hole => ()
         }
       }
-    @engine.VarBinding::ObjectPattern(pattern) =>
+    ObjectPattern(pattern) =>
       for elem in pattern {
         match elem {
-          @engine.ObjectPatternElem::Bind(_, inner, _) =>
+          Bind(_, inner, _) =>
             declare_var_binding_names_skip_outer_var(
               origin_env, env, inner, configurable,
             )
-          @engine.ObjectPatternElem::Rest(inner) =>
+          Rest(inner) =>
             declare_var_binding_names_skip_outer_var(
               origin_env, env, inner, configurable,
             )
         }
       }
-    @engine.VarBinding::Target(_) => ()
+    Target(_) => ()
   }
 }
 
@@ -129,26 +122,22 @@ fn declare_binding_uninitialized(
   binding : @engine.VarBinding,
 ) -> Unit {
   match binding {
-    @engine.VarBinding::Name(name) => env_declare_uninitialized(env, name)
-    @engine.VarBinding::ArrayPattern(pattern) =>
+    Name(name) => env_declare_uninitialized(env, name)
+    ArrayPattern(pattern) =>
       for elem in pattern {
         match elem {
-          @engine.ArrayPatternElem::Bind(inner, _) =>
-            declare_binding_uninitialized(env, inner)
-          @engine.ArrayPatternElem::Rest(inner) =>
-            declare_binding_uninitialized(env, inner)
-          @engine.ArrayPatternElem::Hole => ()
+          Bind(inner, _) => declare_binding_uninitialized(env, inner)
+          Rest(inner) => declare_binding_uninitialized(env, inner)
+          Hole => ()
         }
       }
-    @engine.VarBinding::ObjectPattern(pattern) =>
+    ObjectPattern(pattern) =>
       for elem in pattern {
         match elem {
-          @engine.ObjectPatternElem::Bind(_, inner, _) =>
-            declare_binding_uninitialized(env, inner)
-          @engine.ObjectPatternElem::Rest(inner) =>
-            declare_binding_uninitialized(env, inner)
+          Bind(_, inner, _) => declare_binding_uninitialized(env, inner)
+          Rest(inner) => declare_binding_uninitialized(env, inner)
         }
       }
-    @engine.VarBinding::Target(_) => ()
+    Target(_) => ()
   }
 }

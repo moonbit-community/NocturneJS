@@ -3,7 +3,7 @@ fn init_string_ctor(
   string_proto_obj : ObjectValue,
   string_proto_value : Value,
 ) -> Value {
-  let string_ctor = new_builtin_value(BuiltinFunction::StringConstructor)
+  let string_ctor = new_builtin_value(StringConstructor)
   match string_ctor {
     Builtin(builtin) => {
       props_set(
@@ -14,21 +14,17 @@ fn init_string_ctor(
       props_set(
         builtin.props,
         "fromCharCode",
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::StringFromCharCode),
-        ),
+        property_data_non_enum(new_builtin_value(StringFromCharCode)),
       )
       props_set(
         builtin.props,
         "fromCodePoint",
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::StringFromCodePoint),
-        ),
+        property_data_non_enum(new_builtin_value(StringFromCodePoint)),
       )
       props_set(
         builtin.props,
         "raw",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::StringRaw)),
+        property_data_non_enum(new_builtin_value(StringRaw)),
       )
     }
     _ => ()

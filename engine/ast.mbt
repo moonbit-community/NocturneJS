@@ -255,7 +255,7 @@ pub fn FunctionDef::new(
   offset : Int,
   end_offset : Int,
 ) -> FunctionDef {
-  FunctionDef::{
+  {
     name,
     params,
     param_inits,
@@ -279,5 +279,5 @@ pub struct Script {
 
 ///|
 pub fn Script::empty() -> Script {
-  Script::{ body: [], is_strict: false, is_module: false, source: "" }
+  { body: [], is_strict: false, is_module: false, source: "" }
 }

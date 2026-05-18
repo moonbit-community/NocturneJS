@@ -25,7 +25,7 @@ fn reverse_input_for_flags(input : String, flags : RegexpFlags) -> String {
 
 ///|
 fn reverse_capture_span(len : Int, span : CaptureSpan) -> CaptureSpan {
-  CaptureSpan::{ start: len - span.end, end: len - span.start }
+  { start: len - span.end, end: len - span.start }
 }
 
 ///|
@@ -57,7 +57,7 @@ fn reverse_class_set_strings(set : ClassSet, unicode : Bool) -> ClassSet {
       }
       strings.push(reversed)
     }
-    ClassSet::{ ranges: set.ranges, strings }
+    { ranges: set.ranges, strings }
   }
 }
 

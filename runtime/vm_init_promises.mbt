@@ -20,17 +20,17 @@ fn init_promise_proto(object_proto_obj : ObjectValue) -> (ObjectValue, Value) {
   props_set(
     promise_proto_obj.props,
     "then",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::PromiseThen)),
+    property_data_non_enum(new_builtin_value(PromiseThen)),
   )
   props_set(
     promise_proto_obj.props,
     "catch",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::PromiseCatch)),
+    property_data_non_enum(new_builtin_value(PromiseCatch)),
   )
   props_set(
     promise_proto_obj.props,
     "finally",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::PromiseFinally)),
+    property_data_non_enum(new_builtin_value(PromiseFinally)),
   )
   (promise_proto_obj, promise_proto_value)
 }

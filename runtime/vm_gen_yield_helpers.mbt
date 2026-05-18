@@ -7,7 +7,7 @@ fn gen_eval_yield_star(
   let target = unwrap_paren(expr)
   gen_eval_expr_cont(env, expr, fn(value) raise {
     match target {
-      @engine.Expr::Ident(name, _) =>
+      Ident(name, _) =>
         if !env_has(env, name) {
           let _ = throw_reference_error("undefined variable")
           return Done(Throw(Undefined))
@@ -26,7 +26,7 @@ fn gen_eval_yield_star(
         gen_async_yield_star_loop(
           iterator,
           next_method,
-          GenResume::Next(Undefined),
+          Next(Undefined),
           true,
           false,
           k,
@@ -35,13 +35,7 @@ fn gen_eval_yield_star(
         let (iterator, next_method) = get_iterator_from_value(value)
         let _ = gen_root_push(iterator)
         let _ = gen_root_push(next_method)
-        gen_yield_star_loop(
-          iterator,
-          next_method,
-          GenResume::Next(Undefined),
-          false,
-          k,
-        )
+        gen_yield_star_loop(iterator, next_method, Next(Undefined), false, k)
       }
     })
   })
@@ -58,11 +52,11 @@ fn gen_yield_star_loop(
   try {
     let mut return_mode = returning
     let result = match resume_state {
-      GenResume::Next(arg) => {
+      Next(arg) => {
         let argv = [arg]
         call_value_with_this(next_method, argv, iterator)
       }
-      GenResume::Return(arg) => {
+      Return(arg) => {
         return_mode = true
         let return_method = property_get(iterator, "return")
         match return_method {
@@ -76,7 +70,7 @@ fn gen_yield_star_loop(
             }
         }
       }
-      GenResume::Throw(arg) => {
+      Throw(arg) => {
         let throw_method = property_get(iterator, "throw")
         match throw_method {
           Undefined | Null => {
@@ -142,11 +136,11 @@ fn gen_async_yield_star_loop(
   }
   let mut return_mode = returning
   let result = match resume_state {
-    GenResume::Next(arg) => {
+    Next(arg) => {
       let argv = [arg]
       call_value_with_this(next_method, argv, iterator)
     }
-    GenResume::Return(arg) => {
+    Return(arg) => {
       return_mode = true
       let return_method = property_get(iterator, "return")
       match return_method {
@@ -160,7 +154,7 @@ fn gen_async_yield_star_loop(
           }
       }
     }
-    GenResume::Throw(arg) => {
+    Throw(arg) => {
       let throw_method = property_get(iterator, "throw")
       match throw_method {
         Undefined | Null => {
@@ -180,7 +174,7 @@ fn gen_async_yield_star_loop(
   }
   Await(result, fn(result_resume) raise {
     match result_resume {
-      GenResume::Next(awaited) => {
+      Next(awaited) => {
         if !is_object_like(awaited) {
           let _ = throw_type_error("iterator must return an object")
           return Done(Throw(Undefined))
@@ -207,8 +201,8 @@ fn gen_async_yield_star_loop(
           })
         }
       }
-      GenResume::Return(arg) => gen_async_return(arg)
-      GenResume::Throw(arg) => Done(Throw(arg))
+      Return(arg) => gen_async_return(arg)
+      Throw(arg) => Done(Throw(arg))
     }
   })
 }

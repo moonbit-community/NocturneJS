@@ -3,9 +3,9 @@ fn init_number_ctor(
   number_proto_obj : ObjectValue,
   number_proto_value : Value,
 ) -> (Value, Value, Value) {
-  let parse_int_func = new_builtin_value(BuiltinFunction::ParseInt)
-  let parse_float_func = new_builtin_value(BuiltinFunction::ParseFloat)
-  let number_ctor = new_builtin_value(BuiltinFunction::NumberConstructor)
+  let parse_int_func = new_builtin_value(ParseInt)
+  let parse_float_func = new_builtin_value(ParseFloat)
+  let number_ctor = new_builtin_value(NumberConstructor)
   match number_ctor {
     Builtin(builtin) => {
       props_set(
@@ -26,28 +26,22 @@ fn init_number_ctor(
       props_set(
         builtin.props,
         "isNaN",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::NumberIsNaN)),
+        property_data_non_enum(new_builtin_value(NumberIsNaN)),
       )
       props_set(
         builtin.props,
         "isFinite",
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::NumberIsFinite),
-        ),
+        property_data_non_enum(new_builtin_value(NumberIsFinite)),
       )
       props_set(
         builtin.props,
         "isInteger",
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::NumberIsInteger),
-        ),
+        property_data_non_enum(new_builtin_value(NumberIsInteger)),
       )
       props_set(
         builtin.props,
         "isSafeInteger",
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::NumberIsSafeInteger),
-        ),
+        property_data_non_enum(new_builtin_value(NumberIsSafeInteger)),
       )
       props_set(
         builtin.props,

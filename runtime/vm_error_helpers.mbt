@@ -125,13 +125,13 @@ fn error_message_from_args(
   index? : Int = 0,
 ) -> ErrorMessageInfo raise {
   if index >= args.length() {
-    return ErrorMessageInfo::{ message: "", has_message: false }
+    return { message: "", has_message: false }
   }
   let value = args[index]
   if value is Undefined {
-    return ErrorMessageInfo::{ message: "", has_message: false }
+    return { message: "", has_message: false }
   }
-  ErrorMessageInfo::{ message: to_string_strict(value), has_message: true }
+  { message: to_string_strict(value), has_message: true }
 }
 
 ///|

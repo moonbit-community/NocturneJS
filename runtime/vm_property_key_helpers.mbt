@@ -55,9 +55,9 @@ fn array_index_from_key_value(value : Value) -> (Int64, String)? {
 ///|
 fn member_key_name(env : Env, key : @engine.MemberKey) -> String raise {
   match key {
-    @engine.MemberKey::Ident(name) => name
-    @engine.MemberKey::Private(name) => env_private_key_checked(env, name)
-    @engine.MemberKey::Computed(expr) => property_key_name(eval_expr(env, expr))
+    Ident(name) => name
+    Private(name) => env_private_key_checked(env, name)
+    Computed(expr) => property_key_name(eval_expr(env, expr))
   }
 }
 

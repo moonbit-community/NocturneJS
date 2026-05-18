@@ -110,49 +110,25 @@ fn declare_standard_objects(
 
 ///|
 fn declare_module_helpers(env : Env) -> Unit {
-  env_declare(env, "__import", new_builtin_value(BuiltinFunction::ModuleImport))
-  env_declare(
-    env,
-    "__import_dynamic",
-    new_builtin_value(BuiltinFunction::ModuleImportDynamic),
-  )
-  env_declare(
-    env,
-    "__import_binding",
-    new_builtin_value(BuiltinFunction::ModuleImportBinding),
-  )
-  env_declare(
-    env,
-    "__binding",
-    new_builtin_value(BuiltinFunction::ModuleBinding),
-  )
-  env_declare(env, "__export", new_builtin_value(BuiltinFunction::ModuleExport))
-  env_declare(
-    env,
-    "__export_star",
-    new_builtin_value(BuiltinFunction::ModuleExportStar),
-  )
+  env_declare(env, "__import", new_builtin_value(ModuleImport))
+  env_declare(env, "__import_dynamic", new_builtin_value(ModuleImportDynamic))
+  env_declare(env, "__import_binding", new_builtin_value(ModuleImportBinding))
+  env_declare(env, "__binding", new_builtin_value(ModuleBinding))
+  env_declare(env, "__export", new_builtin_value(ModuleExport))
+  env_declare(env, "__export_star", new_builtin_value(ModuleExportStar))
 }
 
 ///|
 fn declare_global_functions(env : Env) -> Unit {
-  env_declare(env, "eval", new_builtin_value(BuiltinFunction::Eval))
-  env_declare(env, "isNaN", new_builtin_value(BuiltinFunction::IsNaN))
-  env_declare(env, "isFinite", new_builtin_value(BuiltinFunction::IsFinite))
-  env_declare(env, "decodeURI", new_builtin_value(BuiltinFunction::DecodeURI))
-  env_declare(
-    env,
-    "decodeURIComponent",
-    new_builtin_value(BuiltinFunction::DecodeURIComponent),
-  )
-  env_declare(env, "encodeURI", new_builtin_value(BuiltinFunction::EncodeURI))
-  env_declare(
-    env,
-    "encodeURIComponent",
-    new_builtin_value(BuiltinFunction::EncodeURIComponent),
-  )
-  env_declare(env, "escape", new_builtin_value(BuiltinFunction::Escape))
-  env_declare(env, "unescape", new_builtin_value(BuiltinFunction::Unescape))
+  env_declare(env, "eval", new_builtin_value(Eval))
+  env_declare(env, "isNaN", new_builtin_value(IsNaN))
+  env_declare(env, "isFinite", new_builtin_value(IsFinite))
+  env_declare(env, "decodeURI", new_builtin_value(DecodeURI))
+  env_declare(env, "decodeURIComponent", new_builtin_value(DecodeURIComponent))
+  env_declare(env, "encodeURI", new_builtin_value(EncodeURI))
+  env_declare(env, "encodeURIComponent", new_builtin_value(EncodeURIComponent))
+  env_declare(env, "escape", new_builtin_value(Escape))
+  env_declare(env, "unescape", new_builtin_value(Unescape))
 }
 
 ///|

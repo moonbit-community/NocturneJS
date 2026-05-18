@@ -1,6 +1,6 @@
 ///|
 fn init_function_ctor(function_proto_value : Value) -> Value {
-  let function_ctor = new_builtin_value(BuiltinFunction::FunctionConstructor)
+  let function_ctor = new_builtin_value(FunctionConstructor)
   match function_ctor {
     Builtin(builtin) =>
       props_set(
@@ -35,9 +35,7 @@ fn init_generator_family_ctors(
   async_generator_function_proto_obj : ObjectValue,
   async_function_proto_obj : ObjectValue,
 ) -> Unit {
-  let generator_function_ctor = new_builtin_value(
-    BuiltinFunction::GeneratorFunctionConstructor,
-  )
+  let generator_function_ctor = new_builtin_value(GeneratorFunctionConstructor)
   match generator_function_ctor {
     Builtin(builtin) => {
       rc_replace_optional_value(builtin.proto, Some(function_ctor))
@@ -56,7 +54,7 @@ fn init_generator_family_ctors(
     property_data_readonly(generator_function_ctor),
   )
   let async_generator_function_ctor = new_builtin_value(
-    BuiltinFunction::AsyncGeneratorFunctionConstructor,
+    AsyncGeneratorFunctionConstructor,
   )
   match async_generator_function_ctor {
     Builtin(builtin) => {
@@ -75,9 +73,7 @@ fn init_generator_family_ctors(
     "constructor",
     property_data_readonly(async_generator_function_ctor),
   )
-  let async_function_ctor = new_builtin_value(
-    BuiltinFunction::AsyncFunctionConstructor,
-  )
+  let async_function_ctor = new_builtin_value(AsyncFunctionConstructor)
   match async_function_ctor {
     Builtin(builtin) => {
       rc_replace_optional_value(builtin.proto, Some(function_ctor))

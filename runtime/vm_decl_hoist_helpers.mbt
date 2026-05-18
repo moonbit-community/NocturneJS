@@ -89,8 +89,8 @@ fn hoist_functions(
     Switch(_, cases) =>
       for clause in cases {
         let body = match clause {
-          @engine.SwitchCase::Case(_, stmts) => stmts
-          @engine.SwitchCase::Default(stmts) => stmts
+          Case(_, stmts) => stmts
+          Default(stmts) => stmts
         }
         for stmt in body {
           hoist_functions(env, stmt, true, configurable)
@@ -120,7 +120,7 @@ fn hoist_vars(
 ) -> Unit raise {
   match stmt {
     VarDecl(kind, decls) =>
-      if kind is @engine.VarKind::Var {
+      if kind is Var {
         let target_env = var_env_for(env)
         for decl in decls {
           let (binding, _) = decl
@@ -149,8 +149,8 @@ fn hoist_vars(
     While(_, body) => hoist_vars(env, body, configurable, eval_skip_outer_var)
     For(init, _, _, body) => {
       match init {
-        @engine.ForInit::Var(kind, decls) =>
-          if kind is @engine.VarKind::Var {
+        Var(kind, decls) =>
+          if kind is Var {
             let target_env = var_env_for(env)
             for decl in decls {
               let (binding, _) = decl
@@ -169,8 +169,8 @@ fn hoist_vars(
     }
     ForIn(init, _, body) => {
       match init {
-        @engine.ForInit::Var(kind, decls) =>
-          if kind is @engine.VarKind::Var {
+        Var(kind, decls) =>
+          if kind is Var {
             let target_env = var_env_for(env)
             for decl in decls {
               let (binding, _) = decl
@@ -189,8 +189,8 @@ fn hoist_vars(
     }
     ForOf(init, _, body) => {
       match init {
-        @engine.ForInit::Var(kind, decls) =>
-          if kind is @engine.VarKind::Var {
+        Var(kind, decls) =>
+          if kind is Var {
             let target_env = var_env_for(env)
             for decl in decls {
               let (binding, _) = decl
@@ -209,8 +209,8 @@ fn hoist_vars(
     }
     ForAwaitOf(init, _, body) => {
       match init {
-        @engine.ForInit::Var(kind, decls) =>
-          if kind is @engine.VarKind::Var {
+        Var(kind, decls) =>
+          if kind is Var {
             let target_env = var_env_for(env)
             for decl in decls {
               let (binding, _) = decl
@@ -231,8 +231,8 @@ fn hoist_vars(
     Switch(_, cases) =>
       for clause in cases {
         let body = match clause {
-          @engine.SwitchCase::Case(_, stmts) => stmts
-          @engine.SwitchCase::Default(stmts) => stmts
+          Case(_, stmts) => stmts
+          Default(stmts) => stmts
         }
         for stmt in body {
           hoist_vars(env, stmt, configurable, eval_skip_outer_var)

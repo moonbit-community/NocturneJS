@@ -107,5 +107,5 @@ pub struct Token {
 
 ///|
 pub fn Token::eof(offset : Int, line_break_before : Bool) -> Token {
-  Token::{ kind: Eof, lexeme: "", raw_lexeme: None, offset, line_break_before }
+  { kind: Eof, lexeme: "", raw_lexeme: None, offset, line_break_before }
 }

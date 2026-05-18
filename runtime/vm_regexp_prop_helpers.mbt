@@ -113,7 +113,7 @@ fn regexp_to_string_value(this_value : Value?) -> Value raise {
 fn regexp_species_constructor(rx : Value) -> Value raise {
   let default_ctor = match global_property_value("RegExp") {
     Some(value) => value
-    None => new_builtin_value(BuiltinFunction::RegExpConstructor)
+    None => new_builtin_value(RegExpConstructor)
   }
   let ctor = property_get(rx, "constructor")
   match ctor {

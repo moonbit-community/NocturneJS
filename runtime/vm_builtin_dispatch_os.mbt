@@ -1,7 +1,7 @@
 ///|
 fn call_builtin_os(builtin : BuiltinValue, args : Array[Value]) -> Value raise {
   match builtin.kind {
-    BuiltinFunction::OsSetTimeout => {
+    OsSetTimeout => {
       if args.is_empty() {
         return throw_type_error("not a function")
       }
@@ -13,7 +13,7 @@ fn call_builtin_os(builtin : BuiltinValue, args : Array[Value]) -> Value raise {
       let id = enqueue_timer(callback, Double::to_int64(delay))
       Number(Double::from_int(id))
     }
-    BuiltinFunction::OsClearTimeout => {
+    OsClearTimeout => {
       if args.is_empty() {
         return Undefined
       }
@@ -21,7 +21,7 @@ fn call_builtin_os(builtin : BuiltinValue, args : Array[Value]) -> Value raise {
       clear_timer(id)
       Undefined
     }
-    BuiltinFunction::OsOpen => {
+    OsOpen => {
       if args.is_empty() {
         return Number(-1.0)
       }
@@ -41,14 +41,14 @@ fn call_builtin_os(builtin : BuiltinValue, args : Array[Value]) -> Value raise {
         None => Number(-1.0)
       }
     }
-    BuiltinFunction::OsClose => {
+    OsClose => {
       if args.is_empty() {
         return Number(-1.0)
       }
       let fd = to_int32(to_number(args[0]))
       Number(Double::from_int(fd_close(fd)))
     }
-    BuiltinFunction::OsRead => {
+    OsRead => {
       if args.length() < 2 {
         return Number(-1.0)
       }
@@ -74,7 +74,7 @@ fn call_builtin_os(builtin : BuiltinValue, args : Array[Value]) -> Value raise {
         None => Number(-1.0)
       }
     }
-    BuiltinFunction::OsWrite => {
+    OsWrite => {
       if args.length() < 2 {
         return Number(-1.0)
       }
@@ -94,7 +94,7 @@ fn call_builtin_os(builtin : BuiltinValue, args : Array[Value]) -> Value raise {
       let wrote = fd_write_bytes(fd, bytes, 0, bytes.length())
       Number(Double::from_int(wrote))
     }
-    BuiltinFunction::OsSeek => {
+    OsSeek => {
       if args.length() < 2 {
         return Number(-1.0)
       }
@@ -117,7 +117,7 @@ fn call_builtin_os(builtin : BuiltinValue, args : Array[Value]) -> Value raise {
         _ => Number(Double::from_int(result))
       }
     }
-    BuiltinFunction::OsReaddir => {
+    OsReaddir => {
       if args.is_empty() {
         return new_array_value([Some(Null), Some(Number(-1.0))])
       }
@@ -130,7 +130,7 @@ fn call_builtin_os(builtin : BuiltinValue, args : Array[Value]) -> Value raise {
         _ => new_array_value([Some(Null), Some(Number(-1.0))])
       }
     }
-    BuiltinFunction::OsStat => {
+    OsStat => {
       if args.is_empty() {
         return new_array_value([Some(Null), Some(Number(-1.0))])
       }
@@ -161,7 +161,7 @@ fn call_builtin_os(builtin : BuiltinValue, args : Array[Value]) -> Value raise {
       }
       new_array_value([Some(stat), Some(Number(0.0))])
     }
-    BuiltinFunction::OsLstat => {
+    OsLstat => {
       if args.is_empty() {
         return new_array_value([Some(Null), Some(Number(-1.0))])
       }
@@ -199,7 +199,7 @@ fn call_builtin_os(builtin : BuiltinValue, args : Array[Value]) -> Value raise {
       }
       new_array_value([Some(stat), Some(Number(Double::from_int(err)))])
     }
-    BuiltinFunction::OsReadlink => {
+    OsReadlink => {
       if args.is_empty() {
         return new_array_value([Some(Null), Some(Number(-1.0))])
       }
@@ -210,7 +210,7 @@ fn call_builtin_os(builtin : BuiltinValue, args : Array[Value]) -> Value raise {
         None => new_array_value([Some(Null), Some(Number(-1.0))])
       }
     }
-    BuiltinFunction::OsSymlink => {
+    OsSymlink => {
       if args.length() < 2 {
         return Number(-1.0)
       }
@@ -219,7 +219,7 @@ fn call_builtin_os(builtin : BuiltinValue, args : Array[Value]) -> Value raise {
       set_symlink(path, target)
       Number(0.0)
     }
-    BuiltinFunction::OsMkdir => {
+    OsMkdir => {
       if args.is_empty() {
         return Number(-1.0)
       }
@@ -231,7 +231,7 @@ fn call_builtin_os(builtin : BuiltinValue, args : Array[Value]) -> Value raise {
         _ => Number(-1.0)
       }
     }
-    BuiltinFunction::OsRemove => {
+    OsRemove => {
       if args.is_empty() {
         return Number(-1.0)
       }
@@ -256,7 +256,7 @@ fn call_builtin_os(builtin : BuiltinValue, args : Array[Value]) -> Value raise {
           }
       }
     }
-    BuiltinFunction::OsUtimes => {
+    OsUtimes => {
       if args.length() < 3 {
         return Number(-1.0)
       }
@@ -265,20 +265,20 @@ fn call_builtin_os(builtin : BuiltinValue, args : Array[Value]) -> Value raise {
       set_mtime(path, mtime)
       Number(0.0)
     }
-    BuiltinFunction::OsGetcwd =>
+    OsGetcwd =>
       match @env.current_dir() {
         Some(cwd) => new_array_value([Some(String(cwd)), Some(Number(0.0))])
         None => new_array_value([Some(Null), Some(Number(-1.0))])
       }
-    BuiltinFunction::OsRealpath => {
+    OsRealpath => {
       if args.is_empty() {
         return new_array_value([Some(Null), Some(Number(-1.0))])
       }
       let path = resolve_path(to_string_value(args[0]))
       new_array_value([Some(String(path)), Some(Number(0.0))])
     }
-    BuiltinFunction::OsIsatty => Bool(false)
-    BuiltinFunction::OsExec => {
+    OsIsatty => Bool(false)
+    OsExec => {
       if args.is_empty() {
         return Number(-1.0)
       }
@@ -342,14 +342,14 @@ fn call_builtin_os(builtin : BuiltinValue, args : Array[Value]) -> Value raise {
       let pid = spawn_process(status)
       Number(Double::from_int(pid))
     }
-    BuiltinFunction::OsPipe => {
+    OsPipe => {
       let (read_fd, write_fd) = pipe_handle_pair()
       new_array_value([
         Some(Number(Double::from_int(read_fd))),
         Some(Number(Double::from_int(write_fd))),
       ])
     }
-    BuiltinFunction::OsWaitpid => {
+    OsWaitpid => {
       if args.is_empty() {
         return new_array_value([Some(Number(-1.0)), Some(Number(0.0))])
       }
@@ -369,7 +369,7 @@ fn call_builtin_os(builtin : BuiltinValue, args : Array[Value]) -> Value raise {
         None => new_array_value([Some(Number(-1.0)), Some(Number(0.0))])
       }
     }
-    BuiltinFunction::OsKill => {
+    OsKill => {
       if args.is_empty() {
         return Number(-1.0)
       }

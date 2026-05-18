@@ -19,7 +19,7 @@ fn global_property_value(name : String) -> Value? raise {
       match global_object(env) {
         Some(obj) =>
           if has_property_in_chain(obj.props, obj.proto, name) {
-            Some(property_get(Value::Object(obj), name))
+            Some(property_get(Object(obj), name))
           } else {
             None
           }

@@ -7,18 +7,17 @@ fn gen_assign_binding_value(
   k : () -> GenStep raise,
 ) -> GenStep raise {
   match binding {
-    @engine.VarBinding::Name(name) => {
+    Name(name) => {
       assign(name, value)
       k()
     }
-    @engine.VarBinding::ArrayPattern(pattern) =>
+    ArrayPattern(pattern) =>
       gen_destructure_array_pattern(env, pattern, value, assign, k)
-    @engine.VarBinding::ObjectPattern(pattern) => {
+    ObjectPattern(pattern) => {
       let obj = to_object(value)
       gen_destructure_object_pattern(env, pattern, obj, [], 0, assign, k)
     }
-    @engine.VarBinding::Target(expr) =>
-      gen_assign_for_in_expr(env, expr, value, k)
+    Target(expr) => gen_assign_for_in_expr(env, expr, value, k)
   }
 }
 
@@ -29,11 +28,11 @@ fn gen_prepare_assignment_target(
   k : ((Value) -> Unit raise) -> GenStep raise,
 ) -> GenStep raise {
   match expr {
-    @engine.Expr::Ident(name, _) =>
+    Ident(name, _) =>
       k(prepare_identifier_assignment_target(env, name, env.strict))
-    @engine.Expr::Member(obj_expr, key, _) =>
+    Member(obj_expr, key, _) =>
       gen_prepare_member_assignment_target(env, obj_expr, key, k)
-    @engine.Expr::Paren(inner) => gen_prepare_assignment_target(env, inner, k)
+    Paren(inner) => gen_prepare_assignment_target(env, inner, k)
     _ => {
       let _ = throw_type_error("invalid assignment target")
       Done(Throw(Undefined))
@@ -49,15 +48,15 @@ fn gen_prepare_member_assignment_target(
   k : ((Value) -> Unit raise) -> GenStep raise,
 ) -> GenStep raise {
   match obj_expr {
-    @engine.Expr::Super =>
+    Super =>
       match key {
-        @engine.MemberKey::Private(_) => {
+        Private(_) => {
           let _ = throw_syntax_error(
             "private class field forbidden after super",
           )
           Done(Throw(Undefined))
         }
-        @engine.MemberKey::Computed(expr) => {
+        Computed(expr) => {
           let receiver = env_get(env, "this")
           let base = resolve_super_base()
           let _ = gen_root_push(receiver)
@@ -84,7 +83,7 @@ fn gen_prepare_member_assignment_target(
       }
     _ =>
       match key {
-        @engine.MemberKey::Private(name) =>
+        Private(name) =>
           gen_eval_expr_cont(env, obj_expr, fn(target) raise {
             let key_name = env_private_key_checked(env, name)
             let _ = gen_root_push(target)
@@ -92,7 +91,7 @@ fn gen_prepare_member_assignment_target(
               private_property_set(target, key_name, name, value)
             })
           })
-        @engine.MemberKey::Computed(expr) =>
+        Computed(expr) =>
           gen_eval_expr_cont(env, obj_expr, fn(target) raise {
             let _ = gen_root_push(target)
             gen_eval_expr_cont(env, expr, fn(key_value) raise {
@@ -166,7 +165,7 @@ fn gen_destructure_array_pattern_iter(
     })
   }
   match pattern[index] {
-    @engine.ArrayPatternElem::Hole =>
+    Hole =>
       if done {
         gen_destructure_array_pattern_iter(
           env,
@@ -194,9 +193,9 @@ fn gen_destructure_array_pattern_iter(
           k,
         )
       }
-    @engine.ArrayPatternElem::Bind(binding, default) =>
+    Bind(binding, default) =>
       match binding {
-        @engine.VarBinding::Target(expr) => {
+        Target(expr) => {
           let mut target_assign : ((Value) -> Unit raise)? = None
           let prep_step = gen_prepare_assignment_target(env, expr, fn(
             assigner,
@@ -286,7 +285,7 @@ fn gen_destructure_array_pattern_iter(
             Some(expr) =>
               if element is Undefined {
                 match binding {
-                  @engine.VarBinding::Name(name) =>
+                  Name(name) =>
                     gen_eval_named_expr_cont(env, expr, name, None, fn(
                       def_value,
                     ) raise {
@@ -342,9 +341,9 @@ fn gen_destructure_array_pattern_iter(
           })
         }
       }
-    @engine.ArrayPatternElem::Rest(binding) =>
+    Rest(binding) =>
       match binding {
-        @engine.VarBinding::Target(expr) => {
+        Target(expr) => {
           let mut target_assign : ((Value) -> Unit raise)? = None
           let prep_step = gen_prepare_assignment_target(env, expr, fn(
             assigner,
@@ -474,11 +473,11 @@ fn gen_destructure_object_pattern_inner(
     return k()
   }
   match pattern[index] {
-    @engine.ObjectPatternElem::Bind(key, binding, default) => {
+    Bind(key, binding, default) => {
       let handle_key = fn(key_name : String) -> GenStep raise {
         bound.push(key_name)
         match binding {
-          @engine.VarBinding::Target(expr) => {
+          Target(expr) => {
             let mut target_assign : ((Value) -> Unit raise)? = None
             let prep_step = gen_prepare_assignment_target(env, expr, fn(
               assigner,
@@ -531,7 +530,7 @@ fn gen_destructure_object_pattern_inner(
               Some(expr) =>
                 if prop_value is Undefined {
                   match binding {
-                    @engine.VarBinding::Name(name) =>
+                    Name(name) =>
                       gen_eval_named_expr_cont(env, expr, name, None, fn(
                         def_value,
                       ) raise {
@@ -604,14 +603,14 @@ fn gen_destructure_object_pattern_inner(
         }
       }
       match key {
-        @engine.ObjKey::Computed(expr) =>
+        Computed(expr) =>
           gen_eval_expr_cont(env, expr, fn(value) raise {
             handle_key(property_key_name(value))
           })
         _ => handle_key(obj_key_simple_name(key))
       }
     }
-    @engine.ObjectPatternElem::Rest(binding) => {
+    Rest(binding) => {
       let rest_value = new_object_value()
       match rest_value {
         Object(rest_obj) => copy_data_properties_excluding(rest_obj, obj, bound)

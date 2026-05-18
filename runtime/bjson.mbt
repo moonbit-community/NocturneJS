@@ -64,8 +64,8 @@ fn bjson_encode_value(value : Value, use_refs : Bool) -> Json raise {
   let state = BjsonWriteState::{
     use_refs,
     refs: [],
-    seen: @hashmap.HashMap([]),
-    stack: @hashmap.HashMap([]),
+    seen: HashMap([]),
+    stack: HashMap([]),
   }
   let root = bjson_encode_node(value, state)
   if use_refs {
@@ -108,11 +108,11 @@ fn bjson_encode_node(value : Value, state : BjsonWriteState) -> Json raise {
       Json::null()
     }
     Array(arr) =>
-      bjson_encode_ref(Value::Array(arr), state, fn() raise {
+      bjson_encode_ref(Array(arr), state, fn() raise {
         bjson_encode_array(arr, state)
       })
     Object(obj) =>
-      bjson_encode_ref(Value::Object(obj), state, fn() raise {
+      bjson_encode_ref(Object(obj), state, fn() raise {
         bjson_encode_object(obj, state)
       })
   }
@@ -298,36 +298,36 @@ fn bjson_encode_typed_array(
 ///|
 fn typed_array_kind_name(kind : TypedArrayKind) -> String {
   match kind {
-    TypedArrayKind::Uint8 => "Uint8"
-    TypedArrayKind::Int8 => "Int8"
-    TypedArrayKind::Uint8Clamped => "Uint8Clamped"
-    TypedArrayKind::Uint16 => "Uint16"
-    TypedArrayKind::Int16 => "Int16"
-    TypedArrayKind::Uint32 => "Uint32"
-    TypedArrayKind::Int32 => "Int32"
-    TypedArrayKind::BigInt64 => "BigInt64"
-    TypedArrayKind::BigUint64 => "BigUint64"
-    TypedArrayKind::Float16 => "Float16"
-    TypedArrayKind::Float32 => "Float32"
-    TypedArrayKind::Float64 => "Float64"
+    Uint8 => "Uint8"
+    Int8 => "Int8"
+    Uint8Clamped => "Uint8Clamped"
+    Uint16 => "Uint16"
+    Int16 => "Int16"
+    Uint32 => "Uint32"
+    Int32 => "Int32"
+    BigInt64 => "BigInt64"
+    BigUint64 => "BigUint64"
+    Float16 => "Float16"
+    Float32 => "Float32"
+    Float64 => "Float64"
   }
 }
 
 ///|
 fn typed_array_kind_from_name(name : String) -> TypedArrayKind? {
   match name {
-    "Uint8" => Some(TypedArrayKind::Uint8)
-    "Int8" => Some(TypedArrayKind::Int8)
-    "Uint8Clamped" => Some(TypedArrayKind::Uint8Clamped)
-    "Uint16" => Some(TypedArrayKind::Uint16)
-    "Int16" => Some(TypedArrayKind::Int16)
-    "Uint32" => Some(TypedArrayKind::Uint32)
-    "Int32" => Some(TypedArrayKind::Int32)
-    "BigInt64" => Some(TypedArrayKind::BigInt64)
-    "BigUint64" => Some(TypedArrayKind::BigUint64)
-    "Float16" => Some(TypedArrayKind::Float16)
-    "Float32" => Some(TypedArrayKind::Float32)
-    "Float64" => Some(TypedArrayKind::Float64)
+    "Uint8" => Some(Uint8)
+    "Int8" => Some(Int8)
+    "Uint8Clamped" => Some(Uint8Clamped)
+    "Uint16" => Some(Uint16)
+    "Int16" => Some(Int16)
+    "Uint32" => Some(Uint32)
+    "Int32" => Some(Int32)
+    "BigInt64" => Some(BigInt64)
+    "BigUint64" => Some(BigUint64)
+    "Float16" => Some(Float16)
+    "Float32" => Some(Float32)
+    "Float64" => Some(Float64)
     _ => None
   }
 }
@@ -335,12 +335,12 @@ fn typed_array_kind_from_name(name : String) -> TypedArrayKind? {
 ///|
 fn bjson_parse_tag(value : Json) -> (String, Array[Json])? {
   match value {
-    Json::Array(items) =>
+    Array(items) =>
       if items.is_empty() {
         None
       } else {
         match items[0] {
-          Json::String(tag) => {
+          String(tag) => {
             let fields : Array[Json] = []
             let mut i = 1
             while i < items.length() {
@@ -366,9 +366,9 @@ fn bjson_invalid_value() -> Value raise {
 fn bjson_decode_value(value : Json, use_refs : Bool) -> Value raise {
   if use_refs {
     match value {
-      Json::Object(entries) =>
+      Object(entries) =>
         match (entries.get("root"), entries.get("refs")) {
-          (Some(root_node), Some(Json::Array(ref_nodes))) => {
+          (Some(root_node), Some(Array(ref_nodes))) => {
             let refs = bjson_decode_refs(ref_nodes)
             bjson_decode_node(root_node, refs, true)
           }
@@ -394,52 +394,50 @@ fn bjson_decode_node(
         "null" => Null
         "bool" =>
           match fields.get(0) {
-            Some(Json::True) => Bool(true)
-            Some(Json::False) => Bool(false)
+            Some(True) => Bool(true)
+            Some(False) => Bool(false)
             _ => bjson_invalid_value()
           }
         "num" =>
           match fields.get(0) {
-            Some(Json::String(text)) => Number(bjson_number_from_string(text))
+            Some(String(text)) => Number(bjson_number_from_string(text))
             _ => bjson_invalid_value()
           }
         "str" =>
           match fields.get(0) {
-            Some(Json::String(text)) => String(text)
+            Some(String(text)) => String(text)
             _ => bjson_invalid_value()
           }
         "bigint" =>
           match fields.get(0) {
-            Some(Json::String(text)) => BigInt(parse_bigint_string(text))
+            Some(String(text)) => BigInt(parse_bigint_string(text))
             _ => bjson_invalid_value()
           }
         "date" =>
           match fields.get(0) {
-            Some(Json::String(text)) =>
-              new_date_value(bjson_number_from_string(text))
+            Some(String(text)) => new_date_value(bjson_number_from_string(text))
             _ => bjson_invalid_value()
           }
         "str_obj" =>
           match fields.get(0) {
-            Some(Json::String(text)) => new_string_object(text)
+            Some(String(text)) => new_string_object(text)
             _ => bjson_invalid_value()
           }
         "num_obj" =>
           match fields.get(0) {
-            Some(Json::String(text)) =>
+            Some(String(text)) =>
               new_number_object(bjson_number_from_string(text))
             _ => bjson_invalid_value()
           }
         "bool_obj" =>
           match fields.get(0) {
-            Some(Json::True) => new_bool_object(true)
-            Some(Json::False) => new_bool_object(false)
+            Some(True) => new_bool_object(true)
+            Some(False) => new_bool_object(false)
             _ => bjson_invalid_value()
           }
         "bigint_obj" =>
           match fields.get(0) {
-            Some(Json::String(text)) =>
-              new_bigint_object(parse_bigint_string(text))
+            Some(String(text)) => new_bigint_object(parse_bigint_string(text))
             _ => bjson_invalid_value()
           }
         "arr" => bjson_decode_array_inline(fields, refs, use_refs)
@@ -451,7 +449,7 @@ fn bjson_decode_node(
             bjson_invalid_value()
           } else {
             match fields.get(0) {
-              Some(Json::Number(value, ..)) => {
+              Some(Number(value, ..)) => {
                 let id = to_int32(Double::trunc(value))
                 if id < 0 || id >= refs.length() {
                   bjson_invalid_value()
@@ -485,7 +483,7 @@ fn bjson_decode_refs(ref_nodes : Array[Json]) -> Array[Value] raise {
           "obj" => refs[index] = new_object_value()
           "arr" => {
             let len = match fields.get(0) {
-              Some(Json::Number(value, ..)) => to_int32(Double::trunc(value))
+              Some(Number(value, ..)) => to_int32(Double::trunc(value))
               _ => 0
             }
             let elements = Array::make(len, None)
@@ -494,30 +492,30 @@ fn bjson_decode_refs(ref_nodes : Array[Json]) -> Array[Value] raise {
           "ab" => refs[index] = bjson_decode_array_buffer_node(fields)
           "date" =>
             match fields.get(0) {
-              Some(Json::String(text)) =>
+              Some(String(text)) =>
                 refs[index] = new_date_value(bjson_number_from_string(text))
               _ => refs[index] = new_date_value(nan())
             }
           "str_obj" =>
             match fields.get(0) {
-              Some(Json::String(text)) => refs[index] = new_string_object(text)
+              Some(String(text)) => refs[index] = new_string_object(text)
               _ => refs[index] = new_string_object("")
             }
           "num_obj" =>
             match fields.get(0) {
-              Some(Json::String(text)) =>
+              Some(String(text)) =>
                 refs[index] = new_number_object(bjson_number_from_string(text))
               _ => refs[index] = new_number_object(0.0)
             }
           "bool_obj" =>
             match fields.get(0) {
-              Some(Json::True) => refs[index] = new_bool_object(true)
-              Some(Json::False) => refs[index] = new_bool_object(false)
+              Some(True) => refs[index] = new_bool_object(true)
+              Some(False) => refs[index] = new_bool_object(false)
               _ => refs[index] = new_bool_object(false)
             }
           "bigint_obj" =>
             match fields.get(0) {
-              Some(Json::String(text)) =>
+              Some(String(text)) =>
                 refs[index] = new_bigint_object(parse_bigint_string(text))
               _ => refs[index] = new_bigint_object(@bigint.BigInt::from_int(0))
             }
@@ -563,12 +561,12 @@ fn bjson_decode_array_inline(
   use_refs : Bool,
 ) -> Value raise {
   let len = match fields.get(0) {
-    Some(Json::Number(value, ..)) => to_int32(Double::trunc(value))
+    Some(Number(value, ..)) => to_int32(Double::trunc(value))
     _ => 0
   }
   let elements = Array::make(len, None)
   match fields.get(1) {
-    Some(Json::Array(items)) => {
+    Some(Array(items)) => {
       let mut i = 0
       while i < items.length() && i < len {
         match bjson_parse_tag(items[i]) {
@@ -604,13 +602,13 @@ fn bjson_fill_object(
   match value {
     Object(obj) =>
       match fields.get(0) {
-        Some(Json::Array(entries)) =>
+        Some(Array(entries)) =>
           for entry in entries {
             match entry {
-              Json::Array(pair) =>
+              Array(pair) =>
                 if pair.length() >= 2 {
                   match pair[0] {
-                    Json::String(key) => {
+                    String(key) => {
                       let val = bjson_decode_node(pair[1], refs, use_refs)
                       props_set(obj.props, key, property_data(val))
                     }
@@ -636,7 +634,7 @@ fn bjson_fill_array(
   match value {
     Array(arr) =>
       match fields.get(1) {
-        Some(Json::Array(items)) => {
+        Some(Array(items)) => {
           let mut i = 0
           while i < items.length() && i < arr.elements.length() {
             match bjson_parse_tag(items[i]) {
@@ -660,10 +658,10 @@ fn bjson_fill_array(
 fn bjson_decode_array_buffer_node(fields : Array[Json]) -> Value {
   let bytes : Array[Byte] = []
   match fields.get(0) {
-    Some(Json::Array(items)) =>
+    Some(Array(items)) =>
       for item in items {
         match item {
-          Json::Number(value, ..) =>
+          Number(value, ..) =>
             bytes.push(Int::to_byte(to_int32(Double::trunc(value))))
           _ => bytes.push(Int::to_byte(0))
         }
@@ -672,11 +670,11 @@ fn bjson_decode_array_buffer_node(fields : Array[Json]) -> Value {
   }
   let byte_len = bytes.length()
   let max_len = match fields.get(1) {
-    Some(Json::Number(value, ..)) => to_int32(Double::trunc(value))
+    Some(Number(value, ..)) => to_int32(Double::trunc(value))
     _ => byte_len
   }
   let resizable = match fields.get(2) {
-    Some(Json::True) => true
+    Some(True) => true
     _ => false
   }
   let buffer_value = new_array_buffer_value_with_options(
@@ -700,12 +698,12 @@ fn bjson_decode_typed_array_node(
   use_refs : Bool,
 ) -> Value raise {
   let kind = match fields.get(0) {
-    Some(Json::String(name)) =>
+    Some(String(name)) =>
       match typed_array_kind_from_name(name) {
         Some(kind) => kind
-        None => TypedArrayKind::Uint8
+        None => Uint8
       }
-    _ => TypedArrayKind::Uint8
+    _ => Uint8
   }
   let buffer_value = match fields.get(1) {
     Some(node) => bjson_decode_node(node, refs, use_refs)
@@ -713,11 +711,11 @@ fn bjson_decode_typed_array_node(
   }
   let (buffer_obj, _) = require_array_buffer(Some(buffer_value))
   let byte_offset = match fields.get(2) {
-    Some(Json::Number(value, ..)) => to_int32(Double::trunc(value))
+    Some(Number(value, ..)) => to_int32(Double::trunc(value))
     _ => 0
   }
   let length = match fields.get(3) {
-    Some(Json::Number(value, ..)) => to_int32(Double::trunc(value))
+    Some(Number(value, ..)) => to_int32(Double::trunc(value))
     _ => 0
   }
   new_typed_array_view(kind, buffer_obj, byte_offset, length, false)

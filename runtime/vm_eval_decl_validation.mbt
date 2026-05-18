@@ -14,27 +14,23 @@ fn check_eval_var_conflicts_in_binding(
   binding : @engine.VarBinding,
 ) -> Unit raise {
   match binding {
-    @engine.VarBinding::Name(name) => check_eval_var_conflict_name(env, name)
-    @engine.VarBinding::ArrayPattern(pattern) =>
+    Name(name) => check_eval_var_conflict_name(env, name)
+    ArrayPattern(pattern) =>
       for elem in pattern {
         match elem {
-          @engine.ArrayPatternElem::Bind(inner, _) =>
-            check_eval_var_conflicts_in_binding(env, inner)
-          @engine.ArrayPatternElem::Rest(inner) =>
-            check_eval_var_conflicts_in_binding(env, inner)
-          @engine.ArrayPatternElem::Hole => ()
+          Bind(inner, _) => check_eval_var_conflicts_in_binding(env, inner)
+          Rest(inner) => check_eval_var_conflicts_in_binding(env, inner)
+          Hole => ()
         }
       }
-    @engine.VarBinding::ObjectPattern(pattern) =>
+    ObjectPattern(pattern) =>
       for elem in pattern {
         match elem {
-          @engine.ObjectPatternElem::Bind(_, inner, _) =>
-            check_eval_var_conflicts_in_binding(env, inner)
-          @engine.ObjectPatternElem::Rest(inner) =>
-            check_eval_var_conflicts_in_binding(env, inner)
+          Bind(_, inner, _) => check_eval_var_conflicts_in_binding(env, inner)
+          Rest(inner) => check_eval_var_conflicts_in_binding(env, inner)
         }
       }
-    @engine.VarBinding::Target(_) => ()
+    Target(_) => ()
   }
 }
 
@@ -45,7 +41,7 @@ fn check_eval_var_conflicts_in_stmt(
 ) -> Unit raise {
   match stmt {
     VarDecl(kind, decls) =>
-      if kind is @engine.VarKind::Var {
+      if kind is Var {
         for decl in decls {
           let (binding, _) = decl
           check_eval_var_conflicts_in_binding(env, binding)
@@ -72,8 +68,8 @@ fn check_eval_var_conflicts_in_stmt(
     While(_, body) => check_eval_var_conflicts_in_stmt(env, body)
     For(init, _, _, body) => {
       match init {
-        @engine.ForInit::Var(kind, decls) =>
-          if kind is @engine.VarKind::Var {
+        Var(kind, decls) =>
+          if kind is Var {
             for decl in decls {
               let (binding, _) = decl
               check_eval_var_conflicts_in_binding(env, binding)
@@ -85,8 +81,8 @@ fn check_eval_var_conflicts_in_stmt(
     }
     ForIn(init, _, body) => {
       match init {
-        @engine.ForInit::Var(kind, decls) =>
-          if kind is @engine.VarKind::Var {
+        Var(kind, decls) =>
+          if kind is Var {
             for decl in decls {
               let (binding, _) = decl
               check_eval_var_conflicts_in_binding(env, binding)
@@ -98,8 +94,8 @@ fn check_eval_var_conflicts_in_stmt(
     }
     ForOf(init, _, body) => {
       match init {
-        @engine.ForInit::Var(kind, decls) =>
-          if kind is @engine.VarKind::Var {
+        Var(kind, decls) =>
+          if kind is Var {
             for decl in decls {
               let (binding, _) = decl
               check_eval_var_conflicts_in_binding(env, binding)
@@ -111,8 +107,8 @@ fn check_eval_var_conflicts_in_stmt(
     }
     ForAwaitOf(init, _, body) => {
       match init {
-        @engine.ForInit::Var(kind, decls) =>
-          if kind is @engine.VarKind::Var {
+        Var(kind, decls) =>
+          if kind is Var {
             for decl in decls {
               let (binding, _) = decl
               check_eval_var_conflicts_in_binding(env, binding)
@@ -126,8 +122,8 @@ fn check_eval_var_conflicts_in_stmt(
     Switch(_, cases) =>
       for clause in cases {
         let body = match clause {
-          @engine.SwitchCase::Case(_, stmts) => stmts
-          @engine.SwitchCase::Default(stmts) => stmts
+          Case(_, stmts) => stmts
+          Default(stmts) => stmts
         }
         for inner in body {
           check_eval_var_conflicts_in_stmt(env, inner)
@@ -165,16 +161,13 @@ fn check_eval_var_conflicts(
 fn eval_body_has_lexical_decls(body : Array[@engine.Stmt]) -> Bool {
   for stmt in body {
     match stmt {
-      VarDecl(kind, _) => if !(kind is @engine.VarKind::Var) { return true }
+      VarDecl(kind, _) => if !(kind is Var) { return true }
       ClassDecl(_) => return true
       Block(stmts) =>
         if current_module_env_id() is Some(_) && block_is_export_wrapper(stmts) {
           for inner in stmts {
             match inner {
-              VarDecl(kind, _) =>
-                if !(kind is @engine.VarKind::Var) {
-                  return true
-                }
+              VarDecl(kind, _) => if !(kind is Var) { return true }
               ClassDecl(_) => return true
               _ => ()
             }
@@ -190,7 +183,7 @@ fn eval_body_has_lexical_decls(body : Array[@engine.Stmt]) -> Bool {
 fn collect_top_level_function_decls(
   body : Array[@engine.Stmt],
 ) -> @hashmap.HashMap[Int, Bool] {
-  let out : @hashmap.HashMap[Int, Bool] = @hashmap.HashMap([])
+  let out : @hashmap.HashMap[Int, Bool] = HashMap([])
   for stmt in body {
     match stmt {
       FunctionDecl(func) => out.set(func.offset, true)
@@ -224,7 +217,7 @@ fn eval_predeclare_lexical_decls(
           eval_predeclare_lexical_decls(env, stmts)
         }
       VarDecl(kind, decls) =>
-        if !(kind is @engine.VarKind::Var) {
+        if !(kind is Var) {
           for decl in decls {
             let (binding, _) = decl
             if env.parent is None {
@@ -260,27 +253,23 @@ fn eval_collect_var_names_in_binding(
   names : Array[String],
 ) -> Unit {
   match binding {
-    @engine.VarBinding::Name(name) => names.push(name)
-    @engine.VarBinding::ArrayPattern(pattern) =>
+    Name(name) => names.push(name)
+    ArrayPattern(pattern) =>
       for elem in pattern {
         match elem {
-          @engine.ArrayPatternElem::Bind(inner, _) =>
-            eval_collect_var_names_in_binding(inner, names)
-          @engine.ArrayPatternElem::Rest(inner) =>
-            eval_collect_var_names_in_binding(inner, names)
-          @engine.ArrayPatternElem::Hole => ()
+          Bind(inner, _) => eval_collect_var_names_in_binding(inner, names)
+          Rest(inner) => eval_collect_var_names_in_binding(inner, names)
+          Hole => ()
         }
       }
-    @engine.VarBinding::ObjectPattern(pattern) =>
+    ObjectPattern(pattern) =>
       for elem in pattern {
         match elem {
-          @engine.ObjectPatternElem::Bind(_, inner, _) =>
-            eval_collect_var_names_in_binding(inner, names)
-          @engine.ObjectPatternElem::Rest(inner) =>
-            eval_collect_var_names_in_binding(inner, names)
+          Bind(_, inner, _) => eval_collect_var_names_in_binding(inner, names)
+          Rest(inner) => eval_collect_var_names_in_binding(inner, names)
         }
       }
-    @engine.VarBinding::Target(_) => ()
+    Target(_) => ()
   }
 }
 
@@ -291,7 +280,7 @@ fn eval_collect_var_names_in_stmt(
 ) -> Unit {
   match stmt {
     VarDecl(kind, decls) =>
-      if kind is @engine.VarKind::Var {
+      if kind is Var {
         for decl in decls {
           let (binding, _) = decl
           eval_collect_var_names_in_binding(binding, names)
@@ -313,8 +302,8 @@ fn eval_collect_var_names_in_stmt(
     While(_, body) => eval_collect_var_names_in_stmt(body, names)
     For(init, _, _, body) => {
       match init {
-        @engine.ForInit::Var(kind, decls) =>
-          if kind is @engine.VarKind::Var {
+        Var(kind, decls) =>
+          if kind is Var {
             for decl in decls {
               let (binding, _) = decl
               eval_collect_var_names_in_binding(binding, names)
@@ -326,8 +315,8 @@ fn eval_collect_var_names_in_stmt(
     }
     ForIn(init, _, body) => {
       match init {
-        @engine.ForInit::Var(kind, decls) =>
-          if kind is @engine.VarKind::Var {
+        Var(kind, decls) =>
+          if kind is Var {
             for decl in decls {
               let (binding, _) = decl
               eval_collect_var_names_in_binding(binding, names)
@@ -339,8 +328,8 @@ fn eval_collect_var_names_in_stmt(
     }
     ForOf(init, _, body) => {
       match init {
-        @engine.ForInit::Var(kind, decls) =>
-          if kind is @engine.VarKind::Var {
+        Var(kind, decls) =>
+          if kind is Var {
             for decl in decls {
               let (binding, _) = decl
               eval_collect_var_names_in_binding(binding, names)
@@ -352,8 +341,8 @@ fn eval_collect_var_names_in_stmt(
     }
     ForAwaitOf(init, _, body) => {
       match init {
-        @engine.ForInit::Var(kind, decls) =>
-          if kind is @engine.VarKind::Var {
+        Var(kind, decls) =>
+          if kind is Var {
             for decl in decls {
               let (binding, _) = decl
               eval_collect_var_names_in_binding(binding, names)
@@ -367,8 +356,8 @@ fn eval_collect_var_names_in_stmt(
     Switch(_, cases) =>
       for clause in cases {
         let body = match clause {
-          @engine.SwitchCase::Case(_, stmts) => stmts
-          @engine.SwitchCase::Default(stmts) => stmts
+          Case(_, stmts) => stmts
+          Default(stmts) => stmts
         }
         for inner in body {
           eval_collect_var_names_in_stmt(inner, names)
@@ -447,8 +436,8 @@ fn eval_collect_function_decls_in_stmt(
     Switch(_, cases) =>
       for clause in cases {
         let body = match clause {
-          @engine.SwitchCase::Case(_, stmts) => stmts
-          @engine.SwitchCase::Default(stmts) => stmts
+          Case(_, stmts) => stmts
+          Default(stmts) => stmts
         }
         for inner in body {
           eval_collect_function_decls_in_stmt(inner, true, is_strict, decls)

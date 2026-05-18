@@ -23,8 +23,7 @@ fn match_backreference(
     Some(span) => {
       let text = input.unsafe_substring(start=span.start, end=span.end)
       match match_string_at(input, state.index, text, flags) {
-        Some(next_index) =>
-          [MatchState::{ index: next_index, captures: state.captures }]
+        Some(next_index) => [{ index: next_index, captures: state.captures }]
         None => []
       }
     }
@@ -60,7 +59,7 @@ fn match_lookbehind(
   } else if positive {
     let next = matches[0]
     let restored = reverse_captures(len, next.captures)
-    [MatchState::{ index: state.index, captures: restored }]
+    [{ index: state.index, captures: restored }]
   } else {
     []
   }
@@ -118,7 +117,7 @@ fn match_node_with_policy(
           let a = canonicalize_codepoint(value, flags)
           let b = canonicalize_codepoint(code, flags)
           if a == b {
-            [MatchState::{ index: next_index, captures: state.captures }]
+            [{ index: next_index, captures: state.captures }]
           } else {
             []
           }
@@ -130,7 +129,7 @@ fn match_node_with_policy(
         read_codepoint(input, state.index, flags.unicode || flags.unicode_sets) {
         Some((value, next_index)) =>
           if flags.dot_all || !is_line_terminator(value) {
-            [MatchState::{ index: next_index, captures: state.captures }]
+            [{ index: next_index, captures: state.captures }]
           } else {
             []
           }
@@ -147,7 +146,7 @@ fn match_node_with_policy(
           Some((codepoint, next_index)) => {
             let check = canonicalize_codepoint(codepoint, flags)
             if class_set_contains_range(set, check) {
-              [MatchState::{ index: next_index, captures: state.captures }]
+              [{ index: next_index, captures: state.captures }]
             } else {
               []
             }
@@ -157,10 +156,7 @@ fn match_node_with_policy(
       } else {
         let results : Array[MatchState] = []
         for next_index in match_class_set(set, input, state.index, flags) {
-          results.push(MatchState::{
-            index: next_index,
-            captures: state.captures,
-          })
+          results.push({ index: next_index, captures: state.captures })
         }
         results
       }
@@ -173,9 +169,9 @@ fn match_node_with_policy(
         ) {
         let captures = clone_captures(next.captures)
         if !(capture_first && captures[index] is Some(_)) {
-          captures[index] = Some(CaptureSpan::{ start, end: next.index })
+          captures[index] = Some({ start, end: next.index })
         }
-        results.push(MatchState::{ index: next.index, captures })
+        results.push({ index: next.index, captures })
       }
       results
     }
@@ -193,7 +189,7 @@ fn match_node_with_policy(
           []
         } else {
           let first = matches[0]
-          [MatchState::{ index: state.index, captures: first.captures }]
+          [{ index: state.index, captures: first.captures }]
         }
       } else if matches.is_empty() {
         [state]
@@ -345,7 +341,7 @@ fn match_node_with_policy_iter(
           let a = canonicalize_codepoint(value, flags)
           let b = canonicalize_codepoint(code, flags)
           if a == b {
-            emit(MatchState::{ index: next_index, captures: state.captures })
+            emit({ index: next_index, captures: state.captures })
           } else {
             false
           }
@@ -357,7 +353,7 @@ fn match_node_with_policy_iter(
         read_codepoint(input, state.index, flags.unicode || flags.unicode_sets) {
         Some((value, next_index)) =>
           if flags.dot_all || !is_line_terminator(value) {
-            emit(MatchState::{ index: next_index, captures: state.captures })
+            emit({ index: next_index, captures: state.captures })
           } else {
             false
           }
@@ -374,7 +370,7 @@ fn match_node_with_policy_iter(
           Some((codepoint, next_index)) => {
             let check = canonicalize_codepoint(codepoint, flags)
             if class_set_contains_range(set, check) {
-              emit(MatchState::{ index: next_index, captures: state.captures })
+              emit({ index: next_index, captures: state.captures })
             } else {
               false
             }
@@ -385,10 +381,7 @@ fn match_node_with_policy_iter(
         for text in set.strings {
           match match_string_at(input, state.index, text, flags) {
             Some(next_index) =>
-              if emit(MatchState::{
-                  index: next_index,
-                  captures: state.captures,
-                }) {
+              if emit({ index: next_index, captures: state.captures }) {
                 return true
               }
             None => ()
@@ -403,10 +396,7 @@ fn match_node_with_policy_iter(
           Some((codepoint, next_index)) => {
             let check = canonicalize_codepoint(codepoint, flags)
             if class_set_contains_range(set, check) {
-              return emit(MatchState::{
-                index: next_index,
-                captures: state.captures,
-              })
+              return emit({ index: next_index, captures: state.captures })
             }
             false
           }
@@ -420,9 +410,9 @@ fn match_node_with_policy_iter(
       ) {
         let captures = clone_captures(next.captures)
         if !(capture_first && captures[index] is Some(_)) {
-          captures[index] = Some(CaptureSpan::{ start, end: next.index })
+          captures[index] = Some({ start, end: next.index })
         }
-        emit(MatchState::{ index: next.index, captures })
+        emit({ index: next.index, captures })
       })
     }
     BackReference(indices) => {
@@ -454,7 +444,7 @@ fn match_node_with_policy_iter(
       )
       match (positive, first) {
         (true, Some(next)) =>
-          emit(MatchState::{ index: state.index, captures: next.captures })
+          emit({ index: state.index, captures: next.captures })
         (true, None) => false
         (false, Some(_)) => false
         (false, None) => emit(state)
@@ -1028,7 +1018,7 @@ fn match_repeat_first_simple_anchor_end(
                 }
                 index = index + 1
               }
-              return Some(MatchState::{ index: len, captures: state.captures })
+              return Some({ index: len, captures: state.captures })
             } else {
               let mut count = 0
               while index < len {
@@ -1043,7 +1033,7 @@ fn match_repeat_first_simple_anchor_end(
                 }
               }
               if count >= min {
-                return Some(MatchState::{ index: len, captures: state.captures })
+                return Some({ index: len, captures: state.captures })
               }
               return None
             }
@@ -1066,7 +1056,7 @@ fn match_repeat_first_simple_anchor_end(
                 }
                 index = index + 1
               }
-              return Some(MatchState::{ index: len, captures: state.captures })
+              return Some({ index: len, captures: state.captures })
             } else {
               let mut count = 0
               while index < len {
@@ -1092,7 +1082,7 @@ fn match_repeat_first_simple_anchor_end(
                 }
               }
               if count >= min {
-                return Some(MatchState::{ index: len, captures: state.captures })
+                return Some({ index: len, captures: state.captures })
               }
               return None
             }
@@ -1126,7 +1116,7 @@ fn match_repeat_first_simple_anchor_end(
         count = count + 1
         if count >= min && anchor_end_matches(input, current, flags) {
           if !greedy {
-            return Some(MatchState::{ index: current, captures: state.captures })
+            return Some({ index: current, captures: state.captures })
           }
           last_candidate = Some(current)
         }
@@ -1136,7 +1126,7 @@ fn match_repeat_first_simple_anchor_end(
   }
   if greedy {
     match last_candidate {
-      Some(index) => Some(MatchState::{ index, captures: state.captures })
+      Some(index) => Some({ index, captures: state.captures })
       None => None
     }
   } else {
@@ -1413,12 +1403,9 @@ fn match_repeat_simple(
           }
           let idx = positions[i]
           if i == 0 {
-            results.push(MatchState::{
-              index: idx,
-              captures: zero_state.captures,
-            })
+            results.push({ index: idx, captures: zero_state.captures })
           } else {
-            results.push(MatchState::{ index: idx, captures: state.captures })
+            results.push({ index: idx, captures: state.captures })
           }
           if i == min {
             break
@@ -1430,12 +1417,9 @@ fn match_repeat_simple(
         while i <= total {
           let idx = positions[i]
           if i == 0 {
-            results.push(MatchState::{
-              index: idx,
-              captures: zero_state.captures,
-            })
+            results.push({ index: idx, captures: zero_state.captures })
           } else {
-            results.push(MatchState::{ index: idx, captures: state.captures })
+            results.push({ index: idx, captures: state.captures })
           }
           i = i + 1
         }
@@ -1523,9 +1507,9 @@ fn match_repeat_string_set(
       let positions = positions_by_count[i]
       for idx in positions {
         if i == 0 {
-          results.push(MatchState::{ index: idx, captures: zero_state.captures })
+          results.push({ index: idx, captures: zero_state.captures })
         } else {
-          results.push(MatchState::{ index: idx, captures: state.captures })
+          results.push({ index: idx, captures: state.captures })
         }
       }
       if i == min {
@@ -1539,9 +1523,9 @@ fn match_repeat_string_set(
       let positions = positions_by_count[i]
       for idx in positions {
         if i == 0 {
-          results.push(MatchState::{ index: idx, captures: zero_state.captures })
+          results.push({ index: idx, captures: zero_state.captures })
         } else {
-          results.push(MatchState::{ index: idx, captures: state.captures })
+          results.push({ index: idx, captures: state.captures })
         }
       }
       i = i + 1
@@ -1716,7 +1700,7 @@ fn regexp_match_from_program(
       Some(chosen) => {
         let start_index = index
         let end_index = chosen.index
-        return Some(RegexpMatch::{
+        return Some({
           start: start_index,
           end: end_index,
           indices: chosen.captures,

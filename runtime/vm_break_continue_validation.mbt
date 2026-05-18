@@ -1,13 +1,13 @@
 ///|
 fn label_targets_iteration(stmt : @engine.Stmt) -> Bool {
   match stmt {
-    @engine.Stmt::While(_, _)
-    | @engine.Stmt::For(_, _, _, _)
-    | @engine.Stmt::ForIn(_, _, _)
-    | @engine.Stmt::ForOf(_, _, _)
-    | @engine.Stmt::ForAwaitOf(_, _, _)
-    | @engine.Stmt::DoWhile(_, _) => true
-    @engine.Stmt::Label(_, inner) => label_targets_iteration(inner)
+    While(_, _)
+    | For(_, _, _, _)
+    | ForIn(_, _, _)
+    | ForOf(_, _, _)
+    | ForAwaitOf(_, _, _)
+    | DoWhile(_, _) => true
+    Label(_, inner) => label_targets_iteration(inner)
     _ => false
   }
 }
@@ -44,7 +44,7 @@ fn validate_break_continue_in_stmt(
   labels : Array[(String, Bool)],
 ) -> Unit raise {
   match stmt {
-    @engine.Stmt::Break(label_opt) =>
+    Break(label_opt) =>
       match label_opt {
         None =>
           if loop_depth == 0 && switch_depth == 0 {
@@ -58,7 +58,7 @@ fn validate_break_continue_in_stmt(
             }
           }
       }
-    @engine.Stmt::Continue(label_opt) =>
+    Continue(label_opt) =>
       match label_opt {
         None =>
           if loop_depth == 0 {
@@ -72,11 +72,11 @@ fn validate_break_continue_in_stmt(
             }
           }
       }
-    @engine.Stmt::Block(stmts) =>
+    Block(stmts) =>
       for inner in stmts {
         validate_break_continue_in_stmt(inner, loop_depth, switch_depth, labels)
       }
-    @engine.Stmt::Label(name, body) => {
+    Label(name, body) => {
       match find_label(labels, name) {
         Some(_) => {
           let _ = throw_syntax_error("duplicate label")
@@ -88,9 +88,9 @@ fn validate_break_continue_in_stmt(
       validate_break_continue_in_stmt(body, loop_depth, switch_depth, labels)
       let _ = labels.pop()
     }
-    @engine.Stmt::With(_, body) =>
+    With(_, body) =>
       validate_break_continue_in_stmt(body, loop_depth, switch_depth, labels)
-    @engine.Stmt::If(_, conseq, alt) => {
+    If(_, conseq, alt) => {
       validate_break_continue_in_stmt(conseq, loop_depth, switch_depth, labels)
       match alt {
         Some(inner) =>
@@ -100,53 +100,53 @@ fn validate_break_continue_in_stmt(
         None => ()
       }
     }
-    @engine.Stmt::While(_, body) =>
+    While(_, body) =>
       validate_break_continue_in_stmt(
         body,
         loop_depth + 1,
         switch_depth,
         labels,
       )
-    @engine.Stmt::For(_, _, _, body) =>
+    For(_, _, _, body) =>
       validate_break_continue_in_stmt(
         body,
         loop_depth + 1,
         switch_depth,
         labels,
       )
-    @engine.Stmt::ForIn(_, _, body) =>
+    ForIn(_, _, body) =>
       validate_break_continue_in_stmt(
         body,
         loop_depth + 1,
         switch_depth,
         labels,
       )
-    @engine.Stmt::ForOf(_, _, body) =>
+    ForOf(_, _, body) =>
       validate_break_continue_in_stmt(
         body,
         loop_depth + 1,
         switch_depth,
         labels,
       )
-    @engine.Stmt::ForAwaitOf(_, _, body) =>
+    ForAwaitOf(_, _, body) =>
       validate_break_continue_in_stmt(
         body,
         loop_depth + 1,
         switch_depth,
         labels,
       )
-    @engine.Stmt::DoWhile(body, _) =>
+    DoWhile(body, _) =>
       validate_break_continue_in_stmt(
         body,
         loop_depth + 1,
         switch_depth,
         labels,
       )
-    @engine.Stmt::Switch(_, cases) =>
+    Switch(_, cases) =>
       for clause in cases {
         let body = match clause {
-          @engine.SwitchCase::Case(_, stmts) => stmts
-          @engine.SwitchCase::Default(stmts) => stmts
+          Case(_, stmts) => stmts
+          Default(stmts) => stmts
         }
         for inner in body {
           validate_break_continue_in_stmt(
@@ -157,7 +157,7 @@ fn validate_break_continue_in_stmt(
           )
         }
       }
-    @engine.Stmt::Try(try_body, catch_clause, finally_body) => {
+    Try(try_body, catch_clause, finally_body) => {
       validate_break_continue_in_stmt(
         try_body, loop_depth, switch_depth, labels,
       )
@@ -179,24 +179,22 @@ fn validate_break_continue_in_stmt(
         None => ()
       }
     }
-    @engine.Stmt::FunctionDecl(func) => {
+    FunctionDecl(func) => {
       let inner_labels : Array[(String, Bool)] = []
       for inner in func.body {
         validate_break_continue_in_stmt(inner, 0, 0, inner_labels)
       }
     }
-    @engine.Stmt::ClassDecl(class_def) =>
+    ClassDecl(class_def) =>
       for member_ in class_def.body {
         match member_ {
-          @engine.ClassMember::Method(_, func, _)
-          | @engine.ClassMember::Getter(_, func, _)
-          | @engine.ClassMember::Setter(_, func, _) => {
+          Method(_, func, _) | Getter(_, func, _) | Setter(_, func, _) => {
             let inner_labels : Array[(String, Bool)] = []
             for inner in func.body {
               validate_break_continue_in_stmt(inner, 0, 0, inner_labels)
             }
           }
-          @engine.ClassMember::StaticBlock(stmts) => {
+          StaticBlock(stmts) => {
             let inner_labels : Array[(String, Bool)] = []
             for inner in stmts {
               validate_break_continue_in_stmt(inner, 0, 0, inner_labels)

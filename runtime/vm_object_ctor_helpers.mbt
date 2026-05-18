@@ -1,6 +1,6 @@
 ///|
 fn new_object_value_with_proto(proto : Value?) -> Value {
-  let obj = register_object_value(ObjectValue::{
+  let obj = register_object_value({
     id: alloc_id(),
     props: props_new(),
     proto,
@@ -40,7 +40,7 @@ fn new_object_value_with_proto(proto : Value?) -> Value {
 
 ///|
 fn new_object_struct(proto : Value?) -> ObjectValue {
-  let obj = register_object_value(ObjectValue::{
+  let obj = register_object_value({
     id: alloc_id(),
     props: props_new(),
     proto,

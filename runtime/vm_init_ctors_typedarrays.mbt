@@ -24,7 +24,7 @@ fn init_typed_array_ctor(
       set_accessor_property(
         builtin.props,
         species_key,
-        Some(new_builtin_value(BuiltinFunction::SpeciesGetter)),
+        Some(new_builtin_value(SpeciesGetter)),
         None,
       )
     }
@@ -72,84 +72,84 @@ fn init_typed_array_ctors(
   let uint8_array_ctor = init_typed_array_ctor(
     typed_array_ctor,
     uint8_array_proto_obj,
-    BuiltinFunction::Uint8ArrayConstructor,
+    Uint8ArrayConstructor,
     1,
     species_key,
   )
   let int8_array_ctor = init_typed_array_ctor(
     typed_array_ctor,
     int8_array_proto_obj,
-    BuiltinFunction::Int8ArrayConstructor,
+    Int8ArrayConstructor,
     1,
     species_key,
   )
   let uint8_clamped_array_ctor = init_typed_array_ctor(
     typed_array_ctor,
     uint8_clamped_array_proto_obj,
-    BuiltinFunction::Uint8ClampedArrayConstructor,
+    Uint8ClampedArrayConstructor,
     1,
     species_key,
   )
   let uint16_array_ctor = init_typed_array_ctor(
     typed_array_ctor,
     uint16_array_proto_obj,
-    BuiltinFunction::Uint16ArrayConstructor,
+    Uint16ArrayConstructor,
     2,
     species_key,
   )
   let int16_array_ctor = init_typed_array_ctor(
     typed_array_ctor,
     int16_array_proto_obj,
-    BuiltinFunction::Int16ArrayConstructor,
+    Int16ArrayConstructor,
     2,
     species_key,
   )
   let uint32_array_ctor = init_typed_array_ctor(
     typed_array_ctor,
     uint32_array_proto_obj,
-    BuiltinFunction::Uint32ArrayConstructor,
+    Uint32ArrayConstructor,
     4,
     species_key,
   )
   let int32_array_ctor = init_typed_array_ctor(
     typed_array_ctor,
     int32_array_proto_obj,
-    BuiltinFunction::Int32ArrayConstructor,
+    Int32ArrayConstructor,
     4,
     species_key,
   )
   let bigint64_array_ctor = init_typed_array_ctor(
     typed_array_ctor,
     bigint64_array_proto_obj,
-    BuiltinFunction::BigInt64ArrayConstructor,
+    BigInt64ArrayConstructor,
     8,
     species_key,
   )
   let biguint64_array_ctor = init_typed_array_ctor(
     typed_array_ctor,
     biguint64_array_proto_obj,
-    BuiltinFunction::BigUint64ArrayConstructor,
+    BigUint64ArrayConstructor,
     8,
     species_key,
   )
   let float16_array_ctor = init_typed_array_ctor(
     typed_array_ctor,
     float16_array_proto_obj,
-    BuiltinFunction::Float16ArrayConstructor,
+    Float16ArrayConstructor,
     2,
     species_key,
   )
   let float32_array_ctor = init_typed_array_ctor(
     typed_array_ctor,
     float32_array_proto_obj,
-    BuiltinFunction::Float32ArrayConstructor,
+    Float32ArrayConstructor,
     4,
     species_key,
   )
   let float64_array_ctor = init_typed_array_ctor(
     typed_array_ctor,
     float64_array_proto_obj,
-    BuiltinFunction::Float64ArrayConstructor,
+    Float64ArrayConstructor,
     8,
     species_key,
   )

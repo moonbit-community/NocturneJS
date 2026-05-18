@@ -11,7 +11,7 @@ fn clone_global_object(obj : ObjectValue, env : Env) -> ObjectValue {
       Some(setter_value) => Some(clone_realm_value(setter_value, env))
       None => None
     }
-    props_set(props, name, Property::{
+    props_set(props, name, {
       value,
       writable: prop.writable,
       configurable: prop.configurable,
@@ -20,7 +20,7 @@ fn clone_global_object(obj : ObjectValue, env : Env) -> ObjectValue {
       setter,
     })
   })
-  let clone = register_object_value(ObjectValue::{
+  let clone = register_object_value({
     id: alloc_id(),
     props,
     proto: obj.proto,
@@ -83,7 +83,7 @@ fn clone_object_value_for_env(
       Some(setter_value) => Some(clone_realm_value(setter_value, env))
       None => None
     }
-    props_set(props, name, Property::{
+    props_set(props, name, {
       value,
       writable: prop.writable,
       configurable: prop.configurable,
@@ -92,7 +92,7 @@ fn clone_object_value_for_env(
       setter,
     })
   })
-  let clone = register_object_value(ObjectValue::{
+  let clone = register_object_value({
     id: alloc_id(),
     props,
     proto: obj.proto,
@@ -252,7 +252,7 @@ fn clone_function_value_for_env(
       Some(setter_value) => Some(clone_realm_value(setter_value, env))
       None => None
     }
-    props_set(props, name, Property::{
+    props_set(props, name, {
       value,
       writable: prop.writable,
       configurable: prop.configurable,
@@ -265,7 +265,7 @@ fn clone_function_value_for_env(
     Some(value) => Some(value)
     None => func.proto
   }
-  let clone = register_function_value(FunctionValue::{
+  let clone = register_function_value({
     name: func.name,
     source: func.source,
     source_root: func.source_root,
@@ -320,25 +320,25 @@ fn clone_builtin_value_for_env(
 ) -> BuiltinValue {
   let props = props_new()
   let proto = match builtin.kind {
-    BuiltinFunction::GeneratorFunctionConstructor
-    | BuiltinFunction::AsyncGeneratorFunctionConstructor
-    | BuiltinFunction::AsyncFunctionConstructor =>
+    GeneratorFunctionConstructor
+    | AsyncGeneratorFunctionConstructor
+    | AsyncFunctionConstructor =>
       match function_ctor_for_env(env) {
         Some(value) => Some(value)
         None => builtin.proto
       }
-    BuiltinFunction::Uint8ArrayConstructor
-    | BuiltinFunction::Int8ArrayConstructor
-    | BuiltinFunction::Uint8ClampedArrayConstructor
-    | BuiltinFunction::Uint16ArrayConstructor
-    | BuiltinFunction::Int16ArrayConstructor
-    | BuiltinFunction::Uint32ArrayConstructor
-    | BuiltinFunction::Int32ArrayConstructor
-    | BuiltinFunction::BigInt64ArrayConstructor
-    | BuiltinFunction::BigUint64ArrayConstructor
-    | BuiltinFunction::Float16ArrayConstructor
-    | BuiltinFunction::Float32ArrayConstructor
-    | BuiltinFunction::Float64ArrayConstructor =>
+    Uint8ArrayConstructor
+    | Int8ArrayConstructor
+    | Uint8ClampedArrayConstructor
+    | Uint16ArrayConstructor
+    | Int16ArrayConstructor
+    | Uint32ArrayConstructor
+    | Int32ArrayConstructor
+    | BigInt64ArrayConstructor
+    | BigUint64ArrayConstructor
+    | Float16ArrayConstructor
+    | Float32ArrayConstructor
+    | Float64ArrayConstructor =>
       match typed_array_ctor_for_env(env) {
         Some(value) => Some(value)
         None =>
@@ -353,7 +353,7 @@ fn clone_builtin_value_for_env(
         None => builtin.proto
       }
   }
-  let clone = register_builtin_value(BuiltinValue::{
+  let clone = register_builtin_value({
     kind: builtin.kind,
     id: alloc_id(),
     props,
@@ -377,7 +377,7 @@ fn clone_builtin_value_for_env(
             Some(clone_value),
           )
           let proto_value = Object(proto_obj)
-          props_set(clone.props, name, Property::{
+          props_set(clone.props, name, {
             value: proto_value,
             writable: prop.writable,
             configurable: prop.configurable,
@@ -405,7 +405,7 @@ fn clone_builtin_value_for_env(
             proto_override,
           )
           let proto_value = Function(proto_func)
-          props_set(clone.props, name, Property::{
+          props_set(clone.props, name, {
             value: proto_value,
             writable: prop.writable,
             configurable: prop.configurable,
@@ -424,7 +424,7 @@ fn clone_builtin_value_for_env(
         _ => ()
       }
     }
-    props_set(clone.props, name, Property::{
+    props_set(clone.props, name, {
       value: clone_realm_value(prop.value, env),
       writable: prop.writable,
       configurable: prop.configurable,
@@ -449,25 +449,25 @@ fn builtin_proto_for_env(
   fallback : Value?,
 ) -> Value? {
   match kind {
-    BuiltinFunction::GeneratorFunctionConstructor
-    | BuiltinFunction::AsyncGeneratorFunctionConstructor
-    | BuiltinFunction::AsyncFunctionConstructor =>
+    GeneratorFunctionConstructor
+    | AsyncGeneratorFunctionConstructor
+    | AsyncFunctionConstructor =>
       match function_ctor_for_env(env) {
         Some(value) => Some(value)
         None => fallback
       }
-    BuiltinFunction::Uint8ArrayConstructor
-    | BuiltinFunction::Int8ArrayConstructor
-    | BuiltinFunction::Uint8ClampedArrayConstructor
-    | BuiltinFunction::Uint16ArrayConstructor
-    | BuiltinFunction::Int16ArrayConstructor
-    | BuiltinFunction::Uint32ArrayConstructor
-    | BuiltinFunction::Int32ArrayConstructor
-    | BuiltinFunction::BigInt64ArrayConstructor
-    | BuiltinFunction::BigUint64ArrayConstructor
-    | BuiltinFunction::Float16ArrayConstructor
-    | BuiltinFunction::Float32ArrayConstructor
-    | BuiltinFunction::Float64ArrayConstructor =>
+    Uint8ArrayConstructor
+    | Int8ArrayConstructor
+    | Uint8ClampedArrayConstructor
+    | Uint16ArrayConstructor
+    | Int16ArrayConstructor
+    | Uint32ArrayConstructor
+    | Int32ArrayConstructor
+    | BigInt64ArrayConstructor
+    | BigUint64ArrayConstructor
+    | Float16ArrayConstructor
+    | Float32ArrayConstructor
+    | Float64ArrayConstructor =>
       match typed_array_ctor_for_env(env) {
         Some(value) => Some(value)
         None =>

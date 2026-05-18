@@ -6,7 +6,7 @@ fn eval_with_env(env : Env, args : Array[Value]) -> Value raise {
 ///|
 fn collect_eval_private_names(env : Env) -> Array[String] {
   let names : Array[String] = []
-  let seen : @hashmap.HashMap[String, Bool] = @hashmap.HashMap([])
+  let seen : @hashmap.HashMap[String, Bool] = HashMap([])
   let mut current : Env? = Some(env)
   while true {
     match current {
@@ -99,7 +99,7 @@ fn eval_with_env_mode(
       let func_var_names = compute_annex_b_var_func_decls(
         script.body,
         eval_strict,
-        @hashmap.HashMap([]),
+        HashMap([]),
         eval_has_arguments_binding,
       )
       with_annex_b_var_func_decls(func_var_names, fn() raise {

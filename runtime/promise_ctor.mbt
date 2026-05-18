@@ -120,7 +120,7 @@ fn promise_ctor_value_for_env(env : Env) -> Value {
     None =>
       match promise_ctor_from_global_env(env) {
         Some(value) => value
-        None => new_builtin_value(BuiltinFunction::PromiseConstructor)
+        None => new_builtin_value(PromiseConstructor)
       }
   }
 }
@@ -132,7 +132,7 @@ fn promise_ctor_value_for_current_env() -> Value {
     None =>
       match root_env() {
         Some(env) => promise_ctor_value_for_env(env)
-        None => new_builtin_value(BuiltinFunction::PromiseConstructor)
+        None => new_builtin_value(PromiseConstructor)
       }
   }
 }

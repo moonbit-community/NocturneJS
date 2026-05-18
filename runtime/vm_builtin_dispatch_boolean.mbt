@@ -4,13 +4,13 @@ fn call_builtin_boolean(
   args : Array[Value],
 ) -> Value raise {
   match builtin.kind {
-    BuiltinFunction::BooleanConstructor => {
+    BooleanConstructor => {
       if args.is_empty() {
         return Bool(false)
       }
       Bool(is_truthy(args[0]))
     }
-    BuiltinFunction::BooleanToString => {
+    BooleanToString => {
       let value = this_to_bool(builtin.this_value)
       if value {
         String("true")
@@ -18,7 +18,7 @@ fn call_builtin_boolean(
         String("false")
       }
     }
-    BuiltinFunction::BooleanValueOf => Bool(this_to_bool(builtin.this_value))
+    BooleanValueOf => Bool(this_to_bool(builtin.this_value))
     _ => throw_type_error("invalid builtin")
   }
 }

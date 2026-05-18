@@ -59,7 +59,7 @@ fn ensure_function_prototype(func : FunctionValue) -> Unit {
         props_set(
           obj.props,
           "constructor",
-          property_data_non_enum(Value::Function(func)),
+          property_data_non_enum(Function(func)),
         )
       }
     _ => ()
@@ -152,7 +152,7 @@ fn to_function_value(
       None => ()
     }
   }
-  let func_value = register_function_value(FunctionValue::{
+  let func_value = register_function_value({
     name: func.name,
     source: source_text,
     source_root,
@@ -268,7 +268,7 @@ fn new_bound_function(
       }
     None => function_proto()
   }
-  let bound = register_bound_function_value(BoundFunctionValue::{
+  let bound = register_bound_function_value({
     id: alloc_id(),
     target,
     bound_this,
@@ -307,7 +307,7 @@ fn has_simple_parameter_list(func : FunctionValue) -> Bool {
       return false
     }
     match param.binding {
-      @engine.VarBinding::Name(_) => ()
+      Name(_) => ()
       _ => return false
     }
     match func.param_inits[i] {
@@ -339,7 +339,7 @@ fn arrow_body_is_simple_expr(body : Array[@engine.Stmt]) -> Bool {
     return false
   }
   match body[0] {
-    @engine.Stmt::Return(Some(expr)) => !expr_has_closure_or_eval(expr)
+    Return(Some(expr)) => !expr_has_closure_or_eval(expr)
     _ => false
   }
 }
@@ -347,7 +347,7 @@ fn arrow_body_is_simple_expr(body : Array[@engine.Stmt]) -> Bool {
 ///|
 fn expr_is_direct_eval_callee(expr : @engine.Expr) -> Bool {
   match unwrap_paren(expr) {
-    @engine.Expr::Ident(name, _) => name == "eval"
+    Ident(name, _) => name == "eval"
     _ => false
   }
 }
@@ -355,9 +355,9 @@ fn expr_is_direct_eval_callee(expr : @engine.Expr) -> Bool {
 ///|
 fn expr_has_closure_or_eval(expr : @engine.Expr) -> Bool {
   match expr {
-    @engine.Expr::FunctionExpr(_) => true
-    @engine.Expr::ClassExpr(_) => true
-    @engine.Expr::Call(callee, args, _) => {
+    FunctionExpr(_) => true
+    ClassExpr(_) => true
+    Call(callee, args, _) => {
       if expr_is_direct_eval_callee(callee) {
         return true
       }
@@ -371,17 +371,17 @@ fn expr_has_closure_or_eval(expr : @engine.Expr) -> Bool {
       }
       false
     }
-    @engine.Expr::OptionalChain(base, segments) => {
+    OptionalChain(base, segments) => {
       if expr_has_closure_or_eval(base) {
         return true
       }
       for seg in segments {
         match seg {
-          @engine.ChainSegment::Member(key, _, _) =>
+          Member(key, _, _) =>
             if member_key_has_closure_or_eval(key) {
               return true
             }
-          @engine.ChainSegment::Call(args, _, _) =>
+          Call(args, _, _) =>
             for arg in args {
               if expr_has_closure_or_eval(arg) {
                 return true
@@ -391,29 +391,29 @@ fn expr_has_closure_or_eval(expr : @engine.Expr) -> Bool {
       }
       false
     }
-    @engine.Expr::Member(target, key, _) =>
+    Member(target, key, _) =>
       expr_has_closure_or_eval(target) || member_key_has_closure_or_eval(key)
-    @engine.Expr::Assign(_, value, _, _) => expr_has_closure_or_eval(value)
-    @engine.Expr::AssignInvalid(lhs, rhs, _) =>
+    Assign(_, value, _, _) => expr_has_closure_or_eval(value)
+    AssignInvalid(lhs, rhs, _) =>
       expr_has_closure_or_eval(lhs) || expr_has_closure_or_eval(rhs)
-    @engine.Expr::AssignArray(pattern, value) =>
+    AssignArray(pattern, value) =>
       array_pattern_has_closure_or_eval(pattern) ||
       expr_has_closure_or_eval(value)
-    @engine.Expr::AssignObject(pattern, value) =>
+    AssignObject(pattern, value) =>
       object_pattern_has_closure_or_eval(pattern) ||
       expr_has_closure_or_eval(value)
-    @engine.Expr::AssignOp(_, lhs, rhs, _) =>
+    AssignOp(_, lhs, rhs, _) =>
       expr_has_closure_or_eval(lhs) || expr_has_closure_or_eval(rhs)
-    @engine.Expr::AssignMember(target, key, value, _) =>
+    AssignMember(target, key, value, _) =>
       expr_has_closure_or_eval(target) ||
       member_key_has_closure_or_eval(key) ||
       expr_has_closure_or_eval(value)
-    @engine.Expr::PrivateIn(_, value, _) => expr_has_closure_or_eval(value)
-    @engine.Expr::Conditional(cond, cons, alt) =>
+    PrivateIn(_, value, _) => expr_has_closure_or_eval(value)
+    Conditional(cond, cons, alt) =>
       expr_has_closure_or_eval(cond) ||
       expr_has_closure_or_eval(cons) ||
       expr_has_closure_or_eval(alt)
-    @engine.Expr::Sequence(items) => {
+    Sequence(items) => {
       for item in items {
         if expr_has_closure_or_eval(item) {
           return true
@@ -421,8 +421,8 @@ fn expr_has_closure_or_eval(expr : @engine.Expr) -> Bool {
       }
       false
     }
-    @engine.Expr::Paren(inner) => expr_has_closure_or_eval(inner)
-    @engine.Expr::New(callee, args) => {
+    Paren(inner) => expr_has_closure_or_eval(inner)
+    New(callee, args) => {
       if expr_has_closure_or_eval(callee) {
         return true
       }
@@ -433,17 +433,17 @@ fn expr_has_closure_or_eval(expr : @engine.Expr) -> Bool {
       }
       false
     }
-    @engine.Expr::Binary(_, lhs, rhs, _) =>
+    Binary(_, lhs, rhs, _) =>
       expr_has_closure_or_eval(lhs) || expr_has_closure_or_eval(rhs)
-    @engine.Expr::Unary(_, value, _) => expr_has_closure_or_eval(value)
-    @engine.Expr::Update(_, value, _, _) => expr_has_closure_or_eval(value)
-    @engine.Expr::Yield(value_opt, _) =>
+    Unary(_, value, _) => expr_has_closure_or_eval(value)
+    Update(_, value, _, _) => expr_has_closure_or_eval(value)
+    Yield(value_opt, _) =>
       match value_opt {
         Some(value) => expr_has_closure_or_eval(value)
         None => false
       }
-    @engine.Expr::Await(value, _) => expr_has_closure_or_eval(value)
-    @engine.Expr::TemplateLiteral(_, exprs) => {
+    Await(value, _) => expr_has_closure_or_eval(value)
+    TemplateLiteral(_, exprs) => {
       for item in exprs {
         if expr_has_closure_or_eval(item) {
           return true
@@ -451,7 +451,7 @@ fn expr_has_closure_or_eval(expr : @engine.Expr) -> Bool {
       }
       false
     }
-    @engine.Expr::TaggedTemplate(tag, _, exprs) => {
+    TaggedTemplate(tag, _, exprs) => {
       if expr_has_closure_or_eval(tag) {
         return true
       }
@@ -462,27 +462,22 @@ fn expr_has_closure_or_eval(expr : @engine.Expr) -> Bool {
       }
       false
     }
-    @engine.Expr::ObjectLiteral(props) => {
+    ObjectLiteral(props) => {
       for prop in props {
         match prop {
-          @engine.ObjectProp::Method(_, _)
-          | @engine.ObjectProp::Getter(_, _)
-          | @engine.ObjectProp::Setter(_, _) => return true
-          @engine.ObjectProp::KeyValue(key, value) =>
+          Method(_, _) | Getter(_, _) | Setter(_, _) => return true
+          KeyValue(key, value) =>
             if obj_key_has_closure_or_eval(key) ||
               expr_has_closure_or_eval(value) {
               return true
             }
-          @engine.ObjectProp::Shorthand(_) => ()
-          @engine.ObjectProp::Spread(value) =>
-            if expr_has_closure_or_eval(value) {
-              return true
-            }
+          Shorthand(_) => ()
+          Spread(value) => if expr_has_closure_or_eval(value) { return true }
         }
       }
       false
     }
-    @engine.Expr::ArrayLiteral(items) => {
+    ArrayLiteral(items) => {
       for item in items {
         match item {
           Some(value) => if expr_has_closure_or_eval(value) { return true }
@@ -491,7 +486,7 @@ fn expr_has_closure_or_eval(expr : @engine.Expr) -> Bool {
       }
       false
     }
-    @engine.Expr::Spread(value) => expr_has_closure_or_eval(value)
+    Spread(value) => expr_has_closure_or_eval(value)
     _ => false
   }
 }
@@ -499,7 +494,7 @@ fn expr_has_closure_or_eval(expr : @engine.Expr) -> Bool {
 ///|
 fn member_key_has_closure_or_eval(key : @engine.MemberKey) -> Bool {
   match key {
-    @engine.MemberKey::Computed(value) => expr_has_closure_or_eval(value)
+    Computed(value) => expr_has_closure_or_eval(value)
     _ => false
   }
 }
@@ -507,7 +502,7 @@ fn member_key_has_closure_or_eval(key : @engine.MemberKey) -> Bool {
 ///|
 fn obj_key_has_closure_or_eval(key : @engine.ObjKey) -> Bool {
   match key {
-    @engine.ObjKey::Computed(value) => expr_has_closure_or_eval(value)
+    Computed(value) => expr_has_closure_or_eval(value)
     _ => false
   }
 }
@@ -517,15 +512,14 @@ fn array_pattern_elem_has_closure_or_eval(
   elem : @engine.ArrayPatternElem,
 ) -> Bool {
   match elem {
-    @engine.ArrayPatternElem::Bind(binding, init_opt) =>
+    Bind(binding, init_opt) =>
       var_binding_has_closure_or_eval(binding) ||
       (match init_opt {
         Some(init) => expr_has_closure_or_eval(init)
         None => false
       })
-    @engine.ArrayPatternElem::Rest(binding) =>
-      var_binding_has_closure_or_eval(binding)
-    @engine.ArrayPatternElem::Hole => false
+    Rest(binding) => var_binding_has_closure_or_eval(binding)
+    Hole => false
   }
 }
 
@@ -534,15 +528,14 @@ fn object_pattern_elem_has_closure_or_eval(
   elem : @engine.ObjectPatternElem,
 ) -> Bool {
   match elem {
-    @engine.ObjectPatternElem::Bind(key, binding, init_opt) =>
+    Bind(key, binding, init_opt) =>
       obj_key_has_closure_or_eval(key) ||
       var_binding_has_closure_or_eval(binding) ||
       (match init_opt {
         Some(init) => expr_has_closure_or_eval(init)
         None => false
       })
-    @engine.ObjectPatternElem::Rest(binding) =>
-      var_binding_has_closure_or_eval(binding)
+    Rest(binding) => var_binding_has_closure_or_eval(binding)
   }
 }
 
@@ -573,8 +566,8 @@ fn object_pattern_has_closure_or_eval(
 ///|
 fn var_binding_has_closure_or_eval(binding : @engine.VarBinding) -> Bool {
   match binding {
-    @engine.VarBinding::Name(_) => false
-    @engine.VarBinding::ArrayPattern(pattern) => {
+    Name(_) => false
+    ArrayPattern(pattern) => {
       for elem in pattern {
         if array_pattern_elem_has_closure_or_eval(elem) {
           return true
@@ -582,7 +575,7 @@ fn var_binding_has_closure_or_eval(binding : @engine.VarBinding) -> Bool {
       }
       false
     }
-    @engine.VarBinding::ObjectPattern(pattern) => {
+    ObjectPattern(pattern) => {
       for elem in pattern {
         if object_pattern_elem_has_closure_or_eval(elem) {
           return true
@@ -590,48 +583,39 @@ fn var_binding_has_closure_or_eval(binding : @engine.VarBinding) -> Bool {
       }
       false
     }
-    @engine.VarBinding::Target(expr) => expr_has_closure_or_eval(expr)
+    Target(expr) => expr_has_closure_or_eval(expr)
   }
 }
 
 ///|
 fn var_binding_has_default(binding : @engine.VarBinding) -> Bool {
   match binding {
-    @engine.VarBinding::Name(_) => false
-    @engine.VarBinding::ArrayPattern(pattern) => {
+    Name(_) => false
+    ArrayPattern(pattern) => {
       for elem in pattern {
         match elem {
-          @engine.ArrayPatternElem::Bind(_, Some(_)) => return true
-          @engine.ArrayPatternElem::Bind(inner, None) =>
-            if var_binding_has_default(inner) {
-              return true
-            }
-          @engine.ArrayPatternElem::Rest(inner) =>
-            if var_binding_has_default(inner) {
-              return true
-            }
-          @engine.ArrayPatternElem::Hole => ()
+          Bind(_, Some(_)) => return true
+          Bind(inner, None) => if var_binding_has_default(inner) { return true }
+          Rest(inner) => if var_binding_has_default(inner) { return true }
+          Hole => ()
         }
       }
       false
     }
-    @engine.VarBinding::ObjectPattern(pattern) => {
+    ObjectPattern(pattern) => {
       for elem in pattern {
         match elem {
-          @engine.ObjectPatternElem::Bind(_, _, Some(_)) => return true
-          @engine.ObjectPatternElem::Bind(_, inner, None) =>
+          Bind(_, _, Some(_)) => return true
+          Bind(_, inner, None) =>
             if var_binding_has_default(inner) {
               return true
             }
-          @engine.ObjectPatternElem::Rest(inner) =>
-            if var_binding_has_default(inner) {
-              return true
-            }
+          Rest(inner) => if var_binding_has_default(inner) { return true }
         }
       }
       false
     }
-    @engine.VarBinding::Target(_) => false
+    Target(_) => false
   }
 }
 
@@ -641,31 +625,31 @@ fn var_binding_contains_name(
   target : String,
 ) -> Bool {
   match binding {
-    @engine.VarBinding::Name(name) => name == target
-    @engine.VarBinding::ArrayPattern(pattern) => {
+    Name(name) => name == target
+    ArrayPattern(pattern) => {
       for elem in pattern {
         match elem {
-          @engine.ArrayPatternElem::Bind(inner, _) =>
+          Bind(inner, _) =>
             if var_binding_contains_name(inner, target) {
               return true
             }
-          @engine.ArrayPatternElem::Rest(inner) =>
+          Rest(inner) =>
             if var_binding_contains_name(inner, target) {
               return true
             }
-          @engine.ArrayPatternElem::Hole => ()
+          Hole => ()
         }
       }
       false
     }
-    @engine.VarBinding::ObjectPattern(pattern) => {
+    ObjectPattern(pattern) => {
       for elem in pattern {
         match elem {
-          @engine.ObjectPatternElem::Bind(_, inner, _) =>
+          Bind(_, inner, _) =>
             if var_binding_contains_name(inner, target) {
               return true
             }
-          @engine.ObjectPatternElem::Rest(inner) =>
+          Rest(inner) =>
             if var_binding_contains_name(inner, target) {
               return true
             }
@@ -673,7 +657,7 @@ fn var_binding_contains_name(
       }
       false
     }
-    @engine.VarBinding::Target(_) => false
+    Target(_) => false
   }
 }
 
@@ -696,27 +680,23 @@ fn collect_binding_names(
   names : @hashmap.HashMap[String, Bool],
 ) -> Unit {
   match binding {
-    @engine.VarBinding::Name(name) => names.set(name, true)
-    @engine.VarBinding::ArrayPattern(pattern) =>
+    Name(name) => names.set(name, true)
+    ArrayPattern(pattern) =>
       for elem in pattern {
         match elem {
-          @engine.ArrayPatternElem::Bind(inner, _) =>
-            collect_binding_names(inner, names)
-          @engine.ArrayPatternElem::Rest(inner) =>
-            collect_binding_names(inner, names)
-          @engine.ArrayPatternElem::Hole => ()
+          Bind(inner, _) => collect_binding_names(inner, names)
+          Rest(inner) => collect_binding_names(inner, names)
+          Hole => ()
         }
       }
-    @engine.VarBinding::ObjectPattern(pattern) =>
+    ObjectPattern(pattern) =>
       for elem in pattern {
         match elem {
-          @engine.ObjectPatternElem::Bind(_, inner, _) =>
-            collect_binding_names(inner, names)
-          @engine.ObjectPatternElem::Rest(inner) =>
-            collect_binding_names(inner, names)
+          Bind(_, inner, _) => collect_binding_names(inner, names)
+          Rest(inner) => collect_binding_names(inner, names)
         }
       }
-    @engine.VarBinding::Target(_) => ()
+    Target(_) => ()
   }
 }
 
@@ -724,7 +704,7 @@ fn collect_binding_names(
 fn annex_b_param_names_for_func(
   func : FunctionValue,
 ) -> @hashmap.HashMap[String, Bool] {
-  let names : @hashmap.HashMap[String, Bool] = @hashmap.HashMap([])
+  let names : @hashmap.HashMap[String, Bool] = HashMap([])
   for param in func.params {
     collect_binding_names(param.binding, names)
   }
@@ -930,10 +910,10 @@ fn function_from_args_with_env_kind(
     FunctionDecl(func) => func
     ExprStmt(expr) =>
       match expr {
-        @engine.Expr::FunctionExpr(func) => func
-        @engine.Expr::Paren(inner) =>
+        FunctionExpr(func) => func
+        Paren(inner) =>
           match inner {
-            @engine.Expr::FunctionExpr(func) => func
+            FunctionExpr(func) => func
             _ => return throw_type_error("invalid function body")
           }
         _ => return throw_type_error("invalid function body")
@@ -946,13 +926,13 @@ fn function_from_args_with_env_kind(
     let func_value = to_function_value(func_env, func_def, false)
     match func_def.name {
       Some(name) =>
-        env_define_readonly(func_env, name, Value::Function(func_value), false)
+        env_define_readonly(func_env, name, Function(func_value), false)
       None => ()
     }
     if !is_async || is_generator {
       ensure_function_prototype(func_value)
     }
-    Value::Function(func_value)
+    Function(func_value)
   })
 }
 
@@ -971,7 +951,7 @@ fn new_arguments_value(
         break
       }
       match param.binding {
-        @engine.VarBinding::Name(name) => names.push(name)
+        Name(name) => names.push(name)
         _ => ()
       }
     }
@@ -1016,7 +996,7 @@ fn new_arguments_value(
     let thrower = throw_type_error_value_for_env(env)
     props_set(props, "callee", property_accessor_non_config(thrower, thrower))
   } else {
-    props_set(props, "callee", property_data_non_enum(Value::Function(func)))
+    props_set(props, "callee", property_data_non_enum(Function(func)))
   }
   let mut array_iterator_value : Value? = None
   match array_proto_for_env(env) {
@@ -1046,9 +1026,7 @@ fn new_arguments_value(
           props_set(
             props,
             key,
-            property_data_non_enum(
-              new_builtin_value(BuiltinFunction::ArrayValues),
-            ),
+            property_data_non_enum(new_builtin_value(ArrayValues)),
           )
       }
     None => ()
@@ -1057,7 +1035,7 @@ fn new_arguments_value(
   rc_incref_env(env)
   let proto_value = value_from_object(object_proto())
   rc_incref_optional_value(proto_value)
-  let args_value = register_arguments_value(ArgumentsValue::{
+  let args_value = register_arguments_value({
     id: alloc_id(),
     env,
     params: param_names,
@@ -1146,7 +1124,7 @@ fn eval_named_expr(
 ) -> Value raise {
   let hint_name = function_name_from_key(name, key_value, None)
   match unwrap_paren(expr) {
-    @engine.Expr::ClassExpr(class_def) =>
+    ClassExpr(class_def) =>
       if class_def.name is None {
         return eval_class(env, class_def, name_hint=Some(hint_name))
       }
@@ -1162,9 +1140,9 @@ fn eval_named_expr(
 ///|
 fn is_anonymous_function_definition(expr : @engine.Expr) -> Bool {
   match expr {
-    @engine.Expr::FunctionExpr(func) => func.name is None
-    @engine.Expr::ClassExpr(class_def) => class_def.name is None
-    @engine.Expr::Paren(inner) => is_anonymous_function_definition(inner)
+    FunctionExpr(func) => func.name is None
+    ClassExpr(class_def) => class_def.name is None
+    Paren(inner) => is_anonymous_function_definition(inner)
     _ => false
   }
 }
@@ -1187,11 +1165,11 @@ fn slice_source_range(source : String, start : Int, end : Int) -> String {
 fn function_body_has_use_strict(body : Array[@engine.Stmt]) -> Bool {
   for stmt in body {
     match stmt {
-      @engine.Stmt::ExprStmt(@engine.Expr::String(value, has_escape, _)) =>
+      ExprStmt(String(value, has_escape, _)) =>
         if value == "use strict" && !has_escape {
           return true
         }
-      @engine.Stmt::ExprStmt(_) => break
+      ExprStmt(_) => break
       _ => break
     }
   }

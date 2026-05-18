@@ -376,16 +376,16 @@ fn typed_array_iterate_value(
       this_arg,
     )
     match kind {
-      ArrayIterKind::Every => if !is_truthy(res) { return Bool(false) }
-      ArrayIterKind::SomeMatch => if is_truthy(res) { return Bool(true) }
-      ArrayIterKind::ForEach => ()
+      Every => if !is_truthy(res) { return Bool(false) }
+      SomeMatch => if is_truthy(res) { return Bool(true) }
+      ForEach => ()
       _ => ()
     }
     k = k + 1
   }
   match kind {
-    ArrayIterKind::Every => Bool(true)
-    ArrayIterKind::SomeMatch => Bool(false)
+    Every => Bool(true)
+    SomeMatch => Bool(false)
     _ => Undefined
   }
 }
@@ -447,7 +447,7 @@ fn typed_array_find_value(
   let mut dir = 1
   let mut is_last = false
   match kind {
-    ArrayFindKind::FindLast | ArrayFindKind::FindLastIndex => is_last = true
+    FindLast | FindLastIndex => is_last = true
     _ => ()
   }
   if is_last {
@@ -464,15 +464,14 @@ fn typed_array_find_value(
     )
     if is_truthy(result) {
       return match kind {
-        ArrayFindKind::FindIndex | ArrayFindKind::FindLastIndex =>
-          Number(Double::from_int(k))
+        FindIndex | FindLastIndex => Number(Double::from_int(k))
         _ => value
       }
     }
     k = k + dir
   }
   match kind {
-    ArrayFindKind::FindIndex | ArrayFindKind::FindLastIndex => Number(-1.0)
+    FindIndex | FindLastIndex => Number(-1.0)
     _ => Undefined
   }
 }
@@ -737,7 +736,7 @@ fn typed_array_set_value(
           while i < source_len64 {
             let value = property_get(source_value, Int64::to_string(i))
             match data.kind {
-              TypedArrayKind::BigInt64 | TypedArrayKind::BigUint64 => {
+              BigInt64 | BigUint64 => {
                 let _ = to_bigint(value)
               }
               _ => ()
@@ -762,7 +761,7 @@ fn typed_array_set_value(
       while i < source_len64 {
         let value = property_get(src_obj, Int64::to_string(i))
         match data.kind {
-          TypedArrayKind::BigInt64 | TypedArrayKind::BigUint64 => {
+          BigInt64 | BigUint64 => {
             let _ = to_bigint(value)
           }
           _ => ()
@@ -829,8 +828,7 @@ fn typed_array_fill_value(
   let len64 = Int64::from_int(len)
   let fill_arg = if args.is_empty() { Undefined } else { args[0] }
   let fill_value = match data.kind {
-    TypedArrayKind::BigInt64 | TypedArrayKind::BigUint64 =>
-      BigInt(to_bigint(fill_arg))
+    BigInt64 | BigUint64 => BigInt(to_bigint(fill_arg))
     _ => Number(to_number(fill_arg))
   }
   let mut start = 0L

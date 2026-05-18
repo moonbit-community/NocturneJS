@@ -75,9 +75,9 @@ fn gc_release_object(obj : ObjectValue) -> Unit {
     Some(data) =>
       for request in data.queue {
         match request.resume_state {
-          GenResume::Next(value) => rc_decref_value(value)
-          GenResume::Return(value) => rc_decref_value(value)
-          GenResume::Throw(value) => rc_decref_value(value)
+          Next(value) => rc_decref_value(value)
+          Return(value) => rc_decref_value(value)
+          Throw(value) => rc_decref_value(value)
         }
         rc_decref_value(request.promise)
         rc_decref_value(request.resolve)
@@ -282,7 +282,7 @@ fn gc_release_all() -> Unit {
   gc_registry_ref().update(fn(registry) {
     registry.values.each(fn(_, value) { gc_release_value(value) })
     registry.envs.each(fn(_, env) { gc_release_env(env) })
-    GcRegistry::{ envs: Map([]), values: Map([]) }
+    { envs: Map([]), values: Map([]) }
   })
   gc_alloc_count_ref().update(fn(_) { 0 })
   gc_rc_meta_ref().update(fn(_) { Map([]) })

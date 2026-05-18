@@ -13,14 +13,8 @@ enum AtomicsOpKind {
 ///|
 fn atomics_kind_is_integer(kind : TypedArrayKind) -> Bool {
   match kind {
-    TypedArrayKind::Int8
-    | TypedArrayKind::Uint8
-    | TypedArrayKind::Int16
-    | TypedArrayKind::Uint16
-    | TypedArrayKind::Int32
-    | TypedArrayKind::Uint32
-    | TypedArrayKind::BigInt64
-    | TypedArrayKind::BigUint64 => true
+    Int8 | Uint8 | Int16 | Uint16 | Int32 | Uint32 | BigInt64 | BigUint64 =>
+      true
     _ => false
   }
 }
@@ -28,7 +22,7 @@ fn atomics_kind_is_integer(kind : TypedArrayKind) -> Bool {
 ///|
 fn atomics_kind_is_waitable(kind : TypedArrayKind) -> Bool {
   match kind {
-    TypedArrayKind::Int32 | TypedArrayKind::BigInt64 => true
+    Int32 | BigInt64 => true
     _ => false
   }
 }
@@ -55,8 +49,8 @@ fn atomics_require_typed_array(
           let _ = throw_type_error("integer TypedArray expected")
           (
             arr,
-            TypedArrayData::{
-              kind: TypedArrayKind::Uint8,
+            {
+              kind: Uint8,
               buffer: new_object_struct(None),
               byte_offset: 0,
               length: 0,
@@ -71,7 +65,7 @@ fn atomics_require_typed_array(
         Some(data) => atomics_require_typed_array(data.target, waitable_only)
         None => {
           let _ = throw_type_error("integer TypedArray expected")
-          let fallback = register_array_value(ArrayValue::{
+          let fallback = register_array_value({
             id: alloc_id(),
             elements: [],
             proto: value_from_object(array_proto()),
@@ -82,8 +76,8 @@ fn atomics_require_typed_array(
           rc_incref_optional_value(fallback.proto)
           (
             fallback,
-            TypedArrayData::{
-              kind: TypedArrayKind::Uint8,
+            {
+              kind: Uint8,
               buffer: new_object_struct(None),
               byte_offset: 0,
               length: 0,
@@ -95,7 +89,7 @@ fn atomics_require_typed_array(
       }
     _ => {
       let _ = throw_type_error("integer TypedArray expected")
-      let fallback = register_array_value(ArrayValue::{
+      let fallback = register_array_value({
         id: alloc_id(),
         elements: [],
         proto: value_from_object(array_proto()),
@@ -106,8 +100,8 @@ fn atomics_require_typed_array(
       rc_incref_optional_value(fallback.proto)
       (
         fallback,
-        TypedArrayData::{
-          kind: TypedArrayKind::Uint8,
+        {
+          kind: Uint8,
           buffer: new_object_struct(None),
           byte_offset: 0,
           length: 0,
@@ -209,7 +203,7 @@ fn atomics_byte_index(data : TypedArrayData, index : Int) -> Int {
 ///|
 fn atomics_value_from_bits(kind : TypedArrayKind, bits : UInt) -> Value {
   match kind {
-    TypedArrayKind::Int8 => {
+    Int8 => {
       let value = if bits >= 0x80U {
         UInt::reinterpret_as_int(bits) - 0x100
       } else {
@@ -217,9 +211,8 @@ fn atomics_value_from_bits(kind : TypedArrayKind, bits : UInt) -> Value {
       }
       Number(Double::from_int(value))
     }
-    TypedArrayKind::Uint8 =>
-      Number(Double::from_int(UInt::reinterpret_as_int(bits)))
-    TypedArrayKind::Int16 => {
+    Uint8 => Number(Double::from_int(UInt::reinterpret_as_int(bits)))
+    Int16 => {
       let value = if bits >= 0x8000U {
         UInt::reinterpret_as_int(bits) - 0x10000
       } else {
@@ -227,13 +220,10 @@ fn atomics_value_from_bits(kind : TypedArrayKind, bits : UInt) -> Value {
       }
       Number(Double::from_int(value))
     }
-    TypedArrayKind::Uint16 =>
-      Number(Double::from_int(UInt::reinterpret_as_int(bits)))
-    TypedArrayKind::Int32 =>
-      Number(Double::from_int(UInt::reinterpret_as_int(bits)))
-    TypedArrayKind::Uint32 => Number(UInt::to_double(bits))
-    TypedArrayKind::Uint8Clamped =>
-      Number(Double::from_int(UInt::reinterpret_as_int(bits)))
+    Uint16 => Number(Double::from_int(UInt::reinterpret_as_int(bits)))
+    Int32 => Number(Double::from_int(UInt::reinterpret_as_int(bits)))
+    Uint32 => Number(UInt::to_double(bits))
+    Uint8Clamped => Number(Double::from_int(UInt::reinterpret_as_int(bits)))
     _ => Number(UInt::to_double(bits))
   }
 }
@@ -241,9 +231,9 @@ fn atomics_value_from_bits(kind : TypedArrayKind, bits : UInt) -> Value {
 ///|
 fn atomics_mask_for_kind(kind : TypedArrayKind) -> UInt {
   match kind {
-    TypedArrayKind::Int8 | TypedArrayKind::Uint8 => 0xffU
-    TypedArrayKind::Int16 | TypedArrayKind::Uint16 => 0xffffU
-    TypedArrayKind::Int32 | TypedArrayKind::Uint32 => 0xffffffffU
+    Int8 | Uint8 => 0xffU
+    Int16 | Uint16 => 0xffffU
+    Int32 | Uint32 => 0xffffffffU
     _ => 0xffffffffU
   }
 }
@@ -254,14 +244,11 @@ fn atomics_read_bits(data : TypedArrayData, index : Int) -> UInt {
     Some(buf) => {
       let byte_index = atomics_byte_index(data, index)
       match data.kind {
-        TypedArrayKind::Int8
-        | TypedArrayKind::Uint8
-        | TypedArrayKind::Uint8Clamped =>
+        Int8 | Uint8 | Uint8Clamped =>
           Int::reinterpret_as_uint(Byte::to_int(buf.bytes[byte_index]))
-        TypedArrayKind::Int16 | TypedArrayKind::Uint16 =>
+        Int16 | Uint16 =>
           Int::reinterpret_as_uint(buffer_read_u16_le(buf, byte_index))
-        TypedArrayKind::Int32 | TypedArrayKind::Uint32 =>
-          buffer_read_u32_le(buf, byte_index)
+        Int32 | Uint32 => buffer_read_u32_le(buf, byte_index)
         _ => 0U
       }
     }
@@ -275,20 +262,17 @@ fn atomics_write_bits(data : TypedArrayData, index : Int, bits : UInt) -> Unit {
     Some(buf) => {
       let byte_index = atomics_byte_index(data, index)
       match data.kind {
-        TypedArrayKind::Int8
-        | TypedArrayKind::Uint8
-        | TypedArrayKind::Uint8Clamped =>
+        Int8 | Uint8 | Uint8Clamped =>
           buf.bytes[byte_index] = Int::to_byte(
             UInt::reinterpret_as_int(bits & 0xffU),
           )
-        TypedArrayKind::Int16 | TypedArrayKind::Uint16 =>
+        Int16 | Uint16 =>
           buffer_write_u16_le(
             buf,
             byte_index,
             UInt::reinterpret_as_int(bits & 0xffffU),
           )
-        TypedArrayKind::Int32 | TypedArrayKind::Uint32 =>
-          buffer_write_u32_le(buf, byte_index, bits)
+        Int32 | Uint32 => buffer_write_u32_le(buf, byte_index, bits)
         _ => ()
       }
     }
@@ -306,9 +290,8 @@ fn atomics_op_value(args : Array[Value], op : AtomicsOpKind) -> Value raise {
   let agent_id = current_agent_id()
   let is_main = agent_id is None
   let byte_index = atomics_byte_index(data, index)
-  let is_bigint = data.kind == TypedArrayKind::BigInt64 ||
-    data.kind == TypedArrayKind::BigUint64
-  if op == AtomicsOpKind::Load &&
+  let is_bigint = data.kind == BigInt64 || data.kind == BigUint64
+  if op == Load &&
     is_main &&
     agent_lock_has_pending(data.buffer.id, byte_index, is_bigint) {
     if is_bigint {
@@ -317,12 +300,12 @@ fn atomics_op_value(args : Array[Value], op : AtomicsOpKind) -> Value raise {
     return atomics_value_from_bits(data.kind, 1U)
   }
   match data.kind {
-    TypedArrayKind::BigInt64 | TypedArrayKind::BigUint64 => {
+    BigInt64 | BigUint64 => {
       let bits = match data.buffer.array_buffer_data {
         Some(buf) => buffer_read_u64_le(buf, byte_index)
         None => 0UL
       }
-      if op == AtomicsOpKind::Load {
+      if op == Load {
         match agent_id {
           Some(id) =>
             if bits == 0UL {
@@ -335,15 +318,15 @@ fn atomics_op_value(args : Array[Value], op : AtomicsOpKind) -> Value raise {
           None => ()
         }
       }
-      let input_bits = if op == AtomicsOpKind::Load {
+      let input_bits = if op == Load {
         0UL
-      } else if data.kind == TypedArrayKind::BigInt64 {
+      } else if data.kind == BigInt64 {
         bigint_to_uint64_bits(value_arg, true)
       } else {
         bigint_to_uint64_bits(value_arg, false)
       }
-      let rep_bits = if op == AtomicsOpKind::CompareExchange {
-        if data.kind == TypedArrayKind::BigInt64 {
+      let rep_bits = if op == CompareExchange {
+        if data.kind == BigInt64 {
           bigint_to_uint64_bits(rep_arg, true)
         } else {
           bigint_to_uint64_bits(rep_arg, false)
@@ -356,18 +339,18 @@ fn atomics_op_value(args : Array[Value], op : AtomicsOpKind) -> Value raise {
       let mut force_exchange = false
       let mut enqueue_lock = false
       let is_lock_op = agent_id is Some(_) &&
-        op == AtomicsOpKind::CompareExchange &&
+        op == CompareExchange &&
         input_bits == 0UL &&
         rep_bits == 1UL
       match op {
-        AtomicsOpKind::Load => ()
-        AtomicsOpKind::Add => new_bits = bits + input_bits
-        AtomicsOpKind::And => new_bits = UInt64::land(bits, input_bits)
-        AtomicsOpKind::Or => new_bits = UInt64::lor(bits, input_bits)
-        AtomicsOpKind::Sub => new_bits = bits - input_bits
-        AtomicsOpKind::Xor => new_bits = UInt64::lxor(bits, input_bits)
-        AtomicsOpKind::Exchange => new_bits = input_bits
-        AtomicsOpKind::CompareExchange =>
+        Load => ()
+        Add => new_bits = bits + input_bits
+        And => new_bits = UInt64::land(bits, input_bits)
+        Or => new_bits = UInt64::lor(bits, input_bits)
+        Sub => new_bits = bits - input_bits
+        Xor => new_bits = UInt64::lxor(bits, input_bits)
+        Exchange => new_bits = input_bits
+        CompareExchange =>
           if bits == input_bits {
             new_bits = rep_bits
             enqueue_lock = is_lock_op
@@ -378,10 +361,8 @@ fn atomics_op_value(args : Array[Value], op : AtomicsOpKind) -> Value raise {
             enqueue_lock = true
           }
       }
-      if op != AtomicsOpKind::Load &&
-        !(op == AtomicsOpKind::CompareExchange &&
-        bits != input_bits &&
-        !force_exchange) {
+      if op != Load &&
+        !(op == CompareExchange && bits != input_bits && !force_exchange) {
         match data.buffer.array_buffer_data {
           Some(buf) => buffer_write_u64_le(buf, byte_index, new_bits)
           None => ()
@@ -390,7 +371,7 @@ fn atomics_op_value(args : Array[Value], op : AtomicsOpKind) -> Value raise {
       if enqueue_lock {
         agent_lock_enqueue(data.buffer.id, byte_index, true)
       }
-      if data.kind == TypedArrayKind::BigInt64 {
+      if data.kind == BigInt64 {
         let signed = UInt64::reinterpret_as_int64(ret_bits)
         BigInt(@bigint.BigInt::from_int64(signed))
       } else {
@@ -400,7 +381,7 @@ fn atomics_op_value(args : Array[Value], op : AtomicsOpKind) -> Value raise {
     _ => {
       let mask = atomics_mask_for_kind(data.kind)
       let old_bits = atomics_read_bits(data, index) & mask
-      if op == AtomicsOpKind::Load {
+      if op == Load {
         match agent_id {
           Some(id) =>
             if old_bits == 0U {
@@ -420,18 +401,18 @@ fn atomics_op_value(args : Array[Value], op : AtomicsOpKind) -> Value raise {
       let mut force_exchange = false
       let mut enqueue_lock = false
       let is_lock_op = agent_id is Some(_) &&
-        op == AtomicsOpKind::CompareExchange &&
+        op == CompareExchange &&
         input_bits == 0U &&
         rep_bits == 1U
       match op {
-        AtomicsOpKind::Load => ()
-        AtomicsOpKind::Add => new_bits = (old_bits + input_bits) & mask
-        AtomicsOpKind::And => new_bits = UInt::land(old_bits, input_bits)
-        AtomicsOpKind::Or => new_bits = UInt::lor(old_bits, input_bits)
-        AtomicsOpKind::Sub => new_bits = (old_bits - input_bits) & mask
-        AtomicsOpKind::Xor => new_bits = UInt::lxor(old_bits, input_bits)
-        AtomicsOpKind::Exchange => new_bits = input_bits
-        AtomicsOpKind::CompareExchange =>
+        Load => ()
+        Add => new_bits = (old_bits + input_bits) & mask
+        And => new_bits = UInt::land(old_bits, input_bits)
+        Or => new_bits = UInt::lor(old_bits, input_bits)
+        Sub => new_bits = (old_bits - input_bits) & mask
+        Xor => new_bits = UInt::lxor(old_bits, input_bits)
+        Exchange => new_bits = input_bits
+        CompareExchange =>
           if old_bits == input_bits {
             new_bits = rep_bits
             enqueue_lock = is_lock_op
@@ -442,10 +423,8 @@ fn atomics_op_value(args : Array[Value], op : AtomicsOpKind) -> Value raise {
             enqueue_lock = true
           }
       }
-      if op != AtomicsOpKind::Load &&
-        !(op == AtomicsOpKind::CompareExchange &&
-        old_bits != input_bits &&
-        !force_exchange) {
+      if op != Load &&
+        !(op == CompareExchange && old_bits != input_bits && !force_exchange) {
         atomics_write_bits(data, index, new_bits)
       }
       if enqueue_lock {
@@ -477,7 +456,7 @@ fn atomics_store_value(args : Array[Value]) -> Value raise {
   let is_main = current_agent_id() is None
   let byte_index = atomics_byte_index(data, index)
   match data.kind {
-    TypedArrayKind::BigInt64 => {
+    BigInt64 => {
       let ret = to_bigint(value_arg)
       let bits = bigint_to_uint64_bits(BigInt(ret), true)
       if is_main && bits == 0UL {
@@ -489,7 +468,7 @@ fn atomics_store_value(args : Array[Value]) -> Value raise {
       }
       BigInt(ret)
     }
-    TypedArrayKind::BigUint64 => {
+    BigUint64 => {
       let ret = to_bigint(value_arg)
       let bits = bigint_to_uint64_bits(BigInt(ret), false)
       if is_main && bits == 0UL {
@@ -558,12 +537,12 @@ fn atomics_wait_value(args : Array[Value]) -> Value raise {
   let value_arg = if args.length() > 2 { args[2] } else { Undefined }
   let timeout_arg = if args.length() > 3 { args[3] } else { Undefined }
   let (data, index, _, _) = atomics_get_wait_data(target, index_value, false)
-  let expected_bigint = if data.kind == TypedArrayKind::BigInt64 {
+  let expected_bigint = if data.kind == BigInt64 {
     Some(to_bigint(value_arg))
   } else {
     None
   }
-  let expected_int32 = if data.kind == TypedArrayKind::BigInt64 {
+  let expected_int32 = if data.kind == BigInt64 {
     0
   } else {
     to_int32(to_number(value_arg))
@@ -572,7 +551,7 @@ fn atomics_wait_value(args : Array[Value]) -> Value raise {
   if !can_block() {
     return throw_type_error("cannot block in this thread")
   }
-  let matches = if data.kind == TypedArrayKind::BigInt64 {
+  let matches = if data.kind == BigInt64 {
     let expected = match expected_bigint {
       Some(value) => value
       None => @bigint.BigInt::from_int(0)
@@ -598,7 +577,7 @@ fn atomics_wait_value(args : Array[Value]) -> Value raise {
         id: waiter_id,
         buffer_id: data.buffer.id,
         byte_index: atomics_byte_index(data, index),
-        status: AtomicsWaitStatus::Waiting,
+        status: Waiting,
         start_time: now,
         deadline,
         notify_time: None,
@@ -642,10 +621,10 @@ fn atomics_notify_value(args : Array[Value]) -> Value raise {
       }
       match atomics_waiter_get(id) {
         Some(waiter) =>
-          if waiter.status == AtomicsWaitStatus::Waiting &&
+          if waiter.status == Waiting &&
             waiter.buffer_id == data.buffer.id &&
             waiter.byte_index == atomics_byte_index(data, index) {
-            atomics_waiter_update_status(id, AtomicsWaitStatus::Ok, Some(now))
+            atomics_waiter_update_status(id, Ok, Some(now))
             woken = woken + 1
           }
         None => ()

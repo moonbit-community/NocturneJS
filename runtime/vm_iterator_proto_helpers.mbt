@@ -50,7 +50,7 @@ fn iterator_helper_create(
       rc_incref_value(target)
       rc_incref_value(next_method)
       rc_incref_value(func)
-      obj.iterator_helper_data = Some(IteratorHelperData::{
+      obj.iterator_helper_data = Some({
         obj: target,
         next: next_method,
         func,

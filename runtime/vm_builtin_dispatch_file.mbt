@@ -4,7 +4,7 @@ fn call_builtin_file(
   args : Array[Value],
 ) -> Value raise {
   match builtin.kind {
-    BuiltinFunction::FilePuts => {
+    FilePuts => {
       let fd = require_file_fd(builtin.this_value)
       let text = if args.is_empty() { "" } else { to_string_value(args[0]) }
       let sep = if args.length() > 1 { to_string_value(args[1]) } else { "" }
@@ -12,14 +12,14 @@ fn call_builtin_file(
       let wrote = fd_write_bytes(fd, bytes, 0, bytes.length())
       Number(Double::from_int(wrote))
     }
-    BuiltinFunction::FilePutByte => {
+    FilePutByte => {
       let fd = require_file_fd(builtin.this_value)
       let byte_value = if args.is_empty() { Number(0.0) } else { args[0] }
       let bytes = [byte_from_value(byte_value)]
       let wrote = fd_write_bytes(fd, bytes, 0, bytes.length())
       Number(Double::from_int(wrote))
     }
-    BuiltinFunction::FileSeek => {
+    FileSeek => {
       let fd = require_file_fd(builtin.this_value)
       let offset_value = if args.is_empty() { Number(0.0) } else { args[0] }
       let offset = to_int32(to_number(offset_value))
@@ -33,14 +33,14 @@ fn call_builtin_file(
         None => Number(-1.0)
       }
     }
-    BuiltinFunction::FileTell => {
+    FileTell => {
       let fd = require_file_fd(builtin.this_value)
       match fd_tell(fd) {
         Some(pos) => Number(Double::from_int(pos))
         None => Number(-1.0)
       }
     }
-    BuiltinFunction::FileRead => {
+    FileRead => {
       let fd = require_file_fd(builtin.this_value)
       if args.is_empty() {
         return Number(0.0)
@@ -65,14 +65,14 @@ fn call_builtin_file(
         None => Number(-1.0)
       }
     }
-    BuiltinFunction::FileReadAsString => {
+    FileReadAsString => {
       let fd = require_file_fd(builtin.this_value)
       match fd_read_bytes(fd, 2147483647) {
         Some(bytes) => String(string_from_bytes(bytes))
         None => String("")
       }
     }
-    BuiltinFunction::FileGetByte => {
+    FileGetByte => {
       let fd = require_file_fd(builtin.this_value)
       match fd_read_bytes(fd, 1) {
         Some(bytes) =>
@@ -84,21 +84,21 @@ fn call_builtin_file(
         None => Number(-1.0)
       }
     }
-    BuiltinFunction::FileGetline => {
+    FileGetline => {
       let fd = require_file_fd(builtin.this_value)
       match fd_read_line(fd) {
         Some(line) => String(line)
         None => Null
       }
     }
-    BuiltinFunction::FileEof => {
+    FileEof => {
       let fd = require_file_fd(builtin.this_value)
       match fd_eof(fd) {
         Some(done) => Bool(done)
         None => Bool(true)
       }
     }
-    BuiltinFunction::FileClose => {
+    FileClose => {
       let fd = require_file_fd(builtin.this_value)
       Number(Double::from_int(fd_close(fd)))
     }

@@ -15,7 +15,7 @@ priv struct RegexpParser {
 ///|
 fn parser_new(pattern : String, flags : RegexpFlags) -> RegexpParser {
   let (total_capture_count, has_named_capture_hint) = scan_capture_info(pattern)
-  RegexpParser::{
+  {
     pattern,
     pos: 0,
     flags,

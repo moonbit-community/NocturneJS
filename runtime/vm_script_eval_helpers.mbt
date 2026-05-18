@@ -1,12 +1,9 @@
 ///|
 fn stmt_updates_completion(stmt : @engine.Stmt) -> Bool {
   match stmt {
-    @engine.Stmt::Empty
-    | @engine.Stmt::VarDecl(_, _)
-    | @engine.Stmt::FunctionDecl(_)
-    | @engine.Stmt::ClassDecl(_) => false
-    @engine.Stmt::Block(stmts) => stmt_list_updates_completion(stmts)
-    @engine.Stmt::Label(_, inner) => stmt_updates_completion(inner)
+    Empty | VarDecl(_, _) | FunctionDecl(_) | ClassDecl(_) => false
+    Block(stmts) => stmt_list_updates_completion(stmts)
+    Label(_, inner) => stmt_updates_completion(inner)
     _ => true
   }
 }
@@ -41,7 +38,7 @@ fn eval_script_with_strict(
       let func_var_names = compute_annex_b_var_func_decls(
         script.body,
         env.strict,
-        @hashmap.HashMap([]),
+        HashMap([]),
         false,
       )
       with_top_level_function_decls(top_level_func_decls, fn() raise {

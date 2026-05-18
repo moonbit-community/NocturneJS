@@ -13,56 +13,50 @@ fn init_array_buffer_proto(
   set_accessor_property_with_enum(
     array_buffer_proto_obj.props,
     "byteLength",
-    Some(new_builtin_value(BuiltinFunction::ArrayBufferByteLength)),
+    Some(new_builtin_value(ArrayBufferByteLength)),
     None,
     false,
   )
   set_accessor_property_with_enum(
     array_buffer_proto_obj.props,
     "maxByteLength",
-    Some(new_builtin_value(BuiltinFunction::ArrayBufferMaxByteLength)),
+    Some(new_builtin_value(ArrayBufferMaxByteLength)),
     None,
     false,
   )
   set_accessor_property_with_enum(
     array_buffer_proto_obj.props,
     "resizable",
-    Some(new_builtin_value(BuiltinFunction::ArrayBufferResizable)),
+    Some(new_builtin_value(ArrayBufferResizable)),
     None,
     false,
   )
   set_accessor_property_with_enum(
     array_buffer_proto_obj.props,
     "detached",
-    Some(new_builtin_value(BuiltinFunction::ArrayBufferDetached)),
+    Some(new_builtin_value(ArrayBufferDetached)),
     None,
     false,
   )
   props_set(
     array_buffer_proto_obj.props,
     "resize",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::ArrayBufferResize),
-    ),
+    property_data_non_enum(new_builtin_value(ArrayBufferResize)),
   )
   props_set(
     array_buffer_proto_obj.props,
     "slice",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::ArrayBufferSlice)),
+    property_data_non_enum(new_builtin_value(ArrayBufferSlice)),
   )
   props_set(
     array_buffer_proto_obj.props,
     "transfer",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::ArrayBufferTransfer),
-    ),
+    property_data_non_enum(new_builtin_value(ArrayBufferTransfer)),
   )
   props_set(
     array_buffer_proto_obj.props,
     "transferToFixedLength",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::ArrayBufferTransferToFixedLength),
-    ),
+    property_data_non_enum(new_builtin_value(ArrayBufferTransferToFixedLength)),
   )
   (array_buffer_proto_obj, array_buffer_proto_value)
 }
@@ -85,37 +79,33 @@ fn init_shared_array_buffer_proto(
   set_accessor_property_with_enum(
     shared_array_buffer_proto_obj.props,
     "byteLength",
-    Some(new_builtin_value(BuiltinFunction::SharedArrayBufferByteLength)),
+    Some(new_builtin_value(SharedArrayBufferByteLength)),
     None,
     false,
   )
   set_accessor_property_with_enum(
     shared_array_buffer_proto_obj.props,
     "maxByteLength",
-    Some(new_builtin_value(BuiltinFunction::SharedArrayBufferMaxByteLength)),
+    Some(new_builtin_value(SharedArrayBufferMaxByteLength)),
     None,
     false,
   )
   set_accessor_property_with_enum(
     shared_array_buffer_proto_obj.props,
     "growable",
-    Some(new_builtin_value(BuiltinFunction::SharedArrayBufferGrowable)),
+    Some(new_builtin_value(SharedArrayBufferGrowable)),
     None,
     false,
   )
   props_set(
     shared_array_buffer_proto_obj.props,
     "grow",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::SharedArrayBufferGrow),
-    ),
+    property_data_non_enum(new_builtin_value(SharedArrayBufferGrow)),
   )
   props_set(
     shared_array_buffer_proto_obj.props,
     "slice",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::SharedArrayBufferSlice),
-    ),
+    property_data_non_enum(new_builtin_value(SharedArrayBufferSlice)),
   )
   (shared_array_buffer_proto_obj, shared_array_buffer_proto_value)
 }
@@ -133,161 +123,133 @@ fn init_dataview_proto(object_proto_obj : ObjectValue) -> (ObjectValue, Value) {
   set_accessor_property_with_enum(
     dataview_proto_obj.props,
     "buffer",
-    Some(new_builtin_value(BuiltinFunction::DataViewGetBuffer)),
+    Some(new_builtin_value(DataViewGetBuffer)),
     None,
     false,
   )
   set_accessor_property_with_enum(
     dataview_proto_obj.props,
     "byteLength",
-    Some(new_builtin_value(BuiltinFunction::DataViewGetByteLength)),
+    Some(new_builtin_value(DataViewGetByteLength)),
     None,
     false,
   )
   set_accessor_property_with_enum(
     dataview_proto_obj.props,
     "byteOffset",
-    Some(new_builtin_value(BuiltinFunction::DataViewGetByteOffset)),
+    Some(new_builtin_value(DataViewGetByteOffset)),
     None,
     false,
   )
   props_set(
     dataview_proto_obj.props,
     "getInt8",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::DataViewGetInt8)),
+    property_data_non_enum(new_builtin_value(DataViewGetInt8)),
   )
   props_set(
     dataview_proto_obj.props,
     "getUint8",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::DataViewGetUint8)),
+    property_data_non_enum(new_builtin_value(DataViewGetUint8)),
   )
   props_set(
     dataview_proto_obj.props,
     "getInt16",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::DataViewGetInt16)),
+    property_data_non_enum(new_builtin_value(DataViewGetInt16)),
   )
   props_set(
     dataview_proto_obj.props,
     "getUint16",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::DataViewGetUint16),
-    ),
+    property_data_non_enum(new_builtin_value(DataViewGetUint16)),
   )
   props_set(
     dataview_proto_obj.props,
     "getInt32",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::DataViewGetInt32)),
+    property_data_non_enum(new_builtin_value(DataViewGetInt32)),
   )
   props_set(
     dataview_proto_obj.props,
     "getUint32",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::DataViewGetUint32),
-    ),
+    property_data_non_enum(new_builtin_value(DataViewGetUint32)),
   )
   props_set(
     dataview_proto_obj.props,
     "getBigInt64",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::DataViewGetBigInt64),
-    ),
+    property_data_non_enum(new_builtin_value(DataViewGetBigInt64)),
   )
   props_set(
     dataview_proto_obj.props,
     "getBigUint64",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::DataViewGetBigUint64),
-    ),
+    property_data_non_enum(new_builtin_value(DataViewGetBigUint64)),
   )
   props_set(
     dataview_proto_obj.props,
     "getFloat16",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::DataViewGetFloat16),
-    ),
+    property_data_non_enum(new_builtin_value(DataViewGetFloat16)),
   )
   props_set(
     dataview_proto_obj.props,
     "getFloat32",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::DataViewGetFloat32),
-    ),
+    property_data_non_enum(new_builtin_value(DataViewGetFloat32)),
   )
   props_set(
     dataview_proto_obj.props,
     "getFloat64",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::DataViewGetFloat64),
-    ),
+    property_data_non_enum(new_builtin_value(DataViewGetFloat64)),
   )
   props_set(
     dataview_proto_obj.props,
     "setInt8",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::DataViewSetInt8)),
+    property_data_non_enum(new_builtin_value(DataViewSetInt8)),
   )
   props_set(
     dataview_proto_obj.props,
     "setUint8",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::DataViewSetUint8)),
+    property_data_non_enum(new_builtin_value(DataViewSetUint8)),
   )
   props_set(
     dataview_proto_obj.props,
     "setInt16",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::DataViewSetInt16)),
+    property_data_non_enum(new_builtin_value(DataViewSetInt16)),
   )
   props_set(
     dataview_proto_obj.props,
     "setUint16",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::DataViewSetUint16),
-    ),
+    property_data_non_enum(new_builtin_value(DataViewSetUint16)),
   )
   props_set(
     dataview_proto_obj.props,
     "setInt32",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::DataViewSetInt32)),
+    property_data_non_enum(new_builtin_value(DataViewSetInt32)),
   )
   props_set(
     dataview_proto_obj.props,
     "setUint32",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::DataViewSetUint32),
-    ),
+    property_data_non_enum(new_builtin_value(DataViewSetUint32)),
   )
   props_set(
     dataview_proto_obj.props,
     "setBigInt64",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::DataViewSetBigInt64),
-    ),
+    property_data_non_enum(new_builtin_value(DataViewSetBigInt64)),
   )
   props_set(
     dataview_proto_obj.props,
     "setBigUint64",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::DataViewSetBigUint64),
-    ),
+    property_data_non_enum(new_builtin_value(DataViewSetBigUint64)),
   )
   props_set(
     dataview_proto_obj.props,
     "setFloat16",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::DataViewSetFloat16),
-    ),
+    property_data_non_enum(new_builtin_value(DataViewSetFloat16)),
   )
   props_set(
     dataview_proto_obj.props,
     "setFloat32",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::DataViewSetFloat32),
-    ),
+    property_data_non_enum(new_builtin_value(DataViewSetFloat32)),
   )
   props_set(
     dataview_proto_obj.props,
     "setFloat64",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::DataViewSetFloat64),
-    ),
+    property_data_non_enum(new_builtin_value(DataViewSetFloat64)),
   )
   (dataview_proto_obj, dataview_proto_value)
 }

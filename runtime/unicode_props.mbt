@@ -10,7 +10,7 @@ fn add_range_exclusive(
   end_exclusive : Int,
 ) -> Unit {
   if start < end_exclusive {
-    out.push(Range::{ start, end: end_exclusive - 1 })
+    out.push({ start, end: end_exclusive - 1 })
   }
 }
 
@@ -72,13 +72,13 @@ fn ranges_invert(ranges : Array[Range]) -> Array[Range] {
   let mut start = 0
   for r in normalized {
     if start < r.start {
-      result.push(Range::{ start, end: r.start - 1 })
+      result.push({ start, end: r.start - 1 })
     }
     start = r.end + 1
   }
   let max_codepoint = 0x10ffff
   if start <= max_codepoint {
-    result.push(Range::{ start, end: max_codepoint })
+    result.push({ start, end: max_codepoint })
   }
   result
 }
@@ -145,7 +145,7 @@ fn unicode_name_map_from_ref(
   cell : Ref[Map[String, Int]?],
   table : String,
 ) -> Map[String, Int] {
-  let mut result : Map[String, Int] = Map::Map([])
+  let mut result : Map[String, Int] = Map([])
   cell.update(fn(current) {
     match current {
       Some(map) => {
@@ -193,7 +193,7 @@ fn unicode_class_set_cache_set(
   cell.update(fn(current) {
     let map : Map[String, ClassSet] = match current {
       Some(map) => map
-      None => Map::Map([])
+      None => Map([])
     }
     map.set(name, value)
     Some(map)

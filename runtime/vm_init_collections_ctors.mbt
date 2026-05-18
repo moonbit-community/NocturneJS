@@ -14,7 +14,7 @@ fn init_collection_ctors(
   finreg_proto_value : Value,
   species_key : String,
 ) -> (Value, Value, Value, Value, Value, Value) {
-  let map_ctor = new_builtin_value(BuiltinFunction::MapConstructor)
+  let map_ctor = new_builtin_value(MapConstructor)
   match map_ctor {
     Builtin(builtin) => {
       props_set(
@@ -25,12 +25,12 @@ fn init_collection_ctors(
       props_set(
         builtin.props,
         "groupBy",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::MapGroupBy)),
+        property_data_non_enum(new_builtin_value(MapGroupBy)),
       )
       set_accessor_property_with_enum(
         builtin.props,
         species_key,
-        Some(new_builtin_value(BuiltinFunction::SpeciesGetter)),
+        Some(new_builtin_value(SpeciesGetter)),
         None,
         false,
       )
@@ -42,7 +42,7 @@ fn init_collection_ctors(
     "constructor",
     property_data_non_enum(map_ctor),
   )
-  let set_ctor = new_builtin_value(BuiltinFunction::SetConstructor)
+  let set_ctor = new_builtin_value(SetConstructor)
   match set_ctor {
     Builtin(builtin) => {
       props_set(
@@ -53,7 +53,7 @@ fn init_collection_ctors(
       set_accessor_property_with_enum(
         builtin.props,
         species_key,
-        Some(new_builtin_value(BuiltinFunction::SpeciesGetter)),
+        Some(new_builtin_value(SpeciesGetter)),
         None,
         false,
       )
@@ -65,7 +65,7 @@ fn init_collection_ctors(
     "constructor",
     property_data_non_enum(set_ctor),
   )
-  let weakmap_ctor = new_builtin_value(BuiltinFunction::WeakMapConstructor)
+  let weakmap_ctor = new_builtin_value(WeakMapConstructor)
   match weakmap_ctor {
     Builtin(builtin) =>
       props_set(
@@ -80,7 +80,7 @@ fn init_collection_ctors(
     "constructor",
     property_data_non_enum(weakmap_ctor),
   )
-  let weakset_ctor = new_builtin_value(BuiltinFunction::WeakSetConstructor)
+  let weakset_ctor = new_builtin_value(WeakSetConstructor)
   match weakset_ctor {
     Builtin(builtin) =>
       props_set(
@@ -95,7 +95,7 @@ fn init_collection_ctors(
     "constructor",
     property_data_non_enum(weakset_ctor),
   )
-  let weakref_ctor = new_builtin_value(BuiltinFunction::WeakRefConstructor)
+  let weakref_ctor = new_builtin_value(WeakRefConstructor)
   match weakref_ctor {
     Builtin(builtin) =>
       props_set(
@@ -110,9 +110,7 @@ fn init_collection_ctors(
     "constructor",
     property_data_non_enum(weakref_ctor),
   )
-  let finreg_ctor = new_builtin_value(
-    BuiltinFunction::FinalizationRegistryConstructor,
-  )
+  let finreg_ctor = new_builtin_value(FinalizationRegistryConstructor)
   match finreg_ctor {
     Builtin(builtin) =>
       props_set(

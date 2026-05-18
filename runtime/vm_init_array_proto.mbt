@@ -10,7 +10,7 @@ fn init_array_proto(
     _ => new_object_struct(Some(Object(object_proto_obj)))
   }
   set_proto_ref(array_proto_ref, Some(array_proto_obj))
-  props_set(array_proto_obj.props, "length", Property::{
+  props_set(array_proto_obj.props, "length", {
     value: Number(0.0),
     writable: true,
     configurable: false,
@@ -21,188 +21,184 @@ fn init_array_proto(
   props_set(
     array_proto_obj.props,
     "toString",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::ArrayToString)),
+    property_data_non_enum(new_builtin_value(ArrayToString)),
   )
   props_set(
     array_proto_obj.props,
     "toLocaleString",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::ArrayToLocaleString),
-    ),
+    property_data_non_enum(new_builtin_value(ArrayToLocaleString)),
   )
   props_set(
     array_proto_obj.props,
     "at",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::ArrayAt)),
+    property_data_non_enum(new_builtin_value(ArrayAt)),
   )
   props_set(
     array_proto_obj.props,
     "push",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::ArrayPush)),
+    property_data_non_enum(new_builtin_value(ArrayPush)),
   )
   props_set(
     array_proto_obj.props,
     "pop",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::ArrayPop)),
+    property_data_non_enum(new_builtin_value(ArrayPop)),
   )
   props_set(
     array_proto_obj.props,
     "shift",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::ArrayShift)),
+    property_data_non_enum(new_builtin_value(ArrayShift)),
   )
   props_set(
     array_proto_obj.props,
     "unshift",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::ArrayUnshift)),
+    property_data_non_enum(new_builtin_value(ArrayUnshift)),
   )
   props_set(
     array_proto_obj.props,
     "splice",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::ArraySplice)),
+    property_data_non_enum(new_builtin_value(ArraySplice)),
   )
   props_set(
     array_proto_obj.props,
     "slice",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::ArraySlice)),
+    property_data_non_enum(new_builtin_value(ArraySlice)),
   )
   props_set(
     array_proto_obj.props,
     "reverse",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::ArrayReverse)),
+    property_data_non_enum(new_builtin_value(ArrayReverse)),
   )
   props_set(
     array_proto_obj.props,
     "concat",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::ArrayConcat)),
+    property_data_non_enum(new_builtin_value(ArrayConcat)),
   )
   props_set(
     array_proto_obj.props,
     "join",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::ArrayJoin)),
+    property_data_non_enum(new_builtin_value(ArrayJoin)),
   )
   props_set(
     array_proto_obj.props,
     "indexOf",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::ArrayIndexOf)),
+    property_data_non_enum(new_builtin_value(ArrayIndexOf)),
   )
   props_set(
     array_proto_obj.props,
     "lastIndexOf",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::ArrayLastIndexOf)),
+    property_data_non_enum(new_builtin_value(ArrayLastIndexOf)),
   )
   props_set(
     array_proto_obj.props,
     "includes",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::ArrayIncludes)),
+    property_data_non_enum(new_builtin_value(ArrayIncludes)),
   )
   props_set(
     array_proto_obj.props,
     "copyWithin",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::ArrayCopyWithin)),
+    property_data_non_enum(new_builtin_value(ArrayCopyWithin)),
   )
   props_set(
     array_proto_obj.props,
     "fill",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::ArrayFill)),
+    property_data_non_enum(new_builtin_value(ArrayFill)),
   )
   props_set(
     array_proto_obj.props,
     "find",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::ArrayFind)),
+    property_data_non_enum(new_builtin_value(ArrayFind)),
   )
   props_set(
     array_proto_obj.props,
     "findIndex",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::ArrayFindIndex)),
+    property_data_non_enum(new_builtin_value(ArrayFindIndex)),
   )
   props_set(
     array_proto_obj.props,
     "findLast",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::ArrayFindLast)),
+    property_data_non_enum(new_builtin_value(ArrayFindLast)),
   )
   props_set(
     array_proto_obj.props,
     "findLastIndex",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::ArrayFindLastIndex),
-    ),
+    property_data_non_enum(new_builtin_value(ArrayFindLastIndex)),
   )
   props_set(
     array_proto_obj.props,
     "flat",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::ArrayFlat)),
+    property_data_non_enum(new_builtin_value(ArrayFlat)),
   )
   props_set(
     array_proto_obj.props,
     "flatMap",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::ArrayFlatMap)),
+    property_data_non_enum(new_builtin_value(ArrayFlatMap)),
   )
   props_set(
     array_proto_obj.props,
     "toReversed",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::ArrayToReversed)),
+    property_data_non_enum(new_builtin_value(ArrayToReversed)),
   )
   props_set(
     array_proto_obj.props,
     "toSorted",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::ArrayToSorted)),
+    property_data_non_enum(new_builtin_value(ArrayToSorted)),
   )
   props_set(
     array_proto_obj.props,
     "toSpliced",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::ArrayToSpliced)),
+    property_data_non_enum(new_builtin_value(ArrayToSpliced)),
   )
   props_set(
     array_proto_obj.props,
     "with",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::ArrayWith)),
+    property_data_non_enum(new_builtin_value(ArrayWith)),
   )
   props_set(
     array_proto_obj.props,
     "entries",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::ArrayEntries)),
+    property_data_non_enum(new_builtin_value(ArrayEntries)),
   )
   props_set(
     array_proto_obj.props,
     "every",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::ArrayEvery)),
+    property_data_non_enum(new_builtin_value(ArrayEvery)),
   )
   props_set(
     array_proto_obj.props,
     "some",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::ArraySome)),
+    property_data_non_enum(new_builtin_value(ArraySome)),
   )
   props_set(
     array_proto_obj.props,
     "forEach",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::ArrayForEach)),
+    property_data_non_enum(new_builtin_value(ArrayForEach)),
   )
   props_set(
     array_proto_obj.props,
     "map",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::ArrayMap)),
+    property_data_non_enum(new_builtin_value(ArrayMap)),
   )
   props_set(
     array_proto_obj.props,
     "filter",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::ArrayFilter)),
+    property_data_non_enum(new_builtin_value(ArrayFilter)),
   )
   props_set(
     array_proto_obj.props,
     "reduce",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::ArrayReduce)),
+    property_data_non_enum(new_builtin_value(ArrayReduce)),
   )
   props_set(
     array_proto_obj.props,
     "reduceRight",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::ArrayReduceRight)),
+    property_data_non_enum(new_builtin_value(ArrayReduceRight)),
   )
   props_set(
     array_proto_obj.props,
     "sort",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::ArraySort)),
+    property_data_non_enum(new_builtin_value(ArraySort)),
   )
-  let array_values_func = new_builtin_value(BuiltinFunction::ArrayValues)
+  let array_values_func = new_builtin_value(ArrayValues)
   props_set(
     array_proto_obj.props,
     "values",
@@ -211,12 +207,12 @@ fn init_array_proto(
   props_set(
     array_proto_obj.props,
     "keys",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::ArrayKeys)),
+    property_data_non_enum(new_builtin_value(ArrayKeys)),
   )
   props_set(
     array_proto_obj.props,
     "entries",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::ArrayEntries)),
+    property_data_non_enum(new_builtin_value(ArrayEntries)),
   )
   match symbol_iterator_key() {
     Some(key) =>

@@ -4,7 +4,7 @@ fn new_map_value_with_proto(proto : Value?) -> Value {
     Some(value) => Some(value)
     None => value_from_object(map_proto())
   }
-  let obj = register_object_value(ObjectValue::{
+  let obj = register_object_value({
     id: alloc_id(),
     props: props_new(),
     proto: final_proto,
@@ -17,7 +17,7 @@ fn new_map_value_with_proto(proto : Value?) -> Value {
     generator_data: None,
     async_generator_data: None,
     proxy_data: None,
-    map_data: Some(MapData::{ entries: [] }),
+    map_data: Some({ entries: [] }),
     set_data: None,
     map_iter_data: None,
     set_iter_data: None,
@@ -48,7 +48,7 @@ fn new_set_value_with_proto(proto : Value?) -> Value {
     Some(value) => Some(value)
     None => value_from_object(set_proto())
   }
-  let obj = register_object_value(ObjectValue::{
+  let obj = register_object_value({
     id: alloc_id(),
     props: props_new(),
     proto: final_proto,
@@ -62,7 +62,7 @@ fn new_set_value_with_proto(proto : Value?) -> Value {
     async_generator_data: None,
     proxy_data: None,
     map_data: None,
-    set_data: Some(SetData::{ entries: [] }),
+    set_data: Some({ entries: [] }),
     map_iter_data: None,
     set_iter_data: None,
     iterator_wrap_data: None,
@@ -97,7 +97,7 @@ fn new_weakmap_value_with_proto(proto : Value?) -> Value {
     Some(value) => Some(value)
     None => value_from_object(weakmap_proto())
   }
-  let obj = register_object_value(ObjectValue::{
+  let obj = register_object_value({
     id: alloc_id(),
     props: props_new(),
     proto: final_proto,
@@ -117,7 +117,7 @@ fn new_weakmap_value_with_proto(proto : Value?) -> Value {
     iterator_wrap_data: None,
     iterator_concat_data: None,
     iterator_helper_data: None,
-    weakmap_data: Some(WeakMapData::{ entries: [], index: Map([]) }),
+    weakmap_data: Some({ entries: [], index: Map([]) }),
     weakset_data: None,
     weakref_data: None,
     finreg_data: None,
@@ -141,7 +141,7 @@ fn new_weakset_value_with_proto(proto : Value?) -> Value {
     Some(value) => Some(value)
     None => value_from_object(weakset_proto())
   }
-  let obj = register_object_value(ObjectValue::{
+  let obj = register_object_value({
     id: alloc_id(),
     props: props_new(),
     proto: final_proto,
@@ -162,7 +162,7 @@ fn new_weakset_value_with_proto(proto : Value?) -> Value {
     iterator_concat_data: None,
     iterator_helper_data: None,
     weakmap_data: None,
-    weakset_data: Some(WeakSetData::{ entries: [] }),
+    weakset_data: Some({ entries: [] }),
     weakref_data: None,
     finreg_data: None,
     date_data: None,
@@ -185,7 +185,7 @@ fn new_weakref_value(target : Value, proto : Value?) -> Value {
     Some(value) => Some(value)
     None => value_from_object(weakref_proto())
   }
-  let obj = register_object_value(ObjectValue::{
+  let obj = register_object_value({
     id: alloc_id(),
     props: props_new(),
     proto: proto_value,
@@ -207,7 +207,7 @@ fn new_weakref_value(target : Value, proto : Value?) -> Value {
     iterator_helper_data: None,
     weakmap_data: None,
     weakset_data: None,
-    weakref_data: Some(WeakRefData::{ target, }),
+    weakref_data: Some({ target, }),
     finreg_data: None,
     date_data: None,
     array_buffer_data: None,
@@ -230,7 +230,7 @@ fn new_finreg_value(callback : Value, realm_env : Env, proto : Value?) -> Value 
     None => value_from_object(finreg_proto())
   }
   let realm_root = realm_env_from_env(realm_env)
-  let obj = register_object_value(ObjectValue::{
+  let obj = register_object_value({
     id: alloc_id(),
     props: props_new(),
     proto: proto_value,
@@ -253,11 +253,7 @@ fn new_finreg_value(callback : Value, realm_env : Env, proto : Value?) -> Value 
     weakmap_data: None,
     weakset_data: None,
     weakref_data: None,
-    finreg_data: Some(FinalizationRegistryData::{
-      callback,
-      entries: [],
-      realm_env: realm_root,
-    }),
+    finreg_data: Some({ callback, entries: [], realm_env: realm_root }),
     date_data: None,
     array_buffer_data: None,
     dataview_data: None,

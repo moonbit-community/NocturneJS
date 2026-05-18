@@ -28,7 +28,7 @@ priv struct PropertyDescInfo {
 fn to_property_desc_info(desc : Value) -> PropertyDescInfo raise {
   if !is_object_like(desc) {
     let _ = throw_type_error("property description must be an object")
-    return PropertyDescInfo::{
+    return {
       value: Undefined,
       writable: false,
       enumerable: false,
@@ -76,7 +76,7 @@ fn to_property_desc_info(desc : Value) -> PropertyDescInfo raise {
     let getter_value = property_get(desc, "get")
     if !(getter_value is Undefined) && !is_callable(getter_value) {
       let _ = throw_type_error("get is not callable")
-      return PropertyDescInfo::{
+      return {
         value,
         writable,
         enumerable,
@@ -98,7 +98,7 @@ fn to_property_desc_info(desc : Value) -> PropertyDescInfo raise {
     let setter_value = property_get(desc, "set")
     if !(setter_value is Undefined) && !is_callable(setter_value) {
       let _ = throw_type_error("set is not callable")
-      return PropertyDescInfo::{
+      return {
         value,
         writable,
         enumerable,
@@ -117,7 +117,7 @@ fn to_property_desc_info(desc : Value) -> PropertyDescInfo raise {
   }
   if (has_get || has_set) && (has_value || has_writable) {
     let _ = throw_type_error("invalid property descriptor")
-    return PropertyDescInfo::{
+    return {
       value,
       writable,
       enumerable,
@@ -132,7 +132,7 @@ fn to_property_desc_info(desc : Value) -> PropertyDescInfo raise {
       has_set,
     }
   }
-  PropertyDescInfo::{
+  {
     value,
     writable,
     enumerable,
@@ -215,7 +215,7 @@ fn property_descriptor_object_from_info(info : PropertyDescInfo) -> Value {
 
 ///|
 fn property_data(value : Value) -> Property {
-  Property::{
+  {
     value,
     writable: true,
     configurable: true,
@@ -227,7 +227,7 @@ fn property_data(value : Value) -> Property {
 
 ///|
 fn property_data_readonly(value : Value) -> Property {
-  Property::{
+  {
     value,
     writable: false,
     configurable: true,
@@ -239,7 +239,7 @@ fn property_data_readonly(value : Value) -> Property {
 
 ///|
 fn property_data_const(value : Value) -> Property {
-  Property::{
+  {
     value,
     writable: false,
     configurable: false,
@@ -251,7 +251,7 @@ fn property_data_const(value : Value) -> Property {
 
 ///|
 fn property_data_non_enum_non_config(value : Value) -> Property {
-  Property::{
+  {
     value,
     writable: true,
     configurable: false,
@@ -263,7 +263,7 @@ fn property_data_non_enum_non_config(value : Value) -> Property {
 
 ///|
 fn property_data_non_enum(value : Value) -> Property {
-  Property::{
+  {
     value,
     writable: true,
     configurable: true,
@@ -275,7 +275,7 @@ fn property_data_non_enum(value : Value) -> Property {
 
 ///|
 fn property_accessor(getter : Value, setter : Value) -> Property {
-  Property::{
+  {
     value: Undefined,
     writable: false,
     configurable: true,
@@ -287,7 +287,7 @@ fn property_accessor(getter : Value, setter : Value) -> Property {
 
 ///|
 fn property_accessor_non_config(getter : Value, setter : Value) -> Property {
-  Property::{
+  {
     value: Undefined,
     writable: false,
     configurable: false,
@@ -315,7 +315,7 @@ fn set_accessor_property(
           Some(_) => setter
           None => prop.setter
         }
-        props_set(props, name, Property::{
+        props_set(props, name, {
           value: Undefined,
           writable: false,
           configurable: prop.configurable,
@@ -324,7 +324,7 @@ fn set_accessor_property(
           setter: next_setter,
         })
       } else {
-        props_set(props, name, Property::{
+        props_set(props, name, {
           value: Undefined,
           writable: false,
           configurable: true,
@@ -334,7 +334,7 @@ fn set_accessor_property(
         })
       }
     None =>
-      props_set(props, name, Property::{
+      props_set(props, name, {
         value: Undefined,
         writable: false,
         configurable: true,
@@ -364,7 +364,7 @@ fn set_accessor_property_with_enum(
           Some(_) => setter
           None => prop.setter
         }
-        props_set(props, name, Property::{
+        props_set(props, name, {
           value: Undefined,
           writable: false,
           configurable: prop.configurable,
@@ -373,7 +373,7 @@ fn set_accessor_property_with_enum(
           setter: next_setter,
         })
       } else {
-        props_set(props, name, Property::{
+        props_set(props, name, {
           value: Undefined,
           writable: false,
           configurable: true,
@@ -383,7 +383,7 @@ fn set_accessor_property_with_enum(
         })
       }
     None =>
-      props_set(props, name, Property::{
+      props_set(props, name, {
         value: Undefined,
         writable: false,
         configurable: true,

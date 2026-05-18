@@ -58,7 +58,7 @@ fn iterator_from_value(value : Value) -> Value raise {
     Object(obj) => {
       rc_incref_value(iterator)
       rc_incref_value(next_method)
-      obj.iterator_wrap_data = Some(IteratorWrapData::{
+      obj.iterator_wrap_data = Some({
         wrapped_iter: iterator,
         wrapped_next: next_method,
       })
@@ -98,7 +98,7 @@ fn iterator_concat_value(args : Array[Value]) -> Value raise {
         rc_incref_value(iterable)
         rc_incref_value(iter_method)
       }
-      obj.iterator_concat_data = Some(IteratorConcatData::{
+      obj.iterator_concat_data = Some({
         index: 0,
         count: values.length(),
         running: false,

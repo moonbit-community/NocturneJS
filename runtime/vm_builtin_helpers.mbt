@@ -19,7 +19,7 @@ fn new_builtin_value(kind : BuiltinFunction) -> Value {
       }
     None => function_proto()
   }
-  let builtin = register_builtin_value(BuiltinValue::{
+  let builtin = register_builtin_value({
     kind,
     id: alloc_id(),
     props,
@@ -42,7 +42,7 @@ fn new_builtin_value_with_this(
   match new_builtin_value(kind) {
     Builtin(builtin) => {
       rc_incref_value(this_value)
-      let with_this = register_builtin_value(BuiltinValue::{
+      let with_this = register_builtin_value({
         kind: builtin.kind,
         id: builtin.id,
         props: builtin.props,

@@ -4,7 +4,7 @@ fn call_builtin_misc(
   args : Array[Value],
 ) -> Value raise {
   match builtin.kind {
-    BuiltinFunction::FunctionCall => {
+    FunctionCall => {
       let target = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -24,7 +24,7 @@ fn call_builtin_misc(
         call_value_with_this(target, rest, args[0])
       }
     }
-    BuiltinFunction::FunctionApply => {
+    FunctionApply => {
       let target = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -43,7 +43,7 @@ fn call_builtin_misc(
       let argv = build_arg_list(array_arg)
       call_value_with_this(target, argv, this_arg)
     }
-    BuiltinFunction::FunctionBind => {
+    FunctionBind => {
       let target = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -60,18 +60,18 @@ fn call_builtin_misc(
       }
       new_bound_function(target, this_arg, bound_args)
     }
-    BuiltinFunction::FunctionToString => {
+    FunctionToString => {
       let target = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       String(function_to_string_value(target))
     }
-    BuiltinFunction::FunctionProtoLineNumber =>
+    FunctionProtoLineNumber =>
       function_debug_location(builtin.this_value, false)
-    BuiltinFunction::FunctionProtoColumnNumber =>
+    FunctionProtoColumnNumber =>
       function_debug_location(builtin.this_value, true)
-    BuiltinFunction::FunctionSymbolHasInstance => {
+    FunctionSymbolHasInstance => {
       let target = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -82,7 +82,7 @@ fn call_builtin_misc(
       let value = if args.is_empty() { Undefined } else { args[0] }
       Bool(ordinary_instanceof(value, target))
     }
-    BuiltinFunction::Escape => {
+    Escape => {
       let text = if args.is_empty() {
         "undefined"
       } else {
@@ -90,7 +90,7 @@ fn call_builtin_misc(
       }
       String(uri_escape(text))
     }
-    BuiltinFunction::Unescape => {
+    Unescape => {
       let text = if args.is_empty() {
         "undefined"
       } else {
@@ -98,29 +98,28 @@ fn call_builtin_misc(
       }
       String(uri_unescape(text))
     }
-    BuiltinFunction::SpeciesGetter =>
+    SpeciesGetter =>
       match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
-    BuiltinFunction::WorkerConstructor =>
-      throw_type_error("constructor requires 'new'")
-    BuiltinFunction::WorkerPostMessage => {
+    WorkerConstructor => throw_type_error("constructor requires 'new'")
+    WorkerPostMessage => {
       let (worker_id, to_main) = worker_port_info(builtin.this_value)
       let payload = if args.is_empty() { Undefined } else { args[0] }
       let cloned = clone_worker_value(payload)
       worker_enqueue(worker_id, to_main, cloned)
       Undefined
     }
-    BuiltinFunction::StdSprintf => std_sprintf(args)
-    BuiltinFunction::StdLoadScript => {
+    StdSprintf => std_sprintf(args)
+    StdLoadScript => {
       if args.is_empty() {
         return throw_type_error("missing filename")
       }
       std_load_script(to_string_value(args[0]))
     }
-    BuiltinFunction::StdTmpfile => std_tmpfile()
-    BuiltinFunction::StdOpen => {
+    StdTmpfile => std_tmpfile()
+    StdOpen => {
       if args.is_empty() {
         return Null
       }
@@ -128,13 +127,13 @@ fn call_builtin_misc(
       let mode = if args.length() > 1 { to_string_value(args[1]) } else { "r" }
       std_open_file(path, mode)
     }
-    BuiltinFunction::StdLoadFile => {
+    StdLoadFile => {
       if args.is_empty() {
         return Null
       }
       std_load_file(to_string_value(args[0]))
     }
-    BuiltinFunction::StdPopen => {
+    StdPopen => {
       if args.is_empty() {
         return Null
       }
@@ -142,13 +141,13 @@ fn call_builtin_misc(
       let mode = if args.length() > 1 { to_string_value(args[1]) } else { "r" }
       std_popen(command, mode)
     }
-    BuiltinFunction::StdParseExtJSON => {
+    StdParseExtJSON => {
       if args.is_empty() {
         return throw_type_error("invalid JSON")
       }
       std_parse_ext_json(to_string_value(args[0]))
     }
-    BuiltinFunction::StdFdopen => {
+    StdFdopen => {
       if args.is_empty() {
         return Null
       }
@@ -156,11 +155,11 @@ fn call_builtin_misc(
       let mode = if args.length() > 1 { to_string_value(args[1]) } else { "r" }
       std_fdopen(fd, mode)
     }
-    BuiltinFunction::StdGc => {
+    StdGc => {
       run_gc()
       Undefined
     }
-    BuiltinFunction::Print => {
+    Print => {
       let sb = StringBuilder::new()
       let mut i = 0
       while i < args.length() {
@@ -175,8 +174,8 @@ fn call_builtin_misc(
       println(line)
       Undefined
     }
-    BuiltinFunction::FunctionConstructor =>
-      match function_realm_env(Value::Builtin(builtin)) {
+    FunctionConstructor =>
+      match function_realm_env(Builtin(builtin)) {
         Some(env) => function_from_args_with_env(args, env)
         None => function_from_args(args)
       }

@@ -80,7 +80,7 @@ fn enqueue_job_with_env(env : Env?, func : Value, args : Array[Value]) -> Unit {
   rc_incref_values(args)
   rc_incref_optional_env(job_env)
   job_queue_ref.update(fn(queue) {
-    queue.push(JobEntry::{ func, args, env: job_env })
+    queue.push({ func, args, env: job_env })
     queue
   })
 }
@@ -160,7 +160,7 @@ fn enqueue_timer(callback : Value, _delay_ms : Int64) -> Int {
   let id = next_timer_id()
   rc_incref_value(callback)
   timer_queue_ref.update(fn(queue) {
-    queue.push(TimerEntry::{ id, callback })
+    queue.push({ id, callback })
     queue
   })
   id

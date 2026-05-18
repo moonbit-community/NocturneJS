@@ -4,19 +4,19 @@ pub type Value = @value.Value
 ///|
 fn value_from_runtime(value : @runtime.Value) -> Value {
   match value {
-    @runtime.Value::Undefined => @value.value_undefined()
-    @runtime.Value::Null => @value.value_null()
-    @runtime.Value::Bool(value) => @value.value_bool(value)
-    @runtime.Value::Number(value) => @value.value_number(value)
-    @runtime.Value::String(value) => @value.value_string(value)
-    @runtime.Value::BigInt(value) => @value.value_bigint(value)
-    @runtime.Value::Symbol(value) => @value.value_symbol(value)
-    @runtime.Value::Builtin(value) => @value.value_builtin(value)
-    @runtime.Value::Function(value) => @value.value_function(value)
-    @runtime.Value::BoundFunction(value) => @value.value_bound_function(value)
-    @runtime.Value::Object(value) => @value.value_object(value)
-    @runtime.Value::Array(value) => @value.value_array(value)
-    @runtime.Value::Arguments(value) => @value.value_arguments(value)
+    Undefined => @value.value_undefined()
+    Null => @value.value_null()
+    Bool(value) => @value.value_bool(value)
+    Number(value) => @value.value_number(value)
+    String(value) => @value.value_string(value)
+    BigInt(value) => @value.value_bigint(value)
+    Symbol(value) => @value.value_symbol(value)
+    Builtin(value) => @value.value_builtin(value)
+    Function(value) => @value.value_function(value)
+    BoundFunction(value) => @value.value_bound_function(value)
+    Object(value) => @value.value_object(value)
+    Array(value) => @value.value_array(value)
+    Arguments(value) => @value.value_arguments(value)
   }
 }
 
@@ -37,7 +37,7 @@ pub struct Engine {
 
 ///|
 pub fn Engine::new() -> Engine {
-  Engine::{ runtime: @runtime.Vm::new() }
+  { runtime: @runtime.Vm::new() }
 }
 
 ///|

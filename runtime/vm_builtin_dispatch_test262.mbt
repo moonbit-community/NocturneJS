@@ -4,13 +4,13 @@ fn call_builtin_test262(
   args : Array[Value],
 ) -> Value raise {
   match builtin.kind {
-    BuiltinFunction::Test262DetachArrayBuffer => {
+    Test262DetachArrayBuffer => {
       if !args.is_empty() {
         detach_array_buffer(args[0])
       }
       Undefined
     }
-    BuiltinFunction::Test262EvalScript => {
+    Test262EvalScript => {
       let env = realm_env_from_value(builtin.this_value)
       let source = if args.is_empty() {
         "undefined"
@@ -23,7 +23,7 @@ fn call_builtin_test262(
       run_pending_workers()
       result
     }
-    BuiltinFunction::Test262CodePointRange => {
+    Test262CodePointRange => {
       let start = if args.is_empty() {
         UInt::default()
       } else {
@@ -36,17 +36,17 @@ fn call_builtin_test262(
       }
       String(test262_code_point_range(start, end))
     }
-    BuiltinFunction::Test262CreateRealm => {
+    Test262CreateRealm => {
       let base_env = realm_env_from_value(builtin.this_value)
       let new_env = new_realm_env(base_env)
       install_test262_helpers(new_env)
     }
-    BuiltinFunction::Test262Gc => {
+    Test262Gc => {
       run_gc()
       Undefined
     }
-    BuiltinFunction::Test262IsHTMLDDA => Null
-    BuiltinFunction::Test262AgentStart => {
+    Test262IsHTMLDDA => Null
+    Test262AgentStart => {
       if current_agent_id() is Some(_) {
         return throw_type_error("cannot be called inside an agent")
       }
@@ -58,11 +58,7 @@ fn call_builtin_test262(
       let agent_env = new_realm_env(base_env)
       let _ = install_test262_helpers(agent_env)
       let agent_id = next_agent_id()
-      agent_state_set(Test262AgentState::{
-        id: agent_id,
-        env: agent_env,
-        broadcast_callback: None,
-      })
+      agent_state_set({ id: agent_id, env: agent_env, broadcast_callback: None })
       let _ = with_root_env(agent_env, fn() raise {
         with_agent_id(Some(agent_id), fn() raise {
           eval_script(agent_env, parse_script_with_pos(script))
@@ -72,7 +68,7 @@ fn call_builtin_test262(
       run_pending_workers()
       Undefined
     }
-    BuiltinFunction::Test262AgentGetReport => {
+    Test262AgentGetReport => {
       if current_agent_id() is Some(_) {
         return throw_type_error("must be called outside of an agent")
       }
@@ -81,7 +77,7 @@ fn call_builtin_test262(
         None => Null
       }
     }
-    BuiltinFunction::Test262AgentBroadcast => {
+    Test262AgentBroadcast => {
       if current_agent_id() is Some(_) {
         return throw_type_error("cannot be called inside an agent")
       }
@@ -104,7 +100,7 @@ fn call_builtin_test262(
       }
       Undefined
     }
-    BuiltinFunction::Test262AgentReport => {
+    Test262AgentReport => {
       let agent_id = match current_agent_id() {
         Some(id) => id
         None => return throw_type_error("must be called inside an agent")
@@ -135,13 +131,13 @@ fn call_builtin_test262(
       agent_report_push(message, waiter_ids, duration_waiter_id)
       Undefined
     }
-    BuiltinFunction::Test262AgentLeaving => {
+    Test262AgentLeaving => {
       if current_agent_id() is None {
         return throw_type_error("must be called inside an agent")
       }
       Undefined
     }
-    BuiltinFunction::Test262AgentReceiveBroadcast => {
+    Test262AgentReceiveBroadcast => {
       let id = match current_agent_id() {
         Some(value) => value
         None => return throw_type_error("must be called inside an agent")
@@ -158,7 +154,7 @@ fn call_builtin_test262(
       }
       Undefined
     }
-    BuiltinFunction::Test262AgentSleep => {
+    Test262AgentSleep => {
       let duration = if args.is_empty() {
         0
       } else {
@@ -174,7 +170,7 @@ fn call_builtin_test262(
       }
       Undefined
     }
-    BuiltinFunction::Test262AgentMonotonicNow =>
+    Test262AgentMonotonicNow =>
       match current_agent_id() {
         Some(agent_id) => Number(agent_local_clock_now(agent_id).to_double())
         None => Number(agent_clock_now().to_double())

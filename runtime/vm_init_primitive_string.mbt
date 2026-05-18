@@ -1,7 +1,7 @@
 ///|
 fn init_string_proto(object_proto_obj : ObjectValue) -> (ObjectValue, Value) {
   let string_proto_value = {
-    let obj = register_object_value(ObjectValue::{
+    let obj = register_object_value({
       id: alloc_id(),
       props: props_new(),
       proto: Some(Object(object_proto_obj)),
@@ -46,124 +46,120 @@ fn init_string_proto(object_proto_obj : ObjectValue) -> (ObjectValue, Value) {
   props_set(
     string_proto_obj.props,
     "charCodeAt",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::StringCharCodeAt)),
+    property_data_non_enum(new_builtin_value(StringCharCodeAt)),
   )
   props_set(
     string_proto_obj.props,
     "charAt",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::StringCharAt)),
+    property_data_non_enum(new_builtin_value(StringCharAt)),
   )
   props_set(
     string_proto_obj.props,
     "codePointAt",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::StringCodePointAt),
-    ),
+    property_data_non_enum(new_builtin_value(StringCodePointAt)),
   )
   props_set(
     string_proto_obj.props,
     "at",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::StringAt)),
+    property_data_non_enum(new_builtin_value(StringAt)),
   )
   props_set(
     string_proto_obj.props,
     "concat",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::StringConcat)),
+    property_data_non_enum(new_builtin_value(StringConcat)),
   )
   props_set(
     string_proto_obj.props,
     "substring",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::StringSubstring)),
+    property_data_non_enum(new_builtin_value(StringSubstring)),
   )
   props_set(
     string_proto_obj.props,
     "substr",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::StringSubstr)),
+    property_data_non_enum(new_builtin_value(StringSubstr)),
   )
   props_set(
     string_proto_obj.props,
     "slice",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::StringSlice)),
+    property_data_non_enum(new_builtin_value(StringSlice)),
   )
   props_set(
     string_proto_obj.props,
     "indexOf",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::StringIndexOf)),
+    property_data_non_enum(new_builtin_value(StringIndexOf)),
   )
   props_set(
     string_proto_obj.props,
     "lastIndexOf",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::StringLastIndexOf),
-    ),
+    property_data_non_enum(new_builtin_value(StringLastIndexOf)),
   )
   props_set(
     string_proto_obj.props,
     "includes",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::StringIncludes)),
+    property_data_non_enum(new_builtin_value(StringIncludes)),
   )
   props_set(
     string_proto_obj.props,
     "startsWith",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::StringStartsWith)),
+    property_data_non_enum(new_builtin_value(StringStartsWith)),
   )
   props_set(
     string_proto_obj.props,
     "endsWith",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::StringEndsWith)),
+    property_data_non_enum(new_builtin_value(StringEndsWith)),
   )
   props_set(
     string_proto_obj.props,
     "match",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::StringMatch)),
+    property_data_non_enum(new_builtin_value(StringMatch)),
   )
   props_set(
     string_proto_obj.props,
     "matchAll",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::StringMatchAll)),
+    property_data_non_enum(new_builtin_value(StringMatchAll)),
   )
   props_set(
     string_proto_obj.props,
     "search",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::StringSearch)),
+    property_data_non_enum(new_builtin_value(StringSearch)),
   )
   props_set(
     string_proto_obj.props,
     "split",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::StringSplit)),
+    property_data_non_enum(new_builtin_value(StringSplit)),
   )
   props_set(
     string_proto_obj.props,
     "padStart",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::StringPadStart)),
+    property_data_non_enum(new_builtin_value(StringPadStart)),
   )
   props_set(
     string_proto_obj.props,
     "padEnd",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::StringPadEnd)),
+    property_data_non_enum(new_builtin_value(StringPadEnd)),
   )
   props_set(
     string_proto_obj.props,
     "repeat",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::StringRepeat)),
+    property_data_non_enum(new_builtin_value(StringRepeat)),
   )
   props_set(
     string_proto_obj.props,
     "replace",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::StringReplace)),
+    property_data_non_enum(new_builtin_value(StringReplace)),
   )
   props_set(
     string_proto_obj.props,
     "replaceAll",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::StringReplaceAll)),
+    property_data_non_enum(new_builtin_value(StringReplaceAll)),
   )
   props_set(
     string_proto_obj.props,
     "trim",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::StringTrim)),
+    property_data_non_enum(new_builtin_value(StringTrim)),
   )
-  let trim_start = new_builtin_value(BuiltinFunction::StringTrimStart)
-  let trim_end = new_builtin_value(BuiltinFunction::StringTrimEnd)
+  let trim_start = new_builtin_value(StringTrimStart)
+  let trim_end = new_builtin_value(StringTrimEnd)
   props_set(
     string_proto_obj.props,
     "trimStart",
@@ -183,140 +179,124 @@ fn init_string_proto(object_proto_obj : ObjectValue) -> (ObjectValue, Value) {
   props_set(
     string_proto_obj.props,
     "toLowerCase",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::StringToLowerCase),
-    ),
+    property_data_non_enum(new_builtin_value(StringToLowerCase)),
   )
   props_set(
     string_proto_obj.props,
     "toUpperCase",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::StringToUpperCase),
-    ),
+    property_data_non_enum(new_builtin_value(StringToUpperCase)),
   )
   props_set(
     string_proto_obj.props,
     "toLocaleLowerCase",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::StringToLocaleLowerCase),
-    ),
+    property_data_non_enum(new_builtin_value(StringToLocaleLowerCase)),
   )
   props_set(
     string_proto_obj.props,
     "toLocaleUpperCase",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::StringToLocaleUpperCase),
-    ),
+    property_data_non_enum(new_builtin_value(StringToLocaleUpperCase)),
   )
   props_set(
     string_proto_obj.props,
     "localeCompare",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::StringLocaleCompare),
-    ),
+    property_data_non_enum(new_builtin_value(StringLocaleCompare)),
   )
   props_set(
     string_proto_obj.props,
     "normalize",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::StringNormalize)),
+    property_data_non_enum(new_builtin_value(StringNormalize)),
   )
   props_set(
     string_proto_obj.props,
     "isWellFormed",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::StringIsWellFormed),
-    ),
+    property_data_non_enum(new_builtin_value(StringIsWellFormed)),
   )
   props_set(
     string_proto_obj.props,
     "toWellFormed",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::StringToWellFormed),
-    ),
+    property_data_non_enum(new_builtin_value(StringToWellFormed)),
   )
   props_set(
     string_proto_obj.props,
     "toString",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::StringToString)),
+    property_data_non_enum(new_builtin_value(StringToString)),
   )
   props_set(
     string_proto_obj.props,
     "valueOf",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::StringValueOf)),
+    property_data_non_enum(new_builtin_value(StringValueOf)),
   )
   props_set(
     string_proto_obj.props,
     "anchor",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::StringAnchor)),
+    property_data_non_enum(new_builtin_value(StringAnchor)),
   )
   props_set(
     string_proto_obj.props,
     "big",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::StringBig)),
+    property_data_non_enum(new_builtin_value(StringBig)),
   )
   props_set(
     string_proto_obj.props,
     "blink",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::StringBlink)),
+    property_data_non_enum(new_builtin_value(StringBlink)),
   )
   props_set(
     string_proto_obj.props,
     "bold",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::StringBold)),
+    property_data_non_enum(new_builtin_value(StringBold)),
   )
   props_set(
     string_proto_obj.props,
     "fixed",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::StringFixed)),
+    property_data_non_enum(new_builtin_value(StringFixed)),
   )
   props_set(
     string_proto_obj.props,
     "fontcolor",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::StringFontcolor)),
+    property_data_non_enum(new_builtin_value(StringFontcolor)),
   )
   props_set(
     string_proto_obj.props,
     "fontsize",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::StringFontsize)),
+    property_data_non_enum(new_builtin_value(StringFontsize)),
   )
   props_set(
     string_proto_obj.props,
     "italics",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::StringItalics)),
+    property_data_non_enum(new_builtin_value(StringItalics)),
   )
   props_set(
     string_proto_obj.props,
     "link",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::StringLink)),
+    property_data_non_enum(new_builtin_value(StringLink)),
   )
   props_set(
     string_proto_obj.props,
     "small",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::StringSmall)),
+    property_data_non_enum(new_builtin_value(StringSmall)),
   )
   props_set(
     string_proto_obj.props,
     "strike",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::StringStrike)),
+    property_data_non_enum(new_builtin_value(StringStrike)),
   )
   props_set(
     string_proto_obj.props,
     "sub",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::StringSub)),
+    property_data_non_enum(new_builtin_value(StringSub)),
   )
   props_set(
     string_proto_obj.props,
     "sup",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::StringSup)),
+    property_data_non_enum(new_builtin_value(StringSup)),
   )
   match symbol_iterator_key() {
     Some(key) =>
       props_set(
         string_proto_obj.props,
         key,
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::StringIterator),
-        ),
+        property_data_non_enum(new_builtin_value(StringIterator)),
       )
     None => ()
   }

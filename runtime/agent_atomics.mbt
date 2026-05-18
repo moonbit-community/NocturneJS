@@ -344,15 +344,15 @@ fn atomics_update_waiter_timeouts(now : Int64) -> Unit {
   atomics_waiter_table_ref.update(fn(table) {
     for id, waiter in table {
       match waiter.status {
-        AtomicsWaitStatus::Waiting =>
+        Waiting =>
           match waiter.deadline {
             Some(deadline) =>
               if now >= deadline {
-                table.set(id, AtomicsWaiter::{
+                table.set(id, {
                   id: waiter.id,
                   buffer_id: waiter.buffer_id,
                   byte_index: waiter.byte_index,
-                  status: AtomicsWaitStatus::TimedOut,
+                  status: TimedOut,
                   start_time: waiter.start_time,
                   deadline: waiter.deadline,
                   notify_time: waiter.notify_time,
@@ -430,9 +430,9 @@ fn atomics_waiter_status_string(id : Int, now : Int64) -> String {
   match atomics_waiter_get(id) {
     Some(waiter) =>
       match waiter.status {
-        AtomicsWaitStatus::Ok => "ok"
-        AtomicsWaitStatus::TimedOut => "timed-out"
-        AtomicsWaitStatus::Waiting => "timed-out"
+        Ok => "ok"
+        TimedOut => "timed-out"
+        Waiting => "timed-out"
       }
     None => "timed-out"
   }
@@ -444,17 +444,17 @@ fn atomics_waiter_duration_ms(waiter_id : Int, now : Int64) -> Int64 {
     Some(waiter) => {
       let start = waiter.start_time
       let end = match waiter.status {
-        AtomicsWaitStatus::Ok =>
+        Ok =>
           match waiter.notify_time {
             Some(time) => time
             None => now
           }
-        AtomicsWaitStatus::TimedOut =>
+        TimedOut =>
           match waiter.deadline {
             Some(deadline) => deadline
             None => now
           }
-        AtomicsWaitStatus::Waiting => now
+        Waiting => now
       }
       if end > start {
         end - start
@@ -623,10 +623,7 @@ fn agent_report_pop() -> String? {
       let mut waiting = false
       for id in entry.waiter_ids {
         match atomics_waiter_get(id) {
-          Some(waiter) =>
-            if waiter.status == AtomicsWaitStatus::Waiting {
-              waiting = true
-            }
+          Some(waiter) => if waiter.status == Waiting { waiting = true }
           None => ()
         }
         if waiting {
@@ -637,10 +634,7 @@ fn agent_report_pop() -> String? {
         match entry.duration_waiter_id {
           Some(id) =>
             match atomics_waiter_get(id) {
-              Some(waiter) =>
-                if waiter.status == AtomicsWaitStatus::Waiting {
-                  waiting = true
-                }
+              Some(waiter) => if waiter.status == Waiting { waiting = true }
               None => ()
             }
           None => ()

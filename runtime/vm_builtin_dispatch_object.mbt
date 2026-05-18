@@ -4,7 +4,7 @@ fn call_builtin_object(
   args : Array[Value],
 ) -> Value raise {
   match builtin.kind {
-    BuiltinFunction::ObjectConstructor =>
+    ObjectConstructor =>
       if args.is_empty() {
         new_object_value()
       } else {
@@ -15,14 +15,13 @@ fn call_builtin_object(
             if is_object_like(args[0]) {
               args[0]
             } else {
-              let env = function_realm_env_checked(Value::Builtin(builtin))
+              let env = function_realm_env_checked(Builtin(builtin))
               coerce_this(env, args[0])
             }
         }
       }
-    BuiltinFunction::ProxyConstructor =>
-      throw_type_error("Proxy constructor requires 'new'")
-    BuiltinFunction::ProxyRevocable => {
+    ProxyConstructor => throw_type_error("Proxy constructor requires 'new'")
+    ProxyRevocable => {
       let target = if args.is_empty() { Undefined } else { args[0] }
       let handler = if args.length() > 1 { args[1] } else { Undefined }
       let proxy = new_proxy_value(target, handler)
@@ -37,7 +36,7 @@ fn call_builtin_object(
       }
       result
     }
-    BuiltinFunction::ProxyRevoke => {
+    ProxyRevoke => {
       match builtin.this_value {
         Some(Object(obj)) =>
           match obj.proxy_data {
@@ -51,19 +50,19 @@ fn call_builtin_object(
       }
       Undefined
     }
-    BuiltinFunction::ObjectDefineProperty => {
+    ObjectDefineProperty => {
       if args.length() < 3 {
         return Undefined
       }
       define_property(args[0], args[1], args[2])
     }
-    BuiltinFunction::ObjectDefineProperties => {
+    ObjectDefineProperties => {
       let target = if args.is_empty() { Undefined } else { args[0] }
       let props = if args.length() > 1 { args[1] } else { Undefined }
       define_properties_from_object(target, props)
       target
     }
-    BuiltinFunction::ObjectGetOwnPropertyDescriptor => {
+    ObjectGetOwnPropertyDescriptor => {
       let target = if args.is_empty() { Undefined } else { args[0] }
       match target {
         Null => throw_type_error("not an object")
@@ -80,7 +79,7 @@ fn call_builtin_object(
         }
       }
     }
-    BuiltinFunction::ObjectGetOwnPropertyNames => {
+    ObjectGetOwnPropertyNames => {
       if args.is_empty() {
         return throw_type_error("not an object")
       }
@@ -98,7 +97,7 @@ fn call_builtin_object(
         }
       }
     }
-    BuiltinFunction::ObjectGetOwnPropertySymbols => {
+    ObjectGetOwnPropertySymbols => {
       if args.is_empty() {
         return throw_type_error("not an object")
       }
@@ -148,7 +147,7 @@ fn call_builtin_object(
         }
       }
     }
-    BuiltinFunction::ObjectGetOwnPropertyDescriptors => {
+    ObjectGetOwnPropertyDescriptors => {
       if args.is_empty() {
         return throw_type_error("not an object")
       }
@@ -166,7 +165,7 @@ fn call_builtin_object(
         }
       }
     }
-    BuiltinFunction::ObjectGetPrototypeOf => {
+    ObjectGetPrototypeOf => {
       if args.is_empty() {
         return throw_type_error("not an object")
       }
@@ -187,7 +186,7 @@ fn call_builtin_object(
         }
       }
     }
-    BuiltinFunction::ObjectSetPrototypeOf => {
+    ObjectSetPrototypeOf => {
       if args.is_empty() {
         return Undefined
       }
@@ -217,7 +216,7 @@ fn call_builtin_object(
           }
       }
     }
-    BuiltinFunction::ObjectCreate => {
+    ObjectCreate => {
       if args.is_empty() {
         return throw_type_error("not a prototype")
       }
@@ -236,7 +235,7 @@ fn call_builtin_object(
       }
       obj
     }
-    BuiltinFunction::ObjectKeys => {
+    ObjectKeys => {
       if args.is_empty() {
         return throw_type_error("not an object")
       }
@@ -254,7 +253,7 @@ fn call_builtin_object(
         }
       }
     }
-    BuiltinFunction::ObjectValues => {
+    ObjectValues => {
       if args.is_empty() {
         return throw_type_error("not an object")
       }
@@ -272,7 +271,7 @@ fn call_builtin_object(
         }
       }
     }
-    BuiltinFunction::ObjectEntries => {
+    ObjectEntries => {
       if args.is_empty() {
         return throw_type_error("not an object")
       }
@@ -290,17 +289,17 @@ fn call_builtin_object(
         }
       }
     }
-    BuiltinFunction::ObjectGroupBy => {
+    ObjectGroupBy => {
       let iterable = if args.is_empty() { Undefined } else { args[0] }
       let callback = if args.length() > 1 { args[1] } else { Undefined }
       object_group_by(iterable, callback)
     }
-    BuiltinFunction::ObjectIs => {
+    ObjectIs => {
       let left = if args.is_empty() { Undefined } else { args[0] }
       let right = if args.length() > 1 { args[1] } else { Undefined }
       Bool(same_value(left, right))
     }
-    BuiltinFunction::ObjectIsExtensible => {
+    ObjectIsExtensible => {
       if args.is_empty() {
         return Bool(false)
       }
@@ -311,7 +310,7 @@ fn call_builtin_object(
         Bool(false)
       }
     }
-    BuiltinFunction::ObjectPreventExtensions => {
+    ObjectPreventExtensions => {
       if args.is_empty() {
         return Undefined
       }
@@ -327,27 +326,27 @@ fn call_builtin_object(
         target
       }
     }
-    BuiltinFunction::ObjectSeal => {
+    ObjectSeal => {
       let target = if args.is_empty() { Undefined } else { args[0] }
       object_seal(target, false)
     }
-    BuiltinFunction::ObjectIsSealed => {
+    ObjectIsSealed => {
       let target = if args.is_empty() { Undefined } else { args[0] }
       Bool(object_is_sealed(target, false))
     }
-    BuiltinFunction::ObjectIsFrozen => {
+    ObjectIsFrozen => {
       let target = if args.is_empty() { Undefined } else { args[0] }
       Bool(object_is_sealed(target, true))
     }
-    BuiltinFunction::ObjectFreeze => {
+    ObjectFreeze => {
       let target = if args.is_empty() { Undefined } else { args[0] }
       object_seal(target, true)
     }
-    BuiltinFunction::ObjectFromEntries => {
+    ObjectFromEntries => {
       let iterable = if args.is_empty() { Undefined } else { args[0] }
       object_from_entries(iterable)
     }
-    BuiltinFunction::ObjectAssign => {
+    ObjectAssign => {
       if args.is_empty() {
         return throw_type_error("not an object")
       }
@@ -396,19 +395,19 @@ fn call_builtin_object(
       }
       target
     }
-    BuiltinFunction::ObjectHasOwn => {
+    ObjectHasOwn => {
       let target = if args.is_empty() { Undefined } else { args[0] }
       let obj = to_object(target)
       let key = if args.length() > 1 { args[1] } else { Undefined }
       let name = property_key_name(key)
       Bool(has_own_property(obj, name))
     }
-    BuiltinFunction::ObjectToString =>
+    ObjectToString =>
       match builtin.this_value {
         Some(value) => String(object_to_string(value))
         None => String(object_to_string(Undefined))
       }
-    BuiltinFunction::ObjectToLocaleString => {
+    ObjectToLocaleString => {
       let target = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -420,14 +419,14 @@ fn call_builtin_object(
       }
       call_value_with_this(func, [], target)
     }
-    BuiltinFunction::ObjectValueOf => {
+    ObjectValueOf => {
       let target = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       to_object(target)
     }
-    BuiltinFunction::ObjectHasOwnProperty => {
+    ObjectHasOwnProperty => {
       let target = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -437,7 +436,7 @@ fn call_builtin_object(
       let obj = to_object(target)
       Bool(has_own_property(obj, name))
     }
-    BuiltinFunction::ObjectPropertyIsEnumerable => {
+    ObjectPropertyIsEnumerable => {
       let target = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -447,7 +446,7 @@ fn call_builtin_object(
       let obj = to_object(target)
       Bool(own_property_is_enumerable(obj, name))
     }
-    BuiltinFunction::ObjectIsPrototypeOf => {
+    ObjectIsPrototypeOf => {
       let target = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -471,14 +470,14 @@ fn call_builtin_object(
       }
       Bool(false)
     }
-    BuiltinFunction::ObjectProtoGet => {
+    ObjectProtoGet => {
       let target = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       object_proto_get(target)
     }
-    BuiltinFunction::ObjectProtoSet => {
+    ObjectProtoSet => {
       let target = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -486,7 +485,7 @@ fn call_builtin_object(
       let proto_value = if args.is_empty() { Undefined } else { args[0] }
       object_proto_set(target, proto_value)
     }
-    BuiltinFunction::ObjectDefineGetter => {
+    ObjectDefineGetter => {
       let target = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -495,7 +494,7 @@ fn call_builtin_object(
       let getter = if args.length() > 1 { args[1] } else { Undefined }
       object_define_accessor(target, key, getter, false)
     }
-    BuiltinFunction::ObjectDefineSetter => {
+    ObjectDefineSetter => {
       let target = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -504,7 +503,7 @@ fn call_builtin_object(
       let setter = if args.length() > 1 { args[1] } else { Undefined }
       object_define_accessor(target, key, setter, true)
     }
-    BuiltinFunction::ObjectLookupGetter => {
+    ObjectLookupGetter => {
       let target = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -512,7 +511,7 @@ fn call_builtin_object(
       let key = if args.is_empty() { Undefined } else { args[0] }
       object_lookup_accessor(target, key, false)
     }
-    BuiltinFunction::ObjectLookupSetter => {
+    ObjectLookupSetter => {
       let target = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -520,7 +519,7 @@ fn call_builtin_object(
       let key = if args.is_empty() { Undefined } else { args[0] }
       object_lookup_accessor(target, key, true)
     }
-    BuiltinFunction::ReflectApply => {
+    ReflectApply => {
       if args.length() < 3 {
         return throw_type_error("invalid arguments")
       }
@@ -536,7 +535,7 @@ fn call_builtin_object(
       let argv = build_arg_list(array_arg)
       call_value_with_this(target, argv, this_arg)
     }
-    BuiltinFunction::ReflectConstruct => {
+    ReflectConstruct => {
       let target = if args.is_empty() { Undefined } else { args[0] }
       let array_arg = if args.length() > 1 { args[1] } else { Undefined }
       let new_target = if args.length() > 2 { args[2] } else { target }
@@ -552,7 +551,7 @@ fn call_builtin_object(
       let argv = build_arg_list(array_arg)
       call_constructor(target, argv, new_target~)
     }
-    BuiltinFunction::ReflectGet => {
+    ReflectGet => {
       if args.is_empty() {
         return throw_type_error("not an object")
       }
@@ -565,7 +564,7 @@ fn call_builtin_object(
       let name = property_key_name(key)
       property_get_with_receiver(target, name, receiver)
     }
-    BuiltinFunction::ReflectGetOwnPropertyDescriptor => {
+    ReflectGetOwnPropertyDescriptor => {
       if args.is_empty() {
         return throw_type_error("not an object")
       }
@@ -577,7 +576,7 @@ fn call_builtin_object(
       let name = property_key_name(key)
       get_own_property_descriptor(target, name)
     }
-    BuiltinFunction::ReflectGetPrototypeOf => {
+    ReflectGetPrototypeOf => {
       if args.is_empty() {
         return throw_type_error("not an object")
       }
@@ -590,7 +589,7 @@ fn call_builtin_object(
         None => Null
       }
     }
-    BuiltinFunction::ReflectDefineProperty => {
+    ReflectDefineProperty => {
       if args.is_empty() {
         return throw_type_error("not an object")
       }
@@ -602,7 +601,7 @@ fn call_builtin_object(
       let desc = if args.length() > 2 { args[2] } else { Undefined }
       Bool(define_property_value(target, key, desc, false))
     }
-    BuiltinFunction::ReflectHas => {
+    ReflectHas => {
       if args.is_empty() {
         return throw_type_error("not an object")
       }
@@ -614,7 +613,7 @@ fn call_builtin_object(
       let name = property_key_name(key)
       Bool(has_property_value(target, name))
     }
-    BuiltinFunction::ReflectIsExtensible => {
+    ReflectIsExtensible => {
       if args.is_empty() {
         return throw_type_error("not an object")
       }
@@ -624,7 +623,7 @@ fn call_builtin_object(
       }
       Bool(is_extensible_value_checked(target))
     }
-    BuiltinFunction::ReflectSet => {
+    ReflectSet => {
       if args.is_empty() {
         return throw_type_error("not an object")
       }
@@ -638,7 +637,7 @@ fn call_builtin_object(
       let name = property_key_name(key)
       Bool(set_value_with_receiver(target, name, value, receiver))
     }
-    BuiltinFunction::ReflectSetPrototypeOf => {
+    ReflectSetPrototypeOf => {
       if args.is_empty() {
         return throw_type_error("not an object")
       }
@@ -654,7 +653,7 @@ fn call_builtin_object(
         _ => throw_type_error("not a prototype")
       }
     }
-    BuiltinFunction::ReflectDeleteProperty => {
+    ReflectDeleteProperty => {
       if args.is_empty() {
         return throw_type_error("not an object")
       }
@@ -666,7 +665,7 @@ fn call_builtin_object(
       let name = property_key_name(key)
       Bool(delete_property_value(target, name))
     }
-    BuiltinFunction::ReflectPreventExtensions => {
+    ReflectPreventExtensions => {
       if args.is_empty() {
         return throw_type_error("not an object")
       }
@@ -676,7 +675,7 @@ fn call_builtin_object(
       }
       Bool(prevent_extensions_value(target))
     }
-    BuiltinFunction::ReflectOwnKeys => {
+    ReflectOwnKeys => {
       if args.is_empty() {
         return throw_type_error("not an object")
       }

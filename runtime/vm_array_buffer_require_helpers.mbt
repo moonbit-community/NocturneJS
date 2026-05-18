@@ -8,7 +8,7 @@ fn require_array_buffer(value : Value?) -> (ObjectValue, ArrayBufferData) raise 
           let _ = throw_type_error("not an ArrayBuffer")
           (
             obj,
-            ArrayBufferData::{
+            {
               bytes: [],
               detached: true,
               shared: false,
@@ -22,7 +22,7 @@ fn require_array_buffer(value : Value?) -> (ObjectValue, ArrayBufferData) raise 
       let _ = throw_type_error("not an ArrayBuffer")
       (
         new_object_struct(None),
-        ArrayBufferData::{
+        {
           bytes: [],
           detached: true,
           shared: false,
@@ -206,7 +206,7 @@ fn require_dataview_data(value : Value?) -> (ObjectValue, DataViewData) raise {
           let _ = throw_type_error("not a DataView")
           (
             obj,
-            DataViewData::{
+            {
               buffer: obj,
               byte_offset: 0,
               byte_length: 0,
@@ -220,7 +220,7 @@ fn require_dataview_data(value : Value?) -> (ObjectValue, DataViewData) raise {
       let fallback = new_object_struct(None)
       (
         fallback,
-        DataViewData::{
+        {
           buffer: fallback,
           byte_offset: 0,
           byte_length: 0,

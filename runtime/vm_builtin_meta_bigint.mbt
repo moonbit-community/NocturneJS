@@ -1,11 +1,11 @@
 ///|
 fn builtin_name_bigint(func : BuiltinFunction) -> String {
   match func {
-    BuiltinFunction::BigIntConstructor => "BigInt"
-    BuiltinFunction::BigIntToString => "toString"
-    BuiltinFunction::BigIntValueOf => "valueOf"
-    BuiltinFunction::BigIntAsIntN => "asIntN"
-    BuiltinFunction::BigIntAsUintN => "asUintN"
+    BigIntConstructor => "BigInt"
+    BigIntToString => "toString"
+    BigIntValueOf => "valueOf"
+    BigIntAsIntN => "asIntN"
+    BigIntAsUintN => "asUintN"
     _ => ""
   }
 }
@@ -13,11 +13,11 @@ fn builtin_name_bigint(func : BuiltinFunction) -> String {
 ///|
 fn builtin_length_bigint(func : BuiltinFunction) -> Int {
   match func {
-    BuiltinFunction::BigIntConstructor => 1
-    BuiltinFunction::BigIntToString => 0
-    BuiltinFunction::BigIntValueOf => 0
-    BuiltinFunction::BigIntAsIntN => 2
-    BuiltinFunction::BigIntAsUintN => 2
+    BigIntConstructor => 1
+    BigIntToString => 0
+    BigIntValueOf => 0
+    BigIntAsIntN => 2
+    BigIntAsUintN => 2
     _ => 0
   }
 }
