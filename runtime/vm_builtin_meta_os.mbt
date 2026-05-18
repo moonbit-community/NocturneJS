@@ -1,28 +1,28 @@
 ///|
 fn builtin_name_os(func : BuiltinFunction) -> String {
   match func {
-    BuiltinFunction::OsSetTimeout => "setTimeout"
-    BuiltinFunction::OsClearTimeout => "clearTimeout"
-    BuiltinFunction::OsOpen => "open"
-    BuiltinFunction::OsClose => "close"
-    BuiltinFunction::OsRead => "read"
-    BuiltinFunction::OsWrite => "write"
-    BuiltinFunction::OsSeek => "seek"
-    BuiltinFunction::OsReaddir => "readdir"
-    BuiltinFunction::OsStat => "stat"
-    BuiltinFunction::OsLstat => "lstat"
-    BuiltinFunction::OsReadlink => "readlink"
-    BuiltinFunction::OsSymlink => "symlink"
-    BuiltinFunction::OsMkdir => "mkdir"
-    BuiltinFunction::OsRemove => "remove"
-    BuiltinFunction::OsUtimes => "utimes"
-    BuiltinFunction::OsGetcwd => "getcwd"
-    BuiltinFunction::OsRealpath => "realpath"
-    BuiltinFunction::OsIsatty => "isatty"
-    BuiltinFunction::OsExec => "exec"
-    BuiltinFunction::OsPipe => "pipe"
-    BuiltinFunction::OsWaitpid => "waitpid"
-    BuiltinFunction::OsKill => "kill"
+    OsSetTimeout => "setTimeout"
+    OsClearTimeout => "clearTimeout"
+    OsOpen => "open"
+    OsClose => "close"
+    OsRead => "read"
+    OsWrite => "write"
+    OsSeek => "seek"
+    OsReaddir => "readdir"
+    OsStat => "stat"
+    OsLstat => "lstat"
+    OsReadlink => "readlink"
+    OsSymlink => "symlink"
+    OsMkdir => "mkdir"
+    OsRemove => "remove"
+    OsUtimes => "utimes"
+    OsGetcwd => "getcwd"
+    OsRealpath => "realpath"
+    OsIsatty => "isatty"
+    OsExec => "exec"
+    OsPipe => "pipe"
+    OsWaitpid => "waitpid"
+    OsKill => "kill"
     _ => ""
   }
 }
@@ -30,28 +30,28 @@ fn builtin_name_os(func : BuiltinFunction) -> String {
 ///|
 fn builtin_length_os(func : BuiltinFunction) -> Int {
   match func {
-    BuiltinFunction::OsSetTimeout => 2
-    BuiltinFunction::OsClearTimeout => 1
-    BuiltinFunction::OsOpen => 2
-    BuiltinFunction::OsClose => 1
-    BuiltinFunction::OsRead => 4
-    BuiltinFunction::OsWrite => 4
-    BuiltinFunction::OsSeek => 3
-    BuiltinFunction::OsReaddir => 1
-    BuiltinFunction::OsStat => 1
-    BuiltinFunction::OsLstat => 1
-    BuiltinFunction::OsReadlink => 1
-    BuiltinFunction::OsSymlink => 2
-    BuiltinFunction::OsMkdir => 2
-    BuiltinFunction::OsRemove => 1
-    BuiltinFunction::OsUtimes => 3
-    BuiltinFunction::OsGetcwd => 0
-    BuiltinFunction::OsRealpath => 1
-    BuiltinFunction::OsIsatty => 1
-    BuiltinFunction::OsExec => 2
-    BuiltinFunction::OsPipe => 0
-    BuiltinFunction::OsWaitpid => 2
-    BuiltinFunction::OsKill => 2
+    OsSetTimeout => 2
+    OsClearTimeout => 1
+    OsOpen => 2
+    OsClose => 1
+    OsRead => 4
+    OsWrite => 4
+    OsSeek => 3
+    OsReaddir => 1
+    OsStat => 1
+    OsLstat => 1
+    OsReadlink => 1
+    OsSymlink => 2
+    OsMkdir => 2
+    OsRemove => 1
+    OsUtimes => 3
+    OsGetcwd => 0
+    OsRealpath => 1
+    OsIsatty => 1
+    OsExec => 2
+    OsPipe => 0
+    OsWaitpid => 2
+    OsKill => 2
     _ => 0
   }
 }

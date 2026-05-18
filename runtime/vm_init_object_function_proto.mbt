@@ -11,7 +11,7 @@ fn init_object_and_function_proto(env : Env) -> (ObjectValue, Value, Value) {
   props_set(function_proto_props, "length", property_data_readonly(Number(0.0)))
   props_set(function_proto_props, "name", property_data_readonly(String("")))
   let function_proto_value = {
-    let func = register_function_value(FunctionValue::{
+    let func = register_function_value({
       name: None,
       source: None,
       source_root: None,
@@ -65,40 +65,33 @@ fn init_object_and_function_proto(env : Env) -> (ObjectValue, Value, Value) {
       props_set(
         func.props,
         "call",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::FunctionCall)),
+        property_data_non_enum(new_builtin_value(FunctionCall)),
       )
       props_set(
         func.props,
         "apply",
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::FunctionApply),
-        ),
+        property_data_non_enum(new_builtin_value(FunctionApply)),
       )
       props_set(
         func.props,
         "bind",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::FunctionBind)),
+        property_data_non_enum(new_builtin_value(FunctionBind)),
       )
       props_set(
         func.props,
         "toString",
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::FunctionToString),
-        ),
+        property_data_non_enum(new_builtin_value(FunctionToString)),
       )
       props_set(
         func.props,
         "lineNumber",
-        property_accessor(
-          new_builtin_value(BuiltinFunction::FunctionProtoLineNumber),
-          Undefined,
-        ),
+        property_accessor(new_builtin_value(FunctionProtoLineNumber), Undefined),
       )
       props_set(
         func.props,
         "columnNumber",
         property_accessor(
-          new_builtin_value(BuiltinFunction::FunctionProtoColumnNumber),
+          new_builtin_value(FunctionProtoColumnNumber),
           Undefined,
         ),
       )

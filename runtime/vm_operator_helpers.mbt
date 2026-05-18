@@ -403,8 +403,7 @@ fn delete_ident(env : Env, name : String, strict : Bool) -> Value raise {
         Some(parent) => delete_ident(parent, name, strict)
         None =>
           match global_object(env) {
-            Some(obj) =>
-              delete_property_with_strict(strict, Value::Object(obj), name)
+            Some(obj) => delete_property_with_strict(strict, Object(obj), name)
             None => Bool(true)
           }
       }

@@ -6,7 +6,7 @@ fn new_map_iterator(data : MapData, kind : Int) -> Value {
   match iter_value {
     Object(obj) => {
       rc_incref_map_entries(data.entries)
-      obj.map_iter_data = Some(MapIteratorData::{
+      obj.map_iter_data = Some({
         entries: data.entries,
         index: 0,
         kind,
@@ -26,7 +26,7 @@ fn new_set_iterator(data : SetData, kind : Int) -> Value {
   match iter_value {
     Object(obj) => {
       rc_incref_optional_values(data.entries)
-      obj.set_iter_data = Some(SetIteratorData::{
+      obj.set_iter_data = Some({
         entries: data.entries,
         index: 0,
         kind,
@@ -48,15 +48,12 @@ fn require_map_iterator(
         Some(data) => (obj, data)
         None => {
           let _ = throw_type_error("not a map iterator")
-          (obj, MapIteratorData::{ entries: [], index: 0, kind: 0, done: true })
+          (obj, { entries: [], index: 0, kind: 0, done: true })
         }
       }
     _ => {
       let _ = throw_type_error("not a map iterator")
-      (
-        new_object_struct(None),
-        MapIteratorData::{ entries: [], index: 0, kind: 0, done: true },
-      )
+      (new_object_struct(None), { entries: [], index: 0, kind: 0, done: true })
     }
   }
 }
@@ -71,15 +68,12 @@ fn require_set_iterator(
         Some(data) => (obj, data)
         None => {
           let _ = throw_type_error("not a set iterator")
-          (obj, SetIteratorData::{ entries: [], index: 0, kind: 0, done: true })
+          (obj, { entries: [], index: 0, kind: 0, done: true })
         }
       }
     _ => {
       let _ = throw_type_error("not a set iterator")
-      (
-        new_object_struct(None),
-        SetIteratorData::{ entries: [], index: 0, kind: 0, done: true },
-      )
+      (new_object_struct(None), { entries: [], index: 0, kind: 0, done: true })
     }
   }
 }

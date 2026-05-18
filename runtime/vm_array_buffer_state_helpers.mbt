@@ -3,7 +3,7 @@ fn require_array_buffer_data(value : Value) -> ArrayBufferData raise {
   let (_, data) = require_array_buffer(Some(value))
   if data.detached {
     let _ = throw_type_error("ArrayBuffer is detached")
-    ArrayBufferData::{
+    {
       bytes: [],
       detached: true,
       shared: false,

@@ -10,7 +10,7 @@ fn init_array_buffer_ctors(
   dataview_proto_value : Value,
   species_key : String,
 ) -> (Value, Value, Value, Value) {
-  let array_ctor = new_builtin_value(BuiltinFunction::ArrayConstructor)
+  let array_ctor = new_builtin_value(ArrayConstructor)
   match array_ctor {
     Builtin(builtin) => {
       props_set(
@@ -21,22 +21,22 @@ fn init_array_buffer_ctors(
       props_set(
         builtin.props,
         "isArray",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::ArrayIsArray)),
+        property_data_non_enum(new_builtin_value(ArrayIsArray)),
       )
       props_set(
         builtin.props,
         "from",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::ArrayFrom)),
+        property_data_non_enum(new_builtin_value(ArrayFrom)),
       )
       props_set(
         builtin.props,
         "of",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::ArrayOf)),
+        property_data_non_enum(new_builtin_value(ArrayOf)),
       )
       set_accessor_property_with_enum(
         builtin.props,
         species_key,
-        Some(new_builtin_value(BuiltinFunction::SpeciesGetter)),
+        Some(new_builtin_value(SpeciesGetter)),
         None,
         false,
       )
@@ -48,9 +48,7 @@ fn init_array_buffer_ctors(
     "constructor",
     property_data_non_enum(array_ctor),
   )
-  let array_buffer_ctor = new_builtin_value(
-    BuiltinFunction::ArrayBufferConstructor,
-  )
+  let array_buffer_ctor = new_builtin_value(ArrayBufferConstructor)
   match array_buffer_ctor {
     Builtin(builtin) => {
       props_set(
@@ -61,14 +59,12 @@ fn init_array_buffer_ctors(
       props_set(
         builtin.props,
         "isView",
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::ArrayBufferIsView),
-        ),
+        property_data_non_enum(new_builtin_value(ArrayBufferIsView)),
       )
       set_accessor_property_with_enum(
         builtin.props,
         species_key,
-        Some(new_builtin_value(BuiltinFunction::SpeciesGetter)),
+        Some(new_builtin_value(SpeciesGetter)),
         None,
         false,
       )
@@ -80,9 +76,7 @@ fn init_array_buffer_ctors(
     "constructor",
     property_data_non_enum(array_buffer_ctor),
   )
-  let shared_array_buffer_ctor = new_builtin_value(
-    BuiltinFunction::SharedArrayBufferConstructor,
-  )
+  let shared_array_buffer_ctor = new_builtin_value(SharedArrayBufferConstructor)
   match shared_array_buffer_ctor {
     Builtin(builtin) => {
       props_set(
@@ -93,7 +87,7 @@ fn init_array_buffer_ctors(
       set_accessor_property_with_enum(
         builtin.props,
         species_key,
-        Some(new_builtin_value(BuiltinFunction::SpeciesGetter)),
+        Some(new_builtin_value(SpeciesGetter)),
         None,
         false,
       )
@@ -105,7 +99,7 @@ fn init_array_buffer_ctors(
     "constructor",
     property_data_non_enum(shared_array_buffer_ctor),
   )
-  let dataview_ctor = new_builtin_value(BuiltinFunction::DataViewConstructor)
+  let dataview_ctor = new_builtin_value(DataViewConstructor)
   match dataview_ctor {
     Builtin(builtin) =>
       props_set(

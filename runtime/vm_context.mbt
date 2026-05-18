@@ -84,8 +84,8 @@ fn clone_root_env() -> Env {
         this_uninitialized: false,
         is_param_env: false,
         is_catch_env: false,
-        param_binding_names: @hashmap.HashMap([]),
-        uninitialized_bindings: @hashmap.HashMap([]),
+        param_binding_names: HashMap([]),
+        uninitialized_bindings: HashMap([]),
         var_env: None,
       }
       register_env(cloned)

@@ -146,9 +146,9 @@ fn gc_visit_object_children(
     Some(data) =>
       for request in data.queue {
         match request.resume_state {
-          GenResume::Next(value) => visit_value(value)
-          GenResume::Return(value) => visit_value(value)
-          GenResume::Throw(value) => visit_value(value)
+          Next(value) => visit_value(value)
+          Return(value) => visit_value(value)
+          Throw(value) => visit_value(value)
         }
         visit_value(request.promise)
         visit_value(request.resolve)
@@ -323,13 +323,12 @@ fn gc_visit_builtin_extra_children(
   visit_value : (Value) -> Unit,
 ) -> Unit {
   match builtin.kind {
-    BuiltinFunction::PromiseResolveFunction
-    | BuiltinFunction::PromiseRejectFunction =>
+    PromiseResolveFunction | PromiseRejectFunction =>
       match promise_resolve_func_data_get(builtin.id) {
         Some(data) => visit_value(data.promise)
         None => ()
       }
-    BuiltinFunction::PromiseCapabilityExecutor =>
+    PromiseCapabilityExecutor =>
       match promise_executor_data_get(builtin.id) {
         Some(data) => {
           match data.resolve {
@@ -343,7 +342,7 @@ fn gc_visit_builtin_extra_children(
         }
         None => ()
       }
-    BuiltinFunction::PromiseAllResolveElement =>
+    PromiseAllResolveElement =>
       match promise_all_element_data_get(builtin.id) {
         Some(data) => {
           visit_value(data.values)
@@ -351,7 +350,7 @@ fn gc_visit_builtin_extra_children(
         }
         None => ()
       }
-    BuiltinFunction::PromiseThenFinally =>
+    PromiseThenFinally =>
       match promise_then_finally_data_get(builtin.id) {
         Some(data) => {
           visit_value(data.ctor)
@@ -359,23 +358,22 @@ fn gc_visit_builtin_extra_children(
         }
         None => ()
       }
-    BuiltinFunction::PromiseFinallyValueThunk
-    | BuiltinFunction::PromiseFinallyThrower =>
+    PromiseFinallyValueThunk | PromiseFinallyThrower =>
       match promise_finally_value_data_get(builtin.id) {
         Some(value) => visit_value(value)
         None => ()
       }
-    BuiltinFunction::AsyncFromSyncIteratorCloseWrap =>
+    AsyncFromSyncIteratorCloseWrap =>
       match async_from_sync_close_wrap_data_get(builtin.id) {
         Some(data) => visit_value(data.sync_iter)
         None => ()
       }
-    BuiltinFunction::AsyncGeneratorResolveFunction =>
+    AsyncGeneratorResolveFunction =>
       match async_generator_resolve_func_data_get(builtin.id) {
         Some(data) => visit_value(data.generator)
         None => ()
       }
-    BuiltinFunction::AsyncFunctionResolveFunction =>
+    AsyncFunctionResolveFunction =>
       match async_function_resolve_func_data_get(builtin.id) {
         Some(data) => visit_value(data.generator)
         None => ()

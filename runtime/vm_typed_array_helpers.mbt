@@ -1,36 +1,36 @@
 ///|
 fn typed_array_bytes_per_element(kind : TypedArrayKind) -> Int {
   match kind {
-    TypedArrayKind::Uint8 => 1
-    TypedArrayKind::Int8 => 1
-    TypedArrayKind::Uint8Clamped => 1
-    TypedArrayKind::Uint16 => 2
-    TypedArrayKind::Int16 => 2
-    TypedArrayKind::Float16 => 2
-    TypedArrayKind::Uint32 => 4
-    TypedArrayKind::Int32 => 4
-    TypedArrayKind::BigInt64 => 8
-    TypedArrayKind::BigUint64 => 8
-    TypedArrayKind::Float32 => 4
-    TypedArrayKind::Float64 => 8
+    Uint8 => 1
+    Int8 => 1
+    Uint8Clamped => 1
+    Uint16 => 2
+    Int16 => 2
+    Float16 => 2
+    Uint32 => 4
+    Int32 => 4
+    BigInt64 => 8
+    BigUint64 => 8
+    Float32 => 4
+    Float64 => 8
   }
 }
 
 ///|
 fn typed_array_constructor_name(kind : TypedArrayKind) -> String {
   match kind {
-    TypedArrayKind::Uint8 => "Uint8Array"
-    TypedArrayKind::Int8 => "Int8Array"
-    TypedArrayKind::Uint8Clamped => "Uint8ClampedArray"
-    TypedArrayKind::Uint16 => "Uint16Array"
-    TypedArrayKind::Int16 => "Int16Array"
-    TypedArrayKind::Uint32 => "Uint32Array"
-    TypedArrayKind::Int32 => "Int32Array"
-    TypedArrayKind::BigInt64 => "BigInt64Array"
-    TypedArrayKind::BigUint64 => "BigUint64Array"
-    TypedArrayKind::Float16 => "Float16Array"
-    TypedArrayKind::Float32 => "Float32Array"
-    TypedArrayKind::Float64 => "Float64Array"
+    Uint8 => "Uint8Array"
+    Int8 => "Int8Array"
+    Uint8Clamped => "Uint8ClampedArray"
+    Uint16 => "Uint16Array"
+    Int16 => "Int16Array"
+    Uint32 => "Uint32Array"
+    Int32 => "Int32Array"
+    BigInt64 => "BigInt64Array"
+    BigUint64 => "BigUint64Array"
+    Float16 => "Float16Array"
+    Float32 => "Float32Array"
+    Float64 => "Float64Array"
   }
 }
 
@@ -59,12 +59,12 @@ fn new_typed_array_view(
         None => value_from_object(array_proto())
       }
   }
-  let arr = register_array_value(ArrayValue::{
+  let arr = register_array_value({
     id: alloc_id(),
     elements,
     proto: proto_value,
     props,
-    typed_array_data: Some(TypedArrayData::{
+    typed_array_data: Some({
       kind,
       buffer,
       byte_offset,
@@ -599,50 +599,48 @@ fn typed_array_get_index(data : TypedArrayData, index : Int) -> Value {
           return Undefined
         }
         match data.kind {
-          TypedArrayKind::Uint8 => {
+          Uint8 => {
             let value = Byte::to_int(buf.bytes[byte_index])
             Number(Double::from_int(value))
           }
-          TypedArrayKind::Int8 => {
+          Int8 => {
             let raw = Byte::to_int(buf.bytes[byte_index])
             let value = if raw >= 128 { raw - 256 } else { raw }
             Number(Double::from_int(value))
           }
-          TypedArrayKind::Uint8Clamped => {
+          Uint8Clamped => {
             let value = Byte::to_int(buf.bytes[byte_index])
             Number(Double::from_int(value))
           }
-          TypedArrayKind::Uint16 => {
+          Uint16 => {
             let value = buffer_read_u16_le(buf, byte_index)
             Number(Double::from_int(value))
           }
-          TypedArrayKind::Int16 => {
+          Int16 => {
             let raw = buffer_read_u16_le(buf, byte_index)
             let value = if raw >= 0x8000 { raw - 0x10000 } else { raw }
             Number(Double::from_int(value))
           }
-          TypedArrayKind::Uint32 => {
+          Uint32 => {
             let value = buffer_read_u32_le(buf, byte_index)
             Number(UInt::to_double(value))
           }
-          TypedArrayKind::Int32 => {
+          Int32 => {
             let value = buffer_read_u32_le(buf, byte_index)
             Number(Double::from_int(UInt::reinterpret_as_int(value)))
           }
-          TypedArrayKind::BigInt64 => {
+          BigInt64 => {
             let bits = buffer_read_u64_le(buf, byte_index)
             let signed = UInt64::reinterpret_as_int64(bits)
             BigInt(@bigint.BigInt::from_int64(signed))
           }
-          TypedArrayKind::BigUint64 => {
+          BigUint64 => {
             let bits = buffer_read_u64_le(buf, byte_index)
             BigInt(@bigint.BigInt::from_uint64(bits))
           }
-          TypedArrayKind::Float32 =>
-            Number(float32_from_bytes_le(buf, byte_index))
-          TypedArrayKind::Float64 =>
-            Number(float64_from_bytes_le(buf, byte_index))
-          TypedArrayKind::Float16 => {
+          Float32 => Number(float32_from_bytes_le(buf, byte_index))
+          Float64 => Number(float64_from_bytes_le(buf, byte_index))
+          Float16 => {
             let raw = buffer_read_u16_le(buf, byte_index)
             Number(float16_bits_to_double(Int::reinterpret_as_uint(raw)))
           }
@@ -664,7 +662,7 @@ fn typed_array_set_index(
     return false
   }
   match data.kind {
-    TypedArrayKind::BigInt64 => {
+    BigInt64 => {
       let len = typed_array_effective_length(data)
       if index >= len {
         return true
@@ -685,7 +683,7 @@ fn typed_array_set_index(
         None => true
       }
     }
-    TypedArrayKind::BigUint64 => {
+    BigUint64 => {
       let len = typed_array_effective_length(data)
       if index >= len {
         return true
@@ -722,23 +720,23 @@ fn typed_array_set_index(
               return true
             }
             match data.kind {
-              TypedArrayKind::Uint8 => {
+              Uint8 => {
                 let masked = UInt::land(to_uint32(num), 0xffU)
                 buf.bytes[byte_index] = Int::to_byte(
                   UInt::reinterpret_as_int(masked),
                 )
               }
-              TypedArrayKind::Int8 => {
+              Int8 => {
                 let masked = UInt::land(to_uint32(num), 0xffU)
                 buf.bytes[byte_index] = Int::to_byte(
                   UInt::reinterpret_as_int(masked),
                 )
               }
-              TypedArrayKind::Uint8Clamped => {
+              Uint8Clamped => {
                 let clamped = clamp_uint8(num)
                 buf.bytes[byte_index] = Int::to_byte(clamped)
               }
-              TypedArrayKind::Uint16 => {
+              Uint16 => {
                 let masked = UInt::land(to_uint32(num), 0xffffU)
                 buffer_write_u16_le(
                   buf,
@@ -746,7 +744,7 @@ fn typed_array_set_index(
                   UInt::reinterpret_as_int(masked),
                 )
               }
-              TypedArrayKind::Int16 => {
+              Int16 => {
                 let masked = UInt::land(to_uint32(num), 0xffffU)
                 buffer_write_u16_le(
                   buf,
@@ -754,23 +752,23 @@ fn typed_array_set_index(
                   UInt::reinterpret_as_int(masked),
                 )
               }
-              TypedArrayKind::Uint32 => {
+              Uint32 => {
                 let masked = to_uint32(num)
                 buffer_write_u32_le(buf, byte_index, masked)
               }
-              TypedArrayKind::Int32 => {
+              Int32 => {
                 let signed = to_int32(num)
                 let bits = Int::reinterpret_as_uint(signed)
                 buffer_write_u32_le(buf, byte_index, bits)
               }
-              TypedArrayKind::Float32 => {
+              Float32 => {
                 let bytes = float32_to_bytes_le(num)
                 buf.bytes[byte_index] = bytes[0]
                 buf.bytes[byte_index + 1] = bytes[1]
                 buf.bytes[byte_index + 2] = bytes[2]
                 buf.bytes[byte_index + 3] = bytes[3]
               }
-              TypedArrayKind::Float64 => {
+              Float64 => {
                 let bytes = float64_to_bytes_le(num)
                 buf.bytes[byte_index] = bytes[0]
                 buf.bytes[byte_index + 1] = bytes[1]
@@ -781,7 +779,7 @@ fn typed_array_set_index(
                 buf.bytes[byte_index + 6] = bytes[6]
                 buf.bytes[byte_index + 7] = bytes[7]
               }
-              TypedArrayKind::Float16 => {
+              Float16 => {
                 let bits = double_to_float16_bits(num)
                 let low = UInt::reinterpret_as_int(UInt::land(bits, 0xffU))
                 let high = UInt::reinterpret_as_int(
@@ -790,8 +788,8 @@ fn typed_array_set_index(
                 buf.bytes[byte_index] = Int::to_byte(low)
                 buf.bytes[byte_index + 1] = Int::to_byte(high)
               }
-              TypedArrayKind::BigInt64 => ()
-              TypedArrayKind::BigUint64 => ()
+              BigInt64 => ()
+              BigUint64 => ()
             }
             true
           }
@@ -811,8 +809,8 @@ fn require_typed_array(value : Value?) -> (ArrayValue, TypedArrayData) raise {
           let _ = throw_type_error("not a typed array")
           (
             arr,
-            TypedArrayData::{
-              kind: TypedArrayKind::Uint8,
+            {
+              kind: Uint8,
               buffer: new_object_struct(None),
               byte_offset: 0,
               length: 0,
@@ -824,7 +822,7 @@ fn require_typed_array(value : Value?) -> (ArrayValue, TypedArrayData) raise {
       }
     _ => {
       let _ = throw_type_error("not a typed array")
-      let fallback = register_array_value(ArrayValue::{
+      let fallback = register_array_value({
         id: alloc_id(),
         elements: [],
         proto: value_from_object(array_proto()),
@@ -835,8 +833,8 @@ fn require_typed_array(value : Value?) -> (ArrayValue, TypedArrayData) raise {
       rc_incref_optional_value(fallback.proto)
       (
         fallback,
-        TypedArrayData::{
-          kind: TypedArrayKind::Uint8,
+        {
+          kind: Uint8,
           buffer: new_object_struct(None),
           byte_offset: 0,
           length: 0,

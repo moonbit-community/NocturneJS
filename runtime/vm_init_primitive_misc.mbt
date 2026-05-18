@@ -11,12 +11,12 @@ fn init_symbol_proto(object_proto_obj : ObjectValue) -> (ObjectValue, Value) {
   props_set(
     symbol_proto_obj.props,
     "toString",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::SymbolToString)),
+    property_data_non_enum(new_builtin_value(SymbolToString)),
   )
   props_set(
     symbol_proto_obj.props,
     "valueOf",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::SymbolValueOf)),
+    property_data_non_enum(new_builtin_value(SymbolValueOf)),
   )
   (symbol_proto_obj, symbol_proto_value)
 }
@@ -34,90 +34,90 @@ fn init_regexp_proto(object_proto_obj : ObjectValue) -> (ObjectValue, Value) {
   props_set(
     regexp_proto_obj.props,
     "exec",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::RegExpExec)),
+    property_data_non_enum(new_builtin_value(RegExpExec)),
   )
   props_set(
     regexp_proto_obj.props,
     "test",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::RegExpTest)),
+    property_data_non_enum(new_builtin_value(RegExpTest)),
   )
   props_set(
     regexp_proto_obj.props,
     "toString",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::RegExpToString)),
+    property_data_non_enum(new_builtin_value(RegExpToString)),
   )
   props_set(
     regexp_proto_obj.props,
     "compile",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::RegExpCompile)),
+    property_data_non_enum(new_builtin_value(RegExpCompile)),
   )
   set_accessor_property_with_enum(
     regexp_proto_obj.props,
     "flags",
-    Some(new_builtin_value(BuiltinFunction::RegExpGetFlags)),
+    Some(new_builtin_value(RegExpGetFlags)),
     None,
     false,
   )
   set_accessor_property_with_enum(
     regexp_proto_obj.props,
     "source",
-    Some(new_builtin_value(BuiltinFunction::RegExpGetSource)),
+    Some(new_builtin_value(RegExpGetSource)),
     None,
     false,
   )
   set_accessor_property_with_enum(
     regexp_proto_obj.props,
     "global",
-    Some(new_builtin_value(BuiltinFunction::RegExpGetGlobal)),
+    Some(new_builtin_value(RegExpGetGlobal)),
     None,
     false,
   )
   set_accessor_property_with_enum(
     regexp_proto_obj.props,
     "ignoreCase",
-    Some(new_builtin_value(BuiltinFunction::RegExpGetIgnoreCase)),
+    Some(new_builtin_value(RegExpGetIgnoreCase)),
     None,
     false,
   )
   set_accessor_property_with_enum(
     regexp_proto_obj.props,
     "multiline",
-    Some(new_builtin_value(BuiltinFunction::RegExpGetMultiline)),
+    Some(new_builtin_value(RegExpGetMultiline)),
     None,
     false,
   )
   set_accessor_property_with_enum(
     regexp_proto_obj.props,
     "dotAll",
-    Some(new_builtin_value(BuiltinFunction::RegExpGetDotAll)),
+    Some(new_builtin_value(RegExpGetDotAll)),
     None,
     false,
   )
   set_accessor_property_with_enum(
     regexp_proto_obj.props,
     "unicode",
-    Some(new_builtin_value(BuiltinFunction::RegExpGetUnicode)),
+    Some(new_builtin_value(RegExpGetUnicode)),
     None,
     false,
   )
   set_accessor_property_with_enum(
     regexp_proto_obj.props,
     "unicodeSets",
-    Some(new_builtin_value(BuiltinFunction::RegExpGetUnicodeSets)),
+    Some(new_builtin_value(RegExpGetUnicodeSets)),
     None,
     false,
   )
   set_accessor_property_with_enum(
     regexp_proto_obj.props,
     "sticky",
-    Some(new_builtin_value(BuiltinFunction::RegExpGetSticky)),
+    Some(new_builtin_value(RegExpGetSticky)),
     None,
     false,
   )
   set_accessor_property_with_enum(
     regexp_proto_obj.props,
     "hasIndices",
-    Some(new_builtin_value(BuiltinFunction::RegExpGetHasIndices)),
+    Some(new_builtin_value(RegExpGetHasIndices)),
     None,
     false,
   )
@@ -137,19 +137,19 @@ fn init_date_proto(object_proto_obj : ObjectValue) -> (ObjectValue, Value) {
   props_set(
     date_proto_obj.props,
     "toISOString",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::DateToISOString)),
+    property_data_non_enum(new_builtin_value(DateToISOString)),
   )
   props_set(
     date_proto_obj.props,
     "toString",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::DateToString)),
+    property_data_non_enum(new_builtin_value(DateToString)),
   )
   props_set(
     date_proto_obj.props,
     "valueOf",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::DateValueOf)),
+    property_data_non_enum(new_builtin_value(DateValueOf)),
   )
-  let date_to_utc_func = new_builtin_value(BuiltinFunction::DateToUTCString)
+  let date_to_utc_func = new_builtin_value(DateToUTCString)
   props_set(
     date_proto_obj.props,
     "toUTCString",
@@ -163,235 +163,207 @@ fn init_date_proto(object_proto_obj : ObjectValue) -> (ObjectValue, Value) {
   props_set(
     date_proto_obj.props,
     "toDateString",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::DateToDateString)),
+    property_data_non_enum(new_builtin_value(DateToDateString)),
   )
   props_set(
     date_proto_obj.props,
     "toTimeString",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::DateToTimeString)),
+    property_data_non_enum(new_builtin_value(DateToTimeString)),
   )
   props_set(
     date_proto_obj.props,
     "toLocaleString",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::DateToLocaleString),
-    ),
+    property_data_non_enum(new_builtin_value(DateToLocaleString)),
   )
   props_set(
     date_proto_obj.props,
     "toLocaleDateString",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::DateToLocaleDateString),
-    ),
+    property_data_non_enum(new_builtin_value(DateToLocaleDateString)),
   )
   props_set(
     date_proto_obj.props,
     "toLocaleTimeString",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::DateToLocaleTimeString),
-    ),
+    property_data_non_enum(new_builtin_value(DateToLocaleTimeString)),
   )
   props_set(
     date_proto_obj.props,
     "toJSON",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::DateToJSON)),
+    property_data_non_enum(new_builtin_value(DateToJSON)),
   )
   props_set(
     date_proto_obj.props,
     "getTimezoneOffset",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::DateGetTimezoneOffset),
-    ),
+    property_data_non_enum(new_builtin_value(DateGetTimezoneOffset)),
   )
   props_set(
     date_proto_obj.props,
     "getTime",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::DateGetTime)),
+    property_data_non_enum(new_builtin_value(DateGetTime)),
   )
   props_set(
     date_proto_obj.props,
     "getYear",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::DateGetYear)),
+    property_data_non_enum(new_builtin_value(DateGetYear)),
   )
   props_set(
     date_proto_obj.props,
     "getFullYear",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::DateGetFullYear)),
+    property_data_non_enum(new_builtin_value(DateGetFullYear)),
   )
   props_set(
     date_proto_obj.props,
     "getUTCFullYear",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::DateGetUTCFullYear),
-    ),
+    property_data_non_enum(new_builtin_value(DateGetUTCFullYear)),
   )
   props_set(
     date_proto_obj.props,
     "getMonth",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::DateGetMonth)),
+    property_data_non_enum(new_builtin_value(DateGetMonth)),
   )
   props_set(
     date_proto_obj.props,
     "getUTCMonth",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::DateGetUTCMonth)),
+    property_data_non_enum(new_builtin_value(DateGetUTCMonth)),
   )
   props_set(
     date_proto_obj.props,
     "getDate",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::DateGetDate)),
+    property_data_non_enum(new_builtin_value(DateGetDate)),
   )
   props_set(
     date_proto_obj.props,
     "getUTCDate",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::DateGetUTCDate)),
+    property_data_non_enum(new_builtin_value(DateGetUTCDate)),
   )
   props_set(
     date_proto_obj.props,
     "getDay",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::DateGetDay)),
+    property_data_non_enum(new_builtin_value(DateGetDay)),
   )
   props_set(
     date_proto_obj.props,
     "getUTCDay",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::DateGetUTCDay)),
+    property_data_non_enum(new_builtin_value(DateGetUTCDay)),
   )
   props_set(
     date_proto_obj.props,
     "getHours",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::DateGetHours)),
+    property_data_non_enum(new_builtin_value(DateGetHours)),
   )
   props_set(
     date_proto_obj.props,
     "getUTCHours",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::DateGetUTCHours)),
+    property_data_non_enum(new_builtin_value(DateGetUTCHours)),
   )
   props_set(
     date_proto_obj.props,
     "getMinutes",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::DateGetMinutes)),
+    property_data_non_enum(new_builtin_value(DateGetMinutes)),
   )
   props_set(
     date_proto_obj.props,
     "getUTCMinutes",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::DateGetUTCMinutes),
-    ),
+    property_data_non_enum(new_builtin_value(DateGetUTCMinutes)),
   )
   props_set(
     date_proto_obj.props,
     "getSeconds",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::DateGetSeconds)),
+    property_data_non_enum(new_builtin_value(DateGetSeconds)),
   )
   props_set(
     date_proto_obj.props,
     "getUTCSeconds",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::DateGetUTCSeconds),
-    ),
+    property_data_non_enum(new_builtin_value(DateGetUTCSeconds)),
   )
   props_set(
     date_proto_obj.props,
     "getMilliseconds",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::DateGetMilliseconds),
-    ),
+    property_data_non_enum(new_builtin_value(DateGetMilliseconds)),
   )
   props_set(
     date_proto_obj.props,
     "getUTCMilliseconds",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::DateGetUTCMilliseconds),
-    ),
+    property_data_non_enum(new_builtin_value(DateGetUTCMilliseconds)),
   )
   props_set(
     date_proto_obj.props,
     "setTime",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::DateSetTime)),
+    property_data_non_enum(new_builtin_value(DateSetTime)),
   )
   props_set(
     date_proto_obj.props,
     "setMilliseconds",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::DateSetMilliseconds),
-    ),
+    property_data_non_enum(new_builtin_value(DateSetMilliseconds)),
   )
   props_set(
     date_proto_obj.props,
     "setUTCMilliseconds",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::DateSetUTCMilliseconds),
-    ),
+    property_data_non_enum(new_builtin_value(DateSetUTCMilliseconds)),
   )
   props_set(
     date_proto_obj.props,
     "setSeconds",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::DateSetSeconds)),
+    property_data_non_enum(new_builtin_value(DateSetSeconds)),
   )
   props_set(
     date_proto_obj.props,
     "setUTCSeconds",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::DateSetUTCSeconds),
-    ),
+    property_data_non_enum(new_builtin_value(DateSetUTCSeconds)),
   )
   props_set(
     date_proto_obj.props,
     "setMinutes",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::DateSetMinutes)),
+    property_data_non_enum(new_builtin_value(DateSetMinutes)),
   )
   props_set(
     date_proto_obj.props,
     "setUTCMinutes",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::DateSetUTCMinutes),
-    ),
+    property_data_non_enum(new_builtin_value(DateSetUTCMinutes)),
   )
   props_set(
     date_proto_obj.props,
     "setHours",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::DateSetHours)),
+    property_data_non_enum(new_builtin_value(DateSetHours)),
   )
   props_set(
     date_proto_obj.props,
     "setUTCHours",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::DateSetUTCHours)),
+    property_data_non_enum(new_builtin_value(DateSetUTCHours)),
   )
   props_set(
     date_proto_obj.props,
     "setDate",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::DateSetDate)),
+    property_data_non_enum(new_builtin_value(DateSetDate)),
   )
   props_set(
     date_proto_obj.props,
     "setUTCDate",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::DateSetUTCDate)),
+    property_data_non_enum(new_builtin_value(DateSetUTCDate)),
   )
   props_set(
     date_proto_obj.props,
     "setMonth",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::DateSetMonth)),
+    property_data_non_enum(new_builtin_value(DateSetMonth)),
   )
   props_set(
     date_proto_obj.props,
     "setUTCMonth",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::DateSetUTCMonth)),
+    property_data_non_enum(new_builtin_value(DateSetUTCMonth)),
   )
   props_set(
     date_proto_obj.props,
     "setYear",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::DateSetYear)),
+    property_data_non_enum(new_builtin_value(DateSetYear)),
   )
   props_set(
     date_proto_obj.props,
     "setFullYear",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::DateSetFullYear)),
+    property_data_non_enum(new_builtin_value(DateSetFullYear)),
   )
   props_set(
     date_proto_obj.props,
     "setUTCFullYear",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::DateSetUTCFullYear),
-    ),
+    property_data_non_enum(new_builtin_value(DateSetUTCFullYear)),
   )
   (date_proto_obj, date_proto_value)
 }

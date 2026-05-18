@@ -273,17 +273,17 @@ priv enum DataViewValueKind {
 ///|
 fn dataview_value_size(kind : DataViewValueKind) -> Int {
   match kind {
-    DataViewValueKind::Int8 => 1
-    DataViewValueKind::Uint8 => 1
-    DataViewValueKind::Int16 => 2
-    DataViewValueKind::Uint16 => 2
-    DataViewValueKind::Int32 => 4
-    DataViewValueKind::Uint32 => 4
-    DataViewValueKind::BigInt64 => 8
-    DataViewValueKind::BigUint64 => 8
-    DataViewValueKind::Float16 => 2
-    DataViewValueKind::Float32 => 4
-    DataViewValueKind::Float64 => 8
+    Int8 => 1
+    Uint8 => 1
+    Int16 => 2
+    Uint16 => 2
+    Int32 => 4
+    Uint32 => 4
+    BigInt64 => 8
+    BigUint64 => 8
+    Float16 => 2
+    Float32 => 4
+    Float64 => 8
   }
 }
 
@@ -315,16 +315,16 @@ fn dataview_get_value(
         return throw_type_error("ArrayBuffer is detached or resized")
       }
       match kind {
-        DataViewValueKind::Int8 => {
+        Int8 => {
           let raw = Byte::to_int(buf.bytes[byte_index])
           let value = if raw >= 128 { raw - 256 } else { raw }
           Number(Double::from_int(value))
         }
-        DataViewValueKind::Uint8 => {
+        Uint8 => {
           let value = Byte::to_int(buf.bytes[byte_index])
           Number(Double::from_int(value))
         }
-        DataViewValueKind::Int16 => {
+        Int16 => {
           let raw = if little_endian {
             buffer_read_u16_le(buf, byte_index)
           } else {
@@ -333,7 +333,7 @@ fn dataview_get_value(
           let value = if raw >= 0x8000 { raw - 0x10000 } else { raw }
           Number(Double::from_int(value))
         }
-        DataViewValueKind::Uint16 => {
+        Uint16 => {
           let value = if little_endian {
             buffer_read_u16_le(buf, byte_index)
           } else {
@@ -341,7 +341,7 @@ fn dataview_get_value(
           }
           Number(Double::from_int(value))
         }
-        DataViewValueKind::Int32 => {
+        Int32 => {
           let raw = if little_endian {
             buffer_read_u32_le(buf, byte_index)
           } else {
@@ -349,7 +349,7 @@ fn dataview_get_value(
           }
           Number(Double::from_int(UInt::reinterpret_as_int(raw)))
         }
-        DataViewValueKind::Uint32 => {
+        Uint32 => {
           let value = if little_endian {
             buffer_read_u32_le(buf, byte_index)
           } else {
@@ -357,7 +357,7 @@ fn dataview_get_value(
           }
           Number(UInt::to_double(value))
         }
-        DataViewValueKind::BigInt64 => {
+        BigInt64 => {
           let bits = if little_endian {
             buffer_read_u64_le(buf, byte_index)
           } else {
@@ -366,7 +366,7 @@ fn dataview_get_value(
           let signed = UInt64::reinterpret_as_int64(bits)
           BigInt(@bigint.BigInt::from_int64(signed))
         }
-        DataViewValueKind::BigUint64 => {
+        BigUint64 => {
           let bits = if little_endian {
             buffer_read_u64_le(buf, byte_index)
           } else {
@@ -374,7 +374,7 @@ fn dataview_get_value(
           }
           BigInt(@bigint.BigInt::from_uint64(bits))
         }
-        DataViewValueKind::Float16 => {
+        Float16 => {
           let raw = if little_endian {
             buffer_read_u16_le(buf, byte_index)
           } else {
@@ -382,7 +382,7 @@ fn dataview_get_value(
           }
           Number(float16_bits_to_double(Int::reinterpret_as_uint(raw)))
         }
-        DataViewValueKind::Float32 => {
+        Float32 => {
           let bits = if little_endian {
             buffer_read_u32_le(buf, byte_index)
           } else {
@@ -391,7 +391,7 @@ fn dataview_get_value(
           let f = Float::reinterpret_from_uint(bits)
           Number(Float::to_double(f))
         }
-        DataViewValueKind::Float64 => {
+        Float64 => {
           let bits = if little_endian {
             buffer_read_u64_le(buf, byte_index)
           } else {
@@ -437,30 +437,27 @@ fn dataview_set_value(
   let mut u64_value : UInt64? = None
   let mut bytes_value : Bytes? = None
   match kind {
-    DataViewValueKind::Int8 | DataViewValueKind::Uint8 => {
+    Int8 | Uint8 => {
       let bits = to_uint32(to_number(value_arg))
       byte_value = Some(Int::to_byte(UInt::reinterpret_as_int(bits & 0xffU)))
     }
-    DataViewValueKind::Int16 | DataViewValueKind::Uint16 => {
+    Int16 | Uint16 => {
       let bits = to_uint32(to_number(value_arg))
       u16_value = Some(UInt::reinterpret_as_int(UInt::land(bits, 0xffffU)))
     }
-    DataViewValueKind::Int32 | DataViewValueKind::Uint32 =>
-      u32_value = Some(to_uint32(to_number(value_arg)))
-    DataViewValueKind::BigInt64 =>
-      u64_value = Some(bigint_to_uint64_bits(value_arg, true))
-    DataViewValueKind::BigUint64 =>
-      u64_value = Some(bigint_to_uint64_bits(value_arg, false))
-    DataViewValueKind::Float16 => {
+    Int32 | Uint32 => u32_value = Some(to_uint32(to_number(value_arg)))
+    BigInt64 => u64_value = Some(bigint_to_uint64_bits(value_arg, true))
+    BigUint64 => u64_value = Some(bigint_to_uint64_bits(value_arg, false))
+    Float16 => {
       let num = to_number(value_arg)
       let bits = double_to_float16_bits(num)
       u16_value = Some(UInt::reinterpret_as_int(bits))
     }
-    DataViewValueKind::Float32 => {
+    Float32 => {
       let num = to_number(value_arg)
       bytes_value = Some(float32_to_bytes_le(num))
     }
-    DataViewValueKind::Float64 => {
+    Float64 => {
       let num = to_number(value_arg)
       bytes_value = Some(float64_to_bytes_le(num))
     }

@@ -4,9 +4,7 @@ fn define_class_method(
   name : String,
   func : FunctionValue,
 ) -> Unit raise {
-  let desc = property_descriptor_object(
-    property_data_non_enum(Value::Function(func)),
-  )
+  let desc = property_descriptor_object(property_data_non_enum(Function(func)))
   let _ = define_property(target, prop_key_value_from_name(name), desc)
 }
 
@@ -35,7 +33,7 @@ fn define_class_accessor(
       }
     None => ()
   }
-  let desc = property_descriptor_object(Property::{
+  let desc = property_descriptor_object({
     value: Undefined,
     writable: false,
     configurable: true,
@@ -75,7 +73,7 @@ fn with_static_super_context(
 ) -> Value raise {
   let saved_home = ctor_func.home_object
   let saved_super = ctor_func.super_constructor
-  set_function_home_object(ctor_func, Some(Value::Function(ctor_func)))
+  set_function_home_object(ctor_func, Some(Function(ctor_func)))
   set_function_super_constructor(ctor_func, static_super_ctor)
   try with_current_function(ctor_func, f) catch {
     err => {
@@ -100,7 +98,7 @@ fn with_static_super_context_step(
 ) -> GenStep raise {
   let saved_home = ctor_func.home_object
   let saved_super = ctor_func.super_constructor
-  set_function_home_object(ctor_func, Some(Value::Function(ctor_func)))
+  set_function_home_object(ctor_func, Some(Function(ctor_func)))
   set_function_super_constructor(ctor_func, static_super_ctor)
   let step = with_current_function_step(ctor_func, f) catch {
     err => {

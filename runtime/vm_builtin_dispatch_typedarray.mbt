@@ -4,287 +4,258 @@ fn call_builtin_typedarray(
   args : Array[Value],
 ) -> Value raise {
   match builtin.kind {
-    BuiltinFunction::TypedArrayFrom => {
+    TypedArrayFrom => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       typed_array_from_value(this_value, args)
     }
-    BuiltinFunction::TypedArrayOf => {
+    TypedArrayOf => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       typed_array_of_value(this_value, args)
     }
-    BuiltinFunction::TypedArrayGetLength =>
-      typed_array_get_length_value(builtin.this_value)
-    BuiltinFunction::TypedArrayGetBuffer =>
-      typed_array_get_buffer_value(builtin.this_value)
-    BuiltinFunction::TypedArrayGetByteLength =>
+    TypedArrayGetLength => typed_array_get_length_value(builtin.this_value)
+    TypedArrayGetBuffer => typed_array_get_buffer_value(builtin.this_value)
+    TypedArrayGetByteLength =>
       typed_array_get_byte_length_value(builtin.this_value)
-    BuiltinFunction::TypedArrayGetByteOffset =>
+    TypedArrayGetByteOffset =>
       typed_array_get_byte_offset_value(builtin.this_value)
-    BuiltinFunction::TypedArrayGetToStringTag =>
+    TypedArrayGetToStringTag =>
       typed_array_get_to_string_tag_value(builtin.this_value)
-    BuiltinFunction::TypedArrayAt => {
+    TypedArrayAt => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       typed_array_at_value(this_value, args)
     }
-    BuiltinFunction::TypedArrayWith => {
+    TypedArrayWith => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       typed_array_with_value(this_value, args)
     }
-    BuiltinFunction::TypedArrayValues => {
+    TypedArrayValues => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       typed_array_values_value(this_value)
     }
-    BuiltinFunction::TypedArrayKeys => {
+    TypedArrayKeys => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       typed_array_keys_value(this_value)
     }
-    BuiltinFunction::TypedArrayEntries => {
+    TypedArrayEntries => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       typed_array_entries_value(this_value)
     }
-    BuiltinFunction::TypedArrayCopyWithin => {
+    TypedArrayCopyWithin => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       typed_array_copy_within_value(this_value, args)
     }
-    BuiltinFunction::TypedArrayEvery => {
+    TypedArrayEvery => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       let callback = if args.is_empty() { Undefined } else { args[0] }
       let this_arg = if args.length() > 1 { args[1] } else { Undefined }
-      typed_array_iterate_value(
-        this_value,
-        callback,
-        this_arg,
-        ArrayIterKind::Every,
-      )
+      typed_array_iterate_value(this_value, callback, this_arg, Every)
     }
-    BuiltinFunction::TypedArraySome => {
+    TypedArraySome => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       let callback = if args.is_empty() { Undefined } else { args[0] }
       let this_arg = if args.length() > 1 { args[1] } else { Undefined }
-      typed_array_iterate_value(
-        this_value,
-        callback,
-        this_arg,
-        ArrayIterKind::SomeMatch,
-      )
+      typed_array_iterate_value(this_value, callback, this_arg, SomeMatch)
     }
-    BuiltinFunction::TypedArrayForEach => {
+    TypedArrayForEach => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       let callback = if args.is_empty() { Undefined } else { args[0] }
       let this_arg = if args.length() > 1 { args[1] } else { Undefined }
-      typed_array_iterate_value(
-        this_value,
-        callback,
-        this_arg,
-        ArrayIterKind::ForEach,
-      )
+      typed_array_iterate_value(this_value, callback, this_arg, ForEach)
     }
-    BuiltinFunction::TypedArrayMap => {
+    TypedArrayMap => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       typed_array_map_value(this_value, args)
     }
-    BuiltinFunction::TypedArrayFilter => {
+    TypedArrayFilter => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       typed_array_filter_value(this_value, args)
     }
-    BuiltinFunction::TypedArrayReduce => {
+    TypedArrayReduce => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       typed_array_reduce_value(this_value, args, false)
     }
-    BuiltinFunction::TypedArrayReduceRight => {
+    TypedArrayReduceRight => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       typed_array_reduce_value(this_value, args, true)
     }
-    BuiltinFunction::TypedArrayFind => {
+    TypedArrayFind => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
-      typed_array_find_value(this_value, args, ArrayFindKind::Find)
+      typed_array_find_value(this_value, args, Find)
     }
-    BuiltinFunction::TypedArrayFindIndex => {
+    TypedArrayFindIndex => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
-      typed_array_find_value(this_value, args, ArrayFindKind::FindIndex)
+      typed_array_find_value(this_value, args, FindIndex)
     }
-    BuiltinFunction::TypedArrayFindLast => {
+    TypedArrayFindLast => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
-      typed_array_find_value(this_value, args, ArrayFindKind::FindLast)
+      typed_array_find_value(this_value, args, FindLast)
     }
-    BuiltinFunction::TypedArrayFindLastIndex => {
+    TypedArrayFindLastIndex => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
-      typed_array_find_value(this_value, args, ArrayFindKind::FindLastIndex)
+      typed_array_find_value(this_value, args, FindLastIndex)
     }
-    BuiltinFunction::TypedArrayReverse => {
+    TypedArrayReverse => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       typed_array_reverse_value(this_value)
     }
-    BuiltinFunction::TypedArrayToReversed => {
+    TypedArrayToReversed => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       typed_array_to_reversed_value(this_value)
     }
-    BuiltinFunction::TypedArraySlice => {
+    TypedArraySlice => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       typed_array_slice_value(this_value, args)
     }
-    BuiltinFunction::TypedArraySubarray => {
+    TypedArraySubarray => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       typed_array_subarray_value(this_value, args)
     }
-    BuiltinFunction::TypedArraySort => {
+    TypedArraySort => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       typed_array_sort_value(this_value, args)
     }
-    BuiltinFunction::TypedArrayToSorted => {
+    TypedArrayToSorted => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       typed_array_to_sorted_value(this_value, args)
     }
-    BuiltinFunction::TypedArrayJoin => {
+    TypedArrayJoin => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       String(typed_array_join_value(this_value, args))
     }
-    BuiltinFunction::TypedArrayToLocaleString => {
+    TypedArrayToLocaleString => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       String(typed_array_to_locale_string_value(this_value))
     }
-    BuiltinFunction::TypedArrayIndexOf => {
+    TypedArrayIndexOf => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       typed_array_index_of_value(this_value, args)
     }
-    BuiltinFunction::TypedArrayLastIndexOf => {
+    TypedArrayLastIndexOf => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       typed_array_last_index_of_value(this_value, args)
     }
-    BuiltinFunction::TypedArrayIncludes => {
+    TypedArrayIncludes => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       typed_array_includes_value(this_value, args)
     }
-    BuiltinFunction::TypedArraySet => {
+    TypedArraySet => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       typed_array_set_value(this_value, args)
     }
-    BuiltinFunction::TypedArrayFill => {
+    TypedArrayFill => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       typed_array_fill_value(this_value, args)
     }
-    BuiltinFunction::TypedArrayConstructor =>
-      throw_type_error("cannot be called")
-    BuiltinFunction::Uint8ArrayConstructor =>
+    TypedArrayConstructor => throw_type_error("cannot be called")
+    Uint8ArrayConstructor => throw_type_error("constructor requires 'new'")
+    Int8ArrayConstructor => throw_type_error("constructor requires 'new'")
+    Uint8ClampedArrayConstructor =>
       throw_type_error("constructor requires 'new'")
-    BuiltinFunction::Int8ArrayConstructor =>
-      throw_type_error("constructor requires 'new'")
-    BuiltinFunction::Uint8ClampedArrayConstructor =>
-      throw_type_error("constructor requires 'new'")
-    BuiltinFunction::Uint16ArrayConstructor =>
-      throw_type_error("constructor requires 'new'")
-    BuiltinFunction::Int16ArrayConstructor =>
-      throw_type_error("constructor requires 'new'")
-    BuiltinFunction::Uint32ArrayConstructor =>
-      throw_type_error("constructor requires 'new'")
-    BuiltinFunction::Int32ArrayConstructor =>
-      throw_type_error("constructor requires 'new'")
-    BuiltinFunction::BigInt64ArrayConstructor =>
-      throw_type_error("constructor requires 'new'")
-    BuiltinFunction::BigUint64ArrayConstructor =>
-      throw_type_error("constructor requires 'new'")
-    BuiltinFunction::Float16ArrayConstructor =>
-      throw_type_error("constructor requires 'new'")
-    BuiltinFunction::Float32ArrayConstructor =>
-      throw_type_error("constructor requires 'new'")
-    BuiltinFunction::Float64ArrayConstructor =>
-      throw_type_error("constructor requires 'new'")
+    Uint16ArrayConstructor => throw_type_error("constructor requires 'new'")
+    Int16ArrayConstructor => throw_type_error("constructor requires 'new'")
+    Uint32ArrayConstructor => throw_type_error("constructor requires 'new'")
+    Int32ArrayConstructor => throw_type_error("constructor requires 'new'")
+    BigInt64ArrayConstructor => throw_type_error("constructor requires 'new'")
+    BigUint64ArrayConstructor => throw_type_error("constructor requires 'new'")
+    Float16ArrayConstructor => throw_type_error("constructor requires 'new'")
+    Float32ArrayConstructor => throw_type_error("constructor requires 'new'")
+    Float64ArrayConstructor => throw_type_error("constructor requires 'new'")
     _ => throw_type_error("invalid builtin")
   }
 }

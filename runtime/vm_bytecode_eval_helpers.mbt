@@ -40,7 +40,7 @@ fn bytecode_get_prop_cached_props(
   name : String,
 ) -> Value? {
   match props.repr {
-    PropsRepr::Shape(shape, slots) => {
+    Shape(shape, slots) => {
       let shape_id = shape.id
       match cache[cache_index] {
         Some(entry) =>
@@ -51,7 +51,7 @@ fn bytecode_get_prop_cached_props(
                 let index = entry.index
                 if index >= 0 && index < slots.length() {
                   match slots[index] {
-                    PropSlot::Data(value) => return Some(value)
+                    Data(value) => return Some(value)
                     _ => ()
                   }
                 }
@@ -61,11 +61,11 @@ fn bytecode_get_prop_cached_props(
                     if proto_obj.id == entry.proto_id &&
                       proto_obj.props.version == entry.proto_version {
                       match proto_obj.props.repr {
-                        PropsRepr::Shape(_, proto_slots) =>
+                        Shape(_, proto_slots) =>
                           if entry.index >= 0 &&
                             entry.index < proto_slots.length() {
                             match proto_slots[entry.index] {
-                              PropSlot::Data(value) => return Some(value)
+                              Data(value) => return Some(value)
                               _ => ()
                             }
                           }
@@ -83,9 +83,9 @@ fn bytecode_get_prop_cached_props(
         Some(index) =>
           if index >= 0 && index < slots.length() {
             match slots[index] {
-              PropSlot::Data(value) => {
+              Data(value) => {
                 let version = props.version
-                cache[cache_index] = Some(PropCacheEntry::{
+                cache[cache_index] = Some({
                   kind: PROP_CACHE_OWN,
                   shape_id,
                   version,
@@ -95,7 +95,7 @@ fn bytecode_get_prop_cached_props(
                 })
                 return Some(value)
               }
-              PropSlot::Accessor(getter, _) =>
+              Accessor(getter, _) =>
                 match getter {
                   Undefined | Null => return Some(Undefined)
                   _ => return None
@@ -113,15 +113,15 @@ fn bytecode_get_prop_cached_props(
             !proto_obj.is_module_namespace {
             let proto_props = proto_obj.props
             match proto_props.repr {
-              PropsRepr::Shape(proto_shape, proto_slots) =>
+              Shape(proto_shape, proto_slots) =>
                 match proto_shape.entry_map.get(name) {
                   Some(index) =>
                     if index >= 0 && index < proto_slots.length() {
                       match proto_slots[index] {
-                        PropSlot::Data(value) => {
+                        Data(value) => {
                           let proto_version = proto_props.version
                           let version = props.version
-                          cache[cache_index] = Some(PropCacheEntry::{
+                          cache[cache_index] = Some({
                             kind: PROP_CACHE_PROTO,
                             shape_id,
                             version,
@@ -131,7 +131,7 @@ fn bytecode_get_prop_cached_props(
                           })
                           return Some(value)
                         }
-                        PropSlot::Accessor(getter, _) =>
+                        Accessor(getter, _) =>
                           match getter {
                             Undefined | Null => return Some(Undefined)
                             _ => return None
@@ -149,7 +149,7 @@ fn bytecode_get_prop_cached_props(
       }
       None
     }
-    PropsRepr::Dict(dict) =>
+    Dict(dict) =>
       match dict.map.get(name) {
         Some(prop) =>
           match prop.getter {
@@ -266,7 +266,7 @@ fn bytecode_set_prop_cached(
         !obj.is_module_namespace {
         let props = obj.props
         match props.repr {
-          PropsRepr::Shape(shape, _) => {
+          Shape(shape, _) => {
             let shape_id = shape.id
             match cache[cache_index] {
               Some(entry) =>
@@ -275,7 +275,7 @@ fn bytecode_set_prop_cached(
                   entry.version == props.version {
                   if props_set_data_slot_value(props, entry.index, value) {
                     let new_version = props.version
-                    cache[cache_index] = Some(PropCacheEntry::{
+                    cache[cache_index] = Some({
                       kind: PROP_CACHE_OWN,
                       shape_id,
                       version: new_version,
@@ -292,7 +292,7 @@ fn bytecode_set_prop_cached(
               Some(index) =>
                 if props_set_data_slot_value(props, index, value) {
                   let new_version = props.version
-                  cache[cache_index] = Some(PropCacheEntry::{
+                  cache[cache_index] = Some({
                     kind: PROP_CACHE_OWN,
                     shape_id,
                     version: new_version,
@@ -348,10 +348,8 @@ fn bytecode_call_with_this_noargs(
         None => this_value
       }
       match builtin.kind {
-        BuiltinFunction::DateGetTimezoneOffset =>
-          bytecode_date_get_timezone_offset(actual_this)
-        BuiltinFunction::DateSetTime =>
-          bytecode_date_set_time(actual_this, None)
+        DateGetTimezoneOffset => bytecode_date_get_timezone_offset(actual_this)
+        DateSetTime => bytecode_date_set_time(actual_this, None)
         _ => call_value_with_this(callee, [], this_value)
       }
     }
@@ -372,8 +370,7 @@ fn bytecode_call_with_this_onearg(
         None => this_value
       }
       match builtin.kind {
-        BuiltinFunction::DateSetTime =>
-          bytecode_date_set_time(actual_this, Some(arg))
+        DateSetTime => bytecode_date_set_time(actual_this, Some(arg))
         _ => call_value_with_this(callee, [arg], this_value)
       }
     }
@@ -500,7 +497,7 @@ fn bytecode_collect_active_roots() -> Array[Value] {
       }
       for target in state.binding_stack {
         match target {
-          BindingTarget::WithObject(obj) => roots.push(obj)
+          WithObject(obj) => roots.push(obj)
           _ => ()
         }
       }
@@ -579,7 +576,7 @@ fn gen_bytecode_eval_expr_cont(
           Yield(value, next_step) =>
             Yield(value, fn(resume_state) raise {
               match resume_state {
-                GenResume::Return(_) => resume_was_return = true
+                Return(_) => resume_was_return = true
                 _ => ()
               }
               wrap_resume_step(next_step(resume_state))
@@ -587,7 +584,7 @@ fn gen_bytecode_eval_expr_cont(
           Await(value, next_step) =>
             Await(value, fn(resume_state) raise {
               match resume_state {
-                GenResume::Return(_) => resume_was_return = true
+                Return(_) => resume_was_return = true
                 _ => ()
               }
               wrap_resume_step(next_step(resume_state))
@@ -597,7 +594,7 @@ fn gen_bytecode_eval_expr_cont(
       }
       let step = wrap_resume_step(
         gen_bytecode_wrap_step(
-          bytecode_exec_step(state, GenResume::Next(Undefined)),
+          bytecode_exec_step(state, Next(Undefined)),
           base_roots,
           state,
         ),
@@ -639,7 +636,7 @@ fn gen_bytecode_eval_block(
     Some(bytecode) => {
       let state = bytecode_exec_state_new(env, bytecode)
       let step = gen_bytecode_wrap_step(
-        bytecode_exec_step(state, GenResume::Next(Undefined)),
+        bytecode_exec_step(state, Next(Undefined)),
         base_roots,
         state,
       )
@@ -673,7 +670,7 @@ fn bytecode_call_direct_eval(
   this_value : Value,
 ) -> Value raise {
   match callee {
-    Builtin(builtin) if builtin.kind == BuiltinFunction::Eval =>
+    Builtin(builtin) if builtin.kind == Eval =>
       match function_realm_env(callee) {
         Some(realm_env) =>
           if realm_env_from_env(realm_env).id == realm_env_from_env(env).id {
@@ -706,7 +703,7 @@ fn bytecode_binding_pop(stack : Array[BindingTarget]) -> BindingTarget raise {
     Some(value) => value
     None => {
       let _ = throw_type_error("invalid bytecode binding")
-      BindingTarget::Unbound
+      Unbound
     }
   }
 }
@@ -715,7 +712,7 @@ fn bytecode_binding_pop(stack : Array[BindingTarget]) -> BindingTarget raise {
 fn bytecode_binding_peek(stack : Array[BindingTarget]) -> BindingTarget raise {
   if stack.is_empty() {
     let _ = throw_type_error("invalid bytecode binding")
-    BindingTarget::Unbound
+    Unbound
   } else {
     stack[stack.length() - 1]
   }
@@ -912,18 +909,18 @@ fn bytecode_exec_with_state(
           pc = pc + 1
           try {
             match instr {
-              BytecodeInstr::Op(op) =>
+              Op(op) =>
                 match op {
-                  BytecodeOp::Nop => ()
-                  BytecodeOp::Pop => {
+                  Nop => ()
+                  Pop => {
                     let _ = stack.pop()
                   }
-                  BytecodeOp::Dup => {
+                  Dup => {
                     let value = bytecode_stack_pop(stack)
                     stack.push(value)
                     stack.push(value)
                   }
-                  BytecodeOp::Dup2 =>
+                  Dup2 =>
                     if stack.length() < 2 {
                       let _ = throw_type_error("invalid bytecode dup2")
                     } else {
@@ -934,7 +931,7 @@ fn bytecode_exec_with_state(
                       stack.push(a)
                       stack.push(b)
                     }
-                  BytecodeOp::Swap =>
+                  Swap =>
                     if stack.length() < 2 {
                       let _ = throw_type_error("invalid bytecode swap")
                     } else {
@@ -943,7 +940,7 @@ fn bytecode_exec_with_state(
                       stack.push(a)
                       stack.push(b)
                     }
-                  BytecodeOp::GetElem => {
+                  GetElem => {
                     let key_value = bytecode_stack_pop(stack)
                     let target = bytecode_stack_pop(stack)
                     match array_index_from_key_value_raw(key_value) {
@@ -1028,7 +1025,7 @@ fn bytecode_exec_with_state(
                       }
                     }
                   }
-                  BytecodeOp::GetElemRef => {
+                  GetElemRef => {
                     let key_value = bytecode_stack_pop(stack)
                     let target = bytecode_stack_pop(stack)
                     match array_index_from_key_value_raw(key_value) {
@@ -1105,15 +1102,15 @@ fn bytecode_exec_with_state(
                       }
                     }
                   }
-                  BytecodeOp::ToPropertyKey => {
+                  ToPropertyKey => {
                     let key_value = bytecode_stack_pop(stack)
                     stack.push(to_property_key_value(key_value))
                   }
-                  BytecodeOp::ToStringStrict => {
+                  ToStringStrict => {
                     let input = bytecode_stack_pop(stack)
                     stack.push(String(to_string_strict(input)))
                   }
-                  BytecodeOp::EnterWithEnv =>
+                  EnterWithEnv =>
                     if env.strict {
                       let _ = throw_syntax_error(
                         "with not allowed in strict mode",
@@ -1124,10 +1121,10 @@ fn bytecode_exec_with_state(
                       let with_env = Env::{
                         id: alloc_id(),
                         parent: Some(env),
-                        bindings: @hashmap.HashMap([]),
-                        readonly_bindings: @hashmap.HashMap([]),
-                        deletable_bindings: @hashmap.HashMap([]),
-                        private_bindings: @hashmap.HashMap([]),
+                        bindings: HashMap([]),
+                        readonly_bindings: HashMap([]),
+                        deletable_bindings: HashMap([]),
+                        private_bindings: HashMap([]),
                         strict: env.strict,
                         with_object: Some(obj),
                         var_object: None,
@@ -1138,8 +1135,8 @@ fn bytecode_exec_with_state(
                         this_uninitialized: false,
                         is_param_env: false,
                         is_catch_env: false,
-                        param_binding_names: @hashmap.HashMap([]),
-                        uninitialized_bindings: @hashmap.HashMap([]),
+                        param_binding_names: HashMap([]),
+                        uninitialized_bindings: HashMap([]),
                         var_env: None,
                       }
                       register_env(with_env)
@@ -1147,8 +1144,8 @@ fn bytecode_exec_with_state(
                       push_env(with_env)
                       env = with_env
                     }
-                  BytecodeOp::MarkCatchEnv => env.is_catch_env = true
-                  BytecodeOp::EnterFinally => {
+                  MarkCatchEnv => env.is_catch_env = true
+                  EnterFinally => {
                     let enter_pc = pc - 1
                     let (start_pc, dispatch_pc) = bytecode_finally_info_for_pc(
                       func, enter_pc,
@@ -1156,7 +1153,7 @@ fn bytecode_exec_with_state(
                     if start_pc < 0 || dispatch_pc < 0 {
                       let _ = throw_type_error("invalid bytecode finally start")
                     }
-                    finally_stack.push(BytecodeFinallyState::{
+                    finally_stack.push({
                       code: 0,
                       value: Undefined,
                       start_pc,
@@ -1164,7 +1161,7 @@ fn bytecode_exec_with_state(
                       entered: false,
                     })
                   }
-                  BytecodeOp::LeaveFinally =>
+                  LeaveFinally =>
                     match finally_stack.pop() {
                       Some(entry) =>
                         if entry.entered && finally_body_depth > 0 {
@@ -1172,13 +1169,13 @@ fn bytecode_exec_with_state(
                         }
                       None => ()
                     }
-                  BytecodeOp::SetFinallyValue =>
+                  SetFinallyValue =>
                     if !finally_stack.is_empty() {
                       let top_index = finally_stack.length() - 1
                       let value = bytecode_stack_pop(stack)
                       finally_stack[top_index].value = value
                     }
-                  BytecodeOp::GetFinallyCode =>
+                  GetFinallyCode =>
                     if finally_stack.is_empty() {
                       stack.push(Number(0.0))
                     } else {
@@ -1186,14 +1183,14 @@ fn bytecode_exec_with_state(
                       let code = finally_stack[top_index].code
                       stack.push(Number(Double::from_int(code)))
                     }
-                  BytecodeOp::PushFinallyValue =>
+                  PushFinallyValue =>
                     if finally_stack.is_empty() {
                       stack.push(Undefined)
                     } else {
                       let top_index = finally_stack.length() - 1
                       stack.push(finally_stack[top_index].value)
                     }
-                  BytecodeOp::UpdateTryLast =>
+                  UpdateTryLast =>
                     if !try_stack.is_empty() {
                       let top_index = try_stack.length() - 1
                       let (
@@ -1212,7 +1209,7 @@ fn bytecode_exec_with_state(
                         for_in_depth, for_of_depth, value,
                       )
                     }
-                  BytecodeOp::PushTryLast =>
+                  PushTryLast =>
                     if try_stack.is_empty() {
                       stack.push(Undefined)
                     } else {
@@ -1220,7 +1217,7 @@ fn bytecode_exec_with_state(
                       let (_, _, _, _, _, _, _, last_value) = try_stack[top_index]
                       stack.push(last_value)
                     }
-                  BytecodeOp::PopTryLast =>
+                  PopTryLast =>
                     if !try_stack.is_empty() {
                       let top_index = try_stack.length() - 1
                       let (
@@ -1244,7 +1241,7 @@ fn bytecode_exec_with_state(
                         Undefined,
                       )
                     }
-                  BytecodeOp::SetElem => {
+                  SetElem => {
                     let value = bytecode_stack_pop(stack)
                     let key_value = bytecode_stack_pop(stack)
                     let target = bytecode_stack_pop(stack)
@@ -1340,10 +1337,10 @@ fn bytecode_exec_with_state(
                       }
                     }
                   }
-                  BytecodeOp::CheckSuperThis => {
+                  CheckSuperThis => {
                     let _ = env_get(env, "this")
                   }
-                  BytecodeOp::SuperSetElem => {
+                  SuperSetElem => {
                     let value = bytecode_stack_pop(stack)
                     let key_value = bytecode_stack_pop(stack)
                     let (base, receiver) = super_base_and_receiver(env)
@@ -1351,7 +1348,7 @@ fn bytecode_exec_with_state(
                     super_set_property(env, base, receiver, name, value)
                     stack.push(value)
                   }
-                  BytecodeOp::SuperGetElem => {
+                  SuperGetElem => {
                     let key_value = bytecode_stack_pop(stack)
                     let (base, receiver) = super_base_and_receiver(env)
                     let name = property_key_name(key_value)
@@ -1360,7 +1357,7 @@ fn bytecode_exec_with_state(
                       property_get_with_receiver(base_obj, name, receiver),
                     )
                   }
-                  BytecodeOp::DeleteElem => {
+                  DeleteElem => {
                     let key_value = bytecode_stack_pop(stack)
                     let target = bytecode_stack_pop(stack)
                     match array_index_from_key_value(key_value) {
@@ -1383,8 +1380,8 @@ fn bytecode_exec_with_state(
                       }
                     }
                   }
-                  BytecodeOp::NewObject => stack.push(new_object_value())
-                  BytecodeOp::InitPropComputed => {
+                  NewObject => stack.push(new_object_value())
+                  InitPropComputed => {
                     let value = bytecode_stack_pop(stack)
                     let key_value = bytecode_stack_pop(stack)
                     let target = bytecode_stack_pop(stack)
@@ -1398,7 +1395,7 @@ fn bytecode_exec_with_state(
                     }
                     stack.push(value)
                   }
-                  BytecodeOp::InitPropComputedNamed => {
+                  InitPropComputedNamed => {
                     let value = bytecode_stack_pop(stack)
                     let key_value = bytecode_stack_pop(stack)
                     let target = bytecode_stack_pop(stack)
@@ -1413,7 +1410,7 @@ fn bytecode_exec_with_state(
                     }
                     stack.push(value)
                   }
-                  BytecodeOp::InitMethodComputed => {
+                  InitMethodComputed => {
                     let func_value = bytecode_stack_pop(stack)
                     let key_value = bytecode_stack_pop(stack)
                     let target = bytecode_stack_pop(stack)
@@ -1425,7 +1422,7 @@ fn bytecode_exec_with_state(
                           func,
                           function_name_from_key(name, Some(key_value), None),
                         )
-                        set_function_home_object(func, Some(Value::Object(obj)))
+                        set_function_home_object(func, Some(Object(obj)))
                         let method_value = Value::Function(func)
                         props_set(obj.props, name, property_data(method_value))
                         stack.push(method_value)
@@ -1435,7 +1432,7 @@ fn bytecode_exec_with_state(
                       }
                     }
                   }
-                  BytecodeOp::InitGetterComputed => {
+                  InitGetterComputed => {
                     let func_value = bytecode_stack_pop(stack)
                     let key_value = bytecode_stack_pop(stack)
                     let target = bytecode_stack_pop(stack)
@@ -1451,7 +1448,7 @@ fn bytecode_exec_with_state(
                             Some("get "),
                           ),
                         )
-                        set_function_home_object(func, Some(Value::Object(obj)))
+                        set_function_home_object(func, Some(Object(obj)))
                         let getter_value = Value::Function(func)
                         set_accessor_property(
                           obj.props,
@@ -1466,7 +1463,7 @@ fn bytecode_exec_with_state(
                       }
                     }
                   }
-                  BytecodeOp::InitSetterComputed => {
+                  InitSetterComputed => {
                     let func_value = bytecode_stack_pop(stack)
                     let key_value = bytecode_stack_pop(stack)
                     let target = bytecode_stack_pop(stack)
@@ -1482,7 +1479,7 @@ fn bytecode_exec_with_state(
                             Some("set "),
                           ),
                         )
-                        set_function_home_object(func, Some(Value::Object(obj)))
+                        set_function_home_object(func, Some(Object(obj)))
                         let setter_value = Value::Function(func)
                         set_accessor_property(
                           obj.props,
@@ -1497,7 +1494,7 @@ fn bytecode_exec_with_state(
                       }
                     }
                   }
-                  BytecodeOp::ObjectSpread => {
+                  ObjectSpread => {
                     let spread_value = bytecode_stack_pop(stack)
                     let target = bytecode_stack_pop(stack)
                     match target {
@@ -1510,7 +1507,7 @@ fn bytecode_exec_with_state(
                       }
                     }
                   }
-                  BytecodeOp::SetProto => {
+                  SetProto => {
                     let proto_value = bytecode_stack_pop(stack)
                     let target = bytecode_stack_pop(stack)
                     match target {
@@ -1536,26 +1533,26 @@ fn bytecode_exec_with_state(
                       }
                     }
                   }
-                  BytecodeOp::CallArgs => {
+                  CallArgs => {
                     let args_value = bytecode_stack_pop(stack)
                     let callee = bytecode_stack_pop(stack)
                     let argv = build_arg_list(args_value)
                     stack.push(call_value(callee, argv))
                   }
-                  BytecodeOp::NewArgs => {
+                  NewArgs => {
                     let args_value = bytecode_stack_pop(stack)
                     let callee = bytecode_stack_pop(stack)
                     let argv = build_arg_list(args_value)
                     stack.push(call_constructor(callee, argv))
                   }
-                  BytecodeOp::CallWithThisArgs => {
+                  CallWithThisArgs => {
                     let args_value = bytecode_stack_pop(stack)
                     let callee = bytecode_stack_pop(stack)
                     let this_value = bytecode_stack_pop(stack)
                     let argv = build_arg_list(args_value)
                     stack.push(call_value_with_this(callee, argv, this_value))
                   }
-                  BytecodeOp::CallWithThisEvalArgs => {
+                  CallWithThisEvalArgs => {
                     let args_value = bytecode_stack_pop(stack)
                     let callee = bytecode_stack_pop(stack)
                     let this_value = bytecode_stack_pop(stack)
@@ -1564,17 +1561,17 @@ fn bytecode_exec_with_state(
                       bytecode_call_direct_eval(env, callee, argv, this_value),
                     )
                   }
-                  BytecodeOp::SuperCall => {
+                  SuperCall => {
                     let super_ctor = resolve_super_constructor()
                     stack.push(super_ctor)
                   }
-                  BytecodeOp::SuperCallArgs => {
+                  SuperCallArgs => {
                     let args_value = bytecode_stack_pop(stack)
                     let super_ctor = bytecode_stack_pop(stack)
                     let argv = build_arg_list(args_value)
                     stack.push(super_call_with_ctor(env, super_ctor, argv))
                   }
-                  BytecodeOp::ArrayPush => {
+                  ArrayPush => {
                     let value = bytecode_stack_pop(stack)
                     let target = bytecode_stack_pop(stack)
                     match target {
@@ -1593,7 +1590,7 @@ fn bytecode_exec_with_state(
                       }
                     }
                   }
-                  BytecodeOp::ArraySpread => {
+                  ArraySpread => {
                     let spread_value = bytecode_stack_pop(stack)
                     let target = bytecode_stack_pop(stack)
                     match target {
@@ -1614,14 +1611,14 @@ fn bytecode_exec_with_state(
                       }
                     }
                   }
-                  BytecodeOp::UpdateElemPrefixInc
-                  | BytecodeOp::UpdateElemPrefixDec
-                  | BytecodeOp::UpdateElemPostfixInc
-                  | BytecodeOp::UpdateElemPostfixDec => {
+                  UpdateElemPrefixInc
+                  | UpdateElemPrefixDec
+                  | UpdateElemPostfixInc
+                  | UpdateElemPostfixDec => {
                     let (is_inc, is_prefix) = match op {
-                      BytecodeOp::UpdateElemPrefixInc => (true, true)
-                      BytecodeOp::UpdateElemPrefixDec => (false, true)
-                      BytecodeOp::UpdateElemPostfixInc => (true, false)
+                      UpdateElemPrefixInc => (true, true)
+                      UpdateElemPrefixDec => (false, true)
+                      UpdateElemPostfixInc => (true, false)
                       _ => (false, false)
                     }
                     let key_value = bytecode_stack_pop(stack)
@@ -1645,7 +1642,7 @@ fn bytecode_exec_with_state(
                     )
                     stack.push(result)
                   }
-                  BytecodeOp::ForInInit => {
+                  ForInInit => {
                     let target_value = bytecode_stack_pop(stack)
                     let mut target = target_value
                     let mut keys : Array[String] = []
@@ -1655,7 +1652,7 @@ fn bytecode_exec_with_state(
                     }
                     for_in_stack.push((target, keys, 0))
                   }
-                  BytecodeOp::ForInNext =>
+                  ForInNext =>
                     if for_in_stack.is_empty() {
                       stack.push(Undefined)
                     } else {
@@ -1677,24 +1674,24 @@ fn bytecode_exec_with_state(
                         None => stack.push(Undefined)
                       }
                     }
-                  BytecodeOp::ForInEnd => {
+                  ForInEnd => {
                     let _ = for_in_stack.pop()
                   }
-                  BytecodeOp::ForOfInit => {
+                  ForOfInit => {
                     let iterable = bytecode_stack_pop(stack)
                     let (iterator, next_method) = get_iterator_from_value(
                       iterable,
                     )
                     for_of_stack.push((iterator, next_method, false))
                   }
-                  BytecodeOp::ForAwaitInit => {
+                  ForAwaitInit => {
                     let iterable = bytecode_stack_pop(stack)
                     let (iterator, next_method) = get_async_iterator_from_value(
                       iterable,
                     )
                     for_of_stack.push((iterator, next_method, true))
                   }
-                  BytecodeOp::ForOfNext =>
+                  ForOfNext =>
                     if for_of_stack.is_empty() {
                       stack.push(Undefined)
                       stack.push(Bool(true))
@@ -1737,13 +1734,13 @@ fn bytecode_exec_with_state(
                         }
                       }
                     }
-                  BytecodeOp::PushTrue => stack.push(Bool(true))
-                  BytecodeOp::PushFalse => stack.push(Bool(false))
-                  BytecodeOp::PushNull => stack.push(Null)
-                  BytecodeOp::PushUndefined => stack.push(Undefined)
-                  BytecodeOp::NewTarget => stack.push(env.new_target)
-                  BytecodeOp::ImportMeta => stack.push(import_meta_value())
-                  BytecodeOp::Await => {
+                  PushTrue => stack.push(Bool(true))
+                  PushFalse => stack.push(Bool(false))
+                  PushNull => stack.push(Null)
+                  PushUndefined => stack.push(Undefined)
+                  NewTarget => stack.push(env.new_target)
+                  ImportMeta => stack.push(import_meta_value())
+                  Await => {
                     let value = bytecode_stack_pop(stack)
                     let result = match current_function() {
                       Some(func) =>
@@ -1756,12 +1753,11 @@ fn bytecode_exec_with_state(
                     }
                     stack.push(result)
                   }
-                  BytecodeOp::LeaveTry => {
+                  LeaveTry => {
                     let _ = try_stack.pop()
                   }
-                  BytecodeOp::Throw =>
-                    raise ThrowSignal(bytecode_stack_pop(stack))
-                  BytecodeOp::Return => {
+                  Throw => raise ThrowSignal(bytecode_stack_pop(stack))
+                  Return => {
                     let value = bytecode_stack_pop(stack)
                     if !finally_stack.is_empty() {
                       let top_index = finally_stack.length() - 1
@@ -1786,7 +1782,7 @@ fn bytecode_exec_with_state(
                     pop_envs()
                     return value
                   }
-                  BytecodeOp::ReturnNoAwait => {
+                  ReturnNoAwait => {
                     let value = bytecode_stack_pop(stack)
                     if !finally_stack.is_empty() {
                       let top_index = finally_stack.length() - 1
@@ -1813,9 +1809,9 @@ fn bytecode_exec_with_state(
                   }
                   _ => ()
                 }
-              BytecodeInstr::I32(op, value) =>
+              I32(op, value) =>
                 match op {
-                  BytecodeOp::EnterTry => {
+                  EnterTry => {
                     let entry = (
                       value,
                       stack.length(),
@@ -1828,27 +1824,26 @@ fn bytecode_exec_with_state(
                     )
                     try_stack.push(entry)
                   }
-                  BytecodeOp::SetFinallyCode =>
+                  SetFinallyCode =>
                     if !finally_stack.is_empty() {
                       let top_index = finally_stack.length() - 1
                       finally_stack[top_index].code = value
                     }
-                  BytecodeOp::PushI32 =>
-                    stack.push(Number(Double::from_int(value)))
-                  BytecodeOp::Unary => {
+                  PushI32 => stack.push(Number(Double::from_int(value)))
+                  Unary => {
                     let input = bytecode_stack_pop(stack)
                     stack.push(eval_unary_code(value, input))
                   }
-                  BytecodeOp::Binary => {
+                  Binary => {
                     let right = bytecode_stack_pop(stack)
                     let left = bytecode_stack_pop(stack)
                     stack.push(eval_binary_code(value, left, right))
                   }
-                  BytecodeOp::ToStringStrict => {
+                  ToStringStrict => {
                     let input = bytecode_stack_pop(stack)
                     stack.push(String(to_string_strict(input)))
                   }
-                  BytecodeOp::Call => {
+                  Call => {
                     let argc = if value < 0 { 0 } else { value }
                     if argc == 2 {
                       let arg1 = bytecode_stack_pop(stack)
@@ -1874,7 +1869,7 @@ fn bytecode_exec_with_state(
                       stack.push(call_value(callee, argv))
                     }
                   }
-                  BytecodeOp::CallWithThis => {
+                  CallWithThis => {
                     let argc = if value < 0 { 0 } else { value }
                     if argc == 0 {
                       let callee = bytecode_stack_pop(stack)
@@ -1912,7 +1907,7 @@ fn bytecode_exec_with_state(
                       stack.push(call_value_with_this(callee, argv, this_value))
                     }
                   }
-                  BytecodeOp::CallWithThisEval => {
+                  CallWithThisEval => {
                     let argc = if value < 0 { 0 } else { value }
                     let argv : Array[Value] = Array::make(argc, Undefined)
                     let mut i = 0
@@ -1927,7 +1922,7 @@ fn bytecode_exec_with_state(
                       bytecode_call_direct_eval(env, callee, argv, this_value),
                     )
                   }
-                  BytecodeOp::PopEnv => {
+                  PopEnv => {
                     let mut count = if value < 0 { 0 } else { value }
                     while count > 0 {
                       match env_stack.pop() {
@@ -1942,7 +1937,7 @@ fn bytecode_exec_with_state(
                       count = count - 1
                     }
                   }
-                  BytecodeOp::New => {
+                  New => {
                     let argc = if value < 0 { 0 } else { value }
                     let argv : Array[Value] = Array::make(argc, Undefined)
                     let mut i = 0
@@ -1954,7 +1949,7 @@ fn bytecode_exec_with_state(
                     let callee = bytecode_stack_pop(stack)
                     stack.push(call_constructor(callee, argv))
                   }
-                  BytecodeOp::NewRegexp => {
+                  NewRegexp => {
                     let flags_value = bytecode_stack_pop(stack)
                     let pattern_value = bytecode_stack_pop(stack)
                     let pattern = match pattern_value {
@@ -1984,7 +1979,7 @@ fn bytecode_exec_with_state(
                     )
                     stack.push(regex_value)
                   }
-                  BytecodeOp::NewArray => {
+                  NewArray => {
                     let count = if value < 0 { 0 } else { value }
                     let elements : Array[Value?] = Array::make(count, None)
                     let mut index = count
@@ -2005,7 +2000,7 @@ fn bytecode_exec_with_state(
                       ),
                     )
                   }
-                  BytecodeOp::ArrayPushHole => {
+                  ArrayPushHole => {
                     let count = if value < 0 { 0 } else { value }
                     let target = bytecode_stack_pop(stack)
                     match target {
@@ -2027,7 +2022,7 @@ fn bytecode_exec_with_state(
                       }
                     }
                   }
-                  BytecodeOp::Jmp => {
+                  Jmp => {
                     let target_pc = bytecode_jump_target(code, value)
                     pc = target_pc
                     if bytecode_is_finally_start(func, target_pc) {
@@ -2036,7 +2031,7 @@ fn bytecode_exec_with_state(
                       )
                     }
                   }
-                  BytecodeOp::JmpIfTrue =>
+                  JmpIfTrue =>
                     if is_truthy(bytecode_stack_peek(stack)) {
                       let target_pc = bytecode_jump_target(code, value)
                       pc = target_pc
@@ -2046,7 +2041,7 @@ fn bytecode_exec_with_state(
                         )
                       }
                     }
-                  BytecodeOp::JmpIfFalse =>
+                  JmpIfFalse =>
                     if !is_truthy(bytecode_stack_peek(stack)) {
                       let target_pc = bytecode_jump_target(code, value)
                       pc = target_pc
@@ -2056,7 +2051,7 @@ fn bytecode_exec_with_state(
                         )
                       }
                     }
-                  BytecodeOp::JmpIfNullish =>
+                  JmpIfNullish =>
                     if is_nullish(bytecode_stack_peek(stack)) {
                       let target_pc = bytecode_jump_target(code, value)
                       pc = target_pc
@@ -2066,7 +2061,7 @@ fn bytecode_exec_with_state(
                         )
                       }
                     }
-                  BytecodeOp::ForOfClose => {
+                  ForOfClose => {
                     let mut count = if value < 0 { 0 } else { value }
                     while count > 0 && !for_of_stack.is_empty() {
                       match for_of_stack.pop() {
@@ -2085,9 +2080,9 @@ fn bytecode_exec_with_state(
                   }
                   _ => ()
                 }
-              BytecodeInstr::Const(op, index) =>
+              Const(op, index) =>
                 match op {
-                  BytecodeOp::EnterBlockEnv =>
+                  EnterBlockEnv =>
                     if index >= 0 && index < block_env_pool.length() {
                       let def = block_env_pool[index]
                       let block_env = Env::new(Some(env))
@@ -2121,14 +2116,14 @@ fn bytecode_exec_with_state(
                     } else {
                       let _ = throw_type_error("invalid bytecode block env")
                     }
-                  BytecodeOp::FunctionDecl =>
+                  FunctionDecl =>
                     if index >= 0 && index < func_pool.length() {
                       let func_def = func_pool[index]
                       eval_function_decl(env, func_def)
                     } else {
                       let _ = throw_type_error("invalid bytecode function decl")
                     }
-                  BytecodeOp::NewFunction =>
+                  NewFunction =>
                     if index >= 0 && index < func_pool.length() {
                       let func_def = func_pool[index]
                       let value = match func_def.name {
@@ -2140,21 +2135,19 @@ fn bytecode_exec_with_state(
                           env_define_readonly(
                             name_env,
                             name,
-                            Value::Function(func_value),
+                            Function(func_value),
                             false,
                           )
                           Value::Function(func_value)
                         }
                         None =>
-                          Value::Function(
-                            to_function_value(env, func_def, false),
-                          )
+                          Function(to_function_value(env, func_def, false))
                       }
                       stack.push(value)
                     } else {
                       let _ = throw_type_error("invalid bytecode function")
                     }
-                  BytecodeOp::NewClass =>
+                  NewClass =>
                     if index >= 0 && index < class_pool.length() {
                       let class_entry = class_pool[index]
                       let value = with_bytecode_class_eval(fn() raise {
@@ -2168,22 +2161,22 @@ fn bytecode_exec_with_state(
                     } else {
                       let _ = throw_type_error("invalid bytecode class")
                     }
-                  BytecodeOp::OptionalChain => {
+                  OptionalChain => {
                     let _ = throw_type_error(
                       "unexpected bytecode optional chain opcode",
                     )
                   }
-                  BytecodeOp::OptionalChainCallRef => {
+                  OptionalChainCallRef => {
                     let _ = throw_type_error(
                       "unexpected bytecode optional chain opcode",
                     )
                   }
-                  BytecodeOp::DeleteOptionalChain => {
+                  DeleteOptionalChain => {
                     let _ = throw_type_error(
                       "unexpected bytecode optional chain opcode",
                     )
                   }
-                  BytecodeOp::TaggedTemplate =>
+                  TaggedTemplate =>
                     if index >= 0 && index < tagged_template_pool.length() {
                       let def = tagged_template_pool[index]
                       let value = build_template_object(env, def.parts)
@@ -2193,15 +2186,15 @@ fn bytecode_exec_with_state(
                         "invalid bytecode tagged template",
                       )
                     }
-                  BytecodeOp::SuperMember =>
+                  SuperMember =>
                     if index >= 0 && index < super_member_pool.length() {
                       let def = super_member_pool[index]
                       match def.key {
-                        @engine.MemberKey::Private(_) =>
+                        Private(_) =>
                           return throw_syntax_error(
                             "private class field forbidden after super",
                           )
-                        @engine.MemberKey::Computed(_) => {
+                        Computed(_) => {
                           let key_value = bytecode_stack_pop(stack)
                           let (base, receiver) = super_base_and_receiver(env)
                           let name = property_key_name(key_value)
@@ -2210,7 +2203,7 @@ fn bytecode_exec_with_state(
                             property_get_with_receiver(base_obj, name, receiver),
                           )
                         }
-                        @engine.MemberKey::Ident(name) => {
+                        Ident(name) => {
                           let (base, receiver) = super_base_and_receiver(env)
                           let base_obj = to_object(base)
                           stack.push(
@@ -2221,15 +2214,15 @@ fn bytecode_exec_with_state(
                     } else {
                       let _ = throw_type_error("invalid bytecode super member")
                     }
-                  BytecodeOp::SuperMemberCall =>
+                  SuperMemberCall =>
                     if index >= 0 && index < super_member_call_pool.length() {
                       let def = super_member_call_pool[index]
                       match def.key {
-                        @engine.MemberKey::Private(_) =>
+                        Private(_) =>
                           return throw_syntax_error(
                             "private class field forbidden after super",
                           )
-                        @engine.MemberKey::Computed(_) => {
+                        Computed(_) => {
                           let key_value = bytecode_stack_pop(stack)
                           let (base, receiver) = super_base_and_receiver(env)
                           let name = property_key_name(key_value)
@@ -2240,7 +2233,7 @@ fn bytecode_exec_with_state(
                           stack.push(receiver)
                           stack.push(callee)
                         }
-                        @engine.MemberKey::Ident(name) => {
+                        Ident(name) => {
                           let (base, receiver) = super_base_and_receiver(env)
                           let base_obj = to_object(base)
                           let callee = property_get_with_receiver(
@@ -2255,29 +2248,29 @@ fn bytecode_exec_with_state(
                         "invalid bytecode super member call",
                       )
                     }
-                  BytecodeOp::SuperCall => {
+                  SuperCall => {
                     let super_ctor = resolve_super_constructor()
                     stack.push(super_ctor)
                   }
-                  BytecodeOp::SuperUpdate =>
+                  SuperUpdate =>
                     if index >= 0 && index < super_update_pool.length() {
                       let def = super_update_pool[index]
                       match def.key {
-                        @engine.MemberKey::Private(_) =>
+                        Private(_) =>
                           return throw_syntax_error(
                             "private class field forbidden after super",
                           )
                         _ => ()
                       }
                       let (is_inc, is_prefix) = match def.op {
-                        @engine.UpdateOp::Inc =>
+                        Inc =>
                           match def.kind {
-                            @engine.UpdateKind::Prefix => (true, true)
+                            Prefix => (true, true)
                             _ => (true, false)
                           }
                         _ =>
                           match def.kind {
-                            @engine.UpdateKind::Prefix => (false, true)
+                            Prefix => (false, true)
                             _ => (false, false)
                           }
                       }
@@ -2298,15 +2291,15 @@ fn bytecode_exec_with_state(
                     } else {
                       let _ = throw_type_error("invalid bytecode super update")
                     }
-                  BytecodeOp::DeleteSuper =>
+                  DeleteSuper =>
                     if index >= 0 && index < super_delete_pool.length() {
                       let def = super_delete_pool[index]
                       match def.key {
-                        @engine.MemberKey::Private(_) =>
+                        Private(_) =>
                           return throw_syntax_error(
                             "cannot delete a private class field",
                           )
-                        @engine.MemberKey::Computed(expr) => {
+                        Computed(expr) => {
                           let _ = super_base_and_receiver(env)
                           let _ = bytecode_eval_expr(env, expr)
                           return throw_reference_error(
@@ -2323,10 +2316,10 @@ fn bytecode_exec_with_state(
                     } else {
                       let _ = throw_type_error("invalid bytecode delete super")
                     }
-                  BytecodeOp::AssignOpEval => {
+                  AssignOpEval => {
                     let _ = throw_type_error("invalid bytecode assign op")
                   }
-                  BytecodeOp::AssignArray =>
+                  AssignArray =>
                     if index >= 0 && index < assign_array_pool.length() {
                       let def = assign_array_pool[index]
                       let value = bytecode_stack_peek(stack)
@@ -2344,7 +2337,7 @@ fn bytecode_exec_with_state(
                     } else {
                       let _ = throw_type_error("invalid bytecode assign array")
                     }
-                  BytecodeOp::AssignObject =>
+                  AssignObject =>
                     if index >= 0 && index < assign_object_pool.length() {
                       let def = assign_object_pool[index]
                       let value = bytecode_stack_peek(stack)
@@ -2362,7 +2355,7 @@ fn bytecode_exec_with_state(
                     } else {
                       let _ = throw_type_error("invalid bytecode assign object")
                     }
-                  BytecodeOp::AssignInvalid =>
+                  AssignInvalid =>
                     if index >= 0 && index < assign_invalid_pool.length() {
                       let def = assign_invalid_pool[index]
                       let _ = with_expr_pos(def.offset, fn() raise {
@@ -2375,7 +2368,7 @@ fn bytecode_exec_with_state(
                         "invalid bytecode assign invalid",
                       )
                     }
-                  BytecodeOp::AssignForInExpr =>
+                  AssignForInExpr =>
                     if index >= 0 && index < assign_for_in_pool.length() {
                       let def = assign_for_in_pool[index]
                       let value = bytecode_stack_peek(stack)
@@ -2391,19 +2384,18 @@ fn bytecode_exec_with_state(
                     } else {
                       let _ = throw_type_error("invalid bytecode assign for-in")
                     }
-                  BytecodeOp::YieldStar => {
+                  YieldStar => {
                     let _ = throw_type_error("invalid bytecode yield star")
                   }
-                  BytecodeOp::VarDeclArray =>
+                  VarDeclArray =>
                     if index >= 0 && index < var_decl_array_pool.length() {
                       let def = var_decl_array_pool[index]
                       let value = bytecode_stack_peek(stack)
                       try {
                         let assign = fn(name : String, v : Value) raise {
                           match def.kind {
-                            @engine.VarKind::ConstDecl =>
-                              env_define_readonly(env, name, v, true)
-                            @engine.VarKind::Var => env_set(env, name, v)
+                            ConstDecl => env_define_readonly(env, name, v, true)
+                            Var => env_set(env, name, v)
                             _ => env_initialize_binding(env, name, v)
                           }
                         }
@@ -2425,16 +2417,15 @@ fn bytecode_exec_with_state(
                         "invalid bytecode var decl array",
                       )
                     }
-                  BytecodeOp::VarDeclObject =>
+                  VarDeclObject =>
                     if index >= 0 && index < var_decl_object_pool.length() {
                       let def = var_decl_object_pool[index]
                       let value = bytecode_stack_peek(stack)
                       try {
                         let assign = fn(name : String, v : Value) raise {
                           match def.kind {
-                            @engine.VarKind::ConstDecl =>
-                              env_define_readonly(env, name, v, true)
-                            @engine.VarKind::Var => env_set(env, name, v)
+                            ConstDecl => env_define_readonly(env, name, v, true)
+                            Var => env_set(env, name, v)
                             _ => env_initialize_binding(env, name, v)
                           }
                         }
@@ -2456,7 +2447,7 @@ fn bytecode_exec_with_state(
                         "invalid bytecode var decl object",
                       )
                     }
-                  BytecodeOp::DeclareBinding =>
+                  DeclareBinding =>
                     if index >= 0 && index < declare_binding_pool.length() {
                       let def = declare_binding_pool[index]
                       declare_binding_names(env, def.binding)
@@ -2469,13 +2460,13 @@ fn bytecode_exec_with_state(
                     if index >= 0 && index < cpool.length() {
                       let const_value = cpool[index]
                       match op {
-                        BytecodeOp::PushConst => stack.push(const_value)
-                        BytecodeOp::GetName =>
+                        PushConst => stack.push(const_value)
+                        GetName =>
                           match const_value {
                             String(name) => stack.push(env_get(env, name))
                             _ => stack.push(Undefined)
                           }
-                        BytecodeOp::TypeofName =>
+                        TypeofName =>
                           match const_value {
                             String(name) =>
                               if env_has(env, name) {
@@ -2491,7 +2482,7 @@ fn bytecode_exec_with_state(
                               )
                             }
                           }
-                        BytecodeOp::DeleteName =>
+                        DeleteName =>
                           match const_value {
                             String(name) =>
                               stack.push(delete_ident(env, name, env.strict))
@@ -2501,7 +2492,7 @@ fn bytecode_exec_with_state(
                               )
                             }
                           }
-                        BytecodeOp::ThrowSyntaxError =>
+                        ThrowSyntaxError =>
                           match const_value {
                             String(message) => {
                               let _ = throw_syntax_error(message)
@@ -2512,7 +2503,7 @@ fn bytecode_exec_with_state(
                               )
                             }
                           }
-                        BytecodeOp::ThrowReferenceError =>
+                        ThrowReferenceError =>
                           match const_value {
                             String(message) => {
                               let _ = throw_reference_error(message)
@@ -2523,7 +2514,7 @@ fn bytecode_exec_with_state(
                               )
                             }
                           }
-                        BytecodeOp::ThrowTypeError =>
+                        ThrowTypeError =>
                           match const_value {
                             String(message) => {
                               let _ = throw_type_error(message)
@@ -2534,7 +2525,7 @@ fn bytecode_exec_with_state(
                               )
                             }
                           }
-                        BytecodeOp::PrivateIn =>
+                        PrivateIn =>
                           match const_value {
                             String(name) => {
                               let target = bytecode_stack_pop(stack)
@@ -2548,7 +2539,7 @@ fn bytecode_exec_with_state(
                               )
                             }
                           }
-                        BytecodeOp::BindName =>
+                        BindName =>
                           match const_value {
                             String(name) => {
                               let assigner = prepare_identifier_assignment_target(
@@ -2564,7 +2555,7 @@ fn bytecode_exec_with_state(
                               )
                             }
                           }
-                        BytecodeOp::AssignName =>
+                        AssignName =>
                           match const_value {
                             String(name) => {
                               let value = bytecode_stack_peek(stack)
@@ -2578,7 +2569,7 @@ fn bytecode_exec_with_state(
                               )
                             }
                           }
-                        BytecodeOp::AssignNameNoName =>
+                        AssignNameNoName =>
                           match const_value {
                             String(_) => {
                               let value = bytecode_stack_peek(stack)
@@ -2591,7 +2582,7 @@ fn bytecode_exec_with_state(
                               )
                             }
                           }
-                        BytecodeOp::BindNameTarget =>
+                        BindNameTarget =>
                           match const_value {
                             String(name) => {
                               let target = resolve_binding_target(env, name)
@@ -2603,7 +2594,7 @@ fn bytecode_exec_with_state(
                               )
                             }
                           }
-                        BytecodeOp::GetNameFromTarget =>
+                        GetNameFromTarget =>
                           match const_value {
                             String(name) => {
                               let target = bytecode_binding_peek(binding_stack)
@@ -2622,7 +2613,7 @@ fn bytecode_exec_with_state(
                               )
                             }
                           }
-                        BytecodeOp::AssignFromTarget =>
+                        AssignFromTarget =>
                           match const_value {
                             String(name) => {
                               let value = bytecode_stack_peek(stack)
@@ -2641,10 +2632,10 @@ fn bytecode_exec_with_state(
                               )
                             }
                           }
-                        BytecodeOp::PopTarget => {
+                        PopTarget => {
                           let _ = bytecode_binding_pop(binding_stack)
                         }
-                        BytecodeOp::SetAnonName =>
+                        SetAnonName =>
                           match const_value {
                             String(name) => {
                               let value = bytecode_stack_peek(stack)
@@ -2656,13 +2647,13 @@ fn bytecode_exec_with_state(
                               )
                             }
                           }
-                        BytecodeOp::VarInitName =>
+                        VarInitName =>
                           match const_value {
                             String(name) => {
                               let value = bytecode_stack_pop(stack)
                               let target = resolve_binding_target(env, name)
                               match target {
-                                BindingTarget::WithObject(obj) => {
+                                WithObject(obj) => {
                                   let _ = property_set(
                                     obj,
                                     name,
@@ -2670,7 +2661,7 @@ fn bytecode_exec_with_state(
                                     env.strict,
                                   )
                                 }
-                                BindingTarget::VarObject(obj) => {
+                                VarObject(obj) => {
                                   let _ = property_set(
                                     obj,
                                     name,
@@ -2678,9 +2669,9 @@ fn bytecode_exec_with_state(
                                     env.strict,
                                   )
                                 }
-                                BindingTarget::Env(target_env) =>
+                                Env(target_env) =>
                                   env_set_local(target_env, name, value)
-                                BindingTarget::Unbound =>
+                                Unbound =>
                                   env_set_with_strict_no_with(
                                     var_env_for(env),
                                     name,
@@ -2695,7 +2686,7 @@ fn bytecode_exec_with_state(
                               )
                             }
                           }
-                        BytecodeOp::InitName =>
+                        InitName =>
                           match const_value {
                             String(name) => {
                               let value = bytecode_stack_pop(stack)
@@ -2707,7 +2698,7 @@ fn bytecode_exec_with_state(
                               )
                             }
                           }
-                        BytecodeOp::InitConstName =>
+                        InitConstName =>
                           match const_value {
                             String(name) => {
                               let value = bytecode_stack_pop(stack)
@@ -2719,7 +2710,7 @@ fn bytecode_exec_with_state(
                               )
                             }
                           }
-                        BytecodeOp::GetProp =>
+                        GetProp =>
                           match const_value {
                             String(name) => {
                               let target = bytecode_stack_pop(stack)
@@ -2749,7 +2740,7 @@ fn bytecode_exec_with_state(
                               )
                             }
                           }
-                        BytecodeOp::GetPrivate =>
+                        GetPrivate =>
                           match const_value {
                             String(name) => {
                               let target = bytecode_stack_pop(stack)
@@ -2764,7 +2755,7 @@ fn bytecode_exec_with_state(
                               )
                             }
                           }
-                        BytecodeOp::SetProp =>
+                        SetProp =>
                           match const_value {
                             String(name) => {
                               let value = bytecode_stack_pop(stack)
@@ -2791,7 +2782,7 @@ fn bytecode_exec_with_state(
                               )
                             }
                           }
-                        BytecodeOp::SetPrivate =>
+                        SetPrivate =>
                           match const_value {
                             String(name) => {
                               let value = bytecode_stack_pop(stack)
@@ -2808,7 +2799,7 @@ fn bytecode_exec_with_state(
                               )
                             }
                           }
-                        BytecodeOp::SuperSetProp =>
+                        SuperSetProp =>
                           match const_value {
                             String(name) => {
                               let value = bytecode_stack_pop(stack)
@@ -2826,7 +2817,7 @@ fn bytecode_exec_with_state(
                               )
                             }
                           }
-                        BytecodeOp::InitProp =>
+                        InitProp =>
                           match const_value {
                             String(name) => {
                               let value = bytecode_stack_pop(stack)
@@ -2852,7 +2843,7 @@ fn bytecode_exec_with_state(
                               )
                             }
                           }
-                        BytecodeOp::InitPropNamed =>
+                        InitPropNamed =>
                           match const_value {
                             String(name) => {
                               let value = bytecode_stack_pop(stack)
@@ -2879,7 +2870,7 @@ fn bytecode_exec_with_state(
                               )
                             }
                           }
-                        BytecodeOp::InitMethod =>
+                        InitMethod =>
                           match const_value {
                             String(name) => {
                               let func_value = bytecode_stack_pop(stack)
@@ -2893,7 +2884,7 @@ fn bytecode_exec_with_state(
                                   )
                                   set_function_home_object(
                                     func,
-                                    Some(Value::Object(obj)),
+                                    Some(Object(obj)),
                                   )
                                   let method_value = Value::Function(func)
                                   props_set(
@@ -2916,7 +2907,7 @@ fn bytecode_exec_with_state(
                               )
                             }
                           }
-                        BytecodeOp::InitGetter =>
+                        InitGetter =>
                           match const_value {
                             String(name) => {
                               let func_value = bytecode_stack_pop(stack)
@@ -2934,7 +2925,7 @@ fn bytecode_exec_with_state(
                                   )
                                   set_function_home_object(
                                     func,
-                                    Some(Value::Object(obj)),
+                                    Some(Object(obj)),
                                   )
                                   let getter_value = Value::Function(func)
                                   set_accessor_property(
@@ -2958,7 +2949,7 @@ fn bytecode_exec_with_state(
                               )
                             }
                           }
-                        BytecodeOp::InitSetter =>
+                        InitSetter =>
                           match const_value {
                             String(name) => {
                               let func_value = bytecode_stack_pop(stack)
@@ -2976,7 +2967,7 @@ fn bytecode_exec_with_state(
                                   )
                                   set_function_home_object(
                                     func,
-                                    Some(Value::Object(obj)),
+                                    Some(Object(obj)),
                                   )
                                   let setter_value = Value::Function(func)
                                   set_accessor_property(
@@ -3000,7 +2991,7 @@ fn bytecode_exec_with_state(
                               )
                             }
                           }
-                        BytecodeOp::DeleteProp =>
+                        DeleteProp =>
                           match const_value {
                             String(name) => {
                               let target = bytecode_stack_pop(stack)
@@ -3012,17 +3003,16 @@ fn bytecode_exec_with_state(
                               )
                             }
                           }
-                        BytecodeOp::UpdateNamePrefixInc
-                        | BytecodeOp::UpdateNamePrefixDec
-                        | BytecodeOp::UpdateNamePostfixInc
-                        | BytecodeOp::UpdateNamePostfixDec =>
+                        UpdateNamePrefixInc
+                        | UpdateNamePrefixDec
+                        | UpdateNamePostfixInc
+                        | UpdateNamePostfixDec =>
                           match const_value {
                             String(name) => {
                               let (is_inc, is_prefix) = match op {
-                                BytecodeOp::UpdateNamePrefixInc => (true, true)
-                                BytecodeOp::UpdateNamePrefixDec => (false, true)
-                                BytecodeOp::UpdateNamePostfixInc =>
-                                  (true, false)
+                                UpdateNamePrefixInc => (true, true)
+                                UpdateNamePrefixDec => (false, true)
+                                UpdateNamePostfixInc => (true, false)
                                 _ => (false, false)
                               }
                               let target = resolve_binding_target(env, name)
@@ -3053,17 +3043,16 @@ fn bytecode_exec_with_state(
                               )
                             }
                           }
-                        BytecodeOp::UpdatePropPrefixInc
-                        | BytecodeOp::UpdatePropPrefixDec
-                        | BytecodeOp::UpdatePropPostfixInc
-                        | BytecodeOp::UpdatePropPostfixDec =>
+                        UpdatePropPrefixInc
+                        | UpdatePropPrefixDec
+                        | UpdatePropPostfixInc
+                        | UpdatePropPostfixDec =>
                           match const_value {
                             String(name) => {
                               let (is_inc, is_prefix) = match op {
-                                BytecodeOp::UpdatePropPrefixInc => (true, true)
-                                BytecodeOp::UpdatePropPrefixDec => (false, true)
-                                BytecodeOp::UpdatePropPostfixInc =>
-                                  (true, false)
+                                UpdatePropPrefixInc => (true, true)
+                                UpdatePropPrefixDec => (false, true)
+                                UpdatePropPostfixInc => (true, false)
                                 _ => (false, false)
                               }
                               let target = bytecode_stack_pop(stack)
@@ -3091,19 +3080,16 @@ fn bytecode_exec_with_state(
                               )
                             }
                           }
-                        BytecodeOp::UpdatePrivatePrefixInc
-                        | BytecodeOp::UpdatePrivatePrefixDec
-                        | BytecodeOp::UpdatePrivatePostfixInc
-                        | BytecodeOp::UpdatePrivatePostfixDec =>
+                        UpdatePrivatePrefixInc
+                        | UpdatePrivatePrefixDec
+                        | UpdatePrivatePostfixInc
+                        | UpdatePrivatePostfixDec =>
                           match const_value {
                             String(name) => {
                               let (is_inc, is_prefix) = match op {
-                                BytecodeOp::UpdatePrivatePrefixInc =>
-                                  (true, true)
-                                BytecodeOp::UpdatePrivatePrefixDec =>
-                                  (false, true)
-                                BytecodeOp::UpdatePrivatePostfixInc =>
-                                  (true, false)
+                                UpdatePrivatePrefixInc => (true, true)
+                                UpdatePrivatePrefixDec => (false, true)
+                                UpdatePrivatePostfixInc => (true, false)
                                 _ => (false, false)
                               }
                               let target = bytecode_stack_pop(stack)
@@ -3128,7 +3114,7 @@ fn bytecode_exec_with_state(
                               )
                             }
                           }
-                        BytecodeOp::GetCallRef =>
+                        GetCallRef =>
                           match const_value {
                             String(name) => {
                               let (callee_value, this_value) = env_get_call_reference(
@@ -3340,7 +3326,7 @@ fn bytecode_visit_roots(visit_value : (Value) -> Unit) -> Unit {
       }
       for target in state.binding_stack {
         match target {
-          BindingTarget::WithObject(obj) => visit_value(obj)
+          WithObject(obj) => visit_value(obj)
           _ => ()
         }
       }
@@ -3361,7 +3347,7 @@ fn bytecode_exec_state_new(
     prop_cache.push(None)
     i = i + 1
   }
-  BytecodeExecState::{
+  {
     func,
     env,
     stack: [],
@@ -3521,7 +3507,7 @@ fn bytecode_collect_roots(state : BytecodeExecState) -> Array[Value] {
   }
   for target in state.binding_stack {
     match target {
-      BindingTarget::WithObject(obj) => roots.push(obj)
+      WithObject(obj) => roots.push(obj)
       _ => ()
     }
   }
@@ -3549,11 +3535,9 @@ fn bytecode_async_return(
   bytecode_update_gen_roots(state)
   Await(value, fn(next_resume) raise {
     match next_resume {
-      GenResume::Next(awaited) =>
-        bytecode_exec_step(state, GenResume::Return(awaited))
-      GenResume::Return(arg) =>
-        bytecode_exec_step(state, GenResume::Return(arg))
-      GenResume::Throw(err) => bytecode_exec_step(state, GenResume::Throw(err))
+      Next(awaited) => bytecode_exec_step(state, Return(awaited))
+      Return(arg) => bytecode_exec_step(state, Return(arg))
+      Throw(err) => bytecode_exec_step(state, Throw(err))
     }
   })
 }
@@ -3602,9 +3586,9 @@ fn bytecode_exec_step(
     if state.resume_pending {
       state.resume_pending = false
       match resume_state {
-        GenResume::Next(value) => stack.push(value)
-        GenResume::Throw(value) => resume_throw = Some(value)
-        GenResume::Return(value) => resume_return = Some(value)
+        Next(value) => stack.push(value)
+        Throw(value) => resume_throw = Some(value)
+        Return(value) => resume_return = Some(value)
       }
     }
     let result = try {
@@ -3670,18 +3654,18 @@ fn bytecode_exec_step(
           if has_instr {
             let instr = code[instr_index]
             match instr {
-              BytecodeInstr::Op(op) =>
+              Op(op) =>
                 match op {
-                  BytecodeOp::Nop => ()
-                  BytecodeOp::Pop => {
+                  Nop => ()
+                  Pop => {
                     let _ = stack.pop()
                   }
-                  BytecodeOp::Dup => {
+                  Dup => {
                     let value = bytecode_stack_pop(stack)
                     stack.push(value)
                     stack.push(value)
                   }
-                  BytecodeOp::Dup2 =>
+                  Dup2 =>
                     if stack.length() < 2 {
                       let _ = throw_type_error("invalid bytecode dup2")
                     } else {
@@ -3692,7 +3676,7 @@ fn bytecode_exec_step(
                       stack.push(a)
                       stack.push(b)
                     }
-                  BytecodeOp::Swap =>
+                  Swap =>
                     if stack.length() < 2 {
                       let _ = throw_type_error("invalid bytecode swap")
                     } else {
@@ -3701,7 +3685,7 @@ fn bytecode_exec_step(
                       stack.push(a)
                       stack.push(b)
                     }
-                  BytecodeOp::GetElem => {
+                  GetElem => {
                     let key_value = bytecode_stack_pop(stack)
                     let target = bytecode_stack_pop(stack)
                     match array_index_from_key_value_raw(key_value) {
@@ -3786,7 +3770,7 @@ fn bytecode_exec_step(
                       }
                     }
                   }
-                  BytecodeOp::GetElemRef => {
+                  GetElemRef => {
                     let key_value = bytecode_stack_pop(stack)
                     let target = bytecode_stack_pop(stack)
                     match array_index_from_key_value_raw(key_value) {
@@ -3863,11 +3847,11 @@ fn bytecode_exec_step(
                       }
                     }
                   }
-                  BytecodeOp::ToPropertyKey => {
+                  ToPropertyKey => {
                     let key_value = bytecode_stack_pop(stack)
                     stack.push(to_property_key_value(key_value))
                   }
-                  BytecodeOp::EnterWithEnv =>
+                  EnterWithEnv =>
                     if env.strict {
                       let _ = throw_syntax_error(
                         "with not allowed in strict mode",
@@ -3878,10 +3862,10 @@ fn bytecode_exec_step(
                       let with_env = Env::{
                         id: alloc_id(),
                         parent: Some(env),
-                        bindings: @hashmap.HashMap([]),
-                        readonly_bindings: @hashmap.HashMap([]),
-                        deletable_bindings: @hashmap.HashMap([]),
-                        private_bindings: @hashmap.HashMap([]),
+                        bindings: HashMap([]),
+                        readonly_bindings: HashMap([]),
+                        deletable_bindings: HashMap([]),
+                        private_bindings: HashMap([]),
                         strict: env.strict,
                         with_object: Some(obj),
                         var_object: None,
@@ -3892,8 +3876,8 @@ fn bytecode_exec_step(
                         this_uninitialized: false,
                         is_param_env: false,
                         is_catch_env: false,
-                        param_binding_names: @hashmap.HashMap([]),
-                        uninitialized_bindings: @hashmap.HashMap([]),
+                        param_binding_names: HashMap([]),
+                        uninitialized_bindings: HashMap([]),
                         var_env: None,
                       }
                       register_env(with_env)
@@ -3901,8 +3885,8 @@ fn bytecode_exec_step(
                       push_env(with_env)
                       env = with_env
                     }
-                  BytecodeOp::MarkCatchEnv => env.is_catch_env = true
-                  BytecodeOp::EnterFinally => {
+                  MarkCatchEnv => env.is_catch_env = true
+                  EnterFinally => {
                     let enter_pc = pc - 1
                     let (start_pc, dispatch_pc) = bytecode_finally_info_for_pc(
                       func, enter_pc,
@@ -3910,7 +3894,7 @@ fn bytecode_exec_step(
                     if start_pc < 0 || dispatch_pc < 0 {
                       let _ = throw_type_error("invalid bytecode finally start")
                     }
-                    finally_stack.push(BytecodeFinallyState::{
+                    finally_stack.push({
                       code: 0,
                       value: Undefined,
                       start_pc,
@@ -3918,7 +3902,7 @@ fn bytecode_exec_step(
                       entered: false,
                     })
                   }
-                  BytecodeOp::LeaveFinally =>
+                  LeaveFinally =>
                     match finally_stack.pop() {
                       Some(entry) =>
                         if entry.entered && finally_body_depth > 0 {
@@ -3926,13 +3910,13 @@ fn bytecode_exec_step(
                         }
                       None => ()
                     }
-                  BytecodeOp::SetFinallyValue =>
+                  SetFinallyValue =>
                     if !finally_stack.is_empty() {
                       let top_index = finally_stack.length() - 1
                       let value = bytecode_stack_pop(stack)
                       finally_stack[top_index].value = value
                     }
-                  BytecodeOp::GetFinallyCode =>
+                  GetFinallyCode =>
                     if finally_stack.is_empty() {
                       stack.push(Number(0.0))
                     } else {
@@ -3940,14 +3924,14 @@ fn bytecode_exec_step(
                       let code = finally_stack[top_index].code
                       stack.push(Number(Double::from_int(code)))
                     }
-                  BytecodeOp::PushFinallyValue =>
+                  PushFinallyValue =>
                     if finally_stack.is_empty() {
                       stack.push(Undefined)
                     } else {
                       let top_index = finally_stack.length() - 1
                       stack.push(finally_stack[top_index].value)
                     }
-                  BytecodeOp::UpdateTryLast =>
+                  UpdateTryLast =>
                     if !try_stack.is_empty() {
                       let top_index = try_stack.length() - 1
                       let (
@@ -3966,7 +3950,7 @@ fn bytecode_exec_step(
                         for_in_depth, for_of_depth, value,
                       )
                     }
-                  BytecodeOp::PushTryLast =>
+                  PushTryLast =>
                     if try_stack.is_empty() {
                       stack.push(Undefined)
                     } else {
@@ -3974,7 +3958,7 @@ fn bytecode_exec_step(
                       let (_, _, _, _, _, _, _, last_value) = try_stack[top_index]
                       stack.push(last_value)
                     }
-                  BytecodeOp::PopTryLast =>
+                  PopTryLast =>
                     if !try_stack.is_empty() {
                       let top_index = try_stack.length() - 1
                       let (
@@ -3998,7 +3982,7 @@ fn bytecode_exec_step(
                         Undefined,
                       )
                     }
-                  BytecodeOp::SetElem => {
+                  SetElem => {
                     let value = bytecode_stack_pop(stack)
                     let key_value = bytecode_stack_pop(stack)
                     let target = bytecode_stack_pop(stack)
@@ -4094,10 +4078,10 @@ fn bytecode_exec_step(
                       }
                     }
                   }
-                  BytecodeOp::CheckSuperThis => {
+                  CheckSuperThis => {
                     let _ = env_get(env, "this")
                   }
-                  BytecodeOp::SuperSetElem => {
+                  SuperSetElem => {
                     let value = bytecode_stack_pop(stack)
                     let key_value = bytecode_stack_pop(stack)
                     let (base, receiver) = super_base_and_receiver(env)
@@ -4105,7 +4089,7 @@ fn bytecode_exec_step(
                     super_set_property(env, base, receiver, name, value)
                     stack.push(value)
                   }
-                  BytecodeOp::SuperGetElem => {
+                  SuperGetElem => {
                     let key_value = bytecode_stack_pop(stack)
                     let (base, receiver) = super_base_and_receiver(env)
                     let name = property_key_name(key_value)
@@ -4114,7 +4098,7 @@ fn bytecode_exec_step(
                       property_get_with_receiver(base_obj, name, receiver),
                     )
                   }
-                  BytecodeOp::DeleteElem => {
+                  DeleteElem => {
                     let key_value = bytecode_stack_pop(stack)
                     let target = bytecode_stack_pop(stack)
                     match array_index_from_key_value(key_value) {
@@ -4137,8 +4121,8 @@ fn bytecode_exec_step(
                       }
                     }
                   }
-                  BytecodeOp::NewObject => stack.push(new_object_value())
-                  BytecodeOp::InitPropComputed => {
+                  NewObject => stack.push(new_object_value())
+                  InitPropComputed => {
                     let value = bytecode_stack_pop(stack)
                     let key_value = bytecode_stack_pop(stack)
                     let target = bytecode_stack_pop(stack)
@@ -4152,7 +4136,7 @@ fn bytecode_exec_step(
                     }
                     stack.push(value)
                   }
-                  BytecodeOp::InitPropComputedNamed => {
+                  InitPropComputedNamed => {
                     let value = bytecode_stack_pop(stack)
                     let key_value = bytecode_stack_pop(stack)
                     let target = bytecode_stack_pop(stack)
@@ -4167,7 +4151,7 @@ fn bytecode_exec_step(
                     }
                     stack.push(value)
                   }
-                  BytecodeOp::InitMethodComputed => {
+                  InitMethodComputed => {
                     let func_value = bytecode_stack_pop(stack)
                     let key_value = bytecode_stack_pop(stack)
                     let target = bytecode_stack_pop(stack)
@@ -4179,7 +4163,7 @@ fn bytecode_exec_step(
                           func,
                           function_name_from_key(name, Some(key_value), None),
                         )
-                        set_function_home_object(func, Some(Value::Object(obj)))
+                        set_function_home_object(func, Some(Object(obj)))
                         let method_value = Value::Function(func)
                         props_set(obj.props, name, property_data(method_value))
                         stack.push(method_value)
@@ -4189,7 +4173,7 @@ fn bytecode_exec_step(
                       }
                     }
                   }
-                  BytecodeOp::InitGetterComputed => {
+                  InitGetterComputed => {
                     let func_value = bytecode_stack_pop(stack)
                     let key_value = bytecode_stack_pop(stack)
                     let target = bytecode_stack_pop(stack)
@@ -4205,7 +4189,7 @@ fn bytecode_exec_step(
                             Some("get "),
                           ),
                         )
-                        set_function_home_object(func, Some(Value::Object(obj)))
+                        set_function_home_object(func, Some(Object(obj)))
                         let getter_value = Value::Function(func)
                         set_accessor_property(
                           obj.props,
@@ -4220,7 +4204,7 @@ fn bytecode_exec_step(
                       }
                     }
                   }
-                  BytecodeOp::InitSetterComputed => {
+                  InitSetterComputed => {
                     let func_value = bytecode_stack_pop(stack)
                     let key_value = bytecode_stack_pop(stack)
                     let target = bytecode_stack_pop(stack)
@@ -4236,7 +4220,7 @@ fn bytecode_exec_step(
                             Some("set "),
                           ),
                         )
-                        set_function_home_object(func, Some(Value::Object(obj)))
+                        set_function_home_object(func, Some(Object(obj)))
                         let setter_value = Value::Function(func)
                         set_accessor_property(
                           obj.props,
@@ -4251,7 +4235,7 @@ fn bytecode_exec_step(
                       }
                     }
                   }
-                  BytecodeOp::ObjectSpread => {
+                  ObjectSpread => {
                     let spread_value = bytecode_stack_pop(stack)
                     let target = bytecode_stack_pop(stack)
                     match target {
@@ -4264,7 +4248,7 @@ fn bytecode_exec_step(
                       }
                     }
                   }
-                  BytecodeOp::SetProto => {
+                  SetProto => {
                     let proto_value = bytecode_stack_pop(stack)
                     let target = bytecode_stack_pop(stack)
                     match target {
@@ -4290,26 +4274,26 @@ fn bytecode_exec_step(
                       }
                     }
                   }
-                  BytecodeOp::CallArgs => {
+                  CallArgs => {
                     let args_value = bytecode_stack_pop(stack)
                     let callee = bytecode_stack_pop(stack)
                     let argv = build_arg_list(args_value)
                     stack.push(call_value(callee, argv))
                   }
-                  BytecodeOp::NewArgs => {
+                  NewArgs => {
                     let args_value = bytecode_stack_pop(stack)
                     let callee = bytecode_stack_pop(stack)
                     let argv = build_arg_list(args_value)
                     stack.push(call_constructor(callee, argv))
                   }
-                  BytecodeOp::CallWithThisArgs => {
+                  CallWithThisArgs => {
                     let args_value = bytecode_stack_pop(stack)
                     let callee = bytecode_stack_pop(stack)
                     let this_value = bytecode_stack_pop(stack)
                     let argv = build_arg_list(args_value)
                     stack.push(call_value_with_this(callee, argv, this_value))
                   }
-                  BytecodeOp::CallWithThisEvalArgs => {
+                  CallWithThisEvalArgs => {
                     let args_value = bytecode_stack_pop(stack)
                     let callee = bytecode_stack_pop(stack)
                     let this_value = bytecode_stack_pop(stack)
@@ -4318,17 +4302,17 @@ fn bytecode_exec_step(
                       bytecode_call_direct_eval(env, callee, argv, this_value),
                     )
                   }
-                  BytecodeOp::SuperCall => {
+                  SuperCall => {
                     let super_ctor = resolve_super_constructor()
                     stack.push(super_ctor)
                   }
-                  BytecodeOp::SuperCallArgs => {
+                  SuperCallArgs => {
                     let args_value = bytecode_stack_pop(stack)
                     let super_ctor = bytecode_stack_pop(stack)
                     let argv = build_arg_list(args_value)
                     stack.push(super_call_with_ctor(env, super_ctor, argv))
                   }
-                  BytecodeOp::ArrayPush => {
+                  ArrayPush => {
                     let value = bytecode_stack_pop(stack)
                     let target = bytecode_stack_pop(stack)
                     match target {
@@ -4347,7 +4331,7 @@ fn bytecode_exec_step(
                       }
                     }
                   }
-                  BytecodeOp::ArraySpread => {
+                  ArraySpread => {
                     let spread_value = bytecode_stack_pop(stack)
                     let target = bytecode_stack_pop(stack)
                     match target {
@@ -4368,14 +4352,14 @@ fn bytecode_exec_step(
                       }
                     }
                   }
-                  BytecodeOp::UpdateElemPrefixInc
-                  | BytecodeOp::UpdateElemPrefixDec
-                  | BytecodeOp::UpdateElemPostfixInc
-                  | BytecodeOp::UpdateElemPostfixDec => {
+                  UpdateElemPrefixInc
+                  | UpdateElemPrefixDec
+                  | UpdateElemPostfixInc
+                  | UpdateElemPostfixDec => {
                     let (is_inc, is_prefix) = match op {
-                      BytecodeOp::UpdateElemPrefixInc => (true, true)
-                      BytecodeOp::UpdateElemPrefixDec => (false, true)
-                      BytecodeOp::UpdateElemPostfixInc => (true, false)
+                      UpdateElemPrefixInc => (true, true)
+                      UpdateElemPrefixDec => (false, true)
+                      UpdateElemPostfixInc => (true, false)
                       _ => (false, false)
                     }
                     let key_value = bytecode_stack_pop(stack)
@@ -4399,7 +4383,7 @@ fn bytecode_exec_step(
                     )
                     stack.push(result)
                   }
-                  BytecodeOp::ForInInit => {
+                  ForInInit => {
                     let target_value = bytecode_stack_pop(stack)
                     let mut target = target_value
                     let mut keys : Array[String] = []
@@ -4409,7 +4393,7 @@ fn bytecode_exec_step(
                     }
                     for_in_stack.push((target, keys, 0))
                   }
-                  BytecodeOp::ForInNext =>
+                  ForInNext =>
                     if for_in_stack.is_empty() {
                       stack.push(Undefined)
                     } else {
@@ -4431,24 +4415,24 @@ fn bytecode_exec_step(
                         None => stack.push(Undefined)
                       }
                     }
-                  BytecodeOp::ForInEnd => {
+                  ForInEnd => {
                     let _ = for_in_stack.pop()
                   }
-                  BytecodeOp::ForOfInit => {
+                  ForOfInit => {
                     let iterable = bytecode_stack_pop(stack)
                     let (iterator, next_method) = get_iterator_from_value(
                       iterable,
                     )
                     for_of_stack.push((iterator, next_method, false))
                   }
-                  BytecodeOp::ForAwaitInit => {
+                  ForAwaitInit => {
                     let iterable = bytecode_stack_pop(stack)
                     let (iterator, next_method) = get_async_iterator_from_value(
                       iterable,
                     )
                     for_of_stack.push((iterator, next_method, true))
                   }
-                  BytecodeOp::ForOfNext =>
+                  ForOfNext =>
                     if for_of_stack.is_empty() {
                       stack.push(Undefined)
                       stack.push(Bool(true))
@@ -4480,7 +4464,7 @@ fn bytecode_exec_step(
                         bytecode_update_gen_roots(state)
                         return Await(result, fn(next_resume) raise {
                           match next_resume {
-                            GenResume::Next(awaited) => {
+                            Next(awaited) => {
                               if !is_object_like(awaited) {
                                 for_of_stack[top_index] = (
                                   Undefined,
@@ -4494,7 +4478,7 @@ fn bytecode_exec_step(
                                 bytecode_update_gen_roots(state)
                                 return bytecode_exec_step(
                                   state,
-                                  GenResume::Throw(
+                                  Throw(
                                     type_error_value(
                                       "iterator must return an object",
                                     ),
@@ -4519,7 +4503,7 @@ fn bytecode_exec_step(
                                   bytecode_update_gen_roots(state)
                                   return bytecode_exec_step(
                                     state,
-                                    GenResume::Throw(throw_value),
+                                    Throw(throw_value),
                                   )
                                 }
                                 Ok(value) => is_truthy(value)
@@ -4553,7 +4537,7 @@ fn bytecode_exec_step(
                                     bytecode_update_gen_roots(state)
                                     return bytecode_exec_step(
                                       state,
-                                      GenResume::Throw(throw_value),
+                                      Throw(throw_value),
                                     )
                                   }
                                   Ok(value) => {
@@ -4567,12 +4551,9 @@ fn bytecode_exec_step(
                               state.resume_pending = false
                               state.finally_body_depth = finally_body_depth
                               bytecode_update_gen_roots(state)
-                              bytecode_exec_step(
-                                state,
-                                GenResume::Next(Undefined),
-                              )
+                              bytecode_exec_step(state, Next(Undefined))
                             }
-                            GenResume::Throw(err) => {
+                            Throw(err) => {
                               for_of_stack[top_index] = (
                                 Undefined,
                                 Undefined,
@@ -4583,15 +4564,15 @@ fn bytecode_exec_step(
                               state.resume_pending = true
                               state.finally_body_depth = finally_body_depth
                               bytecode_update_gen_roots(state)
-                              bytecode_exec_step(state, GenResume::Throw(err))
+                              bytecode_exec_step(state, Throw(err))
                             }
-                            GenResume::Return(arg) => {
+                            Return(arg) => {
                               state.env = env
                               state.pc = pc
                               state.resume_pending = true
                               state.finally_body_depth = finally_body_depth
                               bytecode_update_gen_roots(state)
-                              bytecode_exec_step(state, GenResume::Return(arg))
+                              bytecode_exec_step(state, Return(arg))
                             }
                           }
                         })
@@ -4624,13 +4605,13 @@ fn bytecode_exec_step(
                         }
                       }
                     }
-                  BytecodeOp::PushTrue => stack.push(Bool(true))
-                  BytecodeOp::PushFalse => stack.push(Bool(false))
-                  BytecodeOp::PushNull => stack.push(Null)
-                  BytecodeOp::PushUndefined => stack.push(Undefined)
-                  BytecodeOp::NewTarget => stack.push(env.new_target)
-                  BytecodeOp::ImportMeta => stack.push(import_meta_value())
-                  BytecodeOp::Await => {
+                  PushTrue => stack.push(Bool(true))
+                  PushFalse => stack.push(Bool(false))
+                  PushNull => stack.push(Null)
+                  PushUndefined => stack.push(Undefined)
+                  NewTarget => stack.push(env.new_target)
+                  ImportMeta => stack.push(import_meta_value())
+                  Await => {
                     let value = bytecode_stack_pop(stack)
                     state.env = env
                     state.pc = pc
@@ -4641,7 +4622,7 @@ fn bytecode_exec_step(
                       bytecode_exec_step(state, next_resume)
                     })
                   }
-                  BytecodeOp::Yield => {
+                  Yield => {
                     let value = bytecode_stack_pop(stack)
                     let is_async_gen = current_function_is_async_generator()
                     state.env = env
@@ -4652,7 +4633,7 @@ fn bytecode_exec_step(
                       state.resume_pending = true
                       return Await(value, fn(next_resume) raise {
                         match next_resume {
-                          GenResume::Next(arg) => {
+                          Next(arg) => {
                             state.env = env
                             state.pc = pc
                             state.resume_pending = true
@@ -4660,26 +4641,22 @@ fn bytecode_exec_step(
                             bytecode_update_gen_roots(state)
                             Yield(arg, fn(resume_state) raise {
                               match resume_state {
-                                GenResume::Next(_) =>
+                                Next(_) =>
                                   bytecode_exec_step(state, resume_state)
-                                GenResume::Return(ret) =>
+                                Return(ret) =>
                                   bytecode_async_return(
                                     state, env, pc, finally_body_depth, ret,
                                   )
-                                GenResume::Throw(err) =>
-                                  bytecode_exec_step(
-                                    state,
-                                    GenResume::Throw(err),
-                                  )
+                                Throw(err) =>
+                                  bytecode_exec_step(state, Throw(err))
                               }
                             })
                           }
-                          GenResume::Return(arg) =>
+                          Return(arg) =>
                             bytecode_async_return(
                               state, env, pc, finally_body_depth, arg,
                             )
-                          GenResume::Throw(arg) =>
-                            bytecode_exec_step(state, GenResume::Throw(arg))
+                          Throw(arg) => bytecode_exec_step(state, Throw(arg))
                         }
                       })
                     } else {
@@ -4689,12 +4666,11 @@ fn bytecode_exec_step(
                       })
                     }
                   }
-                  BytecodeOp::LeaveTry => {
+                  LeaveTry => {
                     let _ = try_stack.pop()
                   }
-                  BytecodeOp::Throw =>
-                    raise ThrowSignal(bytecode_stack_pop(stack))
-                  BytecodeOp::Return => {
+                  Throw => raise ThrowSignal(bytecode_stack_pop(stack))
+                  Return => {
                     let value = bytecode_stack_pop(stack)
                     if current_function_is_async_generator() {
                       return bytecode_async_return(
@@ -4728,7 +4704,7 @@ fn bytecode_exec_step(
                     gen_root_replace([])
                     return Done(Return(value))
                   }
-                  BytecodeOp::ReturnNoAwait => {
+                  ReturnNoAwait => {
                     let value = bytecode_stack_pop(stack)
                     if !finally_stack.is_empty() {
                       let top_index = finally_stack.length() - 1
@@ -4759,9 +4735,9 @@ fn bytecode_exec_step(
                   }
                   _ => ()
                 }
-              BytecodeInstr::I32(op, value) =>
+              I32(op, value) =>
                 match op {
-                  BytecodeOp::EnterTry => {
+                  EnterTry => {
                     let entry = (
                       value,
                       stack.length(),
@@ -4774,27 +4750,26 @@ fn bytecode_exec_step(
                     )
                     try_stack.push(entry)
                   }
-                  BytecodeOp::SetFinallyCode =>
+                  SetFinallyCode =>
                     if !finally_stack.is_empty() {
                       let top_index = finally_stack.length() - 1
                       finally_stack[top_index].code = value
                     }
-                  BytecodeOp::PushI32 =>
-                    stack.push(Number(Double::from_int(value)))
-                  BytecodeOp::Unary => {
+                  PushI32 => stack.push(Number(Double::from_int(value)))
+                  Unary => {
                     let input = bytecode_stack_pop(stack)
                     stack.push(eval_unary_code(value, input))
                   }
-                  BytecodeOp::Binary => {
+                  Binary => {
                     let right = bytecode_stack_pop(stack)
                     let left = bytecode_stack_pop(stack)
                     stack.push(eval_binary_code(value, left, right))
                   }
-                  BytecodeOp::ToStringStrict => {
+                  ToStringStrict => {
                     let input = bytecode_stack_pop(stack)
                     stack.push(String(to_string_strict(input)))
                   }
-                  BytecodeOp::Call => {
+                  Call => {
                     let argc = if value < 0 { 0 } else { value }
                     if argc == 2 {
                       let arg1 = bytecode_stack_pop(stack)
@@ -4820,7 +4795,7 @@ fn bytecode_exec_step(
                       stack.push(call_value(callee, argv))
                     }
                   }
-                  BytecodeOp::CallWithThis => {
+                  CallWithThis => {
                     let argc = if value < 0 { 0 } else { value }
                     if argc == 0 {
                       let callee = bytecode_stack_pop(stack)
@@ -4858,7 +4833,7 @@ fn bytecode_exec_step(
                       stack.push(call_value_with_this(callee, argv, this_value))
                     }
                   }
-                  BytecodeOp::CallWithThisEval => {
+                  CallWithThisEval => {
                     let argc = if value < 0 { 0 } else { value }
                     let argv : Array[Value] = Array::make(argc, Undefined)
                     let mut i = 0
@@ -4873,7 +4848,7 @@ fn bytecode_exec_step(
                       bytecode_call_direct_eval(env, callee, argv, this_value),
                     )
                   }
-                  BytecodeOp::PopEnv => {
+                  PopEnv => {
                     let mut count = if value < 0 { 0 } else { value }
                     while count > 0 {
                       match env_stack.pop() {
@@ -4888,7 +4863,7 @@ fn bytecode_exec_step(
                       count = count - 1
                     }
                   }
-                  BytecodeOp::New => {
+                  New => {
                     let argc = if value < 0 { 0 } else { value }
                     let argv : Array[Value] = Array::make(argc, Undefined)
                     let mut i = 0
@@ -4900,7 +4875,7 @@ fn bytecode_exec_step(
                     let callee = bytecode_stack_pop(stack)
                     stack.push(call_constructor(callee, argv))
                   }
-                  BytecodeOp::NewRegexp => {
+                  NewRegexp => {
                     let flags_value = bytecode_stack_pop(stack)
                     let pattern_value = bytecode_stack_pop(stack)
                     let pattern = match pattern_value {
@@ -4930,7 +4905,7 @@ fn bytecode_exec_step(
                     )
                     stack.push(regex_value)
                   }
-                  BytecodeOp::NewArray => {
+                  NewArray => {
                     let count = if value < 0 { 0 } else { value }
                     let elements : Array[Value?] = Array::make(count, None)
                     let mut index = count
@@ -4951,7 +4926,7 @@ fn bytecode_exec_step(
                       ),
                     )
                   }
-                  BytecodeOp::ArrayPushHole => {
+                  ArrayPushHole => {
                     let count = if value < 0 { 0 } else { value }
                     let target = bytecode_stack_pop(stack)
                     match target {
@@ -4973,7 +4948,7 @@ fn bytecode_exec_step(
                       }
                     }
                   }
-                  BytecodeOp::Jmp => {
+                  Jmp => {
                     let target_pc = bytecode_jump_target(code, value)
                     pc = target_pc
                     if bytecode_is_finally_start(func, target_pc) {
@@ -4982,7 +4957,7 @@ fn bytecode_exec_step(
                       )
                     }
                   }
-                  BytecodeOp::JmpIfTrue =>
+                  JmpIfTrue =>
                     if is_truthy(bytecode_stack_peek(stack)) {
                       let target_pc = bytecode_jump_target(code, value)
                       pc = target_pc
@@ -4992,7 +4967,7 @@ fn bytecode_exec_step(
                         )
                       }
                     }
-                  BytecodeOp::JmpIfFalse =>
+                  JmpIfFalse =>
                     if !is_truthy(bytecode_stack_peek(stack)) {
                       let target_pc = bytecode_jump_target(code, value)
                       pc = target_pc
@@ -5002,7 +4977,7 @@ fn bytecode_exec_step(
                         )
                       }
                     }
-                  BytecodeOp::JmpIfNullish =>
+                  JmpIfNullish =>
                     if is_nullish(bytecode_stack_peek(stack)) {
                       let target_pc = bytecode_jump_target(code, value)
                       pc = target_pc
@@ -5012,7 +4987,7 @@ fn bytecode_exec_step(
                         )
                       }
                     }
-                  BytecodeOp::ForOfClose => {
+                  ForOfClose => {
                     let mut count = if value < 0 { 0 } else { value }
                     while count > 0 && !for_of_stack.is_empty() {
                       match for_of_stack.pop() {
@@ -5031,9 +5006,9 @@ fn bytecode_exec_step(
                   }
                   _ => ()
                 }
-              BytecodeInstr::Const(op, index) =>
+              Const(op, index) =>
                 match op {
-                  BytecodeOp::EnterBlockEnv =>
+                  EnterBlockEnv =>
                     if index >= 0 && index < block_env_pool.length() {
                       let def = block_env_pool[index]
                       let block_env = Env::new(Some(env))
@@ -5067,14 +5042,14 @@ fn bytecode_exec_step(
                     } else {
                       let _ = throw_type_error("invalid bytecode block env")
                     }
-                  BytecodeOp::FunctionDecl =>
+                  FunctionDecl =>
                     if index >= 0 && index < func_pool.length() {
                       let func_def = func_pool[index]
                       eval_function_decl(env, func_def)
                     } else {
                       let _ = throw_type_error("invalid bytecode function decl")
                     }
-                  BytecodeOp::NewFunction =>
+                  NewFunction =>
                     if index >= 0 && index < func_pool.length() {
                       let func_def = func_pool[index]
                       let value = match func_def.name {
@@ -5086,21 +5061,19 @@ fn bytecode_exec_step(
                           env_define_readonly(
                             name_env,
                             name,
-                            Value::Function(func_value),
+                            Function(func_value),
                             false,
                           )
                           Value::Function(func_value)
                         }
                         None =>
-                          Value::Function(
-                            to_function_value(env, func_def, false),
-                          )
+                          Function(to_function_value(env, func_def, false))
                       }
                       stack.push(value)
                     } else {
                       let _ = throw_type_error("invalid bytecode function")
                     }
-                  BytecodeOp::NewClass =>
+                  NewClass =>
                     if index >= 0 && index < class_pool.length() {
                       let class_entry = class_pool[index]
                       state.env = env
@@ -5119,10 +5092,7 @@ fn bytecode_exec_step(
                           match control {
                             Normal(value) => {
                               stack.push(value)
-                              bytecode_exec_step(
-                                state,
-                                GenResume::Next(Undefined),
-                              )
+                              bytecode_exec_step(state, Next(Undefined))
                             }
                             Return(value) => Done(Return(value))
                             Throw(value) => Done(Throw(value))
@@ -5136,22 +5106,22 @@ fn bytecode_exec_step(
                     } else {
                       let _ = throw_type_error("invalid bytecode class")
                     }
-                  BytecodeOp::OptionalChain => {
+                  OptionalChain => {
                     let _ = throw_type_error(
                       "unexpected bytecode optional chain opcode",
                     )
                   }
-                  BytecodeOp::OptionalChainCallRef => {
+                  OptionalChainCallRef => {
                     let _ = throw_type_error(
                       "unexpected bytecode optional chain opcode",
                     )
                   }
-                  BytecodeOp::DeleteOptionalChain => {
+                  DeleteOptionalChain => {
                     let _ = throw_type_error(
                       "unexpected bytecode optional chain opcode",
                     )
                   }
-                  BytecodeOp::TaggedTemplate =>
+                  TaggedTemplate =>
                     if index >= 0 && index < tagged_template_pool.length() {
                       let def = tagged_template_pool[index]
                       let value = build_template_object(env, def.parts)
@@ -5161,16 +5131,16 @@ fn bytecode_exec_step(
                         "invalid bytecode tagged template",
                       )
                     }
-                  BytecodeOp::SuperMember =>
+                  SuperMember =>
                     if index >= 0 && index < super_member_pool.length() {
                       let def = super_member_pool[index]
                       match def.key {
-                        @engine.MemberKey::Private(_) => {
+                        Private(_) => {
                           let _ = throw_syntax_error(
                             "private class field forbidden after super",
                           )
                         }
-                        @engine.MemberKey::Computed(_) => {
+                        Computed(_) => {
                           let key_value = bytecode_stack_pop(stack)
                           let (base, receiver) = super_base_and_receiver(env)
                           let name = property_key_name(key_value)
@@ -5179,7 +5149,7 @@ fn bytecode_exec_step(
                             property_get_with_receiver(base_obj, name, receiver),
                           )
                         }
-                        @engine.MemberKey::Ident(name) => {
+                        Ident(name) => {
                           let (base, receiver) = super_base_and_receiver(env)
                           let base_obj = to_object(base)
                           stack.push(
@@ -5190,16 +5160,16 @@ fn bytecode_exec_step(
                     } else {
                       let _ = throw_type_error("invalid bytecode super member")
                     }
-                  BytecodeOp::SuperMemberCall =>
+                  SuperMemberCall =>
                     if index >= 0 && index < super_member_call_pool.length() {
                       let def = super_member_call_pool[index]
                       match def.key {
-                        @engine.MemberKey::Private(_) => {
+                        Private(_) => {
                           let _ = throw_syntax_error(
                             "private class field forbidden after super",
                           )
                         }
-                        @engine.MemberKey::Computed(_) => {
+                        Computed(_) => {
                           let key_value = bytecode_stack_pop(stack)
                           let (base, receiver) = super_base_and_receiver(env)
                           let name = property_key_name(key_value)
@@ -5210,7 +5180,7 @@ fn bytecode_exec_step(
                           stack.push(receiver)
                           stack.push(callee)
                         }
-                        @engine.MemberKey::Ident(name) => {
+                        Ident(name) => {
                           let (base, receiver) = super_base_and_receiver(env)
                           let base_obj = to_object(base)
                           let callee = property_get_with_receiver(
@@ -5225,15 +5195,15 @@ fn bytecode_exec_step(
                         "invalid bytecode super member call",
                       )
                     }
-                  BytecodeOp::SuperCall => {
+                  SuperCall => {
                     let super_ctor = resolve_super_constructor()
                     stack.push(super_ctor)
                   }
-                  BytecodeOp::SuperUpdate =>
+                  SuperUpdate =>
                     if index >= 0 && index < super_update_pool.length() {
                       let def = super_update_pool[index]
                       match def.key {
-                        @engine.MemberKey::Private(_) => {
+                        Private(_) => {
                           let _ = throw_syntax_error(
                             "private class field forbidden after super",
                           )
@@ -5242,14 +5212,14 @@ fn bytecode_exec_step(
                         _ => ()
                       }
                       let (is_inc, is_prefix) = match def.op {
-                        @engine.UpdateOp::Inc =>
+                        Inc =>
                           match def.kind {
-                            @engine.UpdateKind::Prefix => (true, true)
+                            Prefix => (true, true)
                             _ => (true, false)
                           }
                         _ =>
                           match def.kind {
-                            @engine.UpdateKind::Prefix => (false, true)
+                            Prefix => (false, true)
                             _ => (false, false)
                           }
                       }
@@ -5270,17 +5240,17 @@ fn bytecode_exec_step(
                     } else {
                       let _ = throw_type_error("invalid bytecode super update")
                     }
-                  BytecodeOp::DeleteSuper =>
+                  DeleteSuper =>
                     if index >= 0 && index < super_delete_pool.length() {
                       let def = super_delete_pool[index]
                       match def.key {
-                        @engine.MemberKey::Private(_) => {
+                        Private(_) => {
                           let _ = throw_syntax_error(
                             "cannot delete a private class field",
                           )
                           return Done(Throw(Undefined))
                         }
-                        @engine.MemberKey::Computed(expr) => {
+                        Computed(expr) => {
                           let _ = super_base_and_receiver(env)
                           state.env = env
                           state.pc = pc
@@ -5299,10 +5269,7 @@ fn bytecode_exec_step(
                               err => raise err
                             }
                             state.resume_pending = true
-                            bytecode_exec_step(
-                              state,
-                              GenResume::Throw(throw_value),
-                            )
+                            bytecode_exec_step(state, Throw(throw_value))
                           })
                         }
                         _ => {
@@ -5316,10 +5283,10 @@ fn bytecode_exec_step(
                     } else {
                       let _ = throw_type_error("invalid bytecode delete super")
                     }
-                  BytecodeOp::AssignOpEval => {
+                  AssignOpEval => {
                     let _ = throw_type_error("invalid bytecode assign op")
                   }
-                  BytecodeOp::AssignArray =>
+                  AssignArray =>
                     if index >= 0 && index < assign_array_pool.length() {
                       let def = assign_array_pool[index]
                       let value = bytecode_stack_pop(stack)
@@ -5343,10 +5310,7 @@ fn bytecode_exec_step(
                           match control {
                             Normal(_) => {
                               stack.push(value)
-                              bytecode_exec_step(
-                                state,
-                                GenResume::Next(Undefined),
-                              )
+                              bytecode_exec_step(state, Next(Undefined))
                             }
                             _ => Done(control)
                           }
@@ -5355,7 +5319,7 @@ fn bytecode_exec_step(
                     } else {
                       let _ = throw_type_error("invalid bytecode assign array")
                     }
-                  BytecodeOp::AssignObject =>
+                  AssignObject =>
                     if index >= 0 && index < assign_object_pool.length() {
                       let def = assign_object_pool[index]
                       let value = bytecode_stack_pop(stack)
@@ -5383,10 +5347,7 @@ fn bytecode_exec_step(
                           match control {
                             Normal(_) => {
                               stack.push(value)
-                              bytecode_exec_step(
-                                state,
-                                GenResume::Next(Undefined),
-                              )
+                              bytecode_exec_step(state, Next(Undefined))
                             }
                             _ => Done(control)
                           }
@@ -5395,7 +5356,7 @@ fn bytecode_exec_step(
                     } else {
                       let _ = throw_type_error("invalid bytecode assign object")
                     }
-                  BytecodeOp::AssignInvalid =>
+                  AssignInvalid =>
                     if index >= 0 && index < assign_invalid_pool.length() {
                       let def = assign_invalid_pool[index]
                       let _ = with_expr_pos(def.offset, fn() raise {
@@ -5408,7 +5369,7 @@ fn bytecode_exec_step(
                         "invalid bytecode assign invalid",
                       )
                     }
-                  BytecodeOp::AssignForInExpr =>
+                  AssignForInExpr =>
                     if index >= 0 && index < assign_for_in_pool.length() {
                       let def = assign_for_in_pool[index]
                       let value = bytecode_stack_pop(stack)
@@ -5427,10 +5388,7 @@ fn bytecode_exec_step(
                         gen_bind(step, fn(control) raise {
                           match control {
                             Normal(_) =>
-                              bytecode_exec_step(
-                                state,
-                                GenResume::Next(Undefined),
-                              )
+                              bytecode_exec_step(state, Next(Undefined))
                             _ => Done(control)
                           }
                         })
@@ -5438,7 +5396,7 @@ fn bytecode_exec_step(
                     } else {
                       let _ = throw_type_error("invalid bytecode assign for-in")
                     }
-                  BytecodeOp::YieldStar =>
+                  YieldStar =>
                     if index >= 0 && index < yield_star_pool.length() {
                       let def = yield_star_pool[index]
                       state.env = env
@@ -5449,24 +5407,21 @@ fn bytecode_exec_step(
                         value,
                       ) raise {
                         stack.push(value)
-                        bytecode_exec_step(state, GenResume::Next(Undefined))
+                        bytecode_exec_step(state, Next(Undefined))
                       })
                       return gen_bind(step, fn(control) raise {
                         match control {
                           Normal(value) => {
                             stack.push(value)
-                            bytecode_exec_step(
-                              state,
-                              GenResume::Next(Undefined),
-                            )
+                            bytecode_exec_step(state, Next(Undefined))
                           }
                           Return(value) => {
                             state.resume_pending = true
-                            bytecode_exec_step(state, GenResume::Return(value))
+                            bytecode_exec_step(state, Return(value))
                           }
                           Throw(value) => {
                             state.resume_pending = true
-                            bytecode_exec_step(state, GenResume::Throw(value))
+                            bytecode_exec_step(state, Throw(value))
                           }
                           Break(label, value_opt) =>
                             Done(Break(label, value_opt))
@@ -5477,7 +5432,7 @@ fn bytecode_exec_step(
                     } else {
                       let _ = throw_type_error("invalid bytecode yield star")
                     }
-                  BytecodeOp::VarDeclArray =>
+                  VarDeclArray =>
                     if index >= 0 && index < var_decl_array_pool.length() {
                       let def = var_decl_array_pool[index]
                       let value = bytecode_stack_pop(stack)
@@ -5489,9 +5444,8 @@ fn bytecode_exec_step(
                         let _ = gen_root_push(value)
                         let assign = fn(name : String, v : Value) raise {
                           match def.kind {
-                            @engine.VarKind::ConstDecl =>
-                              env_define_readonly(env, name, v, true)
-                            @engine.VarKind::Var => env_set(env, name, v)
+                            ConstDecl => env_define_readonly(env, name, v, true)
+                            Var => env_set(env, name, v)
                             _ => env_initialize_binding(env, name, v)
                           }
                         }
@@ -5505,10 +5459,7 @@ fn bytecode_exec_step(
                         gen_bind(step, fn(control) raise {
                           match control {
                             Normal(_) =>
-                              bytecode_exec_step(
-                                state,
-                                GenResume::Next(Undefined),
-                              )
+                              bytecode_exec_step(state, Next(Undefined))
                             _ => Done(control)
                           }
                         })
@@ -5518,7 +5469,7 @@ fn bytecode_exec_step(
                         "invalid bytecode var decl array",
                       )
                     }
-                  BytecodeOp::VarDeclObject =>
+                  VarDeclObject =>
                     if index >= 0 && index < var_decl_object_pool.length() {
                       let def = var_decl_object_pool[index]
                       let value = bytecode_stack_pop(stack)
@@ -5532,9 +5483,8 @@ fn bytecode_exec_step(
                         let _ = gen_root_push(obj)
                         let assign = fn(name : String, v : Value) raise {
                           match def.kind {
-                            @engine.VarKind::ConstDecl =>
-                              env_define_readonly(env, name, v, true)
-                            @engine.VarKind::Var => env_set(env, name, v)
+                            ConstDecl => env_define_readonly(env, name, v, true)
+                            Var => env_set(env, name, v)
                             _ => env_initialize_binding(env, name, v)
                           }
                         }
@@ -5550,10 +5500,7 @@ fn bytecode_exec_step(
                         gen_bind(step, fn(control) raise {
                           match control {
                             Normal(_) =>
-                              bytecode_exec_step(
-                                state,
-                                GenResume::Next(Undefined),
-                              )
+                              bytecode_exec_step(state, Next(Undefined))
                             _ => Done(control)
                           }
                         })
@@ -5563,7 +5510,7 @@ fn bytecode_exec_step(
                         "invalid bytecode var decl object",
                       )
                     }
-                  BytecodeOp::DeclareBinding =>
+                  DeclareBinding =>
                     if index >= 0 && index < declare_binding_pool.length() {
                       let def = declare_binding_pool[index]
                       declare_binding_names(env, def.binding)
@@ -5576,13 +5523,13 @@ fn bytecode_exec_step(
                     if index >= 0 && index < cpool.length() {
                       let const_value = cpool[index]
                       match op {
-                        BytecodeOp::PushConst => stack.push(const_value)
-                        BytecodeOp::GetName =>
+                        PushConst => stack.push(const_value)
+                        GetName =>
                           match const_value {
                             String(name) => stack.push(env_get(env, name))
                             _ => stack.push(Undefined)
                           }
-                        BytecodeOp::TypeofName =>
+                        TypeofName =>
                           match const_value {
                             String(name) =>
                               if env_has(env, name) {
@@ -5598,7 +5545,7 @@ fn bytecode_exec_step(
                               )
                             }
                           }
-                        BytecodeOp::DeleteName =>
+                        DeleteName =>
                           match const_value {
                             String(name) =>
                               stack.push(delete_ident(env, name, env.strict))
@@ -5608,7 +5555,7 @@ fn bytecode_exec_step(
                               )
                             }
                           }
-                        BytecodeOp::ThrowSyntaxError =>
+                        ThrowSyntaxError =>
                           match const_value {
                             String(message) => {
                               let _ = throw_syntax_error(message)
@@ -5619,7 +5566,7 @@ fn bytecode_exec_step(
                               )
                             }
                           }
-                        BytecodeOp::ThrowReferenceError =>
+                        ThrowReferenceError =>
                           match const_value {
                             String(message) => {
                               let _ = throw_reference_error(message)
@@ -5630,7 +5577,7 @@ fn bytecode_exec_step(
                               )
                             }
                           }
-                        BytecodeOp::ThrowTypeError =>
+                        ThrowTypeError =>
                           match const_value {
                             String(message) => {
                               let _ = throw_type_error(message)
@@ -5641,7 +5588,7 @@ fn bytecode_exec_step(
                               )
                             }
                           }
-                        BytecodeOp::PrivateIn =>
+                        PrivateIn =>
                           match const_value {
                             String(name) => {
                               let target = bytecode_stack_pop(stack)
@@ -5655,7 +5602,7 @@ fn bytecode_exec_step(
                               )
                             }
                           }
-                        BytecodeOp::BindName =>
+                        BindName =>
                           match const_value {
                             String(name) => {
                               let assigner = prepare_identifier_assignment_target(
@@ -5671,7 +5618,7 @@ fn bytecode_exec_step(
                               )
                             }
                           }
-                        BytecodeOp::AssignName =>
+                        AssignName =>
                           match const_value {
                             String(name) => {
                               let value = bytecode_stack_peek(stack)
@@ -5685,7 +5632,7 @@ fn bytecode_exec_step(
                               )
                             }
                           }
-                        BytecodeOp::AssignNameNoName =>
+                        AssignNameNoName =>
                           match const_value {
                             String(_) => {
                               let value = bytecode_stack_peek(stack)
@@ -5698,7 +5645,7 @@ fn bytecode_exec_step(
                               )
                             }
                           }
-                        BytecodeOp::BindNameTarget =>
+                        BindNameTarget =>
                           match const_value {
                             String(name) => {
                               let target = resolve_binding_target(env, name)
@@ -5710,7 +5657,7 @@ fn bytecode_exec_step(
                               )
                             }
                           }
-                        BytecodeOp::GetNameFromTarget =>
+                        GetNameFromTarget =>
                           match const_value {
                             String(name) => {
                               let target = bytecode_binding_peek(binding_stack)
@@ -5729,7 +5676,7 @@ fn bytecode_exec_step(
                               )
                             }
                           }
-                        BytecodeOp::AssignFromTarget =>
+                        AssignFromTarget =>
                           match const_value {
                             String(name) => {
                               let value = bytecode_stack_peek(stack)
@@ -5748,10 +5695,10 @@ fn bytecode_exec_step(
                               )
                             }
                           }
-                        BytecodeOp::PopTarget => {
+                        PopTarget => {
                           let _ = bytecode_binding_pop(binding_stack)
                         }
-                        BytecodeOp::SetAnonName =>
+                        SetAnonName =>
                           match const_value {
                             String(name) => {
                               let value = bytecode_stack_peek(stack)
@@ -5763,13 +5710,13 @@ fn bytecode_exec_step(
                               )
                             }
                           }
-                        BytecodeOp::VarInitName =>
+                        VarInitName =>
                           match const_value {
                             String(name) => {
                               let value = bytecode_stack_pop(stack)
                               let target = resolve_binding_target(env, name)
                               match target {
-                                BindingTarget::WithObject(obj) => {
+                                WithObject(obj) => {
                                   let _ = property_set(
                                     obj,
                                     name,
@@ -5777,7 +5724,7 @@ fn bytecode_exec_step(
                                     env.strict,
                                   )
                                 }
-                                BindingTarget::VarObject(obj) => {
+                                VarObject(obj) => {
                                   let _ = property_set(
                                     obj,
                                     name,
@@ -5785,9 +5732,9 @@ fn bytecode_exec_step(
                                     env.strict,
                                   )
                                 }
-                                BindingTarget::Env(target_env) =>
+                                Env(target_env) =>
                                   env_set_local(target_env, name, value)
-                                BindingTarget::Unbound =>
+                                Unbound =>
                                   env_set_with_strict_no_with(
                                     var_env_for(env),
                                     name,
@@ -5802,7 +5749,7 @@ fn bytecode_exec_step(
                               )
                             }
                           }
-                        BytecodeOp::InitName =>
+                        InitName =>
                           match const_value {
                             String(name) => {
                               let value = bytecode_stack_pop(stack)
@@ -5814,7 +5761,7 @@ fn bytecode_exec_step(
                               )
                             }
                           }
-                        BytecodeOp::InitConstName =>
+                        InitConstName =>
                           match const_value {
                             String(name) => {
                               let value = bytecode_stack_pop(stack)
@@ -5826,7 +5773,7 @@ fn bytecode_exec_step(
                               )
                             }
                           }
-                        BytecodeOp::GetProp =>
+                        GetProp =>
                           match const_value {
                             String(name) => {
                               let target = bytecode_stack_pop(stack)
@@ -5856,7 +5803,7 @@ fn bytecode_exec_step(
                               )
                             }
                           }
-                        BytecodeOp::GetPrivate =>
+                        GetPrivate =>
                           match const_value {
                             String(name) => {
                               let target = bytecode_stack_pop(stack)
@@ -5871,7 +5818,7 @@ fn bytecode_exec_step(
                               )
                             }
                           }
-                        BytecodeOp::SetProp =>
+                        SetProp =>
                           match const_value {
                             String(name) => {
                               let value = bytecode_stack_pop(stack)
@@ -5898,7 +5845,7 @@ fn bytecode_exec_step(
                               )
                             }
                           }
-                        BytecodeOp::SetPrivate =>
+                        SetPrivate =>
                           match const_value {
                             String(name) => {
                               let value = bytecode_stack_pop(stack)
@@ -5915,7 +5862,7 @@ fn bytecode_exec_step(
                               )
                             }
                           }
-                        BytecodeOp::SuperSetProp =>
+                        SuperSetProp =>
                           match const_value {
                             String(name) => {
                               let value = bytecode_stack_pop(stack)
@@ -5933,7 +5880,7 @@ fn bytecode_exec_step(
                               )
                             }
                           }
-                        BytecodeOp::InitProp =>
+                        InitProp =>
                           match const_value {
                             String(name) => {
                               let value = bytecode_stack_pop(stack)
@@ -5959,7 +5906,7 @@ fn bytecode_exec_step(
                               )
                             }
                           }
-                        BytecodeOp::InitPropNamed =>
+                        InitPropNamed =>
                           match const_value {
                             String(name) => {
                               let value = bytecode_stack_pop(stack)
@@ -5986,7 +5933,7 @@ fn bytecode_exec_step(
                               )
                             }
                           }
-                        BytecodeOp::InitMethod =>
+                        InitMethod =>
                           match const_value {
                             String(name) => {
                               let func_value = bytecode_stack_pop(stack)
@@ -6000,7 +5947,7 @@ fn bytecode_exec_step(
                                   )
                                   set_function_home_object(
                                     func,
-                                    Some(Value::Object(obj)),
+                                    Some(Object(obj)),
                                   )
                                   let method_value = Value::Function(func)
                                   props_set(
@@ -6023,7 +5970,7 @@ fn bytecode_exec_step(
                               )
                             }
                           }
-                        BytecodeOp::InitGetter =>
+                        InitGetter =>
                           match const_value {
                             String(name) => {
                               let func_value = bytecode_stack_pop(stack)
@@ -6041,7 +5988,7 @@ fn bytecode_exec_step(
                                   )
                                   set_function_home_object(
                                     func,
-                                    Some(Value::Object(obj)),
+                                    Some(Object(obj)),
                                   )
                                   let getter_value = Value::Function(func)
                                   set_accessor_property(
@@ -6065,7 +6012,7 @@ fn bytecode_exec_step(
                               )
                             }
                           }
-                        BytecodeOp::InitSetter =>
+                        InitSetter =>
                           match const_value {
                             String(name) => {
                               let func_value = bytecode_stack_pop(stack)
@@ -6083,7 +6030,7 @@ fn bytecode_exec_step(
                                   )
                                   set_function_home_object(
                                     func,
-                                    Some(Value::Object(obj)),
+                                    Some(Object(obj)),
                                   )
                                   let setter_value = Value::Function(func)
                                   set_accessor_property(
@@ -6107,7 +6054,7 @@ fn bytecode_exec_step(
                               )
                             }
                           }
-                        BytecodeOp::DeleteProp =>
+                        DeleteProp =>
                           match const_value {
                             String(name) => {
                               let target = bytecode_stack_pop(stack)
@@ -6119,17 +6066,16 @@ fn bytecode_exec_step(
                               )
                             }
                           }
-                        BytecodeOp::UpdateNamePrefixInc
-                        | BytecodeOp::UpdateNamePrefixDec
-                        | BytecodeOp::UpdateNamePostfixInc
-                        | BytecodeOp::UpdateNamePostfixDec =>
+                        UpdateNamePrefixInc
+                        | UpdateNamePrefixDec
+                        | UpdateNamePostfixInc
+                        | UpdateNamePostfixDec =>
                           match const_value {
                             String(name) => {
                               let (is_inc, is_prefix) = match op {
-                                BytecodeOp::UpdateNamePrefixInc => (true, true)
-                                BytecodeOp::UpdateNamePrefixDec => (false, true)
-                                BytecodeOp::UpdateNamePostfixInc =>
-                                  (true, false)
+                                UpdateNamePrefixInc => (true, true)
+                                UpdateNamePrefixDec => (false, true)
+                                UpdateNamePostfixInc => (true, false)
                                 _ => (false, false)
                               }
                               let target = resolve_binding_target(env, name)
@@ -6160,17 +6106,16 @@ fn bytecode_exec_step(
                               )
                             }
                           }
-                        BytecodeOp::UpdatePropPrefixInc
-                        | BytecodeOp::UpdatePropPrefixDec
-                        | BytecodeOp::UpdatePropPostfixInc
-                        | BytecodeOp::UpdatePropPostfixDec =>
+                        UpdatePropPrefixInc
+                        | UpdatePropPrefixDec
+                        | UpdatePropPostfixInc
+                        | UpdatePropPostfixDec =>
                           match const_value {
                             String(name) => {
                               let (is_inc, is_prefix) = match op {
-                                BytecodeOp::UpdatePropPrefixInc => (true, true)
-                                BytecodeOp::UpdatePropPrefixDec => (false, true)
-                                BytecodeOp::UpdatePropPostfixInc =>
-                                  (true, false)
+                                UpdatePropPrefixInc => (true, true)
+                                UpdatePropPrefixDec => (false, true)
+                                UpdatePropPostfixInc => (true, false)
                                 _ => (false, false)
                               }
                               let target = bytecode_stack_pop(stack)
@@ -6198,19 +6143,16 @@ fn bytecode_exec_step(
                               )
                             }
                           }
-                        BytecodeOp::UpdatePrivatePrefixInc
-                        | BytecodeOp::UpdatePrivatePrefixDec
-                        | BytecodeOp::UpdatePrivatePostfixInc
-                        | BytecodeOp::UpdatePrivatePostfixDec =>
+                        UpdatePrivatePrefixInc
+                        | UpdatePrivatePrefixDec
+                        | UpdatePrivatePostfixInc
+                        | UpdatePrivatePostfixDec =>
                           match const_value {
                             String(name) => {
                               let (is_inc, is_prefix) = match op {
-                                BytecodeOp::UpdatePrivatePrefixInc =>
-                                  (true, true)
-                                BytecodeOp::UpdatePrivatePrefixDec =>
-                                  (false, true)
-                                BytecodeOp::UpdatePrivatePostfixInc =>
-                                  (true, false)
+                                UpdatePrivatePrefixInc => (true, true)
+                                UpdatePrivatePrefixDec => (false, true)
+                                UpdatePrivatePostfixInc => (true, false)
                                 _ => (false, false)
                               }
                               let target = bytecode_stack_pop(stack)
@@ -6235,7 +6177,7 @@ fn bytecode_exec_step(
                               )
                             }
                           }
-                        BytecodeOp::GetCallRef =>
+                        GetCallRef =>
                           match const_value {
                             String(name) => {
                               let (callee_value, this_value) = env_get_call_reference(

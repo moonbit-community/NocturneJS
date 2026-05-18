@@ -4,7 +4,7 @@ fn call_builtin_error(
   args : Array[Value],
 ) -> Value raise {
   match builtin.kind {
-    BuiltinFunction::ErrorToString => {
+    ErrorToString => {
       let target = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -33,7 +33,7 @@ fn call_builtin_error(
         String(name + ": " + message)
       }
     }
-    BuiltinFunction::ErrorIsError =>
+    ErrorIsError =>
       if args.is_empty() {
         Bool(false)
       } else {
@@ -42,7 +42,7 @@ fn call_builtin_error(
           _ => Bool(false)
         }
       }
-    BuiltinFunction::ErrorConstructor => {
+    ErrorConstructor => {
       let message_info = error_message_from_args(args)
       let fallback = match current_env() {
         Some(env) =>
@@ -66,7 +66,7 @@ fn call_builtin_error(
       }
       obj
     }
-    BuiltinFunction::AggregateErrorConstructor => {
+    AggregateErrorConstructor => {
       let fallback = match current_env() {
         Some(env) =>
           match error_proto_for_env_name(env, "AggregateError") {
@@ -91,7 +91,7 @@ fn call_builtin_error(
       }
       obj
     }
-    BuiltinFunction::EvalErrorConstructor => {
+    EvalErrorConstructor => {
       let message_info = error_message_from_args(args)
       let fallback = match current_env() {
         Some(env) =>
@@ -115,7 +115,7 @@ fn call_builtin_error(
       }
       obj
     }
-    BuiltinFunction::SyntaxErrorConstructor => {
+    SyntaxErrorConstructor => {
       let message_info = error_message_from_args(args)
       let fallback = match current_env() {
         Some(env) =>
@@ -139,7 +139,7 @@ fn call_builtin_error(
       }
       obj
     }
-    BuiltinFunction::RangeErrorConstructor => {
+    RangeErrorConstructor => {
       let message_info = error_message_from_args(args)
       let fallback = match current_env() {
         Some(env) =>
@@ -163,7 +163,7 @@ fn call_builtin_error(
       }
       obj
     }
-    BuiltinFunction::TypeErrorConstructor => {
+    TypeErrorConstructor => {
       let message_info = error_message_from_args(args)
       let fallback = match current_env() {
         Some(env) =>
@@ -187,7 +187,7 @@ fn call_builtin_error(
       }
       obj
     }
-    BuiltinFunction::ReferenceErrorConstructor => {
+    ReferenceErrorConstructor => {
       let message_info = error_message_from_args(args)
       let fallback = match current_env() {
         Some(env) =>
@@ -211,7 +211,7 @@ fn call_builtin_error(
       }
       obj
     }
-    BuiltinFunction::UriErrorConstructor => {
+    UriErrorConstructor => {
       let message_info = error_message_from_args(args)
       let fallback = match current_env() {
         Some(env) =>
@@ -235,7 +235,7 @@ fn call_builtin_error(
       }
       obj
     }
-    BuiltinFunction::ThrowTypeError => {
+    ThrowTypeError => {
       if args.is_empty() {
         match builtin.this_value {
           Some(Function(func)) =>

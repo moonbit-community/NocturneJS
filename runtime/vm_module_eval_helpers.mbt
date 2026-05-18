@@ -107,9 +107,9 @@ fn module_execute_sync(path : String) -> Unit raise {
   match promise_data_from_value(promise) {
     Some(data) =>
       match data.state {
-        PromiseState::Fulfilled => ()
-        PromiseState::Rejected => raise ThrowSignal(data.value)
-        PromiseState::Pending => {
+        Fulfilled => ()
+        Rejected => raise ThrowSignal(data.value)
+        Pending => {
           let _ = throw_type_error("promise is pending")
           ()
         }
@@ -178,9 +178,9 @@ fn module_import_dynamic_job_data_release(
 ///|
 fn new_module_async_callback(path : String, is_reject : Bool) -> Value {
   let func = if is_reject {
-    new_builtin_value(BuiltinFunction::ModuleAsyncRejected)
+    new_builtin_value(ModuleAsyncRejected)
   } else {
-    new_builtin_value(BuiltinFunction::ModuleAsyncFulfilled)
+    new_builtin_value(ModuleAsyncFulfilled)
   }
   match func {
     Builtin(builtin) => module_async_callback_data_set(builtin.id, path)
@@ -272,7 +272,7 @@ fn module_gather_available_ancestors(
       Some(value) => value
       None => continue
     }
-    if !(parent_info.status is ModuleEvalStatus::EvaluatingAsync) {
+    if !(parent_info.status is EvaluatingAsync) {
       continue
     }
     if parent_info.eval_has_exception {
@@ -299,12 +299,12 @@ fn module_async_evaluation_rejected(path : String, error : Value) -> Unit raise 
     Some(value) => value
     None => return
   }
-  if info.status is ModuleEvalStatus::Evaluated {
+  if info.status is Evaluated {
     return
   }
   info.eval_has_exception = true
   info.eval_exception = Some(error)
-  info.status = ModuleEvalStatus::Evaluated
+  info.status = Evaluated
   info.async_evaluation = false
   module_eval_info_set(path, info)
   module_eval_reject(path, error)
@@ -319,11 +319,11 @@ fn module_async_evaluation_fulfilled(path : String) -> Unit raise {
     Some(value) => value
     None => return
   }
-  if info.status is ModuleEvalStatus::Evaluated {
+  if info.status is Evaluated {
     return
   }
   info.async_evaluation = false
-  info.status = ModuleEvalStatus::Evaluated
+  info.status = Evaluated
   module_eval_info_set(path, info)
   module_eval_resolve(path)
   let exec_list : Array[String] = []
@@ -334,7 +334,7 @@ fn module_async_evaluation_fulfilled(path : String) -> Unit raise {
       Some(value) => value
       None => continue
     }
-    if info.status is ModuleEvalStatus::Evaluated && info.eval_has_exception {
+    if info.status is Evaluated && info.eval_has_exception {
       continue
     }
     if info.has_tla {
@@ -347,7 +347,7 @@ fn module_async_evaluation_fulfilled(path : String) -> Unit raise {
         module_execute_sync(entry)
         let updated = info
         updated.async_evaluation = false
-        updated.status = ModuleEvalStatus::Evaluated
+        updated.status = Evaluated
         module_eval_info_set(entry, updated)
         module_eval_resolve(entry)
       } catch {
@@ -369,7 +369,7 @@ fn module_inner_evaluation(
     None => return index
   }
   match info.status {
-    ModuleEvalStatus::EvaluatingAsync | ModuleEvalStatus::Evaluated =>
+    EvaluatingAsync | Evaluated =>
       if info.eval_has_exception {
         match info.eval_exception {
           Some(value) => raise ThrowSignal(value)
@@ -378,10 +378,10 @@ fn module_inner_evaluation(
       } else {
         return index
       }
-    ModuleEvalStatus::Evaluating => return index
-    ModuleEvalStatus::NotEvaluated => ()
+    Evaluating => return index
+    NotEvaluated => ()
   }
-  info.status = ModuleEvalStatus::Evaluating
+  info.status = Evaluating
   info.dfs_index = index
   info.dfs_ancestor_index = index
   info.pending_async_deps = 0
@@ -395,7 +395,7 @@ fn module_inner_evaluation(
       None => continue
     }
     let mut dep_root = dep
-    if dep_info.status is ModuleEvalStatus::Evaluating {
+    if dep_info.status is Evaluating {
       let updated = match module_eval_info_get(path) {
         Some(value) => value
         None => continue
@@ -470,9 +470,9 @@ fn module_inner_evaluation(
         None => continue
       }
       if !entry_info.async_evaluation {
-        entry_info.status = ModuleEvalStatus::Evaluated
+        entry_info.status = Evaluated
       } else {
-        entry_info.status = ModuleEvalStatus::EvaluatingAsync
+        entry_info.status = EvaluatingAsync
       }
       entry_info.cycle_root = Some(path)
       module_eval_info_set(current, entry_info)
@@ -499,8 +499,8 @@ fn module_evaluate(path : String) -> Value raise {
       promise
     }
     Some(info) => {
-      let root_path = if info.status is ModuleEvalStatus::EvaluatingAsync ||
-        info.status is ModuleEvalStatus::Evaluated {
+      let root_path = if info.status is EvaluatingAsync ||
+        info.status is Evaluated {
         match info.cycle_root {
           Some(value) => value
           None => path
@@ -519,7 +519,7 @@ fn module_evaluate(path : String) -> Value raise {
               Some(value) => value
               None => continue
             }
-            entry_info.status = ModuleEvalStatus::Evaluated
+            entry_info.status = Evaluated
             entry_info.eval_has_exception = true
             entry_info.eval_exception = Some(err)
             entry_info.cycle_root = Some(root_path)
@@ -552,9 +552,9 @@ fn await_promise_completion(promise : Value) -> Value raise {
     match promise_data_from_value(promise) {
       Some(data) =>
         match data.state {
-          PromiseState::Fulfilled => return data.value
-          PromiseState::Rejected => raise ThrowSignal(data.value)
-          PromiseState::Pending => {
+          Fulfilled => return data.value
+          Rejected => raise ThrowSignal(data.value)
+          Pending => {
             let mut did_work = false
             if has_pending_jobs() {
               run_pending_jobs()

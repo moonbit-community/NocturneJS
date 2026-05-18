@@ -8,7 +8,7 @@ fn new_proxy_value(target : Value, handler : Value) -> Value raise {
   }
   let callable = is_callable(target)
   let constructable = is_constructor_value(target)
-  let obj = register_object_value(ObjectValue::{
+  let obj = register_object_value({
     id: alloc_id(),
     props: props_new(),
     proto: None,
@@ -20,7 +20,7 @@ fn new_proxy_value(target : Value, handler : Value) -> Value raise {
     regexp_data: None,
     generator_data: None,
     async_generator_data: None,
-    proxy_data: Some(ProxyData::{ target, handler, callable, constructable }),
+    proxy_data: Some({ target, handler, callable, constructable }),
     map_data: None,
     set_data: None,
     map_iter_data: None,
@@ -49,7 +49,7 @@ fn new_proxy_value(target : Value, handler : Value) -> Value raise {
 
 ///|
 fn new_proxy_revoke_function(proxy : Value) -> Value {
-  match new_builtin_value_with_this(BuiltinFunction::ProxyRevoke, proxy) {
+  match new_builtin_value_with_this(ProxyRevoke, proxy) {
     Builtin(builtin) => {
       props_set(builtin.props, "name", property_data_readonly(String("")))
       Builtin(builtin)

@@ -2,7 +2,7 @@
 fn clone_name_set(
   source : @hashmap.HashMap[String, Bool],
 ) -> @hashmap.HashMap[String, Bool] {
-  let next : @hashmap.HashMap[String, Bool] = @hashmap.HashMap([])
+  let next : @hashmap.HashMap[String, Bool] = HashMap([])
   for name, _ in source {
     next.set(name, true)
   }
@@ -38,7 +38,7 @@ fn lex_name_contains(
 fn collect_global_lex_names(
   body : Array[@engine.Stmt],
 ) -> @hashmap.HashMap[String, Bool] {
-  let names : @hashmap.HashMap[String, Bool] = @hashmap.HashMap([])
+  let names : @hashmap.HashMap[String, Bool] = HashMap([])
   for stmt in body {
     collect_global_lex_names_in_stmt(stmt, names)
   }
@@ -51,14 +51,14 @@ fn collect_global_lex_names_in_stmt(
   out : @hashmap.HashMap[String, Bool],
 ) -> Unit {
   match stmt {
-    @engine.Stmt::VarDecl(kind, decls) =>
-      if !(kind is @engine.VarKind::Var) {
+    VarDecl(kind, decls) =>
+      if !(kind is Var) {
         for decl in decls {
           let (binding, _) = decl
           collect_binding_names(binding, out)
         }
       }
-    @engine.Stmt::ClassDecl(class_def) =>
+    ClassDecl(class_def) =>
       match class_def.name {
         Some(name) => out.set(name, true)
         None => ()
@@ -79,7 +79,7 @@ fn collect_annex_b_var_func_names_in_stmt(
   has_arguments_binding : Bool,
 ) -> Unit {
   match stmt {
-    @engine.Stmt::FunctionDecl(func) =>
+    FunctionDecl(func) =>
       match func.name {
         Some(name) => {
           if !in_block {
@@ -97,41 +97,41 @@ fn collect_annex_b_var_func_names_in_stmt(
         }
         None => ()
       }
-    @engine.Stmt::VarDecl(kind, decls) =>
-      if !(kind is @engine.VarKind::Var) {
+    VarDecl(kind, decls) =>
+      if !(kind is Var) {
         for decl in decls {
           let (binding, _) = decl
           collect_binding_names(binding, local_lex)
         }
       }
-    @engine.Stmt::ClassDecl(class_def) =>
+    ClassDecl(class_def) =>
       match class_def.name {
         Some(name) => local_lex.set(name, true)
         None => ()
       }
-    @engine.Stmt::Block(stmts) => {
+    Block(stmts) => {
       let block_outer = merge_name_sets(outer_lex, local_lex)
-      let block_local : @hashmap.HashMap[String, Bool] = @hashmap.HashMap([])
+      let block_local : @hashmap.HashMap[String, Bool] = HashMap([])
       for inner in stmts {
         collect_annex_b_var_func_names_in_stmt(
           inner, out, block_outer, block_local, blocked, true, is_strict, has_arguments_binding,
         )
       }
     }
-    @engine.Stmt::Label(_, inner) =>
+    Label(_, inner) =>
       collect_annex_b_var_func_names_in_stmt(
         inner, out, outer_lex, local_lex, blocked, in_block, is_strict, has_arguments_binding,
       )
-    @engine.Stmt::With(_, body) => {
+    With(_, body) => {
       let with_outer = merge_name_sets(outer_lex, local_lex)
-      let with_local : @hashmap.HashMap[String, Bool] = @hashmap.HashMap([])
+      let with_local : @hashmap.HashMap[String, Bool] = HashMap([])
       collect_annex_b_var_func_names_in_stmt(
         body, out, with_outer, with_local, blocked, true, is_strict, has_arguments_binding,
       )
     }
-    @engine.Stmt::If(_, conseq, alt) => {
+    If(_, conseq, alt) => {
       let if_outer = merge_name_sets(outer_lex, local_lex)
-      let if_local : @hashmap.HashMap[String, Bool] = @hashmap.HashMap([])
+      let if_local : @hashmap.HashMap[String, Bool] = HashMap([])
       collect_annex_b_var_func_names_in_stmt(
         conseq, out, if_outer, if_local, blocked, true, is_strict, has_arguments_binding,
       )
@@ -143,16 +143,16 @@ fn collect_annex_b_var_func_names_in_stmt(
         None => ()
       }
     }
-    @engine.Stmt::While(_, body) =>
+    While(_, body) =>
       collect_annex_b_var_func_names_in_stmt(
         body, out, outer_lex, local_lex, blocked, true, is_strict, has_arguments_binding,
       )
-    @engine.Stmt::For(init, _, _, body) => {
+    For(init, _, _, body) => {
       let for_outer = merge_name_sets(outer_lex, local_lex)
-      let for_local : @hashmap.HashMap[String, Bool] = @hashmap.HashMap([])
+      let for_local : @hashmap.HashMap[String, Bool] = HashMap([])
       match init {
-        @engine.ForInit::Var(kind, decls) =>
-          if !(kind is @engine.VarKind::Var) {
+        Var(kind, decls) =>
+          if !(kind is Var) {
             for decl in decls {
               let (binding, _) = decl
               collect_binding_names(binding, for_local)
@@ -164,14 +164,12 @@ fn collect_annex_b_var_func_names_in_stmt(
         body, out, for_outer, for_local, blocked, true, is_strict, has_arguments_binding,
       )
     }
-    @engine.Stmt::ForIn(init, _, body)
-    | @engine.Stmt::ForOf(init, _, body)
-    | @engine.Stmt::ForAwaitOf(init, _, body) => {
+    ForIn(init, _, body) | ForOf(init, _, body) | ForAwaitOf(init, _, body) => {
       let for_outer = merge_name_sets(outer_lex, local_lex)
-      let for_local : @hashmap.HashMap[String, Bool] = @hashmap.HashMap([])
+      let for_local : @hashmap.HashMap[String, Bool] = HashMap([])
       match init {
-        @engine.ForInit::Var(kind, decls) =>
-          if !(kind is @engine.VarKind::Var) {
+        Var(kind, decls) =>
+          if !(kind is Var) {
             for decl in decls {
               let (binding, _) = decl
               collect_binding_names(binding, for_local)
@@ -183,17 +181,17 @@ fn collect_annex_b_var_func_names_in_stmt(
         body, out, for_outer, for_local, blocked, true, is_strict, has_arguments_binding,
       )
     }
-    @engine.Stmt::DoWhile(body, _) =>
+    DoWhile(body, _) =>
       collect_annex_b_var_func_names_in_stmt(
         body, out, outer_lex, local_lex, blocked, true, is_strict, has_arguments_binding,
       )
-    @engine.Stmt::Switch(_, cases) => {
+    Switch(_, cases) => {
       let switch_outer = merge_name_sets(outer_lex, local_lex)
-      let switch_local : @hashmap.HashMap[String, Bool] = @hashmap.HashMap([])
+      let switch_local : @hashmap.HashMap[String, Bool] = HashMap([])
       for clause in cases {
         let body = match clause {
-          @engine.SwitchCase::Case(_, stmts) => stmts
-          @engine.SwitchCase::Default(stmts) => stmts
+          Case(_, stmts) => stmts
+          Default(stmts) => stmts
         }
         for inner in body {
           collect_annex_b_var_func_names_in_stmt(
@@ -202,7 +200,7 @@ fn collect_annex_b_var_func_names_in_stmt(
         }
       }
     }
-    @engine.Stmt::Try(try_body, catch_clause, finally_body) => {
+    Try(try_body, catch_clause, finally_body) => {
       collect_annex_b_var_func_names_in_stmt(
         try_body, out, outer_lex, local_lex, blocked, true, is_strict, has_arguments_binding,
       )
@@ -240,12 +238,12 @@ fn compute_annex_b_var_func_decls(
   has_arguments_binding : Bool,
 ) -> @hashmap.HashMap[Int, Bool] {
   if is_strict {
-    return @hashmap.HashMap([])
+    return HashMap([])
   }
-  let out : @hashmap.HashMap[Int, Bool] = @hashmap.HashMap([])
+  let out : @hashmap.HashMap[Int, Bool] = HashMap([])
   let blocked : @hashmap.HashMap[String, Bool] = clone_name_set(param_names)
-  let outer_lex : @hashmap.HashMap[String, Bool] = @hashmap.HashMap([])
-  let local_lex : @hashmap.HashMap[String, Bool] = @hashmap.HashMap([])
+  let outer_lex : @hashmap.HashMap[String, Bool] = HashMap([])
+  let local_lex : @hashmap.HashMap[String, Bool] = HashMap([])
   for stmt in body {
     collect_annex_b_var_func_names_in_stmt(
       stmt, out, outer_lex, local_lex, blocked, false, is_strict, has_arguments_binding,

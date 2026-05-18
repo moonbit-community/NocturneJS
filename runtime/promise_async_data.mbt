@@ -241,8 +241,8 @@ fn require_promise_data(this_value : Value?) -> PromiseData raise {
         Some(data) => data
         None => {
           let _ = throw_type_error("not a Promise")
-          PromiseData::{
-            state: PromiseState::Pending,
+          {
+            state: Pending,
             value: Undefined,
             fulfill_reactions: [],
             reject_reactions: [],
@@ -251,8 +251,8 @@ fn require_promise_data(this_value : Value?) -> PromiseData raise {
       }
     _ => {
       let _ = throw_type_error("not a Promise")
-      PromiseData::{
-        state: PromiseState::Pending,
+      {
+        state: Pending,
         value: Undefined,
         fulfill_reactions: [],
         reject_reactions: [],

@@ -1,7 +1,7 @@
 ///|
 fn init_number_proto(object_proto_obj : ObjectValue) -> (ObjectValue, Value) {
   let number_proto_value = {
-    let obj = register_object_value(ObjectValue::{
+    let obj = register_object_value({
       id: alloc_id(),
       props: props_new(),
       proto: Some(Object(object_proto_obj)),
@@ -46,38 +46,32 @@ fn init_number_proto(object_proto_obj : ObjectValue) -> (ObjectValue, Value) {
   props_set(
     number_proto_obj.props,
     "toString",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::NumberToString)),
+    property_data_non_enum(new_builtin_value(NumberToString)),
   )
   props_set(
     number_proto_obj.props,
     "toLocaleString",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::NumberToLocaleString),
-    ),
+    property_data_non_enum(new_builtin_value(NumberToLocaleString)),
   )
   props_set(
     number_proto_obj.props,
     "toFixed",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::NumberToFixed)),
+    property_data_non_enum(new_builtin_value(NumberToFixed)),
   )
   props_set(
     number_proto_obj.props,
     "toExponential",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::NumberToExponential),
-    ),
+    property_data_non_enum(new_builtin_value(NumberToExponential)),
   )
   props_set(
     number_proto_obj.props,
     "toPrecision",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::NumberToPrecision),
-    ),
+    property_data_non_enum(new_builtin_value(NumberToPrecision)),
   )
   props_set(
     number_proto_obj.props,
     "valueOf",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::NumberValueOf)),
+    property_data_non_enum(new_builtin_value(NumberValueOf)),
   )
   (number_proto_obj, number_proto_value)
 }
@@ -85,7 +79,7 @@ fn init_number_proto(object_proto_obj : ObjectValue) -> (ObjectValue, Value) {
 ///|
 fn init_bool_proto(object_proto_obj : ObjectValue) -> (ObjectValue, Value) {
   let bool_proto_value = {
-    let obj = register_object_value(ObjectValue::{
+    let obj = register_object_value({
       id: alloc_id(),
       props: props_new(),
       proto: Some(Object(object_proto_obj)),
@@ -130,12 +124,12 @@ fn init_bool_proto(object_proto_obj : ObjectValue) -> (ObjectValue, Value) {
   props_set(
     bool_proto_obj.props,
     "toString",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::BooleanToString)),
+    property_data_non_enum(new_builtin_value(BooleanToString)),
   )
   props_set(
     bool_proto_obj.props,
     "valueOf",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::BooleanValueOf)),
+    property_data_non_enum(new_builtin_value(BooleanValueOf)),
   )
   (bool_proto_obj, bool_proto_value)
 }
@@ -162,12 +156,12 @@ fn init_bigint_proto(object_proto_obj : ObjectValue) -> (ObjectValue, Value) {
   props_set(
     bigint_proto_obj.props,
     "toString",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::BigIntToString)),
+    property_data_non_enum(new_builtin_value(BigIntToString)),
   )
   props_set(
     bigint_proto_obj.props,
     "valueOf",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::BigIntValueOf)),
+    property_data_non_enum(new_builtin_value(BigIntValueOf)),
   )
   (bigint_proto_obj, bigint_proto_value)
 }

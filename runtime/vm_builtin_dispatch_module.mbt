@@ -4,7 +4,7 @@ fn call_builtin_module(
   args : Array[Value],
 ) -> Value raise {
   match builtin.kind {
-    BuiltinFunction::ModuleImport => {
+    ModuleImport => {
       if args.is_empty() {
         return throw_type_error("missing module specifier")
       }
@@ -16,7 +16,7 @@ fn call_builtin_module(
       }
       module_import_from_specifier(specifier, attributes, true)
     }
-    BuiltinFunction::ModuleImportDynamic => {
+    ModuleImportDynamic => {
       if args.is_empty() {
         return throw_type_error("missing module specifier")
       }
@@ -38,10 +38,10 @@ fn call_builtin_module(
         let specifier = to_string_strict(args[0])
         let options = if args.length() > 1 { args[1] } else { Undefined }
         let attributes = module_attributes_from_options(options)
-        let job = new_builtin_value(BuiltinFunction::ModuleImportDynamicJob)
+        let job = new_builtin_value(ModuleImportDynamicJob)
         match job {
           Builtin(builtin) =>
-            module_import_dynamic_job_data_set(builtin.id, ModuleImportDynamicJobData::{
+            module_import_dynamic_job_data_set(builtin.id, {
               resolve,
               reject,
               specifier,
@@ -60,7 +60,7 @@ fn call_builtin_module(
         err => raise err
       }
     }
-    BuiltinFunction::ModuleImportDynamicJob => {
+    ModuleImportDynamicJob => {
       match module_import_dynamic_job_data_take(builtin.id) {
         Some(data) => {
           try {
@@ -120,7 +120,7 @@ fn call_builtin_module(
       }
       Undefined
     }
-    BuiltinFunction::ModuleImportBinding => {
+    ModuleImportBinding => {
       if args.length() < 2 {
         return throw_type_error("missing import binding")
       }
@@ -182,7 +182,7 @@ fn call_builtin_module(
       }
       new_module_binding_value(export_target, name)
     }
-    BuiltinFunction::ModuleBinding => {
+    ModuleBinding => {
       if args.is_empty() {
         return throw_type_error("missing binding name")
       }
@@ -200,7 +200,7 @@ fn call_builtin_module(
         None => throw_type_error("binding not in module")
       }
     }
-    BuiltinFunction::ModuleExport => {
+    ModuleExport => {
       if args.length() < 2 {
         return throw_type_error("missing export")
       }
@@ -242,7 +242,7 @@ fn call_builtin_module(
             }
             _ => ()
           }
-          props_set(exports.props, name, Property::{
+          props_set(exports.props, name, {
             value: export_value,
             writable: false,
             configurable: false,
@@ -259,7 +259,7 @@ fn call_builtin_module(
         None => throw_type_error("export not in module")
       }
     }
-    BuiltinFunction::ModuleExportStar => {
+    ModuleExportStar => {
       if args.is_empty() {
         return throw_type_error("missing module specifier")
       }
@@ -315,7 +315,7 @@ fn call_builtin_module(
                   return ()
                 }
                 let value = new_module_binding_value(module_obj, name)
-                props_set(exports.props, name, Property::{
+                props_set(exports.props, name, {
                   value,
                   writable: false,
                   configurable: false,
@@ -335,14 +335,14 @@ fn call_builtin_module(
         None => throw_type_error("export not in module")
       }
     }
-    BuiltinFunction::ModuleAsyncFulfilled => {
+    ModuleAsyncFulfilled => {
       match module_async_callback_data_get(builtin.id) {
         Some(path) => module_async_evaluation_fulfilled(path)
         None => ()
       }
       Undefined
     }
-    BuiltinFunction::ModuleAsyncRejected => {
+    ModuleAsyncRejected => {
       let error = if args.is_empty() { Undefined } else { args[0] }
       match module_async_callback_data_get(builtin.id) {
         Some(path) => module_async_evaluation_rejected(path, error)

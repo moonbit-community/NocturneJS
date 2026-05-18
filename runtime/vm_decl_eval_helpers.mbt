@@ -16,7 +16,7 @@ fn eval_function_decl(env : Env, func : @engine.FunctionDef) -> Unit raise {
                   if is_data_property(prop) {
                     prop.value
                   } else {
-                    property_get(Value::Object(obj), name)
+                    property_get(Object(obj), name)
                   }
                 None => decl_value
               }
@@ -30,7 +30,7 @@ fn eval_function_decl(env : Env, func : @engine.FunctionDef) -> Unit raise {
                         if is_data_property(prop) {
                           prop.value
                         } else {
-                          property_get(Value::Object(obj), name)
+                          property_get(Object(obj), name)
                         }
                       None => decl_value
                     }

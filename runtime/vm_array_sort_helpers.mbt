@@ -120,7 +120,7 @@ fn array_sort_object(obj : Value, compare_fn : Value?) -> Value raise {
       let value = property_get(obj, key)
       match value {
         Undefined => undefined_count = undefined_count + 1
-        _ => slots.push(ArraySortSlot::{ value, str_cache: None, pos: index })
+        _ => slots.push({ value, str_cache: None, pos: index })
       }
     }
     index = index + 1

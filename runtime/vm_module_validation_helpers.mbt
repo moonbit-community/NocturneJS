@@ -37,10 +37,10 @@ fn validate_module_returns(body : Array[@engine.Stmt]) -> Unit raise {
 ///|
 fn module_stmt_contains_return(stmt : @engine.Stmt) -> Bool {
   match stmt {
-    @engine.Stmt::Return(_) => true
-    @engine.Stmt::Block(stmts) => module_stmts_contain_return(stmts)
-    @engine.Stmt::Label(_, body) => module_stmt_contains_return(body)
-    @engine.Stmt::If(_, conseq, alt) =>
+    Return(_) => true
+    Block(stmts) => module_stmts_contain_return(stmts)
+    Label(_, body) => module_stmt_contains_return(body)
+    If(_, conseq, alt) =>
       if module_stmt_contains_return(conseq) {
         true
       } else {
@@ -49,14 +49,14 @@ fn module_stmt_contains_return(stmt : @engine.Stmt) -> Bool {
           None => false
         }
       }
-    @engine.Stmt::While(_, body) => module_stmt_contains_return(body)
-    @engine.Stmt::For(_, _, _, body) => module_stmt_contains_return(body)
-    @engine.Stmt::ForIn(_, _, body) => module_stmt_contains_return(body)
-    @engine.Stmt::ForOf(_, _, body) => module_stmt_contains_return(body)
-    @engine.Stmt::ForAwaitOf(_, _, body) => module_stmt_contains_return(body)
-    @engine.Stmt::DoWhile(body, _) => module_stmt_contains_return(body)
-    @engine.Stmt::Switch(_, cases) => module_cases_contain_return(cases)
-    @engine.Stmt::Try(try_body, catch_clause, finally_body) => {
+    While(_, body) => module_stmt_contains_return(body)
+    For(_, _, _, body) => module_stmt_contains_return(body)
+    ForIn(_, _, body) => module_stmt_contains_return(body)
+    ForOf(_, _, body) => module_stmt_contains_return(body)
+    ForAwaitOf(_, _, body) => module_stmt_contains_return(body)
+    DoWhile(body, _) => module_stmt_contains_return(body)
+    Switch(_, cases) => module_cases_contain_return(cases)
+    Try(try_body, catch_clause, finally_body) => {
       if module_stmt_contains_return(try_body) {
         return true
       }
@@ -72,7 +72,7 @@ fn module_stmt_contains_return(stmt : @engine.Stmt) -> Bool {
         None => false
       }
     }
-    @engine.Stmt::FunctionDecl(_) | @engine.Stmt::ClassDecl(_) => false
+    FunctionDecl(_) | ClassDecl(_) => false
     _ => false
   }
 }
@@ -91,8 +91,8 @@ fn module_stmts_contain_return(stmts : Array[@engine.Stmt]) -> Bool {
 fn module_cases_contain_return(cases : Array[@engine.SwitchCase]) -> Bool {
   for clause in cases {
     let body = match clause {
-      @engine.SwitchCase::Case(_, stmts) => stmts
-      @engine.SwitchCase::Default(stmts) => stmts
+      Case(_, stmts) => stmts
+      Default(stmts) => stmts
     }
     if module_stmts_contain_return(body) {
       return true
@@ -134,22 +134,22 @@ fn module_declared_names_in_stmt(
   names : @hashmap.HashMap[String, Bool],
 ) -> Unit {
   match stmt {
-    @engine.Stmt::VarDecl(_, decls) =>
+    VarDecl(_, decls) =>
       for decl in decls {
         let (binding, _) = decl
         collect_binding_names(binding, names)
       }
-    @engine.Stmt::FunctionDecl(func) =>
+    FunctionDecl(func) =>
       match func.name {
         Some(name) => names.set(name, true)
         None => ()
       }
-    @engine.Stmt::ClassDecl(class_def) =>
+    ClassDecl(class_def) =>
       match class_def.name {
         Some(name) => names.set(name, true)
         None => ()
       }
-    @engine.Stmt::Block(body) =>
+    Block(body) =>
       if block_is_export_wrapper(body) {
         for inner in body {
           module_declared_names_in_stmt(inner, names)
@@ -162,9 +162,8 @@ fn module_declared_names_in_stmt(
 ///|
 fn stmt_is_export_decl(stmt : @engine.Stmt) -> Bool {
   match stmt {
-    @engine.Stmt::ExprStmt(expr) =>
-      expr_is_export_call(expr) || expr_is_export_star(expr)
-    @engine.Stmt::Block(body) => block_is_export_wrapper(body)
+    ExprStmt(expr) => expr_is_export_call(expr) || expr_is_export_star(expr)
+    Block(body) => block_is_export_wrapper(body)
     _ => false
   }
 }
@@ -182,42 +181,36 @@ fn validate_module_decl_positions_in_stmt(
     let _ = throw_syntax_error("invalid declaration position")
   }
   match stmt {
-    @engine.Stmt::Block(stmts) =>
+    Block(stmts) =>
       for inner in stmts {
         validate_module_decl_positions_in_stmt(inner, false)
       }
-    @engine.Stmt::Label(_, body) =>
-      validate_module_decl_positions_in_stmt(body, false)
-    @engine.Stmt::If(_, conseq, alt) => {
+    Label(_, body) => validate_module_decl_positions_in_stmt(body, false)
+    If(_, conseq, alt) => {
       validate_module_decl_positions_in_stmt(conseq, false)
       match alt {
         Some(inner) => validate_module_decl_positions_in_stmt(inner, false)
         None => ()
       }
     }
-    @engine.Stmt::While(_, body) =>
+    While(_, body) => validate_module_decl_positions_in_stmt(body, false)
+    For(_, _, _, body) => validate_module_decl_positions_in_stmt(body, false)
+    ForIn(_, _, body) => validate_module_decl_positions_in_stmt(body, false)
+    ForOf(_, _, body) => validate_module_decl_positions_in_stmt(body, false)
+    ForAwaitOf(_, _, body) =>
       validate_module_decl_positions_in_stmt(body, false)
-    @engine.Stmt::For(_, _, _, body) =>
-      validate_module_decl_positions_in_stmt(body, false)
-    @engine.Stmt::ForIn(_, _, body) =>
-      validate_module_decl_positions_in_stmt(body, false)
-    @engine.Stmt::ForOf(_, _, body) =>
-      validate_module_decl_positions_in_stmt(body, false)
-    @engine.Stmt::ForAwaitOf(_, _, body) =>
-      validate_module_decl_positions_in_stmt(body, false)
-    @engine.Stmt::DoWhile(body, _) =>
-      validate_module_decl_positions_in_stmt(body, false)
-    @engine.Stmt::Switch(_, cases) =>
+    DoWhile(body, _) => validate_module_decl_positions_in_stmt(body, false)
+    Switch(_, cases) =>
       for clause in cases {
         let body = match clause {
-          @engine.SwitchCase::Case(_, stmts) => stmts
-          @engine.SwitchCase::Default(stmts) => stmts
+          Case(_, stmts) => stmts
+          Default(stmts) => stmts
         }
         for inner in body {
           validate_module_decl_positions_in_stmt(inner, false)
         }
       }
-    @engine.Stmt::Try(try_body, catch_clause, finally_body) => {
+    Try(try_body, catch_clause, finally_body) => {
       validate_module_decl_positions_in_stmt(try_body, false)
       match catch_clause {
         Some(clause) =>

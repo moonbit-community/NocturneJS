@@ -3,7 +3,7 @@ fn init_object_ctor(
   object_proto_obj : ObjectValue,
   object_proto_value : Value,
 ) -> Value {
-  let object_ctor = new_builtin_value(BuiltinFunction::ObjectConstructor)
+  let object_ctor = new_builtin_value(ObjectConstructor)
   match object_ctor {
     Builtin(builtin) => {
       props_set(
@@ -14,147 +14,121 @@ fn init_object_ctor(
       props_set(
         builtin.props,
         "defineProperty",
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::ObjectDefineProperty),
-        ),
+        property_data_non_enum(new_builtin_value(ObjectDefineProperty)),
       )
       props_set(
         builtin.props,
         "defineProperties",
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::ObjectDefineProperties),
-        ),
+        property_data_non_enum(new_builtin_value(ObjectDefineProperties)),
       )
       props_set(
         builtin.props,
         "getOwnPropertyDescriptor",
         property_data_non_enum(
-          new_builtin_value(BuiltinFunction::ObjectGetOwnPropertyDescriptor),
+          new_builtin_value(ObjectGetOwnPropertyDescriptor),
         ),
       )
       props_set(
         builtin.props,
         "getOwnPropertyNames",
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::ObjectGetOwnPropertyNames),
-        ),
+        property_data_non_enum(new_builtin_value(ObjectGetOwnPropertyNames)),
       )
       props_set(
         builtin.props,
         "getOwnPropertySymbols",
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::ObjectGetOwnPropertySymbols),
-        ),
+        property_data_non_enum(new_builtin_value(ObjectGetOwnPropertySymbols)),
       )
       props_set(
         builtin.props,
         "getPrototypeOf",
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::ObjectGetPrototypeOf),
-        ),
+        property_data_non_enum(new_builtin_value(ObjectGetPrototypeOf)),
       )
       props_set(
         builtin.props,
         "setPrototypeOf",
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::ObjectSetPrototypeOf),
-        ),
+        property_data_non_enum(new_builtin_value(ObjectSetPrototypeOf)),
       )
       props_set(
         builtin.props,
         "create",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::ObjectCreate)),
+        property_data_non_enum(new_builtin_value(ObjectCreate)),
       )
       props_set(
         builtin.props,
         "keys",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::ObjectKeys)),
+        property_data_non_enum(new_builtin_value(ObjectKeys)),
       )
       props_set(
         builtin.props,
         "values",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::ObjectValues)),
+        property_data_non_enum(new_builtin_value(ObjectValues)),
       )
       props_set(
         builtin.props,
         "entries",
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::ObjectEntries),
-        ),
+        property_data_non_enum(new_builtin_value(ObjectEntries)),
       )
       props_set(
         builtin.props,
         "groupBy",
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::ObjectGroupBy),
-        ),
+        property_data_non_enum(new_builtin_value(ObjectGroupBy)),
       )
       props_set(
         builtin.props,
         "is",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::ObjectIs)),
+        property_data_non_enum(new_builtin_value(ObjectIs)),
       )
       props_set(
         builtin.props,
         "isExtensible",
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::ObjectIsExtensible),
-        ),
+        property_data_non_enum(new_builtin_value(ObjectIsExtensible)),
       )
       props_set(
         builtin.props,
         "preventExtensions",
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::ObjectPreventExtensions),
-        ),
+        property_data_non_enum(new_builtin_value(ObjectPreventExtensions)),
       )
       props_set(
         builtin.props,
         "seal",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::ObjectSeal)),
+        property_data_non_enum(new_builtin_value(ObjectSeal)),
       )
       props_set(
         builtin.props,
         "isSealed",
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::ObjectIsSealed),
-        ),
+        property_data_non_enum(new_builtin_value(ObjectIsSealed)),
       )
       props_set(
         builtin.props,
         "isFrozen",
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::ObjectIsFrozen),
-        ),
+        property_data_non_enum(new_builtin_value(ObjectIsFrozen)),
       )
       props_set(
         builtin.props,
         "freeze",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::ObjectFreeze)),
+        property_data_non_enum(new_builtin_value(ObjectFreeze)),
       )
       props_set(
         builtin.props,
         "getOwnPropertyDescriptors",
         property_data_non_enum(
-          new_builtin_value(BuiltinFunction::ObjectGetOwnPropertyDescriptors),
+          new_builtin_value(ObjectGetOwnPropertyDescriptors),
         ),
       )
       props_set(
         builtin.props,
         "fromEntries",
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::ObjectFromEntries),
-        ),
+        property_data_non_enum(new_builtin_value(ObjectFromEntries)),
       )
       props_set(
         builtin.props,
         "assign",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::ObjectAssign)),
+        property_data_non_enum(new_builtin_value(ObjectAssign)),
       )
       props_set(
         builtin.props,
         "hasOwn",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::ObjectHasOwn)),
+        property_data_non_enum(new_builtin_value(ObjectHasOwn)),
       )
     }
     _ => ()
@@ -167,74 +141,58 @@ fn init_object_ctor(
   props_set(
     object_proto_obj.props,
     "toString",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::ObjectToString)),
+    property_data_non_enum(new_builtin_value(ObjectToString)),
   )
   props_set(
     object_proto_obj.props,
     "toLocaleString",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::ObjectToLocaleString),
-    ),
+    property_data_non_enum(new_builtin_value(ObjectToLocaleString)),
   )
   props_set(
     object_proto_obj.props,
     "valueOf",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::ObjectValueOf)),
+    property_data_non_enum(new_builtin_value(ObjectValueOf)),
   )
   props_set(
     object_proto_obj.props,
     "hasOwnProperty",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::ObjectHasOwnProperty),
-    ),
+    property_data_non_enum(new_builtin_value(ObjectHasOwnProperty)),
   )
   props_set(
     object_proto_obj.props,
     "propertyIsEnumerable",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::ObjectPropertyIsEnumerable),
-    ),
+    property_data_non_enum(new_builtin_value(ObjectPropertyIsEnumerable)),
   )
   props_set(
     object_proto_obj.props,
     "isPrototypeOf",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::ObjectIsPrototypeOf),
-    ),
+    property_data_non_enum(new_builtin_value(ObjectIsPrototypeOf)),
   )
   props_set(
     object_proto_obj.props,
     "__defineGetter__",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::ObjectDefineGetter),
-    ),
+    property_data_non_enum(new_builtin_value(ObjectDefineGetter)),
   )
   props_set(
     object_proto_obj.props,
     "__defineSetter__",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::ObjectDefineSetter),
-    ),
+    property_data_non_enum(new_builtin_value(ObjectDefineSetter)),
   )
   props_set(
     object_proto_obj.props,
     "__lookupGetter__",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::ObjectLookupGetter),
-    ),
+    property_data_non_enum(new_builtin_value(ObjectLookupGetter)),
   )
   props_set(
     object_proto_obj.props,
     "__lookupSetter__",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::ObjectLookupSetter),
-    ),
+    property_data_non_enum(new_builtin_value(ObjectLookupSetter)),
   )
   set_accessor_property_with_enum(
     object_proto_obj.props,
     "__proto__",
-    Some(new_builtin_value(BuiltinFunction::ObjectProtoGet)),
-    Some(new_builtin_value(BuiltinFunction::ObjectProtoSet)),
+    Some(new_builtin_value(ObjectProtoGet)),
+    Some(new_builtin_value(ObjectProtoSet)),
     false,
   )
   object_ctor

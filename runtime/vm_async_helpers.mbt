@@ -6,9 +6,9 @@ fn await_value(value : Value) -> Value raise {
     Some(data) => {
       run_pending_jobs()
       match data.state {
-        PromiseState::Fulfilled => data.value
-        PromiseState::Rejected => raise ThrowSignal(data.value)
-        PromiseState::Pending => promise
+        Fulfilled => data.value
+        Rejected => raise ThrowSignal(data.value)
+        Pending => promise
       }
     }
     None => promise

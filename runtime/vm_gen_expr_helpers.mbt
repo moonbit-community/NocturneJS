@@ -17,7 +17,7 @@ fn gen_eval_named_expr_cont(
 ) -> GenStep raise {
   let hint_name = function_name_from_key(name, key_value, None)
   match unwrap_paren(expr) {
-    @engine.Expr::ClassExpr(class_def) =>
+    ClassExpr(class_def) =>
       if class_def.name is None {
         if expr_contains_yield(expr) {
           return gen_bind(

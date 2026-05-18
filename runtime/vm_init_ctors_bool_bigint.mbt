@@ -3,7 +3,7 @@ fn init_bool_ctor(
   bool_proto_obj : ObjectValue,
   bool_proto_value : Value,
 ) -> Value {
-  let bool_ctor = new_builtin_value(BuiltinFunction::BooleanConstructor)
+  let bool_ctor = new_builtin_value(BooleanConstructor)
   match bool_ctor {
     Builtin(builtin) =>
       props_set(
@@ -26,7 +26,7 @@ fn init_bigint_ctor(
   bigint_proto_obj : ObjectValue,
   bigint_proto_value : Value,
 ) -> Value {
-  let bigint_ctor = new_builtin_value(BuiltinFunction::BigIntConstructor)
+  let bigint_ctor = new_builtin_value(BigIntConstructor)
   match bigint_ctor {
     Builtin(builtin) => {
       props_set(
@@ -37,14 +37,12 @@ fn init_bigint_ctor(
       props_set(
         builtin.props,
         "asIntN",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::BigIntAsIntN)),
+        property_data_non_enum(new_builtin_value(BigIntAsIntN)),
       )
       props_set(
         builtin.props,
         "asUintN",
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::BigIntAsUintN),
-        ),
+        property_data_non_enum(new_builtin_value(BigIntAsUintN)),
       )
     }
     _ => ()

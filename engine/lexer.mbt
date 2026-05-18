@@ -6,7 +6,7 @@ pub struct Lexer {
 
 ///|
 pub fn Lexer::new(source : String) -> Lexer {
-  Lexer::{ source, chars: source.iter().to_array() }
+  { source, chars: source.iter().to_array() }
 }
 
 ///|
@@ -128,7 +128,7 @@ fn tokenize_from(lexer : Lexer, allow_html_comments : Bool) -> Array[Token] {
             offset = offset + 1
           }
           if !closed {
-            tokens.push(Token::{
+            tokens.push({
               kind: Error,
               lexeme: "/*",
               raw_lexeme: None,
@@ -148,7 +148,7 @@ fn tokenize_from(lexer : Lexer, allow_html_comments : Bool) -> Array[Token] {
     if ch == '/' && allow_regex {
       match scan_regexp(chars, offset) {
         Some((lexeme, next_offset)) => {
-          tokens.push(Token::{
+          tokens.push({
             kind: Regexp,
             lexeme,
             raw_lexeme: None,
@@ -160,7 +160,7 @@ fn tokenize_from(lexer : Lexer, allow_html_comments : Bool) -> Array[Token] {
           continue
         }
         None => {
-          tokens.push(Token::{
+          tokens.push({
             kind: Error,
             lexeme: ch.to_string(),
             raw_lexeme: None,
@@ -181,7 +181,7 @@ fn tokenize_from(lexer : Lexer, allow_html_comments : Bool) -> Array[Token] {
           } else {
             None
           }
-          tokens.push(Token::{
+          tokens.push({
             kind: String,
             lexeme,
             raw_lexeme,
@@ -193,7 +193,7 @@ fn tokenize_from(lexer : Lexer, allow_html_comments : Bool) -> Array[Token] {
           continue
         }
         None => {
-          tokens.push(Token::{
+          tokens.push({
             kind: Error,
             lexeme: ch.to_string(),
             raw_lexeme: None,
@@ -215,7 +215,7 @@ fn tokenize_from(lexer : Lexer, allow_html_comments : Bool) -> Array[Token] {
       match scan_template_chunk(chars, offset, true) {
         Some((lexeme, raw_lexeme, next_offset, has_expr, saw_break)) => {
           let kind = if has_expr { TemplateHead } else { Template }
-          tokens.push(Token::{
+          tokens.push({
             kind,
             lexeme,
             raw_lexeme: Some(raw_lexeme),
@@ -238,7 +238,7 @@ fn tokenize_from(lexer : Lexer, allow_html_comments : Bool) -> Array[Token] {
           continue
         }
         None => {
-          tokens.push(Token::{
+          tokens.push({
             kind: Error,
             lexeme: ch.to_string(),
             raw_lexeme: None,
@@ -261,7 +261,7 @@ fn tokenize_from(lexer : Lexer, allow_html_comments : Bool) -> Array[Token] {
         None => false
       }
       if invalid_follow {
-        tokens.push(Token::{
+        tokens.push({
           kind: Error,
           lexeme,
           raw_lexeme: None,
@@ -272,7 +272,7 @@ fn tokenize_from(lexer : Lexer, allow_html_comments : Bool) -> Array[Token] {
         allow_regex = true
         continue
       }
-      tokens.push(Token::{
+      tokens.push({
         kind: Number,
         lexeme,
         raw_lexeme: None,
@@ -289,7 +289,7 @@ fn tokenize_from(lexer : Lexer, allow_html_comments : Bool) -> Array[Token] {
           if is_ident_start(next) || next == '\\' {
             match scan_identifier(chars, offset + 1) {
               Some((lexeme, next_offset, _)) => {
-                tokens.push(Token::{
+                tokens.push({
                   kind: PrivateName,
                   lexeme,
                   raw_lexeme: None,
@@ -314,7 +314,7 @@ fn tokenize_from(lexer : Lexer, allow_html_comments : Bool) -> Array[Token] {
           } else {
             match keyword_kind(lexeme) {
               Some(kind) => kind
-              None => TokenKind::Ident
+              None => Ident
             }
           }
           let raw_lexeme = if has_escape {
@@ -322,13 +322,7 @@ fn tokenize_from(lexer : Lexer, allow_html_comments : Bool) -> Array[Token] {
           } else {
             None
           }
-          tokens.push(Token::{
-            kind,
-            lexeme,
-            raw_lexeme,
-            offset,
-            line_break_before,
-          })
+          tokens.push({ kind, lexeme, raw_lexeme, offset, line_break_before })
           offset = next_offset
           allow_regex = !token_ends_expression(kind)
           continue
@@ -371,7 +365,7 @@ fn tokenize_from(lexer : Lexer, allow_html_comments : Bool) -> Array[Token] {
                       } else {
                         TemplateTail
                       }
-                      tokens.push(Token::{
+                      tokens.push({
                         kind,
                         lexeme,
                         raw_lexeme: Some(raw_lexeme),
@@ -393,7 +387,7 @@ fn tokenize_from(lexer : Lexer, allow_html_comments : Bool) -> Array[Token] {
                       }
                     }
                     None => {
-                      tokens.push(Token::{
+                      tokens.push({
                         kind: Error,
                         lexeme: "}".to_string(),
                         raw_lexeme: None,
@@ -417,7 +411,7 @@ fn tokenize_from(lexer : Lexer, allow_html_comments : Bool) -> Array[Token] {
       }
       None => {
         let lexeme = ch.to_string()
-        tokens.push(Token::{
+        tokens.push({
           kind: Error,
           lexeme,
           raw_lexeme: None,
@@ -453,7 +447,7 @@ fn scan_punct(
             let lexeme = "==="
             return Some(
               (
-                Token::{
+                {
                   kind: StrictEq,
                   lexeme,
                   raw_lexeme: None,
@@ -468,7 +462,7 @@ fn scan_punct(
             let lexeme = "=="
             return Some(
               (
-                Token::{
+                {
                   kind: Eq,
                   lexeme,
                   raw_lexeme: None,
@@ -484,7 +478,7 @@ fn scan_punct(
         let lexeme = "=>"
         return Some(
           (
-            Token::{
+            {
               kind: Arrow,
               lexeme,
               raw_lexeme: None,
@@ -499,7 +493,7 @@ fn scan_punct(
         let lexeme = "="
         return Some(
           (
-            Token::{
+            {
               kind: Punct('='),
               lexeme,
               raw_lexeme: None,
@@ -520,7 +514,7 @@ fn scan_punct(
             let lexeme = "!=="
             return Some(
               (
-                Token::{
+                {
                   kind: StrictNeq,
                   lexeme,
                   raw_lexeme: None,
@@ -535,7 +529,7 @@ fn scan_punct(
             let lexeme = "!="
             return Some(
               (
-                Token::{
+                {
                   kind: Neq,
                   lexeme,
                   raw_lexeme: None,
@@ -551,7 +545,7 @@ fn scan_punct(
         let lexeme = "!"
         return Some(
           (
-            Token::{
+            {
               kind: Punct('!'),
               lexeme,
               raw_lexeme: None,
@@ -572,7 +566,7 @@ fn scan_punct(
             let lexeme = "<<="
             return Some(
               (
-                Token::{
+                {
                   kind: ShlAssign,
                   lexeme,
                   raw_lexeme: None,
@@ -587,7 +581,7 @@ fn scan_punct(
             let lexeme = "<<"
             return Some(
               (
-                Token::{
+                {
                   kind: Shl,
                   lexeme,
                   raw_lexeme: None,
@@ -603,7 +597,7 @@ fn scan_punct(
         let lexeme = "<="
         return Some(
           (
-            Token::{
+            {
               kind: Lte,
               lexeme,
               raw_lexeme: None,
@@ -618,7 +612,7 @@ fn scan_punct(
         let lexeme = "<"
         return Some(
           (
-            Token::{
+            {
               kind: Lt,
               lexeme,
               raw_lexeme: None,
@@ -641,7 +635,7 @@ fn scan_punct(
                 let lexeme = ">>>="
                 return Some(
                   (
-                    Token::{
+                    {
                       kind: ShrAssign,
                       lexeme,
                       raw_lexeme: None,
@@ -656,7 +650,7 @@ fn scan_punct(
                 let lexeme = ">>>"
                 return Some(
                   (
-                    Token::{
+                    {
                       kind: Shr,
                       lexeme,
                       raw_lexeme: None,
@@ -672,7 +666,7 @@ fn scan_punct(
             let lexeme = ">>="
             return Some(
               (
-                Token::{
+                {
                   kind: SarAssign,
                   lexeme,
                   raw_lexeme: None,
@@ -687,7 +681,7 @@ fn scan_punct(
             let lexeme = ">>"
             return Some(
               (
-                Token::{
+                {
                   kind: Sar,
                   lexeme,
                   raw_lexeme: None,
@@ -703,7 +697,7 @@ fn scan_punct(
         let lexeme = ">="
         return Some(
           (
-            Token::{
+            {
               kind: Gte,
               lexeme,
               raw_lexeme: None,
@@ -718,7 +712,7 @@ fn scan_punct(
         let lexeme = ">"
         return Some(
           (
-            Token::{
+            {
               kind: Gt,
               lexeme,
               raw_lexeme: None,
@@ -739,7 +733,7 @@ fn scan_punct(
             let lexeme = "&&="
             return Some(
               (
-                Token::{
+                {
                   kind: LandAssign,
                   lexeme,
                   raw_lexeme: None,
@@ -754,7 +748,7 @@ fn scan_punct(
             let lexeme = "&&"
             return Some(
               (
-                Token::{
+                {
                   kind: Land,
                   lexeme,
                   raw_lexeme: None,
@@ -770,7 +764,7 @@ fn scan_punct(
         let lexeme = "&="
         return Some(
           (
-            Token::{
+            {
               kind: AndAssign,
               lexeme,
               raw_lexeme: None,
@@ -785,7 +779,7 @@ fn scan_punct(
         let lexeme = "&"
         return Some(
           (
-            Token::{
+            {
               kind: Punct('&'),
               lexeme,
               raw_lexeme: None,
@@ -806,7 +800,7 @@ fn scan_punct(
             let lexeme = "||="
             return Some(
               (
-                Token::{
+                {
                   kind: LorAssign,
                   lexeme,
                   raw_lexeme: None,
@@ -821,7 +815,7 @@ fn scan_punct(
             let lexeme = "||"
             return Some(
               (
-                Token::{
+                {
                   kind: Lor,
                   lexeme,
                   raw_lexeme: None,
@@ -837,7 +831,7 @@ fn scan_punct(
         let lexeme = "|="
         return Some(
           (
-            Token::{
+            {
               kind: OrAssign,
               lexeme,
               raw_lexeme: None,
@@ -852,7 +846,7 @@ fn scan_punct(
         let lexeme = "|"
         return Some(
           (
-            Token::{
+            {
               kind: Punct('|'),
               lexeme,
               raw_lexeme: None,
@@ -871,7 +865,7 @@ fn scan_punct(
         let lexeme = "++"
         return Some(
           (
-            Token::{
+            {
               kind: Inc,
               lexeme,
               raw_lexeme: None,
@@ -886,7 +880,7 @@ fn scan_punct(
         let lexeme = "+="
         return Some(
           (
-            Token::{
+            {
               kind: PlusAssign,
               lexeme,
               raw_lexeme: None,
@@ -901,7 +895,7 @@ fn scan_punct(
         let lexeme = "+"
         return Some(
           (
-            Token::{
+            {
               kind: Punct('+'),
               lexeme,
               raw_lexeme: None,
@@ -920,7 +914,7 @@ fn scan_punct(
         let lexeme = "--"
         return Some(
           (
-            Token::{
+            {
               kind: Dec,
               lexeme,
               raw_lexeme: None,
@@ -935,7 +929,7 @@ fn scan_punct(
         let lexeme = "-="
         return Some(
           (
-            Token::{
+            {
               kind: MinusAssign,
               lexeme,
               raw_lexeme: None,
@@ -950,7 +944,7 @@ fn scan_punct(
         let lexeme = "-"
         return Some(
           (
-            Token::{
+            {
               kind: Punct('-'),
               lexeme,
               raw_lexeme: None,
@@ -971,7 +965,7 @@ fn scan_punct(
             let lexeme = "**="
             return Some(
               (
-                Token::{
+                {
                   kind: PowAssign,
                   lexeme,
                   raw_lexeme: None,
@@ -986,7 +980,7 @@ fn scan_punct(
             let lexeme = "**"
             return Some(
               (
-                Token::{
+                {
                   kind: Pow,
                   lexeme,
                   raw_lexeme: None,
@@ -1002,7 +996,7 @@ fn scan_punct(
         let lexeme = "*="
         return Some(
           (
-            Token::{
+            {
               kind: MulAssign,
               lexeme,
               raw_lexeme: None,
@@ -1017,7 +1011,7 @@ fn scan_punct(
         let lexeme = "*"
         return Some(
           (
-            Token::{
+            {
               kind: Punct('*'),
               lexeme,
               raw_lexeme: None,
@@ -1036,7 +1030,7 @@ fn scan_punct(
         let lexeme = "/="
         return Some(
           (
-            Token::{
+            {
               kind: DivAssign,
               lexeme,
               raw_lexeme: None,
@@ -1051,7 +1045,7 @@ fn scan_punct(
         let lexeme = "/"
         return Some(
           (
-            Token::{
+            {
               kind: Punct('/'),
               lexeme,
               raw_lexeme: None,
@@ -1070,7 +1064,7 @@ fn scan_punct(
         let lexeme = "%="
         return Some(
           (
-            Token::{
+            {
               kind: ModAssign,
               lexeme,
               raw_lexeme: None,
@@ -1085,7 +1079,7 @@ fn scan_punct(
         let lexeme = "%"
         return Some(
           (
-            Token::{
+            {
               kind: Punct('%'),
               lexeme,
               raw_lexeme: None,
@@ -1104,7 +1098,7 @@ fn scan_punct(
         let lexeme = "^="
         return Some(
           (
-            Token::{
+            {
               kind: XorAssign,
               lexeme,
               raw_lexeme: None,
@@ -1119,7 +1113,7 @@ fn scan_punct(
         let lexeme = "^"
         return Some(
           (
-            Token::{
+            {
               kind: Punct('^'),
               lexeme,
               raw_lexeme: None,
@@ -1140,7 +1134,7 @@ fn scan_punct(
             let lexeme = "..."
             return Some(
               (
-                Token::{
+                {
                   kind: Ellipsis,
                   lexeme,
                   raw_lexeme: None,
@@ -1158,7 +1152,7 @@ fn scan_punct(
     let lexeme = "."
     return Some(
       (
-        Token::{
+        {
           kind: Punct('.'),
           lexeme,
           raw_lexeme: None,
@@ -1177,7 +1171,7 @@ fn scan_punct(
             let lexeme = "??="
             return Some(
               (
-                Token::{
+                {
                   kind: DoubleQuestionMarkAssign,
                   lexeme,
                   raw_lexeme: None,
@@ -1192,7 +1186,7 @@ fn scan_punct(
             let lexeme = "??"
             return Some(
               (
-                Token::{
+                {
                   kind: DoubleQuestionMark,
                   lexeme,
                   raw_lexeme: None,
@@ -1210,7 +1204,7 @@ fn scan_punct(
             let lexeme = "?"
             return Some(
               (
-                Token::{
+                {
                   kind: Punct('?'),
                   lexeme,
                   raw_lexeme: None,
@@ -1225,7 +1219,7 @@ fn scan_punct(
             let lexeme = "?."
             return Some(
               (
-                Token::{
+                {
                   kind: QuestionMarkDot,
                   lexeme,
                   raw_lexeme: None,
@@ -1241,7 +1235,7 @@ fn scan_punct(
         let lexeme = "?"
         return Some(
           (
-            Token::{
+            {
               kind: Punct('?'),
               lexeme,
               raw_lexeme: None,
@@ -1257,7 +1251,7 @@ fn scan_punct(
   let lexeme = punct_lexeme(ch)
   Some(
     (
-      Token::{
+      {
         kind: Punct(ch),
         lexeme,
         raw_lexeme: None,

@@ -158,7 +158,7 @@ fn module_async_eval(
     }
   }
   let gen_data = GeneratorData::{
-    state: GeneratorState::SuspendedStart,
+    state: SuspendedStart,
     env,
     func: func_value,
     next_step,
@@ -179,7 +179,7 @@ fn module_async_eval(
       }
     None => fallback_proto
   }
-  let obj = register_object_value(ObjectValue::{
+  let obj = register_object_value({
     id: alloc_id(),
     props: props_new(),
     proto: proto_value,
@@ -217,7 +217,7 @@ fn module_async_eval(
   rc_incref_env(env)
   rc_incref_value(Function(func_value))
   let (promise, resolve, reject) = new_promise_capability(Undefined)
-  async_function_data_set(obj.id, AsyncFunctionData::{ resolve, reject })
-  async_function_resume(obj, GenResume::Next(Undefined))
+  async_function_data_set(obj.id, { resolve, reject })
+  async_function_resume(obj, Next(Undefined))
   promise
 }

@@ -17,7 +17,7 @@ fn init_error_ctors(
   uri_error_proto_obj : ObjectValue,
   uri_error_proto_value : Value,
 ) -> (Value, Value, Value, Value, Value, Value, Value, Value) {
-  let error_ctor = new_builtin_value(BuiltinFunction::ErrorConstructor)
+  let error_ctor = new_builtin_value(ErrorConstructor)
   match error_ctor {
     Builtin(builtin) => {
       props_set(
@@ -28,7 +28,7 @@ fn init_error_ctors(
       props_set(
         builtin.props,
         "isError",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::ErrorIsError)),
+        property_data_non_enum(new_builtin_value(ErrorIsError)),
       )
     }
     _ => ()
@@ -41,11 +41,9 @@ fn init_error_ctors(
   props_set(
     error_proto_obj.props,
     "toString",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::ErrorToString)),
+    property_data_non_enum(new_builtin_value(ErrorToString)),
   )
-  let aggregate_error_ctor = new_builtin_value(
-    BuiltinFunction::AggregateErrorConstructor,
-  )
+  let aggregate_error_ctor = new_builtin_value(AggregateErrorConstructor)
   match aggregate_error_ctor {
     Builtin(builtin) => {
       rc_replace_optional_value(builtin.proto, Some(error_ctor))
@@ -63,7 +61,7 @@ fn init_error_ctors(
     "constructor",
     property_data_non_enum(aggregate_error_ctor),
   )
-  let eval_error_ctor = new_builtin_value(BuiltinFunction::EvalErrorConstructor)
+  let eval_error_ctor = new_builtin_value(EvalErrorConstructor)
   match eval_error_ctor {
     Builtin(builtin) => {
       rc_replace_optional_value(builtin.proto, Some(error_ctor))
@@ -81,9 +79,7 @@ fn init_error_ctors(
     "constructor",
     property_data_non_enum(eval_error_ctor),
   )
-  let syntax_error_ctor = new_builtin_value(
-    BuiltinFunction::SyntaxErrorConstructor,
-  )
+  let syntax_error_ctor = new_builtin_value(SyntaxErrorConstructor)
   match syntax_error_ctor {
     Builtin(builtin) => {
       rc_replace_optional_value(builtin.proto, Some(error_ctor))
@@ -101,9 +97,7 @@ fn init_error_ctors(
     "constructor",
     property_data_non_enum(syntax_error_ctor),
   )
-  let range_error_ctor = new_builtin_value(
-    BuiltinFunction::RangeErrorConstructor,
-  )
+  let range_error_ctor = new_builtin_value(RangeErrorConstructor)
   match range_error_ctor {
     Builtin(builtin) => {
       rc_replace_optional_value(builtin.proto, Some(error_ctor))
@@ -121,7 +115,7 @@ fn init_error_ctors(
     "constructor",
     property_data_non_enum(range_error_ctor),
   )
-  let type_error_ctor = new_builtin_value(BuiltinFunction::TypeErrorConstructor)
+  let type_error_ctor = new_builtin_value(TypeErrorConstructor)
   match type_error_ctor {
     Builtin(builtin) => {
       rc_replace_optional_value(builtin.proto, Some(error_ctor))
@@ -139,9 +133,7 @@ fn init_error_ctors(
     "constructor",
     property_data_non_enum(type_error_ctor),
   )
-  let reference_error_ctor = new_builtin_value(
-    BuiltinFunction::ReferenceErrorConstructor,
-  )
+  let reference_error_ctor = new_builtin_value(ReferenceErrorConstructor)
   match reference_error_ctor {
     Builtin(builtin) => {
       rc_replace_optional_value(builtin.proto, Some(error_ctor))
@@ -159,7 +151,7 @@ fn init_error_ctors(
     "constructor",
     property_data_non_enum(reference_error_ctor),
   )
-  let uri_error_ctor = new_builtin_value(BuiltinFunction::UriErrorConstructor)
+  let uri_error_ctor = new_builtin_value(UriErrorConstructor)
   match uri_error_ctor {
     Builtin(builtin) => {
       rc_replace_optional_value(builtin.proto, Some(error_ctor))

@@ -12,15 +12,15 @@ fn destructure_array_pattern(
     let mut done = false
     for elem in pattern {
       match elem {
-        @engine.ArrayPatternElem::Hole =>
+        Hole =>
           if !done {
             let (is_done, _) = iterator_step_value(iterator, next_method)
             done = is_done
           }
-        @engine.ArrayPatternElem::Bind(binding, default) => {
+        Bind(binding, default) => {
           let mut target_info : (Array[Value], (Value) -> Unit raise)? = None
           match binding {
-            @engine.VarBinding::Target(expr) =>
+            Target(expr) =>
               target_info = Some(
                 prepare_assignment_target_with_roots(env, expr) catch {
                   err => {
@@ -53,8 +53,7 @@ fn destructure_array_pattern(
                     Some(expr) =>
                       if element is Undefined {
                         let value = match binding {
-                          @engine.VarBinding::Name(name) =>
-                            eval_named_expr(env, expr, name, None)
+                          Name(name) => eval_named_expr(env, expr, name, None)
                           _ => eval_expr(env, expr)
                         }
                         element = value
@@ -72,8 +71,7 @@ fn destructure_array_pattern(
                     Some(expr) =>
                       if element is Undefined {
                         let value = match binding {
-                          @engine.VarBinding::Name(name) =>
-                            eval_named_expr(env, expr, name, None)
+                          Name(name) => eval_named_expr(env, expr, name, None)
                           _ => eval_expr(env, expr)
                         }
                         element = value
@@ -95,10 +93,10 @@ fn destructure_array_pattern(
             }
           }
         }
-        @engine.ArrayPatternElem::Rest(binding) => {
+        Rest(binding) => {
           let mut target_info : (Array[Value], (Value) -> Unit raise)? = None
           match binding {
-            @engine.VarBinding::Target(expr) =>
+            Target(expr) =>
               target_info = Some(
                 prepare_assignment_target_with_roots(env, expr) catch {
                   err => {
@@ -266,9 +264,9 @@ fn destructure_object_pattern(
     let bound : Array[String] = []
     for elem in pattern {
       match elem {
-        @engine.ObjectPatternElem::Bind(key, binding, default) => {
+        Bind(key, binding, default) => {
           let key_name = match key {
-            @engine.ObjKey::Computed(expr) => {
+            Computed(expr) => {
               let base = gc_root_depth()
               try {
                 let key_value = eval_expr(env, expr)
@@ -288,7 +286,7 @@ fn destructure_object_pattern(
           bound.push(key_name)
           let mut target_info : (Array[Value], (Value) -> Unit raise)? = None
           match binding {
-            @engine.VarBinding::Target(expr) =>
+            Target(expr) =>
               target_info = Some(
                 prepare_assignment_target_with_roots(env, expr),
               )
@@ -297,7 +295,7 @@ fn destructure_object_pattern(
           let mut with_obj : Value? = None
           let mut with_has : Bool? = None
           match binding {
-            @engine.VarBinding::Name(name) =>
+            Name(name) =>
               match env.with_object {
                 Some(obj) => {
                   with_obj = Some(obj)
@@ -319,8 +317,7 @@ fn destructure_object_pattern(
                   Some(expr) =>
                     if prop_value is Undefined {
                       let value = match binding {
-                        @engine.VarBinding::Name(name) =>
-                          eval_named_expr(env, expr, name, None)
+                        Name(name) => eval_named_expr(env, expr, name, None)
                         _ => eval_expr(env, expr)
                       }
                       prop_value = value
@@ -338,8 +335,7 @@ fn destructure_object_pattern(
                   Some(expr) =>
                     if prop_value is Undefined {
                       let value = match binding {
-                        @engine.VarBinding::Name(name) =>
-                          eval_named_expr(env, expr, name, None)
+                        Name(name) => eval_named_expr(env, expr, name, None)
                         _ => eval_expr(env, expr)
                       }
                       prop_value = value
@@ -348,7 +344,7 @@ fn destructure_object_pattern(
                 }
                 let _ = gc_root_push(prop_value)
                 match binding {
-                  @engine.VarBinding::Name(name) =>
+                  Name(name) =>
                     match with_obj {
                       Some(target) =>
                         match with_has {
@@ -383,10 +379,10 @@ fn destructure_object_pattern(
             }
           }
         }
-        @engine.ObjectPatternElem::Rest(binding) => {
+        Rest(binding) => {
           let mut target_info : (Array[Value], (Value) -> Unit raise)? = None
           match binding {
-            @engine.VarBinding::Target(expr) =>
+            Target(expr) =>
               target_info = Some(
                 prepare_assignment_target_with_roots(env, expr),
               )

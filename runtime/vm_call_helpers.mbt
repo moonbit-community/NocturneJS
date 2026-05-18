@@ -98,7 +98,7 @@ fn call_builtin_with_this(
   let target = match builtin.this_value {
     Some(_) => builtin
     None =>
-      BuiltinValue::{
+      {
         kind: builtin.kind,
         id: builtin.id,
         props: builtin.props,
@@ -162,7 +162,7 @@ fn call_user_function_body_impl(
     match func.name {
       Some(name) =>
         if func.local_name_binding {
-          env_define_readonly(func_env, name, Value::Function(func), false)
+          env_define_readonly(func_env, name, Function(func), false)
         }
       None => ()
     }
@@ -213,8 +213,7 @@ fn call_user_function_body_impl(
               Some(init) =>
                 if value is Undefined {
                   value = match param.binding {
-                    @engine.VarBinding::Name(name) =>
-                      eval_named_expr(param_env, init, name, None)
+                    Name(name) => eval_named_expr(param_env, init, name, None)
                     _ => eval_expr(param_env, init)
                   }
                 }
@@ -281,7 +280,7 @@ fn call_user_function_body_impl(
     match func.name {
       Some(name) =>
         if func.local_name_binding {
-          env_define_readonly(frame, name, Value::Function(func), false)
+          env_define_readonly(frame, name, Function(func), false)
         }
       None => ()
     }
@@ -320,8 +319,7 @@ fn call_user_function_body_impl(
             Some(init) =>
               if value is Undefined {
                 value = match param.binding {
-                  @engine.VarBinding::Name(name) =>
-                    eval_named_expr(frame, init, name, None)
+                  Name(name) => eval_named_expr(frame, init, name, None)
                   _ => eval_expr(frame, init)
                 }
               }
@@ -426,7 +424,7 @@ fn call_user_function_with_this_twoargs_arrow_simple_cached(
       match func.name {
         Some(name) =>
           if func.local_name_binding {
-            env_define_readonly(env, name, Value::Function(func), false)
+            env_define_readonly(env, name, Function(func), false)
           }
         None => ()
       }
@@ -506,7 +504,7 @@ fn call_user_function_with_this_twoargs_arrow_simple_slow(
   match func.name {
     Some(name) =>
       if func.local_name_binding {
-        env_define_readonly(frame, name, Value::Function(func), false)
+        env_define_readonly(frame, name, Function(func), false)
       }
     None => ()
   }
@@ -643,8 +641,8 @@ fn call_async_function(
     let gen_value = new_generator_value(func, args, this_value, new_target)
     match gen_value {
       Object(obj) => {
-        async_function_data_set(obj.id, AsyncFunctionData::{ resolve, reject })
-        async_function_resume(obj, GenResume::Next(Undefined))
+        async_function_data_set(obj.id, { resolve, reject })
+        async_function_resume(obj, Next(Undefined))
       }
       _ => {
         let _ = call_value_with_this(
@@ -673,8 +671,8 @@ fn new_async_generator_value(
   let value = new_generator_value(func, args, this_value, new_target)
   match value {
     Object(obj) => {
-      obj.async_generator_data = Some(AsyncGeneratorData::{
-        state: AsyncGeneratorState::SuspendedStart,
+      obj.async_generator_data = Some({
+        state: SuspendedStart,
         queue_index: 0,
         queue: [],
       })
@@ -718,7 +716,7 @@ fn new_generator_value(
     match func.name {
       Some(name) =>
         if func.local_name_binding {
-          env_define_readonly(func_env, name, Value::Function(func), false)
+          env_define_readonly(func_env, name, Function(func), false)
         }
       None => ()
     }
@@ -767,8 +765,7 @@ fn new_generator_value(
               Some(init) =>
                 if value is Undefined {
                   value = match param.binding {
-                    @engine.VarBinding::Name(name) =>
-                      eval_named_expr(param_env, init, name, None)
+                    Name(name) => eval_named_expr(param_env, init, name, None)
                     _ => eval_expr(param_env, init)
                   }
                 }
@@ -798,7 +795,7 @@ fn new_generator_value(
     match func.name {
       Some(name) =>
         if func.local_name_binding {
-          env_define_readonly(frame, name, Value::Function(func), false)
+          env_define_readonly(frame, name, Function(func), false)
         }
       None => ()
     }
@@ -832,8 +829,7 @@ fn new_generator_value(
               Some(init) =>
                 if value is Undefined {
                   value = match param.binding {
-                    @engine.VarBinding::Name(name) =>
-                      eval_named_expr(frame, init, name, None)
+                    Name(name) => eval_named_expr(frame, init, name, None)
                     _ => eval_expr(frame, init)
                   }
                 }
@@ -883,7 +879,7 @@ fn new_generator_value(
     }
   }
   let data = GeneratorData::{
-    state: GeneratorState::SuspendedStart,
+    state: SuspendedStart,
     env: body_env,
     func,
     next_step,
@@ -910,7 +906,7 @@ fn new_generator_value(
       }
     None => fallback_proto
   }
-  let obj = register_object_value(ObjectValue::{
+  let obj = register_object_value({
     id: alloc_id(),
     props: props_new(),
     proto: proto_value,

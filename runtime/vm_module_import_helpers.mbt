@@ -25,13 +25,13 @@ fn module_import_from_specifier(
       match module_record_get(cache_key) {
         Some(record) =>
           match record.state {
-            ModuleState::Loaded =>
+            Loaded =>
               match record.module_ns {
                 Some(namespace_obj) => Object(namespace_obj)
                 None =>
                   match module_namespace_from_value(Object(record.exports)) {
                     Some(namespace_obj) => {
-                      module_record_set(cache_key, ModuleRecord::{
+                      module_record_set(cache_key, {
                         exports: record.exports,
                         state: record.state,
                         module_ns: Some(namespace_obj),
@@ -43,13 +43,13 @@ fn module_import_from_specifier(
                     None => Object(record.exports)
                   }
               }
-            ModuleState::Loading =>
+            Loading =>
               match record.module_ns {
                 Some(namespace_obj) => Object(namespace_obj)
                 None =>
                   match module_namespace_from_value(Object(record.exports)) {
                     Some(namespace_obj) => {
-                      module_record_set(cache_key, ModuleRecord::{
+                      module_record_set(cache_key, {
                         exports: record.exports,
                         state: record.state,
                         module_ns: Some(namespace_obj),
@@ -87,9 +87,9 @@ fn module_import_from_specifier(
               Some(namespace_obj) => module_ns = Some(namespace_obj)
               None => ()
             }
-            module_record_set(cache_key, ModuleRecord::{
+            module_record_set(cache_key, {
               exports: exports_obj,
-              state: ModuleState::Loaded,
+              state: Loaded,
               module_ns,
               meta_obj: None,
               eval_promise: None,
@@ -110,7 +110,7 @@ fn module_import_from_specifier(
               Some(namespace_obj) => {
                 match module_record_get(cache_key) {
                   Some(record) =>
-                    module_record_set(cache_key, ModuleRecord::{
+                    module_record_set(cache_key, {
                       exports: record.exports,
                       state: record.state,
                       module_ns: Some(namespace_obj),
@@ -182,30 +182,17 @@ fn module_resolve_export_name_inner(
 ) -> ModuleResolveExportResult raise {
   let key = path + "\u{00}" + export_name
   if resolve_set.contains(key) {
-    return ModuleResolveExportResult::{
-      status: 0,
-      path: None,
-      local_name: None,
-    }
+    return { status: 0, path: None, local_name: None }
   }
   resolve_set.set(key, true)
   let info = match module_export_info_get(path) {
     Some(value) => value
-    None =>
-      return ModuleResolveExportResult::{
-        status: 0,
-        path: None,
-        local_name: None,
-      }
+    None => return { status: 0, path: None, local_name: None }
   }
   match info.local_exports.get(export_name) {
     Some(binding) => {
       let resolved_name = if binding == "" { export_name } else { binding }
-      return ModuleResolveExportResult::{
-        status: 1,
-        path: Some(path),
-        local_name: Some(resolved_name),
-      }
+      return { status: 1, path: Some(path), local_name: Some(resolved_name) }
     }
     None => ()
   }
@@ -213,11 +200,7 @@ fn module_resolve_export_name_inner(
     Some((specifier, import_name)) => {
       let target_path = resolve_module_specifier_from(path, specifier)
       if import_name == "*" {
-        return ModuleResolveExportResult::{
-          status: 1,
-          path: Some(path),
-          local_name: Some("*"),
-        }
+        return { status: 1, path: Some(path), local_name: Some("*") }
       }
       return module_resolve_export_name_inner(
         target_path, import_name, resolve_set,
@@ -226,13 +209,9 @@ fn module_resolve_export_name_inner(
     None => ()
   }
   if export_name == "default" {
-    return ModuleResolveExportResult::{
-      status: 0,
-      path: None,
-      local_name: None,
-    }
+    return { status: 0, path: None, local_name: None }
   }
-  let mut star_resolution : ModuleResolveExportResult = ModuleResolveExportResult::{
+  let mut star_resolution : ModuleResolveExportResult = {
     status: 0,
     path: None,
     local_name: None,
@@ -261,11 +240,7 @@ fn module_resolve_export_name_inner(
           _ => ()
         }
         if !same_binding {
-          return ModuleResolveExportResult::{
-            status: 2,
-            path: None,
-            local_name: None,
-          }
+          return { status: 2, path: None, local_name: None }
         }
       }
     }
@@ -286,7 +261,7 @@ fn module_namespace_from_value(value : Value) -> ObjectValue? raise {
           let names = module_namespace_prop_keys(props, false)
           for name in names {
             let prop_value = new_module_binding_value(target, name)
-            props_set(namespace_obj.props, name, Property::{
+            props_set(namespace_obj.props, name, {
               value: prop_value,
               writable: false,
               configurable: false,
@@ -326,7 +301,7 @@ fn module_namespace_add_export(
         Some(namespace_obj) =>
           if !props_contains(namespace_obj.props, name) {
             let prop_value = new_module_binding_value(Object(exports), name)
-            props_set(namespace_obj.props, name, Property::{
+            props_set(namespace_obj.props, name, {
               value: prop_value,
               writable: false,
               configurable: false,

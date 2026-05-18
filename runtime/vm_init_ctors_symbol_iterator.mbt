@@ -3,7 +3,7 @@ fn init_symbol_ctor(
   symbol_proto_obj : ObjectValue,
   symbol_proto_value : Value,
 ) -> Value {
-  let symbol_ctor = new_builtin_value(BuiltinFunction::SymbolConstructor)
+  let symbol_ctor = new_builtin_value(SymbolConstructor)
   match symbol_ctor {
     Builtin(builtin) => {
       props_set(
@@ -14,12 +14,12 @@ fn init_symbol_ctor(
       props_set(
         builtin.props,
         "for",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::SymbolFor)),
+        property_data_non_enum(new_builtin_value(SymbolFor)),
       )
       props_set(
         builtin.props,
         "keyFor",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::SymbolKeyFor)),
+        property_data_non_enum(new_builtin_value(SymbolKeyFor)),
       )
     }
     _ => ()
@@ -34,7 +34,7 @@ fn init_symbol_ctor(
 
 ///|
 fn init_iterator_ctor(iterator_proto_obj : ObjectValue) -> Value {
-  let iterator_ctor = new_builtin_value(BuiltinFunction::IteratorConstructor)
+  let iterator_ctor = new_builtin_value(IteratorConstructor)
   match iterator_ctor {
     Builtin(builtin) => {
       props_set(
@@ -45,14 +45,12 @@ fn init_iterator_ctor(iterator_proto_obj : ObjectValue) -> Value {
       props_set(
         builtin.props,
         "from",
-        property_data_non_enum(new_builtin_value(BuiltinFunction::IteratorFrom)),
+        property_data_non_enum(new_builtin_value(IteratorFrom)),
       )
       props_set(
         builtin.props,
         "concat",
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::IteratorConcat),
-        ),
+        property_data_non_enum(new_builtin_value(IteratorConcat)),
       )
     }
     _ => ()

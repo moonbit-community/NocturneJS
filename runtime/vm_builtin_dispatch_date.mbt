@@ -4,11 +4,11 @@ fn call_builtin_date(
   args : Array[Value],
 ) -> Value raise {
   match builtin.kind {
-    BuiltinFunction::DateConstructor => {
+    DateConstructor => {
       let ms = date_now_ms()
       String(date_to_string(ms))
     }
-    BuiltinFunction::DateParse => {
+    DateParse => {
       let text = if args.is_empty() {
         "undefined"
       } else {
@@ -16,9 +16,9 @@ fn call_builtin_date(
       }
       Number(date_parse_string(text))
     }
-    BuiltinFunction::DateUTC => Number(date_utc_from_args(args))
-    BuiltinFunction::DateNow => Number(date_now_ms())
-    BuiltinFunction::DateToISOString => {
+    DateUTC => Number(date_utc_from_args(args))
+    DateNow => Number(date_now_ms())
+    DateToISOString => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -29,7 +29,7 @@ fn call_builtin_date(
       }
       String(date_to_iso_string(ms))
     }
-    BuiltinFunction::DateToString => {
+    DateToString => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -41,7 +41,7 @@ fn call_builtin_date(
         String(date_to_string(ms))
       }
     }
-    BuiltinFunction::DateSymbolToPrimitive => {
+    DateSymbolToPrimitive => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -74,14 +74,14 @@ fn call_builtin_date(
           }
       }
     }
-    BuiltinFunction::DateValueOf => {
+    DateValueOf => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       Number(date_value_of(this_value))
     }
-    BuiltinFunction::DateToUTCString => {
+    DateToUTCString => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -93,7 +93,7 @@ fn call_builtin_date(
         String(date_to_utc_string(ms))
       }
     }
-    BuiltinFunction::DateToDateString => {
+    DateToDateString => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -105,7 +105,7 @@ fn call_builtin_date(
         String(date_to_date_string(ms))
       }
     }
-    BuiltinFunction::DateToTimeString => {
+    DateToTimeString => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -117,7 +117,7 @@ fn call_builtin_date(
         String(date_to_time_string(ms))
       }
     }
-    BuiltinFunction::DateToLocaleString => {
+    DateToLocaleString => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -129,7 +129,7 @@ fn call_builtin_date(
         String(date_to_string(ms))
       }
     }
-    BuiltinFunction::DateToLocaleDateString => {
+    DateToLocaleDateString => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -141,7 +141,7 @@ fn call_builtin_date(
         String(date_to_string(ms))
       }
     }
-    BuiltinFunction::DateToLocaleTimeString => {
+    DateToLocaleTimeString => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -153,7 +153,7 @@ fn call_builtin_date(
         String(date_to_string(ms))
       }
     }
-    BuiltinFunction::DateToJSON => {
+    DateToJSON => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -173,7 +173,7 @@ fn call_builtin_date(
       }
       call_value_with_this(iso_method, [], obj)
     }
-    BuiltinFunction::DateGetTimezoneOffset => {
+    DateGetTimezoneOffset => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -185,14 +185,14 @@ fn call_builtin_date(
         Number(0.0)
       }
     }
-    BuiltinFunction::DateGetTime => {
+    DateGetTime => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       Number(date_value_of(this_value))
     }
-    BuiltinFunction::DateGetYear => {
+    DateGetYear => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -203,7 +203,7 @@ fn call_builtin_date(
         None => Number(nan())
       }
     }
-    BuiltinFunction::DateGetFullYear => {
+    DateGetFullYear => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -214,7 +214,7 @@ fn call_builtin_date(
         None => Number(nan())
       }
     }
-    BuiltinFunction::DateGetUTCFullYear => {
+    DateGetUTCFullYear => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -225,7 +225,7 @@ fn call_builtin_date(
         None => Number(nan())
       }
     }
-    BuiltinFunction::DateGetMonth => {
+    DateGetMonth => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -236,7 +236,7 @@ fn call_builtin_date(
         None => Number(nan())
       }
     }
-    BuiltinFunction::DateGetUTCMonth => {
+    DateGetUTCMonth => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -247,7 +247,7 @@ fn call_builtin_date(
         None => Number(nan())
       }
     }
-    BuiltinFunction::DateGetDate => {
+    DateGetDate => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -258,7 +258,7 @@ fn call_builtin_date(
         None => Number(nan())
       }
     }
-    BuiltinFunction::DateGetUTCDate => {
+    DateGetUTCDate => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -269,7 +269,7 @@ fn call_builtin_date(
         None => Number(nan())
       }
     }
-    BuiltinFunction::DateGetDay => {
+    DateGetDay => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -281,7 +281,7 @@ fn call_builtin_date(
         Number(Double::from_int(date_day_of_week(ms)))
       }
     }
-    BuiltinFunction::DateGetUTCDay => {
+    DateGetUTCDay => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -293,7 +293,7 @@ fn call_builtin_date(
         Number(Double::from_int(date_day_of_week(ms)))
       }
     }
-    BuiltinFunction::DateGetHours => {
+    DateGetHours => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -304,7 +304,7 @@ fn call_builtin_date(
         None => Number(nan())
       }
     }
-    BuiltinFunction::DateGetUTCHours => {
+    DateGetUTCHours => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -315,7 +315,7 @@ fn call_builtin_date(
         None => Number(nan())
       }
     }
-    BuiltinFunction::DateGetMinutes => {
+    DateGetMinutes => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -326,7 +326,7 @@ fn call_builtin_date(
         None => Number(nan())
       }
     }
-    BuiltinFunction::DateGetUTCMinutes => {
+    DateGetUTCMinutes => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -337,7 +337,7 @@ fn call_builtin_date(
         None => Number(nan())
       }
     }
-    BuiltinFunction::DateGetSeconds => {
+    DateGetSeconds => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -348,7 +348,7 @@ fn call_builtin_date(
         None => Number(nan())
       }
     }
-    BuiltinFunction::DateGetUTCSeconds => {
+    DateGetUTCSeconds => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -359,7 +359,7 @@ fn call_builtin_date(
         None => Number(nan())
       }
     }
-    BuiltinFunction::DateGetMilliseconds => {
+    DateGetMilliseconds => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -370,7 +370,7 @@ fn call_builtin_date(
         None => Number(nan())
       }
     }
-    BuiltinFunction::DateGetUTCMilliseconds => {
+    DateGetUTCMilliseconds => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -381,7 +381,7 @@ fn call_builtin_date(
         None => Number(nan())
       }
     }
-    BuiltinFunction::DateSetTime => {
+    DateSetTime => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -399,7 +399,7 @@ fn call_builtin_date(
       obj.date_data = Some(new_ms)
       Number(new_ms)
     }
-    BuiltinFunction::DateSetMilliseconds => {
+    DateSetMilliseconds => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -408,7 +408,7 @@ fn call_builtin_date(
       let new_ms = date_set_field_value(obj, args, 6, 7, false)
       Number(new_ms)
     }
-    BuiltinFunction::DateSetUTCMilliseconds => {
+    DateSetUTCMilliseconds => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -417,7 +417,7 @@ fn call_builtin_date(
       let new_ms = date_set_field_value(obj, args, 6, 7, false)
       Number(new_ms)
     }
-    BuiltinFunction::DateSetSeconds => {
+    DateSetSeconds => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -426,7 +426,7 @@ fn call_builtin_date(
       let new_ms = date_set_field_value(obj, args, 5, 7, false)
       Number(new_ms)
     }
-    BuiltinFunction::DateSetUTCSeconds => {
+    DateSetUTCSeconds => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -435,7 +435,7 @@ fn call_builtin_date(
       let new_ms = date_set_field_value(obj, args, 5, 7, false)
       Number(new_ms)
     }
-    BuiltinFunction::DateSetMinutes => {
+    DateSetMinutes => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -444,7 +444,7 @@ fn call_builtin_date(
       let new_ms = date_set_field_value(obj, args, 4, 7, false)
       Number(new_ms)
     }
-    BuiltinFunction::DateSetUTCMinutes => {
+    DateSetUTCMinutes => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -453,7 +453,7 @@ fn call_builtin_date(
       let new_ms = date_set_field_value(obj, args, 4, 7, false)
       Number(new_ms)
     }
-    BuiltinFunction::DateSetHours => {
+    DateSetHours => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -462,7 +462,7 @@ fn call_builtin_date(
       let new_ms = date_set_field_value(obj, args, 3, 7, false)
       Number(new_ms)
     }
-    BuiltinFunction::DateSetUTCHours => {
+    DateSetUTCHours => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -471,7 +471,7 @@ fn call_builtin_date(
       let new_ms = date_set_field_value(obj, args, 3, 7, false)
       Number(new_ms)
     }
-    BuiltinFunction::DateSetDate => {
+    DateSetDate => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -480,7 +480,7 @@ fn call_builtin_date(
       let new_ms = date_set_field_value(obj, args, 2, 3, false)
       Number(new_ms)
     }
-    BuiltinFunction::DateSetUTCDate => {
+    DateSetUTCDate => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -489,7 +489,7 @@ fn call_builtin_date(
       let new_ms = date_set_field_value(obj, args, 2, 3, false)
       Number(new_ms)
     }
-    BuiltinFunction::DateSetMonth => {
+    DateSetMonth => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -498,7 +498,7 @@ fn call_builtin_date(
       let new_ms = date_set_field_value(obj, args, 1, 3, false)
       Number(new_ms)
     }
-    BuiltinFunction::DateSetUTCMonth => {
+    DateSetUTCMonth => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -507,7 +507,7 @@ fn call_builtin_date(
       let new_ms = date_set_field_value(obj, args, 1, 3, false)
       Number(new_ms)
     }
-    BuiltinFunction::DateSetYear => {
+    DateSetYear => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -528,7 +528,7 @@ fn call_builtin_date(
       let new_ms = date_set_field_value(obj, year_args, 0, 1, true)
       Number(new_ms)
     }
-    BuiltinFunction::DateSetFullYear => {
+    DateSetFullYear => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -537,7 +537,7 @@ fn call_builtin_date(
       let new_ms = date_set_field_value(obj, args, 0, 3, true)
       Number(new_ms)
     }
-    BuiltinFunction::DateSetUTCFullYear => {
+    DateSetUTCFullYear => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined

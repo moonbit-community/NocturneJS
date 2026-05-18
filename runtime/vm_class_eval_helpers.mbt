@@ -9,7 +9,7 @@ fn class_obj_key_property_name(
   key : @engine.ObjKey,
 ) -> (String, Value?) raise {
   match key {
-    @engine.ObjKey::Computed(expr) => {
+    Computed(expr) => {
       let value = class_eval_expr(env, expr)
       (property_key_name(value), Some(value))
     }
@@ -71,19 +71,19 @@ fn eval_class(
   }
   for class_member in class_def.body {
     match class_member {
-      @engine.ClassMember::Method(@engine.ObjKey::Private(name), _, _) =>
+      Method(Private(name), _, _) =>
         if class_env.private_bindings.get(name) is None {
           ignore(env_define_private_name(class_env, name))
         }
-      @engine.ClassMember::Getter(@engine.ObjKey::Private(name), _, _) =>
+      Getter(Private(name), _, _) =>
         if class_env.private_bindings.get(name) is None {
           ignore(env_define_private_name(class_env, name))
         }
-      @engine.ClassMember::Setter(@engine.ObjKey::Private(name), _, _) =>
+      Setter(Private(name), _, _) =>
         if class_env.private_bindings.get(name) is None {
           ignore(env_define_private_name(class_env, name))
         }
-      @engine.ClassMember::Field(@engine.ObjKey::Private(name), _, _) =>
+      Field(Private(name), _, _) =>
         if class_env.private_bindings.get(name) is None {
           ignore(env_define_private_name(class_env, name))
         }
@@ -93,12 +93,8 @@ fn eval_class(
   let mut constructor_def : @engine.FunctionDef? = None
   for class_member in class_def.body {
     match class_member {
-      @engine.ClassMember::Method(@engine.ObjKey::Ident(name), func, is_static)
-      | @engine.ClassMember::Method(
-        @engine.ObjKey::String(name),
-        func,
-        is_static
-      ) =>
+      Method(Ident(name), func, is_static)
+      | Method(String(name), func, is_static) =>
         if !is_static && name == "constructor" {
           constructor_def = Some(func)
         }
@@ -171,7 +167,7 @@ fn eval_class(
     None => ()
   }
   let field_env = Env::new(Some(class_env))
-  env_set_local(field_env, "this", Value::Function(ctor_func))
+  env_set_local(field_env, "this", Function(ctor_func))
   field_env.new_target = Undefined
   match super_value {
     Some(value) => {
@@ -193,7 +189,7 @@ fn eval_class(
     }
   }
   ensure_function_prototype(ctor_func)
-  let proto_value = property_get(Value::Function(ctor_func), "prototype")
+  let proto_value = property_get(Function(ctor_func), "prototype")
   let proto_obj = match proto_value {
     Object(obj) => obj
     _ => {
@@ -207,11 +203,11 @@ fn eval_class(
           )
           obj
         }
-        _ => return Value::Function(ctor_func)
+        _ => return Function(ctor_func)
       }
     }
   }
-  set_function_home_object(ctor_func, Some(Value::Object(proto_obj)))
+  set_function_home_object(ctor_func, Some(Object(proto_obj)))
   match super_value {
     Some(Null) => {
       rc_replace_optional_value(proto_obj.proto, None)
@@ -236,8 +232,8 @@ fn eval_class(
   let static_inits : Array[ClassStaticInit] = []
   let private_instance_props = props_new()
   let _ = with_gc_frame(fn() raise {
-    let _ = gc_root_push(Value::Function(ctor_func))
-    let _ = gc_root_push(Value::Object(proto_obj))
+    let _ = gc_root_push(Function(ctor_func))
+    let _ = gc_root_push(Object(proto_obj))
     match static_super_ctor {
       Some(value) => {
         let _ = gc_root_push(value)
@@ -247,13 +243,10 @@ fn eval_class(
     for class_member in class_def.body {
       let mut skip_member = false
       match class_member {
-        @engine.ClassMember::Method(key, _, is_static) =>
+        Method(key, _, is_static) =>
           if !is_static {
             match key {
-              @engine.ObjKey::Ident(name) =>
-                if name == "constructor" {
-                  skip_member = true
-                }
+              Ident(name) => if name == "constructor" { skip_member = true }
               _ => ()
             }
           }
@@ -264,9 +257,9 @@ fn eval_class(
       }
       let _ = with_gc_frame(fn() raise {
         match class_member {
-          @engine.ClassMember::Method(key, func, is_static) =>
+          Method(key, func, is_static) =>
             match key {
-              @engine.ObjKey::Private(name) => {
+              Private(name) => {
                 let key_name = env_private_key_checked(class_env, name)
                 let func_value = to_function_value(class_env, func, false)
                 let func = Value::Function(func_value)
@@ -280,18 +273,15 @@ fn eval_class(
                   set_function_super_constructor(func_value, static_super_ctor)
                   set_function_home_object(
                     func_value,
-                    Some(Value::Function(ctor_func)),
+                    Some(Function(ctor_func)),
                   )
                   define_private_property(
-                    Value::Function(ctor_func),
+                    Function(ctor_func),
                     key_name,
                     property_data_readonly(func),
                   )
                 } else {
-                  set_function_home_object(
-                    func_value,
-                    Some(Value::Object(proto_obj)),
-                  )
+                  set_function_home_object(func_value, Some(Object(proto_obj)))
                   props_set(
                     private_instance_props,
                     key_name,
@@ -321,25 +311,22 @@ fn eval_class(
                   set_function_super_constructor(func_value, static_super_ctor)
                   set_function_home_object(
                     func_value,
-                    Some(Value::Function(ctor_func)),
+                    Some(Function(ctor_func)),
                   )
                 } else {
-                  set_function_home_object(
-                    func_value,
-                    Some(Value::Object(proto_obj)),
-                  )
+                  set_function_home_object(func_value, Some(Object(proto_obj)))
                 }
                 let target = if is_static {
                   Value::Function(ctor_func)
                 } else {
-                  Value::Object(proto_obj)
+                  Object(proto_obj)
                 }
                 define_class_method(target, name, func_value)
               }
             }
-          @engine.ClassMember::Getter(key, func, is_static) =>
+          Getter(key, func, is_static) =>
             match key {
-              @engine.ObjKey::Private(name) => {
+              Private(name) => {
                 let key_name = env_private_key_checked(class_env, name)
                 let func_value = to_function_value(class_env, func, false)
                 let getter = Value::Function(func_value)
@@ -353,7 +340,7 @@ fn eval_class(
                   set_function_super_constructor(func_value, static_super_ctor)
                   set_function_home_object(
                     func_value,
-                    Some(Value::Function(ctor_func)),
+                    Some(Function(ctor_func)),
                   )
                   set_accessor_property(
                     ctor_func.props,
@@ -362,10 +349,7 @@ fn eval_class(
                     None,
                   )
                 } else {
-                  set_function_home_object(
-                    func_value,
-                    Some(Value::Object(proto_obj)),
-                  )
+                  set_function_home_object(func_value, Some(Object(proto_obj)))
                   set_accessor_property(
                     private_instance_props,
                     key_name,
@@ -396,25 +380,22 @@ fn eval_class(
                   set_function_super_constructor(func_value, static_super_ctor)
                   set_function_home_object(
                     func_value,
-                    Some(Value::Function(ctor_func)),
+                    Some(Function(ctor_func)),
                   )
                 } else {
-                  set_function_home_object(
-                    func_value,
-                    Some(Value::Object(proto_obj)),
-                  )
+                  set_function_home_object(func_value, Some(Object(proto_obj)))
                 }
                 let target = if is_static {
                   Value::Function(ctor_func)
                 } else {
-                  Value::Object(proto_obj)
+                  Object(proto_obj)
                 }
                 define_class_accessor(target, name, Some(getter), None)
               }
             }
-          @engine.ClassMember::Setter(key, func, is_static) =>
+          Setter(key, func, is_static) =>
             match key {
-              @engine.ObjKey::Private(name) => {
+              Private(name) => {
                 let key_name = env_private_key_checked(class_env, name)
                 let func_value = to_function_value(class_env, func, false)
                 let setter = Value::Function(func_value)
@@ -428,7 +409,7 @@ fn eval_class(
                   set_function_super_constructor(func_value, static_super_ctor)
                   set_function_home_object(
                     func_value,
-                    Some(Value::Function(ctor_func)),
+                    Some(Function(ctor_func)),
                   )
                   set_accessor_property(
                     ctor_func.props,
@@ -437,10 +418,7 @@ fn eval_class(
                     Some(setter),
                   )
                 } else {
-                  set_function_home_object(
-                    func_value,
-                    Some(Value::Object(proto_obj)),
-                  )
+                  set_function_home_object(func_value, Some(Object(proto_obj)))
                   set_accessor_property(
                     private_instance_props,
                     key_name,
@@ -471,25 +449,22 @@ fn eval_class(
                   set_function_super_constructor(func_value, static_super_ctor)
                   set_function_home_object(
                     func_value,
-                    Some(Value::Function(ctor_func)),
+                    Some(Function(ctor_func)),
                   )
                 } else {
-                  set_function_home_object(
-                    func_value,
-                    Some(Value::Object(proto_obj)),
-                  )
+                  set_function_home_object(func_value, Some(Object(proto_obj)))
                 }
                 let target = if is_static {
                   Value::Function(ctor_func)
                 } else {
-                  Value::Object(proto_obj)
+                  Object(proto_obj)
                 }
                 define_class_accessor(target, name, None, Some(setter))
               }
             }
-          @engine.ClassMember::Field(key, init, is_static) =>
+          Field(key, init, is_static) =>
             match key {
-              @engine.ObjKey::Private(name) => {
+              Private(name) => {
                 let key_name = env_private_key_checked(class_env, name)
                 let record = ClassFieldRecord::{
                   is_private: true,
@@ -498,7 +473,7 @@ fn eval_class(
                   init,
                 }
                 if is_static {
-                  static_inits.push(ClassStaticInit::Field(record))
+                  static_inits.push(Field(record))
                 } else {
                   instance_fields.push(record)
                 }
@@ -520,14 +495,13 @@ fn eval_class(
                   init,
                 }
                 if is_static {
-                  static_inits.push(ClassStaticInit::Field(record))
+                  static_inits.push(Field(record))
                 } else {
                   instance_fields.push(record)
                 }
               }
             }
-          @engine.ClassMember::StaticBlock(stmts) =>
-            static_inits.push(ClassStaticInit::Block(stmts))
+          StaticBlock(stmts) => static_inits.push(Block(stmts))
         }
         Undefined
       })
@@ -537,16 +511,16 @@ fn eval_class(
   match class_def.name {
     Some(name) =>
       if class_env.uninitialized_bindings.contains(name) {
-        env_initialize_binding(class_env, name, Value::Function(ctor_func))
+        env_initialize_binding(class_env, name, Function(ctor_func))
       } else {
-        env_define_readonly(class_env, name, Value::Function(ctor_func), true)
+        env_define_readonly(class_env, name, Function(ctor_func), true)
       }
     None => ()
   }
   if !static_inits.is_empty() {
     for init in static_inits {
       match init {
-        ClassStaticInit::Field(field) => {
+        Field(field) => {
           let should_set_name = match field.init {
             Some(expr) => is_anonymous_function_definition(expr)
             None => false
@@ -563,23 +537,23 @@ fn eval_class(
           }
           if field.is_private {
             define_private_property(
-              Value::Function(ctor_func),
+              Function(ctor_func),
               field.name,
               property_data(value),
             )
           } else {
             let desc = property_descriptor_object(property_data(value))
             let _ = define_property(
-              Value::Function(ctor_func),
+              Function(ctor_func),
               prop_key_value_from_name(field.name),
               desc,
             )
           }
         }
-        ClassStaticInit::Block(stmts) => {
+        Block(stmts) => {
           let block_env = Env::new(Some(field_env))
           block_env.var_env = Some(block_env)
-          env_set_local(block_env, "this", Value::Function(ctor_func))
+          env_set_local(block_env, "this", Function(ctor_func))
           block_env.new_target = Undefined
           hoist_decls(block_env, stmts, false, false)
           ignore(
@@ -593,7 +567,7 @@ fn eval_class(
   }
   ctor_func.private_instance_props = private_instance_props
   ctor_func.instance_fields = instance_fields
-  Value::Function(ctor_func)
+  Function(ctor_func)
 }
 
 ///|
@@ -609,10 +583,10 @@ fn gen_eval_class_static_inits(
   if index >= static_inits.length() {
     ctor_func.private_instance_props = private_instance_props
     ctor_func.instance_fields = instance_fields
-    return Done(Normal(Value::Function(ctor_func)))
+    return Done(Normal(Function(ctor_func)))
   }
   match static_inits[index] {
-    ClassStaticInit::Field(field) => {
+    Field(field) => {
       let should_set_name = match field.init {
         Some(expr) => is_anonymous_function_definition(expr)
         None => false
@@ -632,14 +606,14 @@ fn gen_eval_class_static_inits(
                 }
                 if field.is_private {
                   define_private_property(
-                    Value::Function(ctor_func),
+                    Function(ctor_func),
                     field.name,
                     property_data(value),
                   )
                 } else {
                   let desc = property_descriptor_object(property_data(value))
                   let _ = define_property(
-                    Value::Function(ctor_func),
+                    Function(ctor_func),
                     prop_key_value_from_name(field.name),
                     desc,
                   )
@@ -665,14 +639,14 @@ fn gen_eval_class_static_inits(
           let value = Undefined
           if field.is_private {
             define_private_property(
-              Value::Function(ctor_func),
+              Function(ctor_func),
               field.name,
               property_data(value),
             )
           } else {
             let desc = property_descriptor_object(property_data(value))
             let _ = define_property(
-              Value::Function(ctor_func),
+              Function(ctor_func),
               prop_key_value_from_name(field.name),
               desc,
             )
@@ -689,10 +663,10 @@ fn gen_eval_class_static_inits(
         }
       }
     }
-    ClassStaticInit::Block(stmts) => {
+    Block(stmts) => {
       let block_env = Env::new(Some(field_env))
       block_env.var_env = Some(block_env)
-      env_set_local(block_env, "this", Value::Function(ctor_func))
+      env_set_local(block_env, "this", Function(ctor_func))
       block_env.new_target = Undefined
       hoist_decls(block_env, stmts, false, false)
       let step = with_static_super_context_step(ctor_func, static_super_ctor, fn() raise {
@@ -738,9 +712,9 @@ fn gen_eval_class_members(
     match class_name {
       Some(name) =>
         if class_env.uninitialized_bindings.contains(name) {
-          env_initialize_binding(class_env, name, Value::Function(ctor_func))
+          env_initialize_binding(class_env, name, Function(ctor_func))
         } else {
-          env_define_readonly(class_env, name, Value::Function(ctor_func), true)
+          env_define_readonly(class_env, name, Function(ctor_func), true)
         }
       None => ()
     }
@@ -750,9 +724,9 @@ fn gen_eval_class_members(
     )
   }
   match members[index] {
-    @engine.ClassMember::Method(key, func, is_static) =>
+    Method(key, func, is_static) =>
       match key {
-        @engine.ObjKey::Private(name) => {
+        Private(name) => {
           let key_name = env_private_key_checked(class_env, name)
           let func_value = to_function_value(class_env, func, false)
           let func = Value::Function(func_value)
@@ -764,17 +738,14 @@ fn gen_eval_class_members(
           )
           if is_static {
             set_function_super_constructor(func_value, static_super_ctor)
-            set_function_home_object(
-              func_value,
-              Some(Value::Function(ctor_func)),
-            )
+            set_function_home_object(func_value, Some(Function(ctor_func)))
             define_private_property(
-              Value::Function(ctor_func),
+              Function(ctor_func),
               key_name,
               property_data_readonly(func),
             )
           } else {
-            set_function_home_object(func_value, Some(Value::Object(proto_obj)))
+            set_function_home_object(func_value, Some(Object(proto_obj)))
             props_set(
               private_instance_props,
               key_name,
@@ -798,7 +769,7 @@ fn gen_eval_class_members(
         _ => {
           if !is_static {
             match key {
-              @engine.ObjKey::Ident(name) =>
+              Ident(name) =>
                 if name == "constructor" {
                   return gen_eval_class_members(
                     class_env,
@@ -834,20 +805,14 @@ fn gen_eval_class_members(
             )
             if is_static {
               set_function_super_constructor(func_value, static_super_ctor)
-              set_function_home_object(
-                func_value,
-                Some(Value::Function(ctor_func)),
-              )
+              set_function_home_object(func_value, Some(Function(ctor_func)))
             } else {
-              set_function_home_object(
-                func_value,
-                Some(Value::Object(proto_obj)),
-              )
+              set_function_home_object(func_value, Some(Object(proto_obj)))
             }
             let target = if is_static {
               Value::Function(ctor_func)
             } else {
-              Value::Object(proto_obj)
+              Object(proto_obj)
             }
             define_class_method(target, name, func_value)
             gen_eval_class_members(
@@ -866,9 +831,9 @@ fn gen_eval_class_members(
           })
         }
       }
-    @engine.ClassMember::Getter(key, func, is_static) =>
+    Getter(key, func, is_static) =>
       match key {
-        @engine.ObjKey::Private(name) => {
+        Private(name) => {
           let key_name = env_private_key_checked(class_env, name)
           let func_value = to_function_value(class_env, func, false)
           let getter = Value::Function(func_value)
@@ -880,13 +845,10 @@ fn gen_eval_class_members(
           )
           if is_static {
             set_function_super_constructor(func_value, static_super_ctor)
-            set_function_home_object(
-              func_value,
-              Some(Value::Function(ctor_func)),
-            )
+            set_function_home_object(func_value, Some(Function(ctor_func)))
             set_accessor_property(ctor_func.props, key_name, Some(getter), None)
           } else {
-            set_function_home_object(func_value, Some(Value::Object(proto_obj)))
+            set_function_home_object(func_value, Some(Object(proto_obj)))
             set_accessor_property(
               private_instance_props,
               key_name,
@@ -924,20 +886,14 @@ fn gen_eval_class_members(
             )
             if is_static {
               set_function_super_constructor(func_value, static_super_ctor)
-              set_function_home_object(
-                func_value,
-                Some(Value::Function(ctor_func)),
-              )
+              set_function_home_object(func_value, Some(Function(ctor_func)))
             } else {
-              set_function_home_object(
-                func_value,
-                Some(Value::Object(proto_obj)),
-              )
+              set_function_home_object(func_value, Some(Object(proto_obj)))
             }
             let target = if is_static {
               Value::Function(ctor_func)
             } else {
-              Value::Object(proto_obj)
+              Object(proto_obj)
             }
             let getter = Value::Function(func_value)
             let _ = gen_root_push(getter)
@@ -957,9 +913,9 @@ fn gen_eval_class_members(
             )
           })
       }
-    @engine.ClassMember::Setter(key, func, is_static) =>
+    Setter(key, func, is_static) =>
       match key {
-        @engine.ObjKey::Private(name) => {
+        Private(name) => {
           let key_name = env_private_key_checked(class_env, name)
           let func_value = to_function_value(class_env, func, false)
           let setter = Value::Function(func_value)
@@ -971,13 +927,10 @@ fn gen_eval_class_members(
           )
           if is_static {
             set_function_super_constructor(func_value, static_super_ctor)
-            set_function_home_object(
-              func_value,
-              Some(Value::Function(ctor_func)),
-            )
+            set_function_home_object(func_value, Some(Function(ctor_func)))
             set_accessor_property(ctor_func.props, key_name, None, Some(setter))
           } else {
-            set_function_home_object(func_value, Some(Value::Object(proto_obj)))
+            set_function_home_object(func_value, Some(Object(proto_obj)))
             set_accessor_property(
               private_instance_props,
               key_name,
@@ -1015,20 +968,14 @@ fn gen_eval_class_members(
             )
             if is_static {
               set_function_super_constructor(func_value, static_super_ctor)
-              set_function_home_object(
-                func_value,
-                Some(Value::Function(ctor_func)),
-              )
+              set_function_home_object(func_value, Some(Function(ctor_func)))
             } else {
-              set_function_home_object(
-                func_value,
-                Some(Value::Object(proto_obj)),
-              )
+              set_function_home_object(func_value, Some(Object(proto_obj)))
             }
             let target = if is_static {
               Value::Function(ctor_func)
             } else {
-              Value::Object(proto_obj)
+              Object(proto_obj)
             }
             let setter = Value::Function(func_value)
             let _ = gen_root_push(setter)
@@ -1048,9 +995,9 @@ fn gen_eval_class_members(
             )
           })
       }
-    @engine.ClassMember::Field(key, init, is_static) =>
+    Field(key, init, is_static) =>
       match key {
-        @engine.ObjKey::Private(name) => {
+        Private(name) => {
           let key_name = env_private_key_checked(class_env, name)
           let record = ClassFieldRecord::{
             is_private: true,
@@ -1059,7 +1006,7 @@ fn gen_eval_class_members(
             init,
           }
           if is_static {
-            static_inits.push(ClassStaticInit::Field(record))
+            static_inits.push(Field(record))
           } else {
             instance_fields.push(record)
           }
@@ -1092,7 +1039,7 @@ fn gen_eval_class_members(
               init,
             }
             if is_static {
-              static_inits.push(ClassStaticInit::Field(record))
+              static_inits.push(Field(record))
             } else {
               instance_fields.push(record)
             }
@@ -1111,8 +1058,8 @@ fn gen_eval_class_members(
             )
           })
       }
-    @engine.ClassMember::StaticBlock(stmts) => {
-      static_inits.push(ClassStaticInit::Block(stmts))
+    StaticBlock(stmts) => {
+      static_inits.push(Block(stmts))
       gen_eval_class_members(
         class_env,
         field_env,
@@ -1158,19 +1105,19 @@ fn gen_eval_class(
     }
     for class_member in class_def.body {
       match class_member {
-        @engine.ClassMember::Method(@engine.ObjKey::Private(name), _, _) =>
+        Method(Private(name), _, _) =>
           if class_env.private_bindings.get(name) is None {
             ignore(env_define_private_name(class_env, name))
           }
-        @engine.ClassMember::Getter(@engine.ObjKey::Private(name), _, _) =>
+        Getter(Private(name), _, _) =>
           if class_env.private_bindings.get(name) is None {
             ignore(env_define_private_name(class_env, name))
           }
-        @engine.ClassMember::Setter(@engine.ObjKey::Private(name), _, _) =>
+        Setter(Private(name), _, _) =>
           if class_env.private_bindings.get(name) is None {
             ignore(env_define_private_name(class_env, name))
           }
-        @engine.ClassMember::Field(@engine.ObjKey::Private(name), _, _) =>
+        Field(Private(name), _, _) =>
           if class_env.private_bindings.get(name) is None {
             ignore(env_define_private_name(class_env, name))
           }
@@ -1180,11 +1127,7 @@ fn gen_eval_class(
     let mut constructor_def : @engine.FunctionDef? = None
     for class_member in class_def.body {
       match class_member {
-        @engine.ClassMember::Method(
-          @engine.ObjKey::Ident(name),
-          func,
-          is_static
-        ) =>
+        Method(Ident(name), func, is_static) =>
           if !is_static && name == "constructor" {
             constructor_def = Some(func)
           }
@@ -1257,7 +1200,7 @@ fn gen_eval_class(
       None => ()
     }
     let field_env = Env::new(Some(class_env))
-    env_set_local(field_env, "this", Value::Function(ctor_func))
+    env_set_local(field_env, "this", Function(ctor_func))
     field_env.new_target = Undefined
     match super_value {
       Some(value) => {
@@ -1279,7 +1222,7 @@ fn gen_eval_class(
       }
     }
     ensure_function_prototype(ctor_func)
-    let proto_value = property_get(Value::Function(ctor_func), "prototype")
+    let proto_value = property_get(Function(ctor_func), "prototype")
     let proto_obj = match proto_value {
       Object(obj) => obj
       _ => {
@@ -1293,11 +1236,11 @@ fn gen_eval_class(
             )
             obj
           }
-          _ => return Done(Normal(Value::Function(ctor_func)))
+          _ => return Done(Normal(Function(ctor_func)))
         }
       }
     }
-    set_function_home_object(ctor_func, Some(Value::Object(proto_obj)))
+    set_function_home_object(ctor_func, Some(Object(proto_obj)))
     match super_value {
       Some(Null) => {
         rc_replace_optional_value(proto_obj.proto, None)
@@ -1324,8 +1267,8 @@ fn gen_eval_class(
     let static_inits : Array[ClassStaticInit] = []
     let private_instance_props = props_new()
     gen_with_root_frame(fn() raise {
-      let _ = gen_root_push(Value::Function(ctor_func))
-      let _ = gen_root_push(Value::Object(proto_obj))
+      let _ = gen_root_push(Function(ctor_func))
+      let _ = gen_root_push(Object(proto_obj))
       match static_super_ctor {
         Some(value) => {
           let _ = gen_root_push(value)

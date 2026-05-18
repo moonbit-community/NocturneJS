@@ -251,8 +251,8 @@ let sp_limb_mask_i64 : Int64 = (1L << sp_limb_bits) - 1L
 
 ///|
 fn sum_precise_init() -> SumPreciseState {
-  SumPreciseState::{
-    state: SumPreciseStateEnum::Finite,
+  {
+    state: Finite,
     counter: sum_precise_counter_init,
     n_limbs: 0,
     acc: Array::make(sum_precise_acc_len, 0L),
@@ -283,19 +283,15 @@ fn sum_precise_add(state : SumPreciseState, value : Double) -> Unit {
   let mut m = bits & ((1UL << 52) - 1UL)
   if e == 2047 {
     if m == 0UL {
-      if state.state == SumPreciseStateEnum::Nan ||
-        (state.state == SumPreciseStateEnum::MinusInfinity && !sgn) ||
-        (state.state == SumPreciseStateEnum::Infinity && sgn) {
-        state.state = SumPreciseStateEnum::Nan
+      if state.state == Nan ||
+        (state.state == MinusInfinity && !sgn) ||
+        (state.state == Infinity && sgn) {
+        state.state = Nan
       } else {
-        state.state = if sgn {
-          SumPreciseStateEnum::MinusInfinity
-        } else {
-          SumPreciseStateEnum::Infinity
-        }
+        state.state = if sgn { MinusInfinity } else { Infinity }
       }
     } else {
-      state.state = SumPreciseStateEnum::Nan
+      state.state = Nan
     }
     return
   }
@@ -336,10 +332,10 @@ fn sum_precise_add(state : SumPreciseState, value : Double) -> Unit {
 ///|
 fn sum_precise_get_result(state : SumPreciseState) -> Double {
   match state.state {
-    SumPreciseStateEnum::Finite => ()
-    SumPreciseStateEnum::Infinity => return inf()
-    SumPreciseStateEnum::MinusInfinity => return -inf()
-    SumPreciseStateEnum::Nan => return nan()
+    Finite => ()
+    Infinity => return inf()
+    MinusInfinity => return -inf()
+    Nan => return nan()
   }
   sum_precise_renorm(state)
   let mut n = state.n_limbs

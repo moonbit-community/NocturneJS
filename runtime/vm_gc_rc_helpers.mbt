@@ -2,7 +2,7 @@
 fn rc_meta_register(id : Int) -> Unit {
   gc_rc_meta_ref().update(fn(table) {
     if !table.contains(id) {
-      table.set(id, RcMeta::{ ref_count: 0 })
+      table.set(id, { ref_count: 0 })
     }
     table
   })
@@ -21,7 +21,7 @@ fn rc_meta_incref(id : Int) -> Unit {
   gc_rc_meta_ref().update(fn(table) {
     match table.get(id) {
       Some(meta) => meta.ref_count = meta.ref_count + 1
-      None => table.set(id, RcMeta::{ ref_count: 1 })
+      None => table.set(id, { ref_count: 1 })
     }
     table
   })
@@ -164,7 +164,7 @@ fn rc_decref_property(name : String, prop : Property) -> Unit {
 fn props_set(props : Props, name : String, prop : Property) -> Unit {
   props.version = props.version + 1
   match props.repr {
-    PropsRepr::Shape(shape, slots) => {
+    Shape(shape, slots) => {
       if !shape.entry_map.contains(name) &&
         shape.entries.length() >= PROPS_DICT_THRESHOLD {
         props_convert_to_dict(props)
@@ -192,14 +192,14 @@ fn props_set(props : Props, name : String, prop : Property) -> Unit {
             rc_decref_property(name, old_prop)
             rc_incref_property(name, prop)
             slots[index] = new_slot
-            props.repr = PropsRepr::Shape(next_shape, slots)
+            props.repr = Shape(next_shape, slots)
           } else {
             rc_incref_property(name, prop)
             while slots.length() < index {
-              slots.push(PropSlot::Data(Undefined))
+              slots.push(Data(Undefined))
             }
             slots.push(new_slot)
-            props.repr = PropsRepr::Shape(shape, slots)
+            props.repr = Shape(shape, slots)
           }
         None => {
           let next_shape = shape_transition_add(
@@ -211,18 +211,18 @@ fn props_set(props : Props, name : String, prop : Property) -> Unit {
           )
           rc_incref_property(name, prop)
           slots.push(new_slot)
-          props.repr = PropsRepr::Shape(next_shape, slots)
+          props.repr = Shape(next_shape, slots)
         }
       }
     }
-    PropsRepr::Dict(dict) => {
+    Dict(dict) => {
       match dict.map.get(name) {
         Some(existing) => rc_decref_property(name, existing)
         None => dict.order.push(name)
       }
       rc_incref_property(name, prop)
       dict.map.set(name, prop)
-      props.repr = PropsRepr::Dict(dict)
+      props.repr = Dict(dict)
     }
   }
 }
@@ -231,7 +231,7 @@ fn props_set(props : Props, name : String, prop : Property) -> Unit {
 fn props_remove(props : Props, name : String) -> Unit {
   props.version = props.version + 1
   match props.repr {
-    PropsRepr::Shape(shape, slots) =>
+    Shape(shape, slots) =>
       match shape.entry_map.get(name) {
         Some(index) =>
           if index >= 0 && index < slots.length() {
@@ -240,14 +240,14 @@ fn props_remove(props : Props, name : String) -> Unit {
             rc_decref_property(name, old_prop)
             let _ = slots.remove(index)
             let next_shape = shape_transition_remove(shape, name)
-            props.repr = PropsRepr::Shape(next_shape, slots)
+            props.repr = Shape(next_shape, slots)
           } else {
             let next_shape = shape_transition_remove(shape, name)
-            props.repr = PropsRepr::Shape(next_shape, slots)
+            props.repr = Shape(next_shape, slots)
           }
         None => ()
       }
-    PropsRepr::Dict(dict) => {
+    Dict(dict) => {
       match dict.map.get(name) {
         Some(existing) => rc_decref_property(name, existing)
         None => ()
@@ -264,7 +264,7 @@ fn props_remove(props : Props, name : String) -> Unit {
       if dict.map.is_empty() {
         props_reset_empty(props)
       } else {
-        props.repr = PropsRepr::Dict(dict)
+        props.repr = Dict(dict)
       }
     }
   }

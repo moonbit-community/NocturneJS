@@ -65,7 +65,7 @@ fn shape_new(entries : Array[ShapeEntry]) -> Shape {
     map.set(entry.name, index)
     index = index + 1
   }
-  Shape::{ id: alloc_id(), entries, entry_map: map, transitions: Map::Map([]) }
+  { id: alloc_id(), entries, entry_map: map, transitions: Map([]) }
 }
 
 ///|
@@ -124,7 +124,7 @@ fn prop_attr_bits(
 
 ///|
 fn shape_transitions_new() -> ShapeTransitions {
-  ShapeTransitions::{
+  {
     add: Array::make(8, None),
     update: Array::make(8, None),
     remove: Array::make(1, None),
@@ -157,7 +157,7 @@ fn shape_transition_add(
     Some(next) => next
     None => {
       let entries = clone_shape_entries(shape.entries)
-      entries.push(ShapeEntry::{ name, writable, enumerable, configurable })
+      entries.push({ name, writable, enumerable, configurable })
       let next = shape_new(entries)
       transitions.add[bits] = Some(next)
       next
@@ -182,12 +182,7 @@ fn shape_transition_update(
       match shape.entry_map.get(name) {
         Some(index) =>
           if index >= 0 && index < entries.length() {
-            entries[index] = ShapeEntry::{
-              name,
-              writable,
-              enumerable,
-              configurable,
-            }
+            entries[index] = { name, writable, enumerable, configurable }
           }
         None => ()
       }
@@ -232,17 +227,17 @@ fn slot_from_property(prop : Property) -> PropSlot {
       Some(value) => value
       None => Undefined
     }
-    PropSlot::Accessor(getter, setter)
+    Accessor(getter, setter)
   } else {
-    PropSlot::Data(prop.value)
+    Data(prop.value)
   }
 }
 
 ///|
 fn property_from_entry_slot(entry : ShapeEntry, slot : PropSlot) -> Property {
   match slot {
-    PropSlot::Data(value) =>
-      Property::{
+    Data(value) =>
+      {
         value,
         writable: entry.writable,
         enumerable: entry.enumerable,
@@ -250,8 +245,8 @@ fn property_from_entry_slot(entry : ShapeEntry, slot : PropSlot) -> Property {
         getter: None,
         setter: None,
       }
-    PropSlot::Accessor(getter, setter) =>
-      Property::{
+    Accessor(getter, setter) =>
+      {
         value: Undefined,
         writable: entry.writable,
         enumerable: entry.enumerable,
@@ -264,31 +259,30 @@ fn property_from_entry_slot(entry : ShapeEntry, slot : PropSlot) -> Property {
 
 ///|
 fn props_new() -> Props {
-  Props::{ repr: PropsRepr::Shape(empty_shape(), []), version: 0 }
+  { repr: Shape(empty_shape(), []), version: 0 }
 }
 
 ///|
 fn props_is_empty(props : Props) -> Bool {
   match props.repr {
-    PropsRepr::Shape(shape, _) => shape.entries.is_empty()
-    PropsRepr::Dict(dict) => dict.map.is_empty()
+    Shape(shape, _) => shape.entries.is_empty()
+    Dict(dict) => dict.map.is_empty()
   }
 }
 
 ///|
 fn props_has_only_length(props : Props) -> Bool {
   match props.repr {
-    PropsRepr::Shape(shape, _) =>
+    Shape(shape, _) =>
       shape.entries.length() == 1 && shape.entries[0].name == "length"
-    PropsRepr::Dict(dict) =>
-      dict.order.length() == 1 && dict.order[0] == "length"
+    Dict(dict) => dict.order.length() == 1 && dict.order[0] == "length"
   }
 }
 
 ///|
 fn props_get(props : Props, name : String) -> Property? {
   match props.repr {
-    PropsRepr::Shape(shape, slots) =>
+    Shape(shape, slots) =>
       match shape.entry_map.get(name) {
         Some(index) =>
           if index >= 0 && index < slots.length() {
@@ -300,7 +294,7 @@ fn props_get(props : Props, name : String) -> Property? {
           }
         None => None
       }
-    PropsRepr::Dict(dict) => dict.map.get(name)
+    Dict(dict) => dict.map.get(name)
   }
 }
 
@@ -311,13 +305,13 @@ fn props_get_value_with_receiver(
   receiver : Value,
 ) -> Value? raise {
   match props.repr {
-    PropsRepr::Shape(shape, slots) =>
+    Shape(shape, slots) =>
       match shape.entry_map.get(name) {
         Some(index) =>
           if index >= 0 && index < slots.length() {
             match slots[index] {
-              PropSlot::Data(value) => Some(value)
-              PropSlot::Accessor(getter, _) =>
+              Data(value) => Some(value)
+              Accessor(getter, _) =>
                 Some(
                   match getter {
                     Undefined | Null => Undefined
@@ -330,7 +324,7 @@ fn props_get_value_with_receiver(
           }
         None => None
       }
-    PropsRepr::Dict(dict) =>
+    Dict(dict) =>
       match dict.map.get(name) {
         Some(prop) =>
           Some(
@@ -351,15 +345,15 @@ fn props_get_value_with_receiver(
 ///|
 fn props_contains(props : Props, name : String) -> Bool {
   match props.repr {
-    PropsRepr::Shape(shape, _) => shape.entry_map.contains(name)
-    PropsRepr::Dict(dict) => dict.map.contains(name)
+    Shape(shape, _) => shape.entry_map.contains(name)
+    Dict(dict) => dict.map.contains(name)
   }
 }
 
 ///|
 fn props_iter(props : Props, f : (String, Property) -> Unit) -> Unit {
   match props.repr {
-    PropsRepr::Shape(shape, slots) => {
+    Shape(shape, slots) => {
       let entries = shape.entries
       let mut index = 0
       let count = entries.length()
@@ -370,7 +364,7 @@ fn props_iter(props : Props, f : (String, Property) -> Unit) -> Unit {
         index = index + 1
       }
     }
-    PropsRepr::Dict(dict) =>
+    Dict(dict) =>
       for name in dict.order {
         match dict.map.get(name) {
           Some(prop) => f(name, prop)
@@ -383,15 +377,15 @@ fn props_iter(props : Props, f : (String, Property) -> Unit) -> Unit {
 ///|
 fn props_set_data_slot_value(props : Props, index : Int, value : Value) -> Bool {
   match props.repr {
-    PropsRepr::Shape(shape, slots) =>
+    Shape(shape, slots) =>
       if index >= 0 && index < slots.length() {
         let entry = shape.entries[index]
         match slots[index] {
-          PropSlot::Data(old) =>
+          Data(old) =>
             if entry.writable {
               rc_replace_value(old, value)
-              slots[index] = PropSlot::Data(value)
-              props.repr = PropsRepr::Shape(shape, slots)
+              slots[index] = Data(value)
+              props.repr = Shape(shape, slots)
               props.version = props.version + 1
               true
             } else {
@@ -412,7 +406,7 @@ fn props_iter_raise(
   f : (String, Property) -> Unit raise,
 ) -> Unit raise {
   match props.repr {
-    PropsRepr::Shape(shape, slots) => {
+    Shape(shape, slots) => {
       let entries = shape.entries
       let mut index = 0
       let count = entries.length()
@@ -423,7 +417,7 @@ fn props_iter_raise(
         index = index + 1
       }
     }
-    PropsRepr::Dict(dict) =>
+    Dict(dict) =>
       for name in dict.order {
         match dict.map.get(name) {
           Some(prop) => {
@@ -437,16 +431,16 @@ fn props_iter_raise(
 
 ///|
 fn props_reset_empty(props : Props) -> Unit {
-  props.repr = PropsRepr::Shape(empty_shape(), [])
+  props.repr = Shape(empty_shape(), [])
   props.version = props.version + 1
 }
 
 ///|
 fn props_convert_to_dict(props : Props) -> Unit {
   match props.repr {
-    PropsRepr::Dict(_) => ()
-    PropsRepr::Shape(shape, slots) => {
-      let map : Map[String, Property] = Map::Map([])
+    Dict(_) => ()
+    Shape(shape, slots) => {
+      let map : Map[String, Property] = Map([])
       let order : Array[String] = []
       let entries = shape.entries
       let mut index = 0
@@ -459,7 +453,7 @@ fn props_convert_to_dict(props : Props) -> Unit {
         order.push(entry.name)
         index = index + 1
       }
-      props.repr = PropsRepr::Dict(PropsDict::{ map, order })
+      props.repr = Dict({ map, order })
     }
   }
 }

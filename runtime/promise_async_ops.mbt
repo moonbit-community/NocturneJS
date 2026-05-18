@@ -4,7 +4,7 @@ fn new_promise_value_with_proto(proto : Value?) -> Value {
   match value {
     Object(obj) => {
       let data = PromiseData::{
-        state: PromiseState::Pending,
+        state: Pending,
         value: Undefined,
         fulfill_reactions: [],
         reject_reactions: [],
@@ -23,7 +23,7 @@ fn promise_settle(
   value : Value,
 ) -> Unit {
   match data.state {
-    PromiseState::Pending => ()
+    Pending => ()
     _ => return
   }
   data.state = state
@@ -33,22 +33,14 @@ fn promise_settle(
   let reject_items = data.reject_reactions
   data.fulfill_reactions = []
   data.reject_reactions = []
-  let reactions = if state is PromiseState::Fulfilled {
-    fulfill_items
-  } else {
-    reject_items
-  }
-  let discarded = if state is PromiseState::Fulfilled {
-    reject_items
-  } else {
-    fulfill_items
-  }
+  let reactions = if state is Fulfilled { fulfill_items } else { reject_items }
+  let discarded = if state is Fulfilled { reject_items } else { fulfill_items }
   for reaction in reactions {
-    enqueue_job(new_builtin_value(BuiltinFunction::PromiseReactionJob), [
+    enqueue_job(new_builtin_value(PromiseReactionJob), [
       reaction.resolve,
       reaction.reject,
       reaction.handler,
-      Bool(state is PromiseState::Rejected),
+      Bool(state is Rejected),
       value,
     ])
     rc_decref_promise_reaction(reaction)
@@ -78,7 +70,7 @@ fn perform_promise_then(
     Undefined
   }
   match data.state {
-    PromiseState::Pending => {
+    Pending => {
       let fulfill_reaction = PromiseReaction::{
         resolve,
         reject,
@@ -94,16 +86,16 @@ fn perform_promise_then(
       rc_incref_promise_reaction(reject_reaction)
       data.reject_reactions.push(reject_reaction)
     }
-    PromiseState::Fulfilled =>
-      enqueue_job(new_builtin_value(BuiltinFunction::PromiseReactionJob), [
+    Fulfilled =>
+      enqueue_job(new_builtin_value(PromiseReactionJob), [
         resolve,
         reject,
         fulfill_handler,
         Bool(false),
         data.value,
       ])
-    PromiseState::Rejected =>
-      enqueue_job(new_builtin_value(BuiltinFunction::PromiseReactionJob), [
+    Rejected =>
+      enqueue_job(new_builtin_value(PromiseReactionJob), [
         resolve,
         reject,
         reject_handler,
@@ -153,11 +145,11 @@ fn promise_species_constructor(promise : Value) -> Value raise {
 ///|
 fn create_promise_resolving_functions(promise : Value) -> (Value, Value) {
   let shared = PromiseResolveShared::{ already_resolved: false }
-  let resolve = new_builtin_value(BuiltinFunction::PromiseResolveFunction)
-  let reject = new_builtin_value(BuiltinFunction::PromiseRejectFunction)
+  let resolve = new_builtin_value(PromiseResolveFunction)
+  let reject = new_builtin_value(PromiseRejectFunction)
   match resolve {
     Builtin(builtin) =>
-      promise_resolve_func_data_set(builtin.id, PromiseResolveFunctionData::{
+      promise_resolve_func_data_set(builtin.id, {
         promise,
         shared,
         is_reject: false,
@@ -166,7 +158,7 @@ fn create_promise_resolving_functions(promise : Value) -> (Value, Value) {
   }
   match reject {
     Builtin(builtin) =>
-      promise_resolve_func_data_set(builtin.id, PromiseResolveFunctionData::{
+      promise_resolve_func_data_set(builtin.id, {
         promise,
         shared,
         is_reject: true,
@@ -178,13 +170,10 @@ fn create_promise_resolving_functions(promise : Value) -> (Value, Value) {
 
 ///|
 fn new_promise_capability_executor() -> Value {
-  let executor = new_builtin_value(BuiltinFunction::PromiseCapabilityExecutor)
+  let executor = new_builtin_value(PromiseCapabilityExecutor)
   match executor {
     Builtin(builtin) =>
-      promise_executor_data_set(builtin.id, PromiseExecutorData::{
-        resolve: None,
-        reject: None,
-      })
+      promise_executor_data_set(builtin.id, { resolve: None, reject: None })
     _ => ()
   }
   executor
@@ -252,7 +241,7 @@ fn promise_resolve_value(
 
 ///|
 fn new_promise_all_element_function(data : PromiseAllElementData) -> Value {
-  let func = new_builtin_value(BuiltinFunction::PromiseAllResolveElement)
+  let func = new_builtin_value(PromiseAllResolveElement)
   match func {
     Builtin(builtin) => promise_all_element_data_set(builtin.id, data)
     _ => ()
@@ -262,7 +251,7 @@ fn new_promise_all_element_function(data : PromiseAllElementData) -> Value {
 
 ///|
 fn new_promise_then_finally_function(data : PromiseThenFinallyData) -> Value {
-  let func = new_builtin_value(BuiltinFunction::PromiseThenFinally)
+  let func = new_builtin_value(PromiseThenFinally)
   match func {
     Builtin(builtin) => promise_then_finally_data_set(builtin.id, data)
     _ => ()
@@ -272,7 +261,7 @@ fn new_promise_then_finally_function(data : PromiseThenFinallyData) -> Value {
 
 ///|
 fn new_promise_finally_value_thunk(value : Value) -> Value {
-  let func = new_builtin_value(BuiltinFunction::PromiseFinallyValueThunk)
+  let func = new_builtin_value(PromiseFinallyValueThunk)
   match func {
     Builtin(builtin) => promise_finally_value_data_set(builtin.id, value)
     _ => ()
@@ -282,7 +271,7 @@ fn new_promise_finally_value_thunk(value : Value) -> Value {
 
 ///|
 fn new_promise_finally_thrower(value : Value) -> Value {
-  let func = new_builtin_value(BuiltinFunction::PromiseFinallyThrower)
+  let func = new_builtin_value(PromiseFinallyThrower)
   match func {
     Builtin(builtin) => promise_finally_value_data_set(builtin.id, value)
     _ => ()

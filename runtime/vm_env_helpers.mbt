@@ -48,23 +48,20 @@ fn resolve_binding_target(env : Env, name : String) -> BindingTarget raise {
   match env.with_object {
     Some(obj) =>
       if has_property_value(obj, name) && !is_unscopable(obj, name) {
-        return BindingTarget::WithObject(obj)
+        return WithObject(obj)
       }
     None => ()
   }
   match env.bindings.get(name) {
-    Some(_) => BindingTarget::Env(env)
+    Some(_) => Env(env)
     None => {
       match env.var_object {
-        Some(obj) =>
-          if has_property_value(obj, name) {
-            return BindingTarget::VarObject(obj)
-          }
+        Some(obj) => if has_property_value(obj, name) { return VarObject(obj) }
         None => ()
       }
       match env.parent {
         Some(parent) => resolve_binding_target(parent, name)
-        None => BindingTarget::Unbound
+        None => Unbound
       }
     }
   }
@@ -93,7 +90,7 @@ fn get_binding_value_from_target(
   strict : Bool,
 ) -> Value raise {
   match target {
-    BindingTarget::WithObject(obj) =>
+    WithObject(obj) =>
       if has_property_value(obj, name) {
         property_get(obj, name)
       } else if strict {
@@ -101,7 +98,7 @@ fn get_binding_value_from_target(
       } else {
         Undefined
       }
-    BindingTarget::VarObject(obj) =>
+    VarObject(obj) =>
       if has_property_value(obj, name) {
         property_get(obj, name)
       } else if strict {
@@ -109,17 +106,12 @@ fn get_binding_value_from_target(
       } else {
         Undefined
       }
-    BindingTarget::Env(target_env) => env_get_binding_value(target_env, name)
-    BindingTarget::Unbound =>
+    Env(target_env) => env_get_binding_value(target_env, name)
+    Unbound =>
       match global_object(env) {
         Some(obj) =>
           if has_property_in_chain(obj.props, obj.proto, name) {
-            property_get_from_chain(
-              obj.props,
-              obj.proto,
-              name,
-              Value::Object(obj),
-            )
+            property_get_from_chain(obj.props, obj.proto, name, Object(obj))
           } else {
             throw_reference_error("undefined variable")
           }
@@ -137,7 +129,7 @@ fn assign_binding_value_to_target(
   strict : Bool,
 ) -> Unit raise {
   match target {
-    BindingTarget::WithObject(obj) =>
+    WithObject(obj) =>
       if has_property_value(obj, name) {
         let _ = property_set(obj, name, value, strict)
       } else if strict {
@@ -145,7 +137,7 @@ fn assign_binding_value_to_target(
       } else {
         let _ = property_set(obj, name, value, false)
       }
-    BindingTarget::VarObject(obj) =>
+    VarObject(obj) =>
       if has_property_value(obj, name) {
         let _ = property_set(obj, name, value, strict)
       } else if strict {
@@ -153,10 +145,9 @@ fn assign_binding_value_to_target(
       } else {
         let _ = property_set(obj, name, value, false)
       }
-    BindingTarget::Env(target_env) =>
+    Env(target_env) =>
       env_set_with_strict_no_with(target_env, name, value, strict)
-    BindingTarget::Unbound =>
-      env_set_with_strict_no_with(env, name, value, strict)
+    Unbound => env_set_with_strict_no_with(env, name, value, strict)
   }
 }
 
@@ -188,7 +179,7 @@ fn env_get_call_reference(env : Env, name : String) -> (Value, Value) raise {
   let target = resolve_binding_target(env, name)
   let value = get_binding_value_from_target(env, name, target, env.strict)
   let this_value = match target {
-    BindingTarget::WithObject(obj) => obj
+    WithObject(obj) => obj
     _ => Undefined
   }
   (value, this_value)
@@ -288,7 +279,7 @@ fn env_declare(env : Env, name : String, value : Value) -> Unit {
 
 ///|
 fn property_data_global(value : Value, configurable : Bool) -> Property {
-  Property::{
+  {
     value,
     writable: true,
     configurable,
@@ -400,7 +391,7 @@ fn global_create_function_binding(
           } else if !is_data_property(prop) {
             let _ = throw_type_error("cannot redefine property")
           } else {
-            props_set(obj.props, name, Property::{
+            props_set(obj.props, name, {
               value,
               writable: prop.writable,
               configurable: prop.configurable,
@@ -486,7 +477,7 @@ fn env_set_local_or_var_object(
     Some(Object(obj)) =>
       match props_get(obj.props, name) {
         Some(_) => {
-          let _ = property_set(Value::Object(obj), name, value, env.strict)
+          let _ = property_set(Object(obj), name, value, env.strict)
         }
         None =>
           if !obj.extensible {
@@ -564,12 +555,7 @@ fn env_set_local(env : Env, name : String, value : Value) -> Unit raise {
                 let _ = throw_reference_error("undefined variable")
                 return
               }
-              let _ = set_property_in(
-                obj.props,
-                name,
-                value,
-                Value::Object(obj),
-              )
+              let _ = set_property_in(obj.props, name, value, Object(obj))
             }
             None => env_bindings_set(env, name, value)
           }
@@ -623,11 +609,11 @@ fn env_set_with_strict(
           match global_object(env) {
             Some(obj) =>
               if has_property_in_chain(obj.props, obj.proto, name) {
-                let _ = property_set(Value::Object(obj), name, value, strict)
+                let _ = property_set(Object(obj), name, value, strict)
               } else if strict {
                 let _ = throw_reference_error("undefined variable")
               } else {
-                let _ = property_set(Value::Object(obj), name, value, false)
+                let _ = property_set(Object(obj), name, value, false)
               }
             None => env_bindings_set(env, name, value)
           }
@@ -668,11 +654,11 @@ fn env_set_with_strict_no_with(
           match global_object(env) {
             Some(obj) =>
               if has_property_in_chain(obj.props, obj.proto, name) {
-                let _ = property_set(Value::Object(obj), name, value, strict)
+                let _ = property_set(Object(obj), name, value, strict)
               } else if strict {
                 let _ = throw_reference_error("undefined variable")
               } else {
-                let _ = property_set(Value::Object(obj), name, value, false)
+                let _ = property_set(Object(obj), name, value, false)
               }
             None => env_bindings_set(env, name, value)
           }

@@ -32,7 +32,7 @@ fn typed_array_compare_values(
     }
     None =>
       match kind {
-        TypedArrayKind::BigInt64 | TypedArrayKind::BigUint64 => {
+        BigInt64 | BigUint64 => {
           let left_big = to_bigint(left)
           let right_big = to_bigint(right)
           if left_big < right_big {
@@ -441,12 +441,9 @@ fn typed_array_sort_values(
       let counting_sort_threshold = 65536 * 4
       if len >= counting_sort_threshold {
         match kind {
-          TypedArrayKind::Int16 =>
-            return typed_array_counting_sort_16(values, true)
-          TypedArrayKind::Uint16 =>
-            return typed_array_counting_sort_16(values, false)
-          TypedArrayKind::Float16 =>
-            return typed_array_counting_sort_float16(values)
+          Int16 => return typed_array_counting_sort_16(values, true)
+          Uint16 => return typed_array_counting_sort_16(values, false)
+          Float16 => return typed_array_counting_sort_float16(values)
           _ => ()
         }
       }
@@ -476,15 +473,15 @@ fn typed_array_sort_value(
       let counting_sort_threshold = 65536 * 4
       if len >= counting_sort_threshold {
         match data.kind {
-          TypedArrayKind::Int16 => {
+          Int16 => {
             typed_array_counting_sort_16_data(data, true)
             return Array(arr)
           }
-          TypedArrayKind::Uint16 => {
+          Uint16 => {
             typed_array_counting_sort_16_data(data, false)
             return Array(arr)
           }
-          TypedArrayKind::Float16 => {
+          Float16 => {
             typed_array_counting_sort_float16_data(data)
             return Array(arr)
           }

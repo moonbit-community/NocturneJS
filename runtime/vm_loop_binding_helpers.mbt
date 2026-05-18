@@ -8,12 +8,12 @@ fn initialize_var_binding(
     initialize_binding_assign(env, name, v)
   }
   match binding {
-    @engine.VarBinding::Name(name) => assign(name, value)
-    @engine.VarBinding::ArrayPattern(pattern) =>
+    Name(name) => assign(name, value)
+    ArrayPattern(pattern) =>
       destructure_array_pattern(env, pattern, value, assign)
-    @engine.VarBinding::ObjectPattern(pattern) =>
+    ObjectPattern(pattern) =>
       destructure_object_pattern(env, pattern, value, assign)
-    @engine.VarBinding::Target(expr) => assign_for_in_expr(env, expr, value)
+    Target(expr) => assign_for_in_expr(env, expr, value)
   }
 }
 
@@ -32,12 +32,12 @@ fn assign_var_binding(
     }
   }
   match binding {
-    @engine.VarBinding::Name(name) => assign(name, value)
-    @engine.VarBinding::ArrayPattern(pattern) =>
+    Name(name) => assign(name, value)
+    ArrayPattern(pattern) =>
       destructure_array_pattern(env, pattern, value, assign)
-    @engine.VarBinding::ObjectPattern(pattern) =>
+    ObjectPattern(pattern) =>
       destructure_object_pattern(env, pattern, value, assign)
-    @engine.VarBinding::Target(expr) => assign_for_in_expr(env, expr, value)
+    Target(expr) => assign_for_in_expr(env, expr, value)
   }
 }
 
@@ -48,18 +48,18 @@ fn assign_for_in_expr(
   value : Value,
 ) -> Unit raise {
   match expr {
-    @engine.Expr::Ident(name, _) => env_set(env, name, value)
-    @engine.Expr::Member(obj_expr, key, _) =>
+    Ident(name, _) => env_set(env, name, value)
+    Member(obj_expr, key, _) =>
       match obj_expr {
-        @engine.Expr::Super =>
+        Super =>
           match key {
-            @engine.MemberKey::Private(_) => {
+            Private(_) => {
               let _ = throw_syntax_error(
                 "private class field forbidden after super",
               )
               ()
             }
-            @engine.MemberKey::Computed(expr) => {
+            Computed(expr) => {
               let receiver = env_get(env, "this")
               let base = resolve_super_base()
               let key_value = eval_expr(env, expr)
@@ -75,7 +75,7 @@ fn assign_for_in_expr(
           }
         _ =>
           match key {
-            @engine.MemberKey::Private(name) => {
+            Private(name) => {
               let target = eval_expr(env, obj_expr)
               let key_name = env_private_key_checked(env, name)
               private_property_set(target, key_name, name, value)
@@ -87,16 +87,16 @@ fn assign_for_in_expr(
             }
           }
       }
-    @engine.Expr::Paren(inner) => assign_for_in_expr(env, inner, value)
-    @engine.Expr::AssignArray(pattern, _) =>
+    Paren(inner) => assign_for_in_expr(env, inner, value)
+    AssignArray(pattern, _) =>
       destructure_array_pattern(env, pattern, value, fn(name, v) raise {
         env_set(env, name, v)
       })
-    @engine.Expr::AssignObject(pattern, _) =>
+    AssignObject(pattern, _) =>
       destructure_object_pattern(env, pattern, value, fn(name, v) raise {
         env_set(env, name, v)
       })
-    @engine.Expr::Call(_, _, _) => {
+    Call(_, _, _) => {
       let _ = eval_expr(env, expr)
       let _ = throw_reference_error("invalid assignment target")
     }
@@ -116,21 +116,21 @@ fn gen_assign_for_in_expr(
   gen_with_root_frame(fn() raise {
     let _ = gen_root_push(value)
     match expr {
-      @engine.Expr::Ident(name, _) => {
+      Ident(name, _) => {
         env_set(env, name, value)
         k()
       }
-      @engine.Expr::Member(obj_expr, key, _) =>
+      Member(obj_expr, key, _) =>
         match obj_expr {
-          @engine.Expr::Super =>
+          Super =>
             match key {
-              @engine.MemberKey::Private(_) => {
+              Private(_) => {
                 let _ = throw_syntax_error(
                   "private class field forbidden after super",
                 )
                 k()
               }
-              @engine.MemberKey::Computed(expr) =>
+              Computed(expr) =>
                 gen_eval_expr_cont(env, expr, fn(key_value) raise {
                   let receiver = env_get(env, "this")
                   let base = resolve_super_base()
@@ -148,7 +148,7 @@ fn gen_assign_for_in_expr(
             }
           _ =>
             match key {
-              @engine.MemberKey::Private(name) =>
+              Private(name) =>
                 gen_eval_expr_cont(env, obj_expr, fn(target) raise {
                   let key_name = env_private_key_checked(env, name)
                   private_property_set(target, key_name, name, value)
@@ -169,8 +169,8 @@ fn gen_assign_for_in_expr(
                 })
             }
         }
-      @engine.Expr::Paren(inner) => gen_assign_for_in_expr(env, inner, value, k)
-      @engine.Expr::AssignArray(pattern, _) =>
+      Paren(inner) => gen_assign_for_in_expr(env, inner, value, k)
+      AssignArray(pattern, _) =>
         gen_destructure_array_pattern(
           env,
           pattern,
@@ -178,7 +178,7 @@ fn gen_assign_for_in_expr(
           fn(name, v) raise { env_set(env, name, v) },
           k,
         )
-      @engine.Expr::AssignObject(pattern, _) => {
+      AssignObject(pattern, _) => {
         let obj = to_object(value)
         gen_destructure_object_pattern(
           env,
@@ -190,7 +190,7 @@ fn gen_assign_for_in_expr(
           k,
         )
       }
-      @engine.Expr::Call(_, _, _) =>
+      Call(_, _, _) =>
         gen_eval_expr_cont(env, expr, fn(_) raise {
           let _ = throw_reference_error("invalid assignment target")
           Done(Throw(Undefined))

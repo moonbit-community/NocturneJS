@@ -170,16 +170,16 @@ fn this_to_symbol(this_value : Value?) -> SymbolValue raise {
         Some(symbol) => symbol
         None => {
           let _ = throw_type_error("not a symbol")
-          SymbolValue::{ id: 0, description: None, key: None }
+          { id: 0, description: None, key: None }
         }
       }
     Some(_) => {
       let _ = throw_type_error("not a symbol")
-      SymbolValue::{ id: 0, description: None, key: None }
+      { id: 0, description: None, key: None }
     }
     None => {
       let _ = throw_type_error("not a symbol")
-      SymbolValue::{ id: 0, description: None, key: None }
+      { id: 0, description: None, key: None }
     }
   }
 }

@@ -93,11 +93,11 @@ fn class_set_digits() -> ClassSet {
 fn class_set_word() -> ClassSet {
   let ranges = [
     Range::{ start: 48, end: 57 },
-    Range::{ start: 65, end: 90 },
-    Range::{ start: 95, end: 95 },
-    Range::{ start: 97, end: 122 },
+    { start: 65, end: 90 },
+    { start: 95, end: 95 },
+    { start: 97, end: 122 },
   ]
-  ClassSet::{ ranges, strings: [] }
+  { ranges, strings: [] }
 }
 
 ///|
@@ -130,17 +130,17 @@ fn class_set_is_word_complement(set : ClassSet) -> Bool {
 fn class_set_space() -> ClassSet {
   let ranges = [
     Range::{ start: 9, end: 13 },
-    Range::{ start: 32, end: 32 },
-    Range::{ start: 0x00A0, end: 0x00A0 },
-    Range::{ start: 0x1680, end: 0x1680 },
-    Range::{ start: 0x2000, end: 0x200A },
-    Range::{ start: 0x2028, end: 0x2029 },
-    Range::{ start: 0x202F, end: 0x202F },
-    Range::{ start: 0x205F, end: 0x205F },
-    Range::{ start: 0x3000, end: 0x3000 },
-    Range::{ start: 0xFEFF, end: 0xFEFF },
+    { start: 32, end: 32 },
+    { start: 0x00A0, end: 0x00A0 },
+    { start: 0x1680, end: 0x1680 },
+    { start: 0x2000, end: 0x200A },
+    { start: 0x2028, end: 0x2029 },
+    { start: 0x202F, end: 0x202F },
+    { start: 0x205F, end: 0x205F },
+    { start: 0x3000, end: 0x3000 },
+    { start: 0xFEFF, end: 0xFEFF },
   ]
-  ClassSet::{ ranges, strings: [] }
+  { ranges, strings: [] }
 }
 
 ///|

@@ -4,31 +4,30 @@ fn call_builtin_collection(
   args : Array[Value],
 ) -> Value raise {
   match builtin.kind {
-    BuiltinFunction::MapConstructor =>
-      throw_type_error("constructor requires 'new'")
-    BuiltinFunction::MapGroupBy => {
+    MapConstructor => throw_type_error("constructor requires 'new'")
+    MapGroupBy => {
       let iterable = if args.is_empty() { Undefined } else { args[0] }
       let callback = if args.length() > 1 { args[1] } else { Undefined }
       map_group_by(iterable, callback)
     }
-    BuiltinFunction::MapGet => {
+    MapGet => {
       let (_, data) = require_map(builtin.this_value)
       let key = if args.is_empty() { Undefined } else { args[0] }
       map_get_value(data, key)
     }
-    BuiltinFunction::MapGetOrInsert => {
+    MapGetOrInsert => {
       let (_, data) = require_map(builtin.this_value)
       let key = if args.is_empty() { Undefined } else { args[0] }
       let value = if args.length() > 1 { args[1] } else { Undefined }
       map_get_or_insert(data, key, value, false)
     }
-    BuiltinFunction::MapGetOrInsertComputed => {
+    MapGetOrInsertComputed => {
       let (_, data) = require_map(builtin.this_value)
       let key = if args.is_empty() { Undefined } else { args[0] }
       let callback = if args.length() > 1 { args[1] } else { Undefined }
       map_get_or_insert(data, key, callback, true)
     }
-    BuiltinFunction::MapSet => {
+    MapSet => {
       let (obj, data) = require_map(builtin.this_value)
       if args.length() >= 2 {
         map_set_value(data, args[0], args[1])
@@ -39,17 +38,17 @@ fn call_builtin_collection(
       }
       Object(obj)
     }
-    BuiltinFunction::MapHas => {
+    MapHas => {
       let (_, data) = require_map(builtin.this_value)
       let key = if args.is_empty() { Undefined } else { args[0] }
       Bool(map_has_key(data, key))
     }
-    BuiltinFunction::MapDelete => {
+    MapDelete => {
       let (_, data) = require_map(builtin.this_value)
       let key = if args.is_empty() { Undefined } else { args[0] }
       Bool(map_delete_key(data, key))
     }
-    BuiltinFunction::MapClear => {
+    MapClear => {
       let (_, data) = require_map(builtin.this_value)
       let mut index = 0
       while index < data.entries.length() {
@@ -65,7 +64,7 @@ fn call_builtin_collection(
       }
       Undefined
     }
-    BuiltinFunction::MapForEach => {
+    MapForEach => {
       let (obj, data) = require_map(builtin.this_value)
       if args.is_empty() {
         return Undefined
@@ -91,42 +90,41 @@ fn call_builtin_collection(
       }
       Undefined
     }
-    BuiltinFunction::MapSize => {
+    MapSize => {
       let (_, data) = require_map(builtin.this_value)
       Number(Double::from_int(map_entry_count(data)))
     }
-    BuiltinFunction::MapKeys => {
+    MapKeys => {
       let (_, data) = require_map(builtin.this_value)
       new_map_iterator(data, 0)
     }
-    BuiltinFunction::MapValues => {
+    MapValues => {
       let (_, data) = require_map(builtin.this_value)
       new_map_iterator(data, 1)
     }
-    BuiltinFunction::MapEntries => {
+    MapEntries => {
       let (_, data) = require_map(builtin.this_value)
       new_map_iterator(data, 2)
     }
-    BuiltinFunction::MapIteratorNext => map_iterator_next(builtin.this_value)
-    BuiltinFunction::SetConstructor =>
-      throw_type_error("constructor requires 'new'")
-    BuiltinFunction::SetAdd => {
+    MapIteratorNext => map_iterator_next(builtin.this_value)
+    SetConstructor => throw_type_error("constructor requires 'new'")
+    SetAdd => {
       let (obj, data) = require_set(builtin.this_value)
       let value = if args.is_empty() { Undefined } else { args[0] }
       set_add_value(data, value)
       Object(obj)
     }
-    BuiltinFunction::SetHas => {
+    SetHas => {
       let (_, data) = require_set(builtin.this_value)
       let value = if args.is_empty() { Undefined } else { args[0] }
       Bool(set_has_value(data, value))
     }
-    BuiltinFunction::SetDelete => {
+    SetDelete => {
       let (_, data) = require_set(builtin.this_value)
       let value = if args.is_empty() { Undefined } else { args[0] }
       Bool(set_delete_value(data, value))
     }
-    BuiltinFunction::SetClear => {
+    SetClear => {
       let (_, data) = require_set(builtin.this_value)
       let mut index = 0
       while index < data.entries.length() {
@@ -139,7 +137,7 @@ fn call_builtin_collection(
       }
       Undefined
     }
-    BuiltinFunction::SetForEach => {
+    SetForEach => {
       let (obj, data) = require_set(builtin.this_value)
       if args.is_empty() {
         return Undefined
@@ -165,50 +163,49 @@ fn call_builtin_collection(
       }
       Undefined
     }
-    BuiltinFunction::SetSize => {
+    SetSize => {
       let (_, data) = require_set(builtin.this_value)
       Number(Double::from_int(set_entry_count(data)))
     }
-    BuiltinFunction::SetValues => {
+    SetValues => {
       let (_, data) = require_set(builtin.this_value)
       new_set_iterator(data, 0)
     }
-    BuiltinFunction::SetEntries => {
+    SetEntries => {
       let (_, data) = require_set(builtin.this_value)
       new_set_iterator(data, 1)
     }
-    BuiltinFunction::SetIsDisjointFrom => {
+    SetIsDisjointFrom => {
       let other = if args.is_empty() { Undefined } else { args[0] }
       set_is_disjoint_from(builtin.this_value, other)
     }
-    BuiltinFunction::SetIsSubsetOf => {
+    SetIsSubsetOf => {
       let other = if args.is_empty() { Undefined } else { args[0] }
       set_is_subset_of(builtin.this_value, other)
     }
-    BuiltinFunction::SetIsSupersetOf => {
+    SetIsSupersetOf => {
       let other = if args.is_empty() { Undefined } else { args[0] }
       set_is_superset_of(builtin.this_value, other)
     }
-    BuiltinFunction::SetIntersection => {
+    SetIntersection => {
       let other = if args.is_empty() { Undefined } else { args[0] }
       set_intersection(builtin.this_value, other)
     }
-    BuiltinFunction::SetDifference => {
+    SetDifference => {
       let other = if args.is_empty() { Undefined } else { args[0] }
       set_difference(builtin.this_value, other)
     }
-    BuiltinFunction::SetSymmetricDifference => {
+    SetSymmetricDifference => {
       let other = if args.is_empty() { Undefined } else { args[0] }
       set_symmetric_difference(builtin.this_value, other)
     }
-    BuiltinFunction::SetUnion => {
+    SetUnion => {
       let other = if args.is_empty() { Undefined } else { args[0] }
       set_union(builtin.this_value, other)
     }
-    BuiltinFunction::SetIteratorNext => set_iterator_next(builtin.this_value)
-    BuiltinFunction::WeakMapConstructor =>
-      throw_type_error("constructor requires 'new'")
-    BuiltinFunction::WeakMapGet => {
+    SetIteratorNext => set_iterator_next(builtin.this_value)
+    WeakMapConstructor => throw_type_error("constructor requires 'new'")
+    WeakMapGet => {
       let (_, data) = require_weakmap(builtin.this_value)
       let key = if args.is_empty() { Undefined } else { args[0] }
       if !is_weakref_target(key) {
@@ -216,7 +213,7 @@ fn call_builtin_collection(
       }
       weakmap_get_value(data, key)
     }
-    BuiltinFunction::WeakMapGetOrInsert => {
+    WeakMapGetOrInsert => {
       let (_, data) = require_weakmap(builtin.this_value)
       let key = if args.is_empty() { Undefined } else { args[0] }
       if !is_weakref_target(key) {
@@ -225,7 +222,7 @@ fn call_builtin_collection(
       let value = if args.length() > 1 { args[1] } else { Undefined }
       weakmap_get_or_insert(data, key, value, false)
     }
-    BuiltinFunction::WeakMapGetOrInsertComputed => {
+    WeakMapGetOrInsertComputed => {
       let (_, data) = require_weakmap(builtin.this_value)
       let key = if args.is_empty() { Undefined } else { args[0] }
       if !is_weakref_target(key) {
@@ -234,7 +231,7 @@ fn call_builtin_collection(
       let callback = if args.length() > 1 { args[1] } else { Undefined }
       weakmap_get_or_insert(data, key, callback, true)
     }
-    BuiltinFunction::WeakMapSet => {
+    WeakMapSet => {
       let (obj, data) = require_weakmap(builtin.this_value)
       if args.is_empty() {
         return throw_type_error("invalid WeakMap key")
@@ -247,7 +244,7 @@ fn call_builtin_collection(
       weakmap_set_value(data, key, value)
       Object(obj)
     }
-    BuiltinFunction::WeakMapHas => {
+    WeakMapHas => {
       let (_, data) = require_weakmap(builtin.this_value)
       let key = if args.is_empty() { Undefined } else { args[0] }
       if !is_weakref_target(key) {
@@ -255,7 +252,7 @@ fn call_builtin_collection(
       }
       Bool(weakmap_has_key(data, key))
     }
-    BuiltinFunction::WeakMapDelete => {
+    WeakMapDelete => {
       let (_, data) = require_weakmap(builtin.this_value)
       let key = if args.is_empty() { Undefined } else { args[0] }
       if !is_weakref_target(key) {
@@ -263,9 +260,8 @@ fn call_builtin_collection(
       }
       Bool(weakmap_delete_key(data, key))
     }
-    BuiltinFunction::WeakSetConstructor =>
-      throw_type_error("constructor requires 'new'")
-    BuiltinFunction::WeakSetAdd => {
+    WeakSetConstructor => throw_type_error("constructor requires 'new'")
+    WeakSetAdd => {
       let (obj, data) = require_weakset(builtin.this_value)
       if args.is_empty() || !is_weakref_target(args[0]) {
         return throw_type_error("invalid WeakSet key")
@@ -273,7 +269,7 @@ fn call_builtin_collection(
       weakset_add_value(data, args[0])
       Object(obj)
     }
-    BuiltinFunction::WeakSetHas => {
+    WeakSetHas => {
       let (_, data) = require_weakset(builtin.this_value)
       let value = if args.is_empty() { Undefined } else { args[0] }
       if !is_weakref_target(value) {
@@ -281,7 +277,7 @@ fn call_builtin_collection(
       }
       Bool(weakset_has_value(data, value))
     }
-    BuiltinFunction::WeakSetDelete => {
+    WeakSetDelete => {
       let (_, data) = require_weakset(builtin.this_value)
       let value = if args.is_empty() { Undefined } else { args[0] }
       if !is_weakref_target(value) {
@@ -289,9 +285,8 @@ fn call_builtin_collection(
       }
       Bool(weakset_delete_value(data, value))
     }
-    BuiltinFunction::WeakRefConstructor =>
-      throw_type_error("constructor requires 'new'")
-    BuiltinFunction::WeakRefDeref => {
+    WeakRefConstructor => throw_type_error("constructor requires 'new'")
+    WeakRefDeref => {
       let data = require_weakref(builtin.this_value)
       match data.target {
         Undefined => Undefined
@@ -303,9 +298,9 @@ fn call_builtin_collection(
           }
       }
     }
-    BuiltinFunction::FinalizationRegistryConstructor =>
+    FinalizationRegistryConstructor =>
       throw_type_error("constructor requires 'new'")
-    BuiltinFunction::FinalizationRegistryRegister => {
+    FinalizationRegistryRegister => {
       let data = require_finreg(builtin.this_value)
       if args.is_empty() {
         return throw_type_error("invalid target")
@@ -326,10 +321,10 @@ fn call_builtin_collection(
             return throw_type_error("invalid unregister token")
           }
       }
-      data.entries.push(FinalizationEntry::{ target, held_value: held, token })
+      data.entries.push({ target, held_value: held, token })
       Undefined
     }
-    BuiltinFunction::FinalizationRegistryUnregister => {
+    FinalizationRegistryUnregister => {
       let data = require_finreg(builtin.this_value)
       if args.is_empty() {
         return Bool(false)

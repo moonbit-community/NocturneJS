@@ -243,7 +243,7 @@ fn property_set(
         func.proto,
         name,
         value,
-        Value::Function(func),
+        Function(func),
         func.extensible,
       )
     }
@@ -253,7 +253,7 @@ fn property_set(
         bound.proto,
         name,
         value,
-        Value::BoundFunction(bound),
+        BoundFunction(bound),
         bound.extensible,
       )
     Builtin(builtin) =>
@@ -262,7 +262,7 @@ fn property_set(
         builtin.proto,
         name,
         value,
-        Value::Builtin(builtin),
+        Builtin(builtin),
         builtin.extensible,
       )
     Array(arr) => array_set(arr, name, value)

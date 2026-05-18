@@ -38,85 +38,85 @@ pub enum Value {
 
 ///|
 pub fn value_undefined() -> Value {
-  Value::Undefined
+  Undefined
 }
 
 ///|
 pub fn value_null() -> Value {
-  Value::Null
+  Null
 }
 
 ///|
 pub fn value_bool(value : Bool) -> Value {
-  Value::Bool(value)
+  Bool(value)
 }
 
 ///|
 pub fn value_number(value : Double) -> Value {
-  Value::Number(value)
+  Number(value)
 }
 
 ///|
 pub fn value_string(value : String) -> Value {
-  Value::String(value)
+  String(value)
 }
 
 ///|
 pub fn value_bigint(value : @bigint.BigInt) -> Value {
-  Value::BigInt(value)
+  BigInt(value)
 }
 
 ///|
 pub fn value_symbol(value : SymbolValue) -> Value {
-  Value::Symbol(value)
+  Symbol(value)
 }
 
 ///|
 pub fn value_builtin(value : BuiltinValue) -> Value {
-  Value::Builtin(value)
+  Builtin(value)
 }
 
 ///|
 pub fn value_function(value : FunctionValue) -> Value {
-  Value::Function(value)
+  Function(value)
 }
 
 ///|
 pub fn value_bound_function(value : BoundFunctionValue) -> Value {
-  Value::BoundFunction(value)
+  BoundFunction(value)
 }
 
 ///|
 pub fn value_object(value : ObjectValue) -> Value {
-  Value::Object(value)
+  Object(value)
 }
 
 ///|
 pub fn value_array(value : ArrayValue) -> Value {
-  Value::Array(value)
+  Array(value)
 }
 
 ///|
 pub fn value_arguments(value : ArgumentsValue) -> Value {
-  Value::Arguments(value)
+  Arguments(value)
 }
 
 ///|
 fn to_runtime(value : Value) -> @runtime.Value {
   match value {
-    Value::Undefined => @runtime.value_undefined()
-    Value::Null => @runtime.value_null()
-    Value::Bool(value) => @runtime.value_bool(value)
-    Value::Number(value) => @runtime.value_number(value)
-    Value::String(value) => @runtime.value_string(value)
-    Value::BigInt(value) => @runtime.value_bigint(value)
-    Value::Symbol(value) => @runtime.value_symbol(value)
-    Value::Builtin(value) => @runtime.value_builtin(value)
-    Value::Function(value) => @runtime.value_function(value)
-    Value::BoundFunction(value) => @runtime.value_bound_function(value)
-    Value::Object(value) => @runtime.value_object(value)
-    Value::Array(value) => @runtime.value_array(value)
-    Value::Arguments(value) => @runtime.value_arguments(value)
+    Undefined => @runtime.value_undefined()
+    Null => @runtime.value_null()
+    Bool(value) => @runtime.value_bool(value)
+    Number(value) => @runtime.value_number(value)
+    String(value) => @runtime.value_string(value)
+    BigInt(value) => @runtime.value_bigint(value)
+    Symbol(value) => @runtime.value_symbol(value)
+    Builtin(value) => @runtime.value_builtin(value)
+    Function(value) => @runtime.value_function(value)
+    BoundFunction(value) => @runtime.value_bound_function(value)
+    Object(value) => @runtime.value_object(value)
+    Array(value) => @runtime.value_array(value)
+    Arguments(value) => @runtime.value_arguments(value)
   }
 }
 

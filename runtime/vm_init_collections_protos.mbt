@@ -28,48 +28,46 @@ fn init_collection_protos(
   props_set(
     map_proto_obj.props,
     "get",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::MapGet)),
+    property_data_non_enum(new_builtin_value(MapGet)),
   )
   props_set(
     map_proto_obj.props,
     "getOrInsert",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::MapGetOrInsert)),
+    property_data_non_enum(new_builtin_value(MapGetOrInsert)),
   )
   props_set(
     map_proto_obj.props,
     "getOrInsertComputed",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::MapGetOrInsertComputed),
-    ),
+    property_data_non_enum(new_builtin_value(MapGetOrInsertComputed)),
   )
   props_set(
     map_proto_obj.props,
     "set",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::MapSet)),
+    property_data_non_enum(new_builtin_value(MapSet)),
   )
   props_set(
     map_proto_obj.props,
     "has",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::MapHas)),
+    property_data_non_enum(new_builtin_value(MapHas)),
   )
   props_set(
     map_proto_obj.props,
     "delete",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::MapDelete)),
+    property_data_non_enum(new_builtin_value(MapDelete)),
   )
   props_set(
     map_proto_obj.props,
     "forEach",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::MapForEach)),
+    property_data_non_enum(new_builtin_value(MapForEach)),
   )
   props_set(
     map_proto_obj.props,
     "clear",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::MapClear)),
+    property_data_non_enum(new_builtin_value(MapClear)),
   )
-  let map_keys_func = new_builtin_value(BuiltinFunction::MapKeys)
-  let map_values_func = new_builtin_value(BuiltinFunction::MapValues)
-  let map_entries_func = new_builtin_value(BuiltinFunction::MapEntries)
+  let map_keys_func = new_builtin_value(MapKeys)
+  let map_values_func = new_builtin_value(MapValues)
+  let map_entries_func = new_builtin_value(MapEntries)
   props_set(map_proto_obj.props, "keys", property_data_non_enum(map_keys_func))
   props_set(
     map_proto_obj.props,
@@ -90,12 +88,12 @@ fn init_collection_protos(
       )
     None => ()
   }
-  props_set(map_proto_obj.props, "size", Property::{
+  props_set(map_proto_obj.props, "size", {
     value: Undefined,
     writable: false,
     configurable: true,
     enumerable: false,
-    getter: Some(new_builtin_value(BuiltinFunction::MapSize)),
+    getter: Some(new_builtin_value(MapSize)),
     setter: None,
   })
   let set_proto_value = new_object_value_with_proto(
@@ -109,69 +107,65 @@ fn init_collection_protos(
   props_set(
     set_proto_obj.props,
     "add",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::SetAdd)),
+    property_data_non_enum(new_builtin_value(SetAdd)),
   )
   props_set(
     set_proto_obj.props,
     "has",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::SetHas)),
+    property_data_non_enum(new_builtin_value(SetHas)),
   )
   props_set(
     set_proto_obj.props,
     "delete",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::SetDelete)),
+    property_data_non_enum(new_builtin_value(SetDelete)),
   )
   props_set(
     set_proto_obj.props,
     "clear",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::SetClear)),
+    property_data_non_enum(new_builtin_value(SetClear)),
   )
   props_set(
     set_proto_obj.props,
     "forEach",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::SetForEach)),
+    property_data_non_enum(new_builtin_value(SetForEach)),
   )
   props_set(
     set_proto_obj.props,
     "isDisjointFrom",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::SetIsDisjointFrom),
-    ),
+    property_data_non_enum(new_builtin_value(SetIsDisjointFrom)),
   )
   props_set(
     set_proto_obj.props,
     "isSubsetOf",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::SetIsSubsetOf)),
+    property_data_non_enum(new_builtin_value(SetIsSubsetOf)),
   )
   props_set(
     set_proto_obj.props,
     "isSupersetOf",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::SetIsSupersetOf)),
+    property_data_non_enum(new_builtin_value(SetIsSupersetOf)),
   )
   props_set(
     set_proto_obj.props,
     "intersection",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::SetIntersection)),
+    property_data_non_enum(new_builtin_value(SetIntersection)),
   )
   props_set(
     set_proto_obj.props,
     "difference",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::SetDifference)),
+    property_data_non_enum(new_builtin_value(SetDifference)),
   )
   props_set(
     set_proto_obj.props,
     "symmetricDifference",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::SetSymmetricDifference),
-    ),
+    property_data_non_enum(new_builtin_value(SetSymmetricDifference)),
   )
   props_set(
     set_proto_obj.props,
     "union",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::SetUnion)),
+    property_data_non_enum(new_builtin_value(SetUnion)),
   )
-  let set_values_func = new_builtin_value(BuiltinFunction::SetValues)
-  let set_entries_func = new_builtin_value(BuiltinFunction::SetEntries)
+  let set_values_func = new_builtin_value(SetValues)
+  let set_entries_func = new_builtin_value(SetEntries)
   props_set(
     set_proto_obj.props,
     "values",
@@ -196,12 +190,12 @@ fn init_collection_protos(
       )
     None => ()
   }
-  props_set(set_proto_obj.props, "size", Property::{
+  props_set(set_proto_obj.props, "size", {
     value: Undefined,
     writable: false,
     configurable: true,
     enumerable: false,
-    getter: Some(new_builtin_value(BuiltinFunction::SetSize)),
+    getter: Some(new_builtin_value(SetSize)),
     setter: None,
   })
   let weakmap_proto_value = new_object_value_with_proto(
@@ -215,36 +209,32 @@ fn init_collection_protos(
   props_set(
     weakmap_proto_obj.props,
     "get",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::WeakMapGet)),
+    property_data_non_enum(new_builtin_value(WeakMapGet)),
   )
   props_set(
     weakmap_proto_obj.props,
     "getOrInsert",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::WeakMapGetOrInsert),
-    ),
+    property_data_non_enum(new_builtin_value(WeakMapGetOrInsert)),
   )
   props_set(
     weakmap_proto_obj.props,
     "getOrInsertComputed",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::WeakMapGetOrInsertComputed),
-    ),
+    property_data_non_enum(new_builtin_value(WeakMapGetOrInsertComputed)),
   )
   props_set(
     weakmap_proto_obj.props,
     "set",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::WeakMapSet)),
+    property_data_non_enum(new_builtin_value(WeakMapSet)),
   )
   props_set(
     weakmap_proto_obj.props,
     "has",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::WeakMapHas)),
+    property_data_non_enum(new_builtin_value(WeakMapHas)),
   )
   props_set(
     weakmap_proto_obj.props,
     "delete",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::WeakMapDelete)),
+    property_data_non_enum(new_builtin_value(WeakMapDelete)),
   )
   let weakset_proto_value = new_object_value_with_proto(
     Some(Object(object_proto_obj)),
@@ -257,17 +247,17 @@ fn init_collection_protos(
   props_set(
     weakset_proto_obj.props,
     "add",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::WeakSetAdd)),
+    property_data_non_enum(new_builtin_value(WeakSetAdd)),
   )
   props_set(
     weakset_proto_obj.props,
     "has",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::WeakSetHas)),
+    property_data_non_enum(new_builtin_value(WeakSetHas)),
   )
   props_set(
     weakset_proto_obj.props,
     "delete",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::WeakSetDelete)),
+    property_data_non_enum(new_builtin_value(WeakSetDelete)),
   )
   let weakref_proto_value = new_object_value_with_proto(
     Some(Object(object_proto_obj)),
@@ -280,7 +270,7 @@ fn init_collection_protos(
   props_set(
     weakref_proto_obj.props,
     "deref",
-    property_data_non_enum(new_builtin_value(BuiltinFunction::WeakRefDeref)),
+    property_data_non_enum(new_builtin_value(WeakRefDeref)),
   )
   match symbol_to_string_tag_key() {
     Some(key) =>
@@ -302,16 +292,12 @@ fn init_collection_protos(
   props_set(
     finreg_proto_obj.props,
     "register",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::FinalizationRegistryRegister),
-    ),
+    property_data_non_enum(new_builtin_value(FinalizationRegistryRegister)),
   )
   props_set(
     finreg_proto_obj.props,
     "unregister",
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::FinalizationRegistryUnregister),
-    ),
+    property_data_non_enum(new_builtin_value(FinalizationRegistryUnregister)),
   )
   match symbol_to_string_tag_key() {
     Some(key) =>

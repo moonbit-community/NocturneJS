@@ -16,12 +16,12 @@ fn assign_binding_value(
   assign : (String, Value) -> Unit raise,
 ) -> Unit raise {
   match binding {
-    @engine.VarBinding::Name(name) => assign(name, value)
-    @engine.VarBinding::ArrayPattern(pattern) =>
+    Name(name) => assign(name, value)
+    ArrayPattern(pattern) =>
       destructure_array_pattern(env, pattern, value, assign)
-    @engine.VarBinding::ObjectPattern(pattern) =>
+    ObjectPattern(pattern) =>
       destructure_object_pattern(env, pattern, value, assign)
-    @engine.VarBinding::Target(expr) => assign_for_in_expr(env, expr, value)
+    Target(expr) => assign_for_in_expr(env, expr, value)
   }
 }
 
@@ -58,11 +58,11 @@ fn prepare_identifier_assignment_target(
             Some(obj) =>
               fn(value) raise {
                 if has_property_in_chain(obj.props, obj.proto, name) {
-                  let _ = property_set(Value::Object(obj), name, value, strict)
+                  let _ = property_set(Object(obj), name, value, strict)
                 } else if strict {
                   let _ = throw_reference_error("undefined variable")
                 } else {
-                  let _ = property_set(Value::Object(obj), name, value, false)
+                  let _ = property_set(Object(obj), name, value, false)
                 }
               }
             None => fn(value) { env_bindings_set(env, name, value) }
@@ -79,15 +79,15 @@ fn prepare_member_assignment_target_with_roots(
 ) -> (Array[Value], (Value) -> Unit raise) raise {
   let roots : Array[Value] = []
   match obj_expr {
-    @engine.Expr::Super =>
+    Super =>
       match key {
-        @engine.MemberKey::Private(_) => {
+        Private(_) => {
           let _ = throw_syntax_error(
             "private class field forbidden after super",
           )
           (roots, fn(_) { () })
         }
-        @engine.MemberKey::Computed(expr) => {
+        Computed(expr) => {
           let receiver = env_get(env, "this")
           let base = resolve_super_base()
           let key_value = eval_expr(env, expr)
@@ -118,7 +118,7 @@ fn prepare_member_assignment_target_with_roots(
       }
     _ =>
       match key {
-        @engine.MemberKey::Private(name) => {
+        Private(name) => {
           let target = eval_expr(env, obj_expr)
           let key_name = env_private_key_checked(env, name)
           roots.push(target)
@@ -129,7 +129,7 @@ fn prepare_member_assignment_target_with_roots(
             },
           )
         }
-        @engine.MemberKey::Computed(expr) => {
+        Computed(expr) => {
           let target = eval_expr(env, obj_expr)
           let key_value = eval_expr(env, expr)
           roots.push(target)
@@ -163,12 +163,11 @@ fn prepare_assignment_target_with_roots(
   expr : @engine.Expr,
 ) -> (Array[Value], (Value) -> Unit raise) raise {
   match expr {
-    @engine.Expr::Ident(name, _) =>
+    Ident(name, _) =>
       ([], prepare_identifier_assignment_target(env, name, env.strict))
-    @engine.Expr::Member(obj_expr, key, _) =>
+    Member(obj_expr, key, _) =>
       prepare_member_assignment_target_with_roots(env, obj_expr, key)
-    @engine.Expr::Paren(inner) =>
-      prepare_assignment_target_with_roots(env, inner)
+    Paren(inner) => prepare_assignment_target_with_roots(env, inner)
     _ => {
       let _ = throw_type_error("invalid assignment target")
       ([], fn(_) { () })

@@ -17,24 +17,18 @@ fn new_symbol(
 fn init_symbol_tags(iterator_key : String, to_string_tag_key : String) -> Unit {
   match iterator_proto() {
     Some(obj) => {
-      props_set(obj.props, to_string_tag_key, Property::{
+      props_set(obj.props, to_string_tag_key, {
         value: Undefined,
         writable: false,
         configurable: true,
         enumerable: false,
-        getter: Some(
-          new_builtin_value(BuiltinFunction::IteratorToStringTagGetter),
-        ),
-        setter: Some(
-          new_builtin_value(BuiltinFunction::IteratorToStringTagSetter),
-        ),
+        getter: Some(new_builtin_value(IteratorToStringTagGetter)),
+        setter: Some(new_builtin_value(IteratorToStringTagSetter)),
       })
       props_set(
         obj.props,
         iterator_key,
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::IteratorReturnSelf),
-        ),
+        property_data_non_enum(new_builtin_value(IteratorReturnSelf)),
       )
     }
     None => ()
@@ -150,9 +144,7 @@ fn init_symbol_tags(iterator_key : String, to_string_tag_key : String) -> Unit {
           props_set(
             obj.props,
             key,
-            property_data_non_enum(
-              new_builtin_value(BuiltinFunction::AsyncIteratorReturnSelf),
-            ),
+            property_data_non_enum(new_builtin_value(AsyncIteratorReturnSelf)),
           )
         None => ()
       }
@@ -204,9 +196,7 @@ fn init_async_iterator_props(async_iterator_key : String) -> Unit {
       props_set(
         obj.props,
         async_iterator_key,
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::AsyncIteratorReturnSelf),
-        ),
+        property_data_non_enum(new_builtin_value(AsyncIteratorReturnSelf)),
       )
     None => ()
   }
@@ -215,9 +205,7 @@ fn init_async_iterator_props(async_iterator_key : String) -> Unit {
       props_set(
         obj.props,
         async_iterator_key,
-        property_data_non_enum(
-          new_builtin_value(BuiltinFunction::AsyncIteratorReturnSelf),
-        ),
+        property_data_non_enum(new_builtin_value(AsyncIteratorReturnSelf)),
       )
     None => ()
   }
@@ -321,9 +309,7 @@ fn apply_symbol_proto_props(
   props_set(
     symbol_proto_obj.props,
     to_primitive_key,
-    property_data_readonly(
-      new_builtin_value(BuiltinFunction::SymbolToPrimitive),
-    ),
+    property_data_readonly(new_builtin_value(SymbolToPrimitive)),
   )
   props_set(
     symbol_proto_obj.props,
@@ -333,7 +319,7 @@ fn apply_symbol_proto_props(
   set_accessor_property_with_enum(
     symbol_proto_obj.props,
     "description",
-    Some(new_builtin_value(BuiltinFunction::SymbolDescription)),
+    Some(new_builtin_value(SymbolDescription)),
     None,
     false,
   )
@@ -349,17 +335,13 @@ fn apply_function_has_instance(
       props_set(
         func.props,
         has_instance_key,
-        property_data_const(
-          new_builtin_value(BuiltinFunction::FunctionSymbolHasInstance),
-        ),
+        property_data_const(new_builtin_value(FunctionSymbolHasInstance)),
       )
     Builtin(builtin) =>
       props_set(
         builtin.props,
         has_instance_key,
-        property_data_const(
-          new_builtin_value(BuiltinFunction::FunctionSymbolHasInstance),
-        ),
+        property_data_const(new_builtin_value(FunctionSymbolHasInstance)),
       )
     _ => ()
   }
@@ -433,37 +415,27 @@ fn apply_symbol_object_props(
   props_set(
     regexp_proto_obj.props,
     replace_key,
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::RegExpSymbolReplace),
-    ),
+    property_data_non_enum(new_builtin_value(RegExpSymbolReplace)),
   )
   props_set(
     regexp_proto_obj.props,
     match_key,
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::RegExpSymbolMatch),
-    ),
+    property_data_non_enum(new_builtin_value(RegExpSymbolMatch)),
   )
   props_set(
     regexp_proto_obj.props,
     match_all_key,
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::RegExpSymbolMatchAll),
-    ),
+    property_data_non_enum(new_builtin_value(RegExpSymbolMatchAll)),
   )
   props_set(
     regexp_proto_obj.props,
     search_key,
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::RegExpSymbolSearch),
-    ),
+    property_data_non_enum(new_builtin_value(RegExpSymbolSearch)),
   )
   props_set(
     regexp_proto_obj.props,
     split_key,
-    property_data_non_enum(
-      new_builtin_value(BuiltinFunction::RegExpSymbolSplit),
-    ),
+    property_data_non_enum(new_builtin_value(RegExpSymbolSplit)),
   )
   let array_unscopables_value = make_array_unscopables_value()
   props_set(
@@ -484,7 +456,7 @@ fn apply_symbol_object_props(
   props_set(
     string_proto_obj.props,
     iterator_key,
-    property_data_non_enum(new_builtin_value(BuiltinFunction::StringIterator)),
+    property_data_non_enum(new_builtin_value(StringIterator)),
   )
   props_set(
     map_proto_obj.props,

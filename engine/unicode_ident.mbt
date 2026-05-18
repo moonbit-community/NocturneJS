@@ -16,7 +16,7 @@ fn add_range_exclusive(
   end_exclusive : Int,
 ) -> Unit {
   if start < end_exclusive {
-    out.push(Range::{ start, end: end_exclusive - 1 })
+    out.push({ start, end: end_exclusive - 1 })
   }
 }
 
@@ -40,7 +40,7 @@ fn ranges_normalize(ranges : Array[Range]) -> Array[Range] {
     let next = sorted[i]
     if next.start <= current.end + 1 {
       if next.end > current.end {
-        current = Range::{ start: current.start, end: next.end }
+        current = { start: current.start, end: next.end }
       }
     } else {
       result.push(current)

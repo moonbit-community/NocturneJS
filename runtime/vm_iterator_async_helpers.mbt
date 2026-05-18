@@ -53,12 +53,9 @@ fn require_async_from_sync_iterator(
 
 ///|
 fn new_async_from_sync_iterator_unwrap(done : Bool) -> Value {
-  let func = new_builtin_value(BuiltinFunction::AsyncFromSyncIteratorUnwrap)
+  let func = new_builtin_value(AsyncFromSyncIteratorUnwrap)
   match func {
-    Builtin(builtin) =>
-      async_from_sync_unwrap_data_set(builtin.id, AsyncFromSyncIteratorUnwrapData::{
-        done,
-      })
+    Builtin(builtin) => async_from_sync_unwrap_data_set(builtin.id, { done, })
     _ => ()
   }
   func
@@ -66,12 +63,10 @@ fn new_async_from_sync_iterator_unwrap(done : Bool) -> Value {
 
 ///|
 fn new_async_from_sync_iterator_close_wrap(sync_iter : Value) -> Value {
-  let func = new_builtin_value(BuiltinFunction::AsyncFromSyncIteratorCloseWrap)
+  let func = new_builtin_value(AsyncFromSyncIteratorCloseWrap)
   match func {
     Builtin(builtin) =>
-      async_from_sync_close_wrap_data_set(builtin.id, AsyncFromSyncIteratorCloseWrapData::{
-        sync_iter,
-      })
+      async_from_sync_close_wrap_data_set(builtin.id, { sync_iter, })
     _ => ()
   }
   func

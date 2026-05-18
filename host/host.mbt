@@ -2,6 +2,7 @@
 pub struct Host {} derive(Debug)
 
 ///|
+#warnings("-unnecessary_annotation")
 pub fn Host::new() -> Host {
   Host::{  }
 }

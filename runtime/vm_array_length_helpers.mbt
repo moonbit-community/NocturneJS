@@ -232,7 +232,7 @@ fn array_set(arr : ArrayValue, name : String, value : Value) -> Bool raise {
 fn set_length_prop(props : Props, value : Value) -> Unit {
   match props_get(props, "length") {
     Some(prop) =>
-      props_set(props, "length", Property::{
+      props_set(props, "length", {
         value,
         writable: prop.writable,
         configurable: false,

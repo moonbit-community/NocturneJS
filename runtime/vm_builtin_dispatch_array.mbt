@@ -4,7 +4,7 @@ fn call_builtin_array(
   args : Array[Value],
 ) -> Value raise {
   match builtin.kind {
-    BuiltinFunction::ArrayToString => {
+    ArrayToString => {
       let target = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -17,14 +17,14 @@ fn call_builtin_array(
         String(object_to_string(obj))
       }
     }
-    BuiltinFunction::ArrayToLocaleString => {
+    ArrayToLocaleString => {
       let target = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       String(array_to_locale_string_value(target))
     }
-    BuiltinFunction::ArrayConstructor => {
+    ArrayConstructor => {
       let array_proto_value = match current_env() {
         Some(env) =>
           match value_from_object(array_proto_for_env(env)) {
@@ -35,25 +35,25 @@ fn call_builtin_array(
       }
       array_from_args_with_proto(args, array_proto_value)
     }
-    BuiltinFunction::ArrayIsArray => {
+    ArrayIsArray => {
       let value = if args.is_empty() { Undefined } else { args[0] }
       Bool(is_array_value(value))
     }
-    BuiltinFunction::ArrayFrom => {
+    ArrayFrom => {
       let target = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       array_from_value(target, args)
     }
-    BuiltinFunction::ArrayOf => {
+    ArrayOf => {
       let target = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       array_of_value(target, args)
     }
-    BuiltinFunction::ArrayPush =>
+    ArrayPush =>
       array_push_value(
         match builtin.this_value {
           Some(value) => value
@@ -61,7 +61,7 @@ fn call_builtin_array(
         },
         args,
       )
-    BuiltinFunction::ArrayPop =>
+    ArrayPop =>
       match builtin.this_value {
         Some(this_value) => {
           let obj = to_object(this_value)
@@ -83,7 +83,7 @@ fn call_builtin_array(
         }
         None => Undefined
       }
-    BuiltinFunction::ArrayShift =>
+    ArrayShift =>
       match builtin.this_value {
         Some(this_value) => {
           let obj = to_object(this_value)
@@ -122,7 +122,7 @@ fn call_builtin_array(
         }
         None => Undefined
       }
-    BuiltinFunction::ArrayUnshift =>
+    ArrayUnshift =>
       array_unshift_value(
         match builtin.this_value {
           Some(value) => value
@@ -130,7 +130,7 @@ fn call_builtin_array(
         },
         args,
       )
-    BuiltinFunction::ArraySplice =>
+    ArraySplice =>
       array_splice_value(
         match builtin.this_value {
           Some(value) => value
@@ -138,7 +138,7 @@ fn call_builtin_array(
         },
         args,
       )
-    BuiltinFunction::ArraySlice =>
+    ArraySlice =>
       array_slice_value(
         match builtin.this_value {
           Some(value) => value
@@ -146,14 +146,14 @@ fn call_builtin_array(
         },
         args,
       )
-    BuiltinFunction::ArrayReverse =>
+    ArrayReverse =>
       array_reverse_value(
         match builtin.this_value {
           Some(value) => value
           None => Undefined
         },
       )
-    BuiltinFunction::ArrayConcat =>
+    ArrayConcat =>
       match builtin.this_value {
         Some(this_value) =>
           with_gc_frame(fn() raise {
@@ -208,7 +208,7 @@ fn call_builtin_array(
           })
         None => new_array_value([])
       }
-    BuiltinFunction::ArrayJoin => {
+    ArrayJoin => {
       let target = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -216,7 +216,7 @@ fn call_builtin_array(
       let sep_value = if args.is_empty() { None } else { Some(args[0]) }
       String(array_join_value(target, sep_value))
     }
-    BuiltinFunction::ArrayIndexOf =>
+    ArrayIndexOf =>
       array_index_of_value(
         match builtin.this_value {
           Some(value) => value
@@ -224,7 +224,7 @@ fn call_builtin_array(
         },
         args,
       )
-    BuiltinFunction::ArrayLastIndexOf =>
+    ArrayLastIndexOf =>
       array_last_index_of_value(
         match builtin.this_value {
           Some(value) => value
@@ -232,7 +232,7 @@ fn call_builtin_array(
         },
         args,
       )
-    BuiltinFunction::ArrayIncludes =>
+    ArrayIncludes =>
       array_includes_value(
         match builtin.this_value {
           Some(value) => value
@@ -240,7 +240,7 @@ fn call_builtin_array(
         },
         args,
       )
-    BuiltinFunction::ArrayCopyWithin =>
+    ArrayCopyWithin =>
       array_copy_within_value(
         match builtin.this_value {
           Some(value) => value
@@ -248,7 +248,7 @@ fn call_builtin_array(
         },
         args,
       )
-    BuiltinFunction::ArrayFill =>
+    ArrayFill =>
       array_fill_value(
         match builtin.this_value {
           Some(value) => value
@@ -256,43 +256,43 @@ fn call_builtin_array(
         },
         args,
       )
-    BuiltinFunction::ArrayFind =>
+    ArrayFind =>
       array_find_value(
         match builtin.this_value {
           Some(value) => value
           None => Undefined
         },
         args,
-        ArrayFindKind::Find,
+        Find,
       )
-    BuiltinFunction::ArrayFindIndex =>
+    ArrayFindIndex =>
       array_find_value(
         match builtin.this_value {
           Some(value) => value
           None => Undefined
         },
         args,
-        ArrayFindKind::FindIndex,
+        FindIndex,
       )
-    BuiltinFunction::ArrayFindLast =>
+    ArrayFindLast =>
       array_find_value(
         match builtin.this_value {
           Some(value) => value
           None => Undefined
         },
         args,
-        ArrayFindKind::FindLast,
+        FindLast,
       )
-    BuiltinFunction::ArrayFindLastIndex =>
+    ArrayFindLastIndex =>
       array_find_value(
         match builtin.this_value {
           Some(value) => value
           None => Undefined
         },
         args,
-        ArrayFindKind::FindLastIndex,
+        FindLastIndex,
       )
-    BuiltinFunction::ArrayFlat =>
+    ArrayFlat =>
       array_flatten_value(
         match builtin.this_value {
           Some(value) => value
@@ -301,7 +301,7 @@ fn call_builtin_array(
         args,
         false,
       )
-    BuiltinFunction::ArrayFlatMap =>
+    ArrayFlatMap =>
       array_flatten_value(
         match builtin.this_value {
           Some(value) => value
@@ -310,14 +310,14 @@ fn call_builtin_array(
         args,
         true,
       )
-    BuiltinFunction::ArrayToReversed =>
+    ArrayToReversed =>
       array_to_reversed_value(
         match builtin.this_value {
           Some(value) => value
           None => Undefined
         },
       )
-    BuiltinFunction::ArrayToSorted =>
+    ArrayToSorted =>
       array_to_sorted_value(
         match builtin.this_value {
           Some(value) => value
@@ -325,7 +325,7 @@ fn call_builtin_array(
         },
         args,
       )
-    BuiltinFunction::ArrayToSpliced =>
+    ArrayToSpliced =>
       array_to_spliced_value(
         match builtin.this_value {
           Some(value) => value
@@ -333,7 +333,7 @@ fn call_builtin_array(
         },
         args,
       )
-    BuiltinFunction::ArrayWith =>
+    ArrayWith =>
       array_with_value(
         match builtin.this_value {
           Some(value) => value
@@ -341,7 +341,7 @@ fn call_builtin_array(
         },
         args,
       )
-    BuiltinFunction::ArrayAt => {
+    ArrayAt => {
       let target = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -363,7 +363,7 @@ fn call_builtin_array(
         property_get(obj, Int::to_string(actual))
       }
     }
-    BuiltinFunction::ArrayMap => {
+    ArrayMap => {
       let target = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -371,9 +371,9 @@ fn call_builtin_array(
       let obj = to_object(target)
       let callback = if args.is_empty() { Undefined } else { args[0] }
       let this_arg = if args.length() > 1 { args[1] } else { Undefined }
-      array_iterate(obj, callback, this_arg, ArrayIterKind::Map)
+      array_iterate(obj, callback, this_arg, Map)
     }
-    BuiltinFunction::ArrayForEach => {
+    ArrayForEach => {
       let target = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -381,10 +381,10 @@ fn call_builtin_array(
       let obj = to_object(target)
       let callback = if args.is_empty() { Undefined } else { args[0] }
       let this_arg = if args.length() > 1 { args[1] } else { Undefined }
-      let _ = array_iterate(obj, callback, this_arg, ArrayIterKind::ForEach)
+      let _ = array_iterate(obj, callback, this_arg, ForEach)
       Undefined
     }
-    BuiltinFunction::ArrayFilter => {
+    ArrayFilter => {
       let target = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -392,9 +392,9 @@ fn call_builtin_array(
       let obj = to_object(target)
       let callback = if args.is_empty() { Undefined } else { args[0] }
       let this_arg = if args.length() > 1 { args[1] } else { Undefined }
-      array_iterate(obj, callback, this_arg, ArrayIterKind::Filter)
+      array_iterate(obj, callback, this_arg, Filter)
     }
-    BuiltinFunction::ArrayEvery => {
+    ArrayEvery => {
       let target = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -402,9 +402,9 @@ fn call_builtin_array(
       let obj = to_object(target)
       let callback = if args.is_empty() { Undefined } else { args[0] }
       let this_arg = if args.length() > 1 { args[1] } else { Undefined }
-      array_iterate(obj, callback, this_arg, ArrayIterKind::Every)
+      array_iterate(obj, callback, this_arg, Every)
     }
-    BuiltinFunction::ArraySome => {
+    ArraySome => {
       let target = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -412,9 +412,9 @@ fn call_builtin_array(
       let obj = to_object(target)
       let callback = if args.is_empty() { Undefined } else { args[0] }
       let this_arg = if args.length() > 1 { args[1] } else { Undefined }
-      array_iterate(obj, callback, this_arg, ArrayIterKind::SomeMatch)
+      array_iterate(obj, callback, this_arg, SomeMatch)
     }
-    BuiltinFunction::ArrayReduce => {
+    ArrayReduce => {
       let target = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -424,7 +424,7 @@ fn call_builtin_array(
       let initial = if args.length() > 1 { Some(args[1]) } else { None }
       array_reduce_impl(obj, callback, initial, false)
     }
-    BuiltinFunction::ArrayReduceRight => {
+    ArrayReduceRight => {
       let target = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -434,7 +434,7 @@ fn call_builtin_array(
       let initial = if args.length() > 1 { Some(args[1]) } else { None }
       array_reduce_impl(obj, callback, initial, true)
     }
-    BuiltinFunction::ArraySort => {
+    ArraySort => {
       let target = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -450,29 +450,28 @@ fn call_builtin_array(
       }
       array_sort_object(obj, compare_fn)
     }
-    BuiltinFunction::ArrayValues => {
+    ArrayValues => {
       let target = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       new_array_iterator(to_object(target), 1)
     }
-    BuiltinFunction::ArrayKeys => {
+    ArrayKeys => {
       let target = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       new_array_iterator(to_object(target), 0)
     }
-    BuiltinFunction::ArrayEntries => {
+    ArrayEntries => {
       let target = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       new_array_iterator(to_object(target), 2)
     }
-    BuiltinFunction::ArrayIteratorNext =>
-      array_iterator_next(builtin.this_value)
+    ArrayIteratorNext => array_iterator_next(builtin.this_value)
     _ => throw_type_error("invalid builtin")
   }
 }

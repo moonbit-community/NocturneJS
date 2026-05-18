@@ -86,7 +86,7 @@ fn private_property_set(
               }
             }
           } else if prop.writable {
-            props_set(props, key, Property::{
+            props_set(props, key, {
               value,
               writable: prop.writable,
               configurable: prop.configurable,

@@ -14,9 +14,9 @@ fn eval_module_script(
     Object(obj) => obj
     _ => new_object_struct(None)
   }
-  module_record_set(full_path, ModuleRecord::{
+  module_record_set(full_path, {
     exports: exports_obj,
-    state: ModuleState::Loading,
+    state: Loading,
     module_ns: None,
     meta_obj: Some(meta_obj),
     eval_promise: None,
@@ -78,19 +78,19 @@ fn eval_module_script(
       Some(namespace_obj) => module_ns = Some(namespace_obj)
       None => ()
     }
-    module_record_set(full_path, ModuleRecord::{
+    module_record_set(full_path, {
       exports: exports_obj,
-      state: ModuleState::Loaded,
+      state: Loaded,
       module_ns,
       meta_obj: Some(meta_obj),
       eval_promise: None,
     })
-    module_eval_info_set(full_path, ModuleEvalInfo::{
+    module_eval_info_set(full_path, {
       script,
       env_id: module_env.id,
       deps,
       has_tla,
-      status: ModuleEvalStatus::NotEvaluated,
+      status: NotEvaluated,
       dfs_index: 0,
       dfs_ancestor_index: 0,
       pending_async_deps: 0,

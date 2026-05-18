@@ -1,6 +1,6 @@
 ///|
 fn generator_next_object(obj : ObjectValue, arg : Value) -> Value raise {
-  let (value, done) = generator_step_result(obj, GenResume::Next(arg))
+  let (value, done) = generator_step_result(obj, Next(arg))
   let raw = take_yield_star_raw()
   if !done && raw {
     return value
@@ -10,7 +10,7 @@ fn generator_next_object(obj : ObjectValue, arg : Value) -> Value raise {
 
 ///|
 fn generator_return_object(obj : ObjectValue, arg : Value) -> Value raise {
-  let (value, done) = generator_step_result(obj, GenResume::Return(arg))
+  let (value, done) = generator_step_result(obj, Return(arg))
   let raw = take_yield_star_raw()
   if !done && raw {
     return value
@@ -20,7 +20,7 @@ fn generator_return_object(obj : ObjectValue, arg : Value) -> Value raise {
 
 ///|
 fn generator_throw_object(obj : ObjectValue, arg : Value) -> Value raise {
-  let (value, done) = generator_step_result(obj, GenResume::Throw(arg))
+  let (value, done) = generator_step_result(obj, Throw(arg))
   let raw = take_yield_star_raw()
   if !done && raw {
     return value
@@ -57,18 +57,18 @@ fn async_generator_request(
 ///|
 fn rc_incref_gen_resume(resume_state : GenResume) -> Unit {
   match resume_state {
-    GenResume::Next(value) => rc_incref_value(value)
-    GenResume::Return(value) => rc_incref_value(value)
-    GenResume::Throw(value) => rc_incref_value(value)
+    Next(value) => rc_incref_value(value)
+    Return(value) => rc_incref_value(value)
+    Throw(value) => rc_incref_value(value)
   }
 }
 
 ///|
 fn rc_decref_gen_resume(resume_state : GenResume) -> Unit {
   match resume_state {
-    GenResume::Next(value) => rc_decref_value(value)
-    GenResume::Return(value) => rc_decref_value(value)
-    GenResume::Throw(value) => rc_decref_value(value)
+    Next(value) => rc_decref_value(value)
+    Return(value) => rc_decref_value(value)
+    Throw(value) => rc_decref_value(value)
   }
 }
 
@@ -82,8 +82,8 @@ fn async_generator_clear_request(
   rc_decref_value(request.promise)
   rc_decref_value(request.resolve)
   rc_decref_value(request.reject)
-  data.queue[index] = AsyncGeneratorRequest::{
-    resume_state: GenResume::Next(Undefined),
+  data.queue[index] = {
+    resume_state: Next(Undefined),
     promise: Undefined,
     resolve: Undefined,
     reject: Undefined,
@@ -103,13 +103,8 @@ fn async_generator_enqueue_request(
   rc_incref_value(promise)
   rc_incref_value(resolve)
   rc_incref_value(reject)
-  data.queue.push(AsyncGeneratorRequest::{
-    resume_state,
-    promise,
-    resolve,
-    reject,
-  })
-  if !(data.state is AsyncGeneratorState::Executing) {
+  data.queue.push({ resume_state, promise, resolve, reject })
+  if !(data.state is Executing) {
     async_generator_resume_next(obj, None)
   }
 }
@@ -191,11 +186,11 @@ fn async_generator_complete(
   data : AsyncGeneratorData,
 ) -> Unit {
   match data.state {
-    AsyncGeneratorState::Completed => ()
-    _ => data.state = AsyncGeneratorState::Completed
+    Completed => ()
+    _ => data.state = Completed
   }
   match obj.generator_data {
-    Some(gen_data) => gen_data.state = GeneratorState::Completed
+    Some(gen_data) => gen_data.state = Completed
     None => ()
   }
 }
@@ -206,10 +201,10 @@ fn new_async_generator_resolve_function(
   resume_next : Bool,
   is_reject : Bool,
 ) -> Value {
-  let func = new_builtin_value(BuiltinFunction::AsyncGeneratorResolveFunction)
+  let func = new_builtin_value(AsyncGeneratorResolveFunction)
   match func {
     Builtin(builtin) =>
-      async_generator_resolve_func_data_set(builtin.id, AsyncGeneratorResolveFunctionData::{
+      async_generator_resolve_func_data_set(builtin.id, {
         generator: Object(generator),
         resume_next,
         is_reject,
@@ -304,13 +299,13 @@ fn async_generator_resume_next(
   let mut resume_from_await = resume_override
   while !async_generator_queue_empty(data) {
     match data.state {
-      AsyncGeneratorState::Executing =>
+      Executing =>
         match resume_from_await {
           Some(resume_state) => {
             resume_from_await = None
             let step = generator_step_exec_raw(gen_data, resume_state) catch {
               ThrowSignal(value) => {
-                data.state = AsyncGeneratorState::Completed
+                data.state = Completed
                 async_generator_reject(data, value)
                 continue
               }
@@ -318,7 +313,7 @@ fn async_generator_resume_next(
             }
             match step {
               Yield(value, _) => {
-                data.state = AsyncGeneratorState::SuspendedYield
+                data.state = SuspendedYield
                 async_generator_resolve(data, value, false)
               }
               Await(value, _) =>
@@ -327,13 +322,13 @@ fn async_generator_resume_next(
                   return
                 } catch {
                   ThrowSignal(err) => {
-                    resume_from_await = Some(GenResume::Throw(err))
+                    resume_from_await = Some(Throw(err))
                     continue
                   }
                   err => raise err
                 }
               Done(control) => {
-                data.state = AsyncGeneratorState::Completed
+                data.state = Completed
                 match control {
                   Normal(value) => async_generator_resolve(data, value, true)
                   Return(value) => async_generator_resolve(data, value, true)
@@ -355,51 +350,51 @@ fn async_generator_resume_next(
           }
           None => return
         }
-      AsyncGeneratorState::AwaitingReturn => return
-      AsyncGeneratorState::SuspendedStart => {
+      AwaitingReturn => return
+      SuspendedStart => {
         let request = match async_generator_queue_peek(data) {
           Some(request) => request
           None => return
         }
         match request.resume_state {
-          GenResume::Next(_) => ()
+          Next(_) => ()
           _ => {
             async_generator_complete(obj, data)
             continue
           }
         }
       }
-      AsyncGeneratorState::Completed => {
+      Completed => {
         let request = match async_generator_queue_peek(data) {
           Some(request) => request
           None => return
         }
         match request.resume_state {
-          GenResume::Next(_) => async_generator_resolve(data, Undefined, true)
-          GenResume::Return(value) => {
-            data.state = AsyncGeneratorState::AwaitingReturn
+          Next(_) => async_generator_resolve(data, Undefined, true)
+          Return(value) => {
+            data.state = AwaitingReturn
             async_generator_completed_return(obj, data, value) catch {
               ThrowSignal(err) => {
-                data.state = AsyncGeneratorState::Completed
+                data.state = Completed
                 async_generator_reject(data, err)
               }
               err => raise err
             }
           }
-          GenResume::Throw(value) => async_generator_reject(data, value)
+          Throw(value) => async_generator_reject(data, value)
         }
         return
       }
-      AsyncGeneratorState::SuspendedYield => ()
+      SuspendedYield => ()
     }
     let request = match async_generator_queue_peek(data) {
       Some(request) => request
       None => return
     }
-    data.state = AsyncGeneratorState::Executing
+    data.state = Executing
     let step = generator_step_exec_raw(gen_data, request.resume_state) catch {
       ThrowSignal(value) => {
-        data.state = AsyncGeneratorState::Completed
+        data.state = Completed
         async_generator_reject(data, value)
         continue
       }
@@ -407,7 +402,7 @@ fn async_generator_resume_next(
     }
     match step {
       Yield(value, _) => {
-        data.state = AsyncGeneratorState::SuspendedYield
+        data.state = SuspendedYield
         async_generator_resolve(data, value, false)
       }
       Await(value, _) =>
@@ -416,13 +411,13 @@ fn async_generator_resume_next(
           return
         } catch {
           ThrowSignal(err) => {
-            resume_from_await = Some(GenResume::Throw(err))
+            resume_from_await = Some(Throw(err))
             continue
           }
           err => raise err
         }
       Done(control) => {
-        data.state = AsyncGeneratorState::Completed
+        data.state = Completed
         match control {
           Normal(value) => async_generator_resolve(data, value, true)
           Return(value) => async_generator_resolve(data, value, true)
@@ -448,10 +443,10 @@ fn new_async_function_resolve_function(
   generator : ObjectValue,
   is_reject : Bool,
 ) -> Value {
-  let func = new_builtin_value(BuiltinFunction::AsyncFunctionResolveFunction)
+  let func = new_builtin_value(AsyncFunctionResolveFunction)
   match func {
     Builtin(builtin) =>
-      async_function_resolve_func_data_set(builtin.id, AsyncFunctionResolveFunctionData::{
+      async_function_resolve_func_data_set(builtin.id, {
         generator: Object(generator),
         is_reject,
       })
@@ -556,26 +551,25 @@ fn generator_step_result(
   match obj.generator_data {
     Some(data) =>
       match data.state {
-        GeneratorState::Executing => {
+        Executing => {
           let _ = throw_type_error("cannot invoke a running generator")
           (Undefined, true)
         }
-        GeneratorState::Completed =>
+        Completed =>
           match resume_state {
-            GenResume::Next(_) => (Undefined, true)
-            GenResume::Return(value) => (value, true)
-            GenResume::Throw(value) => raise ThrowSignal(value)
+            Next(_) => (Undefined, true)
+            Return(value) => (value, true)
+            Throw(value) => raise ThrowSignal(value)
           }
-        GeneratorState::SuspendedStart =>
+        SuspendedStart =>
           match resume_state {
-            GenResume::Next(_) =>
-              generator_step_exec(data, GenResume::Next(Undefined))
-            GenResume::Return(value) => {
-              data.state = GeneratorState::Completed
+            Next(_) => generator_step_exec(data, Next(Undefined))
+            Return(value) => {
+              data.state = Completed
               (value, true)
             }
-            GenResume::Throw(value) => {
-              data.state = GeneratorState::Completed
+            Throw(value) => {
+              data.state = Completed
               raise ThrowSignal(value)
             }
           }
@@ -593,7 +587,7 @@ fn generator_step_exec_raw(
   data : GeneratorData,
   resume_state : GenResume,
 ) -> GenStep raise {
-  data.state = GeneratorState::Executing
+  data.state = Executing
   try {
     let func_var_names = compute_annex_b_var_func_decls(
       data.func.body,
@@ -615,7 +609,7 @@ fn generator_step_exec_raw(
     match step {
       Yield(value, next_step) => {
         data.next_step = next_step
-        data.state = GeneratorState::SuspendedYield
+        data.state = SuspendedYield
         Yield(value, next_step)
       }
       Await(value, next_step) => {
@@ -623,13 +617,13 @@ fn generator_step_exec_raw(
         Await(value, next_step)
       }
       Done(control) => {
-        data.state = GeneratorState::Completed
+        data.state = Completed
         Done(control)
       }
     }
   } catch {
     ThrowSignal(value) => {
-      data.state = GeneratorState::Completed
+      data.state = Completed
       raise ThrowSignal(value)
     }
     err => raise err
@@ -645,7 +639,7 @@ fn generator_step_exec(
   match step {
     Yield(value, _) => (value, false)
     Await(_, _) => {
-      data.state = GeneratorState::Completed
+      data.state = Completed
       let _ = throw_type_error("await not supported")
       (Undefined, true)
     }

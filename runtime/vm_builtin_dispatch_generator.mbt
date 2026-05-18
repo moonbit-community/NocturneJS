@@ -4,34 +4,34 @@ fn call_builtin_generator(
   args : Array[Value],
 ) -> Value raise {
   match builtin.kind {
-    BuiltinFunction::GeneratorNext => {
+    GeneratorNext => {
       let obj = require_generator(builtin.this_value)
       let arg = if args.is_empty() { Undefined } else { args[0] }
       generator_next_object(obj, arg)
     }
-    BuiltinFunction::GeneratorReturn => {
+    GeneratorReturn => {
       let obj = require_generator(builtin.this_value)
       let arg = if args.is_empty() { Undefined } else { args[0] }
       generator_return_object(obj, arg)
     }
-    BuiltinFunction::GeneratorThrow => {
+    GeneratorThrow => {
       let obj = require_generator(builtin.this_value)
       let arg = if args.is_empty() { Undefined } else { args[0] }
       generator_throw_object(obj, arg)
     }
-    BuiltinFunction::AsyncGeneratorNext => {
+    AsyncGeneratorNext => {
       let arg = if args.is_empty() { Undefined } else { args[0] }
-      async_generator_request(builtin.this_value, GenResume::Next(arg))
+      async_generator_request(builtin.this_value, Next(arg))
     }
-    BuiltinFunction::AsyncGeneratorReturn => {
+    AsyncGeneratorReturn => {
       let arg = if args.is_empty() { Undefined } else { args[0] }
-      async_generator_request(builtin.this_value, GenResume::Return(arg))
+      async_generator_request(builtin.this_value, Return(arg))
     }
-    BuiltinFunction::AsyncGeneratorThrow => {
+    AsyncGeneratorThrow => {
       let arg = if args.is_empty() { Undefined } else { args[0] }
-      async_generator_request(builtin.this_value, GenResume::Throw(arg))
+      async_generator_request(builtin.this_value, Throw(arg))
     }
-    BuiltinFunction::AsyncGeneratorResolveFunction =>
+    AsyncGeneratorResolveFunction =>
       match async_generator_resolve_func_data_get(builtin.id) {
         Some(data) => {
           let arg = if args.is_empty() { Undefined } else { args[0] }
@@ -40,7 +40,7 @@ fn call_builtin_generator(
               match obj.async_generator_data {
                 Some(gen_data) =>
                   if data.resume_next {
-                    gen_data.state = AsyncGeneratorState::Completed
+                    gen_data.state = Completed
                     if data.is_reject {
                       async_generator_reject(gen_data, arg)
                     } else {
@@ -50,7 +50,7 @@ fn call_builtin_generator(
                     let resume_state = if data.is_reject {
                       GenResume::Throw(arg)
                     } else {
-                      GenResume::Next(arg)
+                      Next(arg)
                     }
                     async_generator_resume_next(obj, Some(resume_state))
                   }
@@ -62,13 +62,13 @@ fn call_builtin_generator(
         }
         None => Undefined
       }
-    BuiltinFunction::GeneratorFunctionConstructor =>
-      match function_realm_env(Value::Builtin(builtin)) {
+    GeneratorFunctionConstructor =>
+      match function_realm_env(Builtin(builtin)) {
         Some(env) => function_from_args_with_env_kind(args, env, true, false)
         None => generator_function_from_args(args)
       }
-    BuiltinFunction::AsyncGeneratorFunctionConstructor =>
-      match function_realm_env(Value::Builtin(builtin)) {
+    AsyncGeneratorFunctionConstructor =>
+      match function_realm_env(Builtin(builtin)) {
         Some(env) => function_from_args_with_env_kind(args, env, true, true)
         None => async_generator_function_from_args(args)
       }

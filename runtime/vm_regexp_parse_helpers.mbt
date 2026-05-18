@@ -79,7 +79,7 @@ fn parse_regexp_flags(flags : String) -> RegexpFlags raise {
   } else if unicode {
     compile = compile + "u"
   }
-  RegexpFlags::{
+  {
     compile,
     global,
     sticky,
@@ -106,7 +106,7 @@ fn regexp_data_from_pattern(
   } noraise {
     value => value
   }
-  RegexpData::{
+  {
     source: pattern,
     flags,
     regex,

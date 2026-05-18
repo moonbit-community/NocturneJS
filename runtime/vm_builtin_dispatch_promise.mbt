@@ -4,9 +4,8 @@ fn call_builtin_promise(
   args : Array[Value],
 ) -> Value raise {
   match builtin.kind {
-    BuiltinFunction::PromiseConstructor =>
-      throw_type_error("constructor requires 'new'")
-    BuiltinFunction::PromiseResolve => {
+    PromiseConstructor => throw_type_error("constructor requires 'new'")
+    PromiseResolve => {
       let value = if args.is_empty() { Undefined } else { args[0] }
       let this_value = match builtin.this_value {
         Some(value) => value
@@ -14,7 +13,7 @@ fn call_builtin_promise(
       }
       promise_resolve_value(this_value, value, false)
     }
-    BuiltinFunction::PromiseReject => {
+    PromiseReject => {
       let value = if args.is_empty() { Undefined } else { args[0] }
       let this_value = match builtin.this_value {
         Some(value) => value
@@ -22,7 +21,7 @@ fn call_builtin_promise(
       }
       promise_resolve_value(this_value, value, true)
     }
-    BuiltinFunction::PromiseThen => {
+    PromiseThen => {
       let data = require_promise_data(builtin.this_value)
       let this_value = match builtin.this_value {
         Some(value) => value
@@ -37,7 +36,7 @@ fn call_builtin_promise(
       )
       result_promise
     }
-    BuiltinFunction::PromiseCatch => {
+    PromiseCatch => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -50,7 +49,7 @@ fn call_builtin_promise(
       }
       call_value_with_this(then_method, [Undefined, on_rejected], this_value)
     }
-    BuiltinFunction::PromiseFinally => {
+    PromiseFinally => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -63,12 +62,12 @@ fn call_builtin_promise(
         then_fulfill = on_finally
         then_reject = on_finally
       } else {
-        then_fulfill = new_promise_then_finally_function(PromiseThenFinallyData::{
+        then_fulfill = new_promise_then_finally_function({
           ctor,
           on_finally,
           is_reject: false,
         })
-        then_reject = new_promise_then_finally_function(PromiseThenFinallyData::{
+        then_reject = new_promise_then_finally_function({
           ctor,
           on_finally,
           is_reject: true,
@@ -81,7 +80,7 @@ fn call_builtin_promise(
       }
       call_value_with_this(then_method, [then_fulfill, then_reject], this_value)
     }
-    BuiltinFunction::PromiseReactionJob => {
+    PromiseReactionJob => {
       let resolve = if args.is_empty() { Undefined } else { args[0] }
       let reject = if args.length() > 1 { args[1] } else { Undefined }
       let handler = if args.length() > 2 { args[2] } else { Undefined }
@@ -107,7 +106,7 @@ fn call_builtin_promise(
       let _ = call_value_with_this(target, [result], Undefined)
       Undefined
     }
-    BuiltinFunction::PromiseResolveFunction =>
+    PromiseResolveFunction =>
       match promise_resolve_func_data_get(builtin.id) {
         Some(data) => {
           if data.shared.already_resolved {
@@ -119,7 +118,7 @@ fn call_builtin_promise(
             let state = if data.is_reject {
               PromiseState::Rejected
             } else {
-              PromiseState::Fulfilled
+              Fulfilled
             }
             match promise_data_from_value(data.promise) {
               Some(promise_data) =>
@@ -132,7 +131,7 @@ fn call_builtin_promise(
             let error = type_error_value("promise self resolution")
             match promise_data_from_value(data.promise) {
               Some(promise_data) =>
-                promise_settle(promise_data, PromiseState::Rejected, error)
+                promise_settle(promise_data, Rejected, error)
               None => ()
             }
             return Undefined
@@ -144,7 +143,7 @@ fn call_builtin_promise(
             ThrowSignal(value) => {
               match promise_data_from_value(data.promise) {
                 Some(promise_data) =>
-                  promise_settle(promise_data, PromiseState::Rejected, value)
+                  promise_settle(promise_data, Rejected, value)
                 None => ()
               }
               return Undefined
@@ -154,27 +153,24 @@ fn call_builtin_promise(
           if !is_callable(then_value) {
             match promise_data_from_value(data.promise) {
               Some(promise_data) =>
-                promise_settle(
-                  promise_data,
-                  PromiseState::Fulfilled,
-                  resolution,
-                )
+                promise_settle(promise_data, Fulfilled, resolution)
               None => ()
             }
             return Undefined
           }
-          enqueue_job(
-            new_builtin_value(BuiltinFunction::PromiseResolveThenableJob),
-            [data.promise, resolution, then_value],
-          )
+          enqueue_job(new_builtin_value(PromiseResolveThenableJob), [
+            data.promise,
+            resolution,
+            then_value,
+          ])
           Undefined
         }
         None => Undefined
       }
-    BuiltinFunction::PromiseRejectFunction =>
+    PromiseRejectFunction =>
       call_builtin_with_this(
-        BuiltinValue::{
-          kind: BuiltinFunction::PromiseResolveFunction,
+        {
+          kind: PromiseResolveFunction,
           id: builtin.id,
           props: builtin.props,
           this_value: builtin.this_value,
@@ -186,7 +182,7 @@ fn call_builtin_promise(
         args,
         Undefined,
       )
-    BuiltinFunction::PromiseResolveThenableJob => {
+    PromiseResolveThenableJob => {
       let promise = if args.is_empty() { Undefined } else { args[0] }
       let thenable = if args.length() > 1 { args[1] } else { Undefined }
       let then_func = if args.length() > 2 { args[2] } else { Undefined }
@@ -201,7 +197,7 @@ fn call_builtin_promise(
       }
       Undefined
     }
-    BuiltinFunction::PromiseAll => {
+    PromiseAll => {
       let iterable = if args.is_empty() { Undefined } else { args[0] }
       let this_value = match builtin.this_value {
         Some(value) => value
@@ -209,7 +205,7 @@ fn call_builtin_promise(
       }
       promise_all_value(this_value, iterable, 0)
     }
-    BuiltinFunction::PromiseAllSettled => {
+    PromiseAllSettled => {
       let iterable = if args.is_empty() { Undefined } else { args[0] }
       let this_value = match builtin.this_value {
         Some(value) => value
@@ -217,7 +213,7 @@ fn call_builtin_promise(
       }
       promise_all_value(this_value, iterable, 1)
     }
-    BuiltinFunction::PromiseAny => {
+    PromiseAny => {
       let iterable = if args.is_empty() { Undefined } else { args[0] }
       let this_value = match builtin.this_value {
         Some(value) => value
@@ -225,7 +221,7 @@ fn call_builtin_promise(
       }
       promise_all_value(this_value, iterable, 2)
     }
-    BuiltinFunction::PromiseRace => {
+    PromiseRace => {
       let iterable = if args.is_empty() { Undefined } else { args[0] }
       let this_value = match builtin.this_value {
         Some(value) => value
@@ -233,21 +229,21 @@ fn call_builtin_promise(
       }
       promise_race_value(this_value, iterable)
     }
-    BuiltinFunction::PromiseTry => {
+    PromiseTry => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       promise_try_value(this_value, args)
     }
-    BuiltinFunction::PromiseWithResolvers => {
+    PromiseWithResolvers => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       promise_with_resolvers_value(this_value)
     }
-    BuiltinFunction::PromiseAllResolveElement =>
+    PromiseAllResolveElement =>
       match promise_all_element_data_get(builtin.id) {
         Some(data) => {
           if data.shared.already_called {
@@ -286,7 +282,7 @@ fn call_builtin_promise(
         }
         None => Undefined
       }
-    BuiltinFunction::PromiseThenFinally =>
+    PromiseThenFinally =>
       match promise_then_finally_data_get(builtin.id) {
         Some(data) => {
           let value = if args.is_empty() { Undefined } else { args[0] }
@@ -305,19 +301,19 @@ fn call_builtin_promise(
         }
         None => Undefined
       }
-    BuiltinFunction::PromiseFinallyValueThunk =>
+    PromiseFinallyValueThunk =>
       match promise_finally_value_data_get(builtin.id) {
         Some(value) => value
         None => Undefined
       }
-    BuiltinFunction::PromiseFinallyThrower => {
+    PromiseFinallyThrower => {
       let value = match promise_finally_value_data_get(builtin.id) {
         Some(value) => value
         None => Undefined
       }
       raise ThrowSignal(value)
     }
-    BuiltinFunction::PromiseCapabilityExecutor => {
+    PromiseCapabilityExecutor => {
       match promise_executor_data_get(builtin.id) {
         Some(data) => {
           let resolve_set = match data.resolve {

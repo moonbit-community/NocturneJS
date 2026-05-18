@@ -34,7 +34,7 @@ fn new_string_object(
   value : String,
   proto? : Value? = value_from_object(string_proto()),
 ) -> Value {
-  let obj = register_object_value(ObjectValue::{
+  let obj = register_object_value({
     id: alloc_id(),
     props: props_new(),
     proto,
@@ -77,7 +77,7 @@ fn new_number_object(
   value : Double,
   proto? : Value? = value_from_object(number_proto()),
 ) -> Value {
-  let obj = register_object_value(ObjectValue::{
+  let obj = register_object_value({
     id: alloc_id(),
     props: props_new(),
     proto,
@@ -167,7 +167,7 @@ fn new_bool_object(
   value : Bool,
   proto? : Value? = value_from_object(bool_proto()),
 ) -> Value {
-  let obj = register_object_value(ObjectValue::{
+  let obj = register_object_value({
     id: alloc_id(),
     props: props_new(),
     proto,
@@ -210,7 +210,7 @@ fn new_bigint_object(
   value : @bigint.BigInt,
   proto? : Value? = value_from_object(bigint_proto()),
 ) -> Value {
-  let obj = register_object_value(ObjectValue::{
+  let obj = register_object_value({
     id: alloc_id(),
     props: props_new(),
     proto,
@@ -253,7 +253,7 @@ fn new_symbol_object(
   value : SymbolValue,
   proto? : Value? = value_from_object(symbol_proto()),
 ) -> Value {
-  let obj = register_object_value(ObjectValue::{
+  let obj = register_object_value({
     id: alloc_id(),
     props: props_new(),
     proto,

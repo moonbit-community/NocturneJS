@@ -55,8 +55,8 @@ fn new_throw_type_error_value_for_env(env : Env) -> Value {
     Some(value) => Some(value)
     None => function_proto()
   }
-  let builtin = register_builtin_value(BuiltinValue::{
-    kind: BuiltinFunction::ThrowTypeError,
+  let builtin = register_builtin_value({
+    kind: ThrowTypeError,
     id: alloc_id(),
     props,
     this_value: None,
@@ -128,7 +128,7 @@ fn throw_type_error_clear() -> Unit {
     for _, value in table {
       rc_decref_value(value)
     }
-    Map::Map([])
+    Map([])
   })
 }
 
@@ -154,7 +154,7 @@ fn template_registry_clear() -> Unit {
         rc_decref_value(value)
       }
     }
-    Map::Map([])
+    Map([])
   })
 }
 

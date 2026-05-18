@@ -15,7 +15,7 @@ fn new_array_value_with_proto(
     Some(value) => Some(value)
     None => value_from_object(array_proto())
   }
-  let arr = register_array_value(ArrayValue::{
+  let arr = register_array_value({
     id: alloc_id(),
     elements,
     proto: proto_value,

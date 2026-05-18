@@ -6,46 +6,42 @@ fn new_test262_agent_object() -> Value {
       props_set(
         obj.props,
         "start",
-        property_data(new_builtin_value(BuiltinFunction::Test262AgentStart)),
+        property_data(new_builtin_value(Test262AgentStart)),
       )
       props_set(
         obj.props,
         "getReport",
-        property_data(new_builtin_value(BuiltinFunction::Test262AgentGetReport)),
+        property_data(new_builtin_value(Test262AgentGetReport)),
       )
       props_set(
         obj.props,
         "broadcast",
-        property_data(new_builtin_value(BuiltinFunction::Test262AgentBroadcast)),
+        property_data(new_builtin_value(Test262AgentBroadcast)),
       )
       props_set(
         obj.props,
         "report",
-        property_data(new_builtin_value(BuiltinFunction::Test262AgentReport)),
+        property_data(new_builtin_value(Test262AgentReport)),
       )
       props_set(
         obj.props,
         "leaving",
-        property_data(new_builtin_value(BuiltinFunction::Test262AgentLeaving)),
+        property_data(new_builtin_value(Test262AgentLeaving)),
       )
       props_set(
         obj.props,
         "receiveBroadcast",
-        property_data(
-          new_builtin_value(BuiltinFunction::Test262AgentReceiveBroadcast),
-        ),
+        property_data(new_builtin_value(Test262AgentReceiveBroadcast)),
       )
       props_set(
         obj.props,
         "sleep",
-        property_data(new_builtin_value(BuiltinFunction::Test262AgentSleep)),
+        property_data(new_builtin_value(Test262AgentSleep)),
       )
       props_set(
         obj.props,
         "monotonicNow",
-        property_data(
-          new_builtin_value(BuiltinFunction::Test262AgentMonotonicNow),
-        ),
+        property_data(new_builtin_value(Test262AgentMonotonicNow)),
       )
     }
     _ => ()
@@ -63,36 +59,30 @@ fn new_test262_object(env : Env) -> Value {
       props_set(
         obj.props,
         "detachArrayBuffer",
-        property_data(
-          new_builtin_value(BuiltinFunction::Test262DetachArrayBuffer),
-        ),
+        property_data(new_builtin_value(Test262DetachArrayBuffer)),
       )
       props_set(
         obj.props,
         "evalScript",
-        property_data(new_builtin_value(BuiltinFunction::Test262EvalScript)),
+        property_data(new_builtin_value(Test262EvalScript)),
       )
       props_set(
         obj.props,
         "codePointRange",
-        property_data(new_builtin_value(BuiltinFunction::Test262CodePointRange)),
+        property_data(new_builtin_value(Test262CodePointRange)),
       )
       props_set(obj.props, "global", property_data(global_object_value(env)))
       props_set(
         obj.props,
         "createRealm",
-        property_data(new_builtin_value(BuiltinFunction::Test262CreateRealm)),
+        property_data(new_builtin_value(Test262CreateRealm)),
       )
       props_set(
         obj.props,
         "IsHTMLDDA",
-        property_data(new_html_dda_builtin(BuiltinFunction::Test262IsHTMLDDA)),
+        property_data(new_html_dda_builtin(Test262IsHTMLDDA)),
       )
-      props_set(
-        obj.props,
-        "gc",
-        property_data(new_builtin_value(BuiltinFunction::Test262Gc)),
-      )
+      props_set(obj.props, "gc", property_data(new_builtin_value(Test262Gc)))
       props_set(obj.props, "agent", property_data(new_test262_agent_object()))
     }
     _ => ()
@@ -106,11 +96,7 @@ fn install_test262_helpers(env : Env) -> Value {
   let obj262 = new_test262_object(env)
   match global_value {
     Object(obj) => {
-      props_set(
-        obj.props,
-        "print",
-        property_data(new_builtin_value(BuiltinFunction::Print)),
-      )
+      props_set(obj.props, "print", property_data(new_builtin_value(Print)))
       props_set(obj.props, "$262", property_data(obj262))
     }
     _ => ()

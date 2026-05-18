@@ -82,7 +82,7 @@ fn resolve_super_constructor() -> Value raise {
   match current_super_function() {
     Some(func) =>
       if func.is_class_constructor && func.super_constructor is Some(_) {
-        match get_proto_of_value(Value::Function(func)) {
+        match get_proto_of_value(Function(func)) {
           Some(value) => value
           None => Null
         }

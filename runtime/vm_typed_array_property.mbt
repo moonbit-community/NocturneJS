@@ -5,8 +5,7 @@ fn integer_indexed_element_set(
   value : Value,
 ) -> Unit raise {
   let converted = match data.kind {
-    TypedArrayKind::BigInt64 | TypedArrayKind::BigUint64 =>
-      BigInt(to_bigint(value))
+    BigInt64 | BigUint64 => BigInt(to_bigint(value))
     _ => Number(to_number(value))
   }
   if !typed_array_is_valid_integer_index(data, index) {

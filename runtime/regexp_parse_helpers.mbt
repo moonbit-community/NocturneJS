@@ -148,7 +148,7 @@ fn flags_with_overrides(
   multiline : Bool,
   dot_all : Bool,
 ) -> RegexpFlags {
-  RegexpFlags::{
+  {
     compile: base.compile,
     global: base.global,
     sticky: base.sticky,
@@ -474,7 +474,7 @@ fn regexp_compile(pattern : String, flags : RegexpFlags) -> RegexpProgram raise 
   if parser.pos < parser_len(parser) {
     fail("regexp parse error")
   }
-  RegexpProgram::{
+  {
     root: cached,
     capture_count: parser.capture_count,
     capture_names: parser.capture_names,

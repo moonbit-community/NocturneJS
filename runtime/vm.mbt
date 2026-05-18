@@ -82,10 +82,10 @@ pub fn Env::new(parent : Env?) -> Env {
   let env = Env::{
     id: alloc_id(),
     parent,
-    bindings: @hashmap.HashMap([]),
-    readonly_bindings: @hashmap.HashMap([]),
-    deletable_bindings: @hashmap.HashMap([]),
-    private_bindings: @hashmap.HashMap([]),
+    bindings: HashMap([]),
+    readonly_bindings: HashMap([]),
+    deletable_bindings: HashMap([]),
+    private_bindings: HashMap([]),
     strict,
     with_object: None,
     var_object: None,
@@ -96,8 +96,8 @@ pub fn Env::new(parent : Env?) -> Env {
     this_uninitialized: false,
     is_param_env: false,
     is_catch_env: false,
-    param_binding_names: @hashmap.HashMap([]),
-    uninitialized_bindings: @hashmap.HashMap([]),
+    param_binding_names: HashMap([]),
+    uninitialized_bindings: HashMap([]),
     var_env: None,
   }
   register_env(env)
@@ -416,7 +416,7 @@ pub fn Vm::new() -> Vm {
     std_obj, os_obj, bjson_obj,
   )
   let _ = install_test262_helpers(env)
-  Vm::{ env, runtime }
+  { env, runtime }
 }
 
 ///|

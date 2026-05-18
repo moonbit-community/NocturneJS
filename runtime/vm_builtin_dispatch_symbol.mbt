@@ -4,7 +4,7 @@ fn call_builtin_symbol(
   args : Array[Value],
 ) -> Value raise {
   match builtin.kind {
-    BuiltinFunction::SymbolConstructor => {
+    SymbolConstructor => {
       let description = if args.is_empty() || args[0] is Undefined {
         None
       } else {
@@ -18,7 +18,7 @@ fn call_builtin_symbol(
       register_symbol(symbol)
       Symbol(symbol)
     }
-    BuiltinFunction::SymbolFor => {
+    SymbolFor => {
       let key_value = if args.is_empty() { Undefined } else { args[0] }
       let key = to_string_strict(key_value)
       match symbol_registry_get(key) {
@@ -35,7 +35,7 @@ fn call_builtin_symbol(
         }
       }
     }
-    BuiltinFunction::SymbolKeyFor => {
+    SymbolKeyFor => {
       if args.is_empty() {
         return throw_type_error("not a symbol")
       }
@@ -48,12 +48,11 @@ fn call_builtin_symbol(
         _ => throw_type_error("not a symbol")
       }
     }
-    BuiltinFunction::SymbolToString =>
+    SymbolToString =>
       String(symbol_to_string(this_to_symbol(builtin.this_value)))
-    BuiltinFunction::SymbolValueOf => Symbol(this_to_symbol(builtin.this_value))
-    BuiltinFunction::SymbolToPrimitive =>
-      Symbol(this_to_symbol(builtin.this_value))
-    BuiltinFunction::SymbolDescription =>
+    SymbolValueOf => Symbol(this_to_symbol(builtin.this_value))
+    SymbolToPrimitive => Symbol(this_to_symbol(builtin.this_value))
+    SymbolDescription =>
       match this_to_symbol(builtin.this_value).description {
         Some(desc) => String(desc)
         None => Undefined

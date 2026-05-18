@@ -4,7 +4,7 @@ fn call_builtin_string(
   args : Array[Value],
 ) -> Value raise {
   match builtin.kind {
-    BuiltinFunction::StringConstructor => {
+    StringConstructor => {
       if args.is_empty() {
         return String("")
       }
@@ -13,10 +13,9 @@ fn call_builtin_string(
         _ => String(to_string_strict(args[0]))
       }
     }
-    BuiltinFunction::StringFromCharCode => String(string_from_char_codes(args))
-    BuiltinFunction::StringFromCodePoint =>
-      String(string_from_code_points(args))
-    BuiltinFunction::StringRaw => {
+    StringFromCharCode => String(string_from_char_codes(args))
+    StringFromCodePoint => String(string_from_code_points(args))
+    StringRaw => {
       let callsite = if args.is_empty() {
         to_object(Undefined)
       } else {
@@ -40,7 +39,7 @@ fn call_builtin_string(
       }
       String(result)
     }
-    BuiltinFunction::StringCharCodeAt => {
+    StringCharCodeAt => {
       let value = this_to_string_coerce(builtin.this_value)
       let index = if args.is_empty() {
         0
@@ -54,7 +53,7 @@ fn call_builtin_string(
         Number(Double::from_int(UInt16::to_int(code)))
       }
     }
-    BuiltinFunction::StringCharAt => {
+    StringCharAt => {
       let value = this_to_string_coerce(builtin.this_value)
       let index = if args.is_empty() {
         0
@@ -67,7 +66,7 @@ fn call_builtin_string(
         String(value.unsafe_substring(start=index, end=index + 1))
       }
     }
-    BuiltinFunction::StringCodePointAt => {
+    StringCodePointAt => {
       let value = this_to_string_coerce(builtin.this_value)
       let index = if args.is_empty() {
         0
@@ -93,7 +92,7 @@ fn call_builtin_string(
         }
       }
     }
-    BuiltinFunction::StringConcat => {
+    StringConcat => {
       let value = this_to_string_coerce(builtin.this_value)
       let mut result = value
       for arg in args {
@@ -101,7 +100,7 @@ fn call_builtin_string(
       }
       String(result)
     }
-    BuiltinFunction::StringSubstring => {
+    StringSubstring => {
       let value = this_to_string_coerce(builtin.this_value)
       let len = value.length()
       let start = if args.is_empty() {
@@ -117,7 +116,7 @@ fn call_builtin_string(
       let (from, to) = if start > end { (end, start) } else { (start, end) }
       String(value.unsafe_substring(start=from, end=to))
     }
-    BuiltinFunction::StringSubstr => {
+    StringSubstr => {
       let value = this_to_string_coerce(builtin.this_value)
       let len = value.length()
       let start = if args.is_empty() {
@@ -149,7 +148,7 @@ fn call_builtin_string(
       }
       String(value.unsafe_substring(start=from, end=from + count))
     }
-    BuiltinFunction::StringSlice => {
+    StringSlice => {
       let value = this_to_string_coerce(builtin.this_value)
       let len = value.length()
       let start = if args.is_empty() {
@@ -168,7 +167,7 @@ fn call_builtin_string(
         String(value.unsafe_substring(start~, end~))
       }
     }
-    BuiltinFunction::StringIndexOf => {
+    StringIndexOf => {
       let value = this_to_string_coerce(builtin.this_value)
       let search = if args.is_empty() {
         to_string_strict(Undefined)
@@ -184,7 +183,7 @@ fn call_builtin_string(
       let index = string_index_of(value, search, from)
       Number(Double::from_int(index))
     }
-    BuiltinFunction::StringLastIndexOf => {
+    StringLastIndexOf => {
       let value = this_to_string_coerce(builtin.this_value)
       let search = if args.is_empty() {
         to_string_strict(Undefined)
@@ -200,7 +199,7 @@ fn call_builtin_string(
       let index = string_last_index_of(value, search, from)
       Number(Double::from_int(index))
     }
-    BuiltinFunction::StringSplit => {
+    StringSplit => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -235,7 +234,7 @@ fn call_builtin_string(
       }
       string_split_value(value, args, limit)
     }
-    BuiltinFunction::StringPadStart => {
+    StringPadStart => {
       let value = this_to_string_coerce(builtin.this_value)
       let target = if args.is_empty() { 0.0 } else { to_number(args[0]) }
       let fill = if args.length() < 2 || args[1] is Undefined {
@@ -250,7 +249,7 @@ fn call_builtin_string(
         String(string_pad_start(value, target_len, fill))
       }
     }
-    BuiltinFunction::StringPadEnd => {
+    StringPadEnd => {
       let value = this_to_string_coerce(builtin.this_value)
       let target = if args.is_empty() { 0.0 } else { to_number(args[0]) }
       let fill = if args.length() < 2 || args[1] is Undefined {
@@ -265,7 +264,7 @@ fn call_builtin_string(
         String(string_pad_end(value, target_len, fill))
       }
     }
-    BuiltinFunction::StringAt => {
+    StringAt => {
       let value = this_to_string_coerce(builtin.this_value)
       let len = value.length()
       let index = if args.is_empty() {
@@ -283,7 +282,7 @@ fn call_builtin_string(
         String(value.unsafe_substring(start=idx, end=idx + 1))
       }
     }
-    BuiltinFunction::StringIncludes => {
+    StringIncludes => {
       let value = this_to_string_coerce(builtin.this_value)
       let search_value = if args.is_empty() { Undefined } else { args[0] }
       if is_regexp_value(search_value) {
@@ -298,7 +297,7 @@ fn call_builtin_string(
       }
       Bool(string_index_of(value, search, from) >= 0)
     }
-    BuiltinFunction::StringStartsWith => {
+    StringStartsWith => {
       let value = this_to_string_coerce(builtin.this_value)
       let search_value = if args.is_empty() { Undefined } else { args[0] }
       if is_regexp_value(search_value) {
@@ -320,7 +319,7 @@ fn call_builtin_string(
         Bool(slice == search)
       }
     }
-    BuiltinFunction::StringEndsWith => {
+    StringEndsWith => {
       let value = this_to_string_coerce(builtin.this_value)
       let search_value = if args.is_empty() { Undefined } else { args[0] }
       if is_regexp_value(search_value) {
@@ -344,7 +343,7 @@ fn call_builtin_string(
         Bool(slice == search)
       }
     }
-    BuiltinFunction::StringRepeat => {
+    StringRepeat => {
       let value = this_to_string_coerce(builtin.this_value)
       let count_num = if args.is_empty() {
         to_number(Undefined)
@@ -375,49 +374,49 @@ fn call_builtin_string(
         }
       }
     }
-    BuiltinFunction::StringReplace => {
+    StringReplace => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       string_replace_value(this_value, args)
     }
-    BuiltinFunction::StringReplaceAll => {
+    StringReplaceAll => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
       }
       string_replace_all_value(this_value, args)
     }
-    BuiltinFunction::StringTrim => {
+    StringTrim => {
       let value = this_to_string_coerce(builtin.this_value)
       String(trim_js_whitespace(value))
     }
-    BuiltinFunction::StringTrimStart => {
+    StringTrimStart => {
       let value = this_to_string_coerce(builtin.this_value)
       String(trim_js_whitespace_start(value))
     }
-    BuiltinFunction::StringTrimEnd => {
+    StringTrimEnd => {
       let value = this_to_string_coerce(builtin.this_value)
       String(trim_js_whitespace_end(value))
     }
-    BuiltinFunction::StringToLowerCase => {
+    StringToLowerCase => {
       let value = this_to_string_coerce(builtin.this_value)
       String(string_case_convert(value, true))
     }
-    BuiltinFunction::StringToUpperCase => {
+    StringToUpperCase => {
       let value = this_to_string_coerce(builtin.this_value)
       String(string_case_convert(value, false))
     }
-    BuiltinFunction::StringToLocaleLowerCase => {
+    StringToLocaleLowerCase => {
       let value = this_to_string_coerce(builtin.this_value)
       String(string_case_convert(value, true))
     }
-    BuiltinFunction::StringToLocaleUpperCase => {
+    StringToLocaleUpperCase => {
       let value = this_to_string_coerce(builtin.this_value)
       String(string_case_convert(value, false))
     }
-    BuiltinFunction::StringLocaleCompare => {
+    StringLocaleCompare => {
       let value = this_to_string_coerce(builtin.this_value)
       let other = if args.is_empty() {
         to_string_strict(Undefined)
@@ -428,7 +427,7 @@ fn call_builtin_string(
       let right = string_normalize_form(other, "NFC")
       Number(Double::from_int(string_lex_compare(left, right)))
     }
-    BuiltinFunction::StringNormalize => {
+    StringNormalize => {
       let value = this_to_string_coerce(builtin.this_value)
       let form = if args.is_empty() || args[0] is Undefined {
         "NFC"
@@ -437,11 +436,11 @@ fn call_builtin_string(
       }
       String(string_normalize_form(value, form))
     }
-    BuiltinFunction::StringIsWellFormed => {
+    StringIsWellFormed => {
       let value = this_to_string_coerce(builtin.this_value)
       Bool(string_find_invalid_codepoint(value) < 0)
     }
-    BuiltinFunction::StringToWellFormed => {
+    StringToWellFormed => {
       let value = this_to_string_coerce(builtin.this_value)
       if string_find_invalid_codepoint(value) < 0 {
         String(value)
@@ -449,7 +448,7 @@ fn call_builtin_string(
         String(string_to_well_formed(value))
       }
     }
-    BuiltinFunction::StringMatch => {
+    StringMatch => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -458,7 +457,7 @@ fn call_builtin_string(
       let search = if args.is_empty() { Undefined } else { args[0] }
       string_match_value(this_value, value, search)
     }
-    BuiltinFunction::StringMatchAll => {
+    StringMatchAll => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -467,7 +466,7 @@ fn call_builtin_string(
       let search = if args.is_empty() { Undefined } else { args[0] }
       string_match_all_value(this_value, value, search)
     }
-    BuiltinFunction::StringSearch => {
+    StringSearch => {
       let this_value = match builtin.this_value {
         Some(value) => value
         None => Undefined
@@ -476,36 +475,26 @@ fn call_builtin_string(
       let search = if args.is_empty() { Undefined } else { args[0] }
       string_search_value(this_value, value, search)
     }
-    BuiltinFunction::StringToString =>
-      String(this_to_string(builtin.this_value))
-    BuiltinFunction::StringValueOf => String(this_to_string(builtin.this_value))
-    BuiltinFunction::StringAnchor =>
+    StringToString => String(this_to_string(builtin.this_value))
+    StringValueOf => String(this_to_string(builtin.this_value))
+    StringAnchor =>
       string_create_html(builtin.this_value, args, "a", Some("name"))
-    BuiltinFunction::StringBig =>
-      string_create_html(builtin.this_value, args, "big", None)
-    BuiltinFunction::StringBlink =>
-      string_create_html(builtin.this_value, args, "blink", None)
-    BuiltinFunction::StringBold =>
-      string_create_html(builtin.this_value, args, "b", None)
-    BuiltinFunction::StringFixed =>
-      string_create_html(builtin.this_value, args, "tt", None)
-    BuiltinFunction::StringFontcolor =>
+    StringBig => string_create_html(builtin.this_value, args, "big", None)
+    StringBlink => string_create_html(builtin.this_value, args, "blink", None)
+    StringBold => string_create_html(builtin.this_value, args, "b", None)
+    StringFixed => string_create_html(builtin.this_value, args, "tt", None)
+    StringFontcolor =>
       string_create_html(builtin.this_value, args, "font", Some("color"))
-    BuiltinFunction::StringFontsize =>
+    StringFontsize =>
       string_create_html(builtin.this_value, args, "font", Some("size"))
-    BuiltinFunction::StringItalics =>
-      string_create_html(builtin.this_value, args, "i", None)
-    BuiltinFunction::StringLink =>
+    StringItalics => string_create_html(builtin.this_value, args, "i", None)
+    StringLink =>
       string_create_html(builtin.this_value, args, "a", Some("href"))
-    BuiltinFunction::StringSmall =>
-      string_create_html(builtin.this_value, args, "small", None)
-    BuiltinFunction::StringStrike =>
-      string_create_html(builtin.this_value, args, "strike", None)
-    BuiltinFunction::StringSub =>
-      string_create_html(builtin.this_value, args, "sub", None)
-    BuiltinFunction::StringSup =>
-      string_create_html(builtin.this_value, args, "sup", None)
-    BuiltinFunction::StringIterator => {
+    StringSmall => string_create_html(builtin.this_value, args, "small", None)
+    StringStrike => string_create_html(builtin.this_value, args, "strike", None)
+    StringSub => string_create_html(builtin.this_value, args, "sub", None)
+    StringSup => string_create_html(builtin.this_value, args, "sup", None)
+    StringIterator => {
       let text = match builtin.this_value {
         Some(Null) | Some(Undefined) | None => {
           let _ = throw_type_error("not a string")
@@ -515,8 +504,7 @@ fn call_builtin_string(
       }
       new_string_iterator(String(text))
     }
-    BuiltinFunction::StringIteratorNext =>
-      string_iterator_next(builtin.this_value)
+    StringIteratorNext => string_iterator_next(builtin.this_value)
     _ => throw_type_error("invalid builtin")
   }
 }

@@ -94,7 +94,7 @@ fn clear_captures(state : MatchState, indices : Array[Int]) -> MatchState {
   for index in indices {
     captures[index] = None
   }
-  MatchState::{ index: state.index, captures }
+  { index: state.index, captures }
 }
 
 ///|

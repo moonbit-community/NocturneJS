@@ -33,7 +33,7 @@ fn new_regexp_value(
   }
   let props = props_new()
   props_set(props, "lastIndex", property_data_non_enum_non_config(Number(0.0)))
-  let obj = register_object_value(ObjectValue::{
+  let obj = register_object_value({
     id: alloc_id(),
     props,
     proto,

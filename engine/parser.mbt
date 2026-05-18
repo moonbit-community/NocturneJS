@@ -531,7 +531,7 @@ fn parse_script_with_mode_private(
         validate_block_scope_early_errors_in_stmts(stmts, is_module)
       })
       (
-        Script::{
+        {
           body: stmts,
           is_strict: use_strict || force_strict,
           is_module,
@@ -640,12 +640,11 @@ fn validate_private_names_in_stmt(
       validate_private_names_in_expr(expr, names)
       for case in cases {
         match case {
-          SwitchCase::Case(cond, body) => {
+          Case(cond, body) => {
             validate_private_names_in_expr(cond, names)
             validate_private_names_in_stmts(body, names)
           }
-          SwitchCase::Default(body) =>
-            validate_private_names_in_stmts(body, names)
+          Default(body) => validate_private_names_in_stmts(body, names)
         }
       }
     }
@@ -672,9 +671,9 @@ fn validate_private_names_in_for_init(
   names : Map[String, (Bool, Int)]?,
 ) -> Unit raise {
   match init {
-    ForInit::None => ()
-    ForInit::Expr(expr) => validate_private_names_in_expr(expr, names)
-    ForInit::Var(_, decls) =>
+    None => ()
+    Expr(expr) => validate_private_names_in_expr(expr, names)
+    Var(_, decls) =>
       for decl in decls {
         let (binding, init_expr) = decl
         validate_private_names_in_binding(binding, names)
@@ -689,12 +688,12 @@ fn validate_private_names_in_binding(
   names : Map[String, (Bool, Int)]?,
 ) -> Unit raise {
   match binding {
-    VarBinding::Name(_) => ()
-    VarBinding::ArrayPattern(pattern) =>
+    Name(_) => ()
+    ArrayPattern(pattern) =>
       validate_private_names_in_array_pattern(pattern, names)
-    VarBinding::ObjectPattern(pattern) =>
+    ObjectPattern(pattern) =>
       validate_private_names_in_object_pattern(pattern, names)
-    VarBinding::Target(expr) => validate_private_names_in_expr(expr, names)
+    Target(expr) => validate_private_names_in_expr(expr, names)
   }
 }
 
@@ -705,13 +704,12 @@ fn validate_private_names_in_array_pattern(
 ) -> Unit raise {
   for elem in pattern {
     match elem {
-      ArrayPatternElem::Bind(binding, init) => {
+      Bind(binding, init) => {
         validate_private_names_in_binding(binding, names)
         validate_private_names_in_expr_opt(init, names)
       }
-      ArrayPatternElem::Rest(binding) =>
-        validate_private_names_in_binding(binding, names)
-      ArrayPatternElem::Hole => ()
+      Rest(binding) => validate_private_names_in_binding(binding, names)
+      Hole => ()
     }
   }
 }
@@ -723,13 +721,12 @@ fn validate_private_names_in_object_pattern(
 ) -> Unit raise {
   for elem in pattern {
     match elem {
-      ObjectPatternElem::Bind(key, binding, init) => {
+      Bind(key, binding, init) => {
         validate_private_names_in_obj_key(key, names)
         validate_private_names_in_binding(binding, names)
         validate_private_names_in_expr_opt(init, names)
       }
-      ObjectPatternElem::Rest(binding) =>
-        validate_private_names_in_binding(binding, names)
+      Rest(binding) => validate_private_names_in_binding(binding, names)
     }
   }
 }
@@ -839,7 +836,7 @@ fn validate_private_names_in_expr(
     Number(_, _, _)
     | Bool(_)
     | Null
-    | Expr::String(_, _, _)
+    | String(_, _, _)
     | Regexp(_, _, _)
     | BigInt(_)
     | Ident(_, _)
@@ -856,9 +853,9 @@ fn validate_private_names_in_member_key(
   names : Map[String, (Bool, Int)]?,
 ) -> Unit raise {
   match key {
-    MemberKey::Ident(_) => ()
-    MemberKey::Private(name) => validate_private_name_ref(name, offset, names)
-    MemberKey::Computed(expr) => validate_private_names_in_expr(expr, names)
+    Ident(_) => ()
+    Private(name) => validate_private_name_ref(name, offset, names)
+    Computed(expr) => validate_private_names_in_expr(expr, names)
   }
 }
 
@@ -869,10 +866,9 @@ fn validate_private_names_in_chain_segments(
 ) -> Unit raise {
   for segment in segments {
     match segment {
-      ChainSegment::Member(key, _, offset) =>
+      Member(key, _, offset) =>
         validate_private_names_in_member_key(key, offset, names)
-      ChainSegment::Call(args, _, _) =>
-        validate_private_names_in_expr_list(args, names)
+      Call(args, _, _) => validate_private_names_in_expr_list(args, names)
     }
   }
 }
@@ -884,24 +880,24 @@ fn validate_private_names_in_object_props(
 ) -> Unit raise {
   for prop in props {
     match prop {
-      ObjectProp::KeyValue(key, value) => {
+      KeyValue(key, value) => {
         validate_private_names_in_obj_key(key, names)
         validate_private_names_in_expr(value, names)
       }
-      ObjectProp::Method(key, func) => {
+      Method(key, func) => {
         validate_private_names_in_obj_key(key, names)
         validate_private_names_in_function(func, names)
       }
-      ObjectProp::Getter(key, func) => {
+      Getter(key, func) => {
         validate_private_names_in_obj_key(key, names)
         validate_private_names_in_function(func, names)
       }
-      ObjectProp::Setter(key, func) => {
+      Setter(key, func) => {
         validate_private_names_in_obj_key(key, names)
         validate_private_names_in_function(func, names)
       }
-      ObjectProp::Spread(expr) => validate_private_names_in_expr(expr, names)
-      ObjectProp::Shorthand(_) => ()
+      Spread(expr) => validate_private_names_in_expr(expr, names)
+      Shorthand(_) => ()
     }
   }
 }
@@ -912,7 +908,7 @@ fn validate_private_names_in_obj_key(
   names : Map[String, (Bool, Int)]?,
 ) -> Unit raise {
   match key {
-    ObjKey::Computed(expr) => validate_private_names_in_expr(expr, names)
+    Computed(expr) => validate_private_names_in_expr(expr, names)
     _ => ()
   }
 }
@@ -960,23 +956,23 @@ fn validate_private_names_in_class(
   }
   for class_member in class_def.body {
     match class_member {
-      ClassMember::Method(key, func, _) => {
+      Method(key, func, _) => {
         validate_private_names_in_obj_key(key, Some(available_names))
         validate_private_names_in_function(func, Some(available_names))
       }
-      ClassMember::Getter(key, func, _) => {
+      Getter(key, func, _) => {
         validate_private_names_in_obj_key(key, Some(available_names))
         validate_private_names_in_function(func, Some(available_names))
       }
-      ClassMember::Setter(key, func, _) => {
+      Setter(key, func, _) => {
         validate_private_names_in_obj_key(key, Some(available_names))
         validate_private_names_in_function(func, Some(available_names))
       }
-      ClassMember::Field(key, init, _) => {
+      Field(key, init, _) => {
         validate_private_names_in_obj_key(key, Some(available_names))
         validate_private_names_in_expr_opt(init, Some(available_names))
       }
-      ClassMember::StaticBlock(stmts) =>
+      StaticBlock(stmts) =>
         validate_private_names_in_stmts(stmts, Some(available_names))
     }
   }
@@ -989,7 +985,7 @@ fn collect_private_names(
   let names : Map[String, (Bool, Int)] = Map([])
   for class_member in class_def.body {
     match class_member {
-      ClassMember::Method(ObjKey::Private(name), _, is_static) =>
+      Method(Private(name), _, is_static) =>
         register_private_name(
           names,
           name,
@@ -997,7 +993,7 @@ fn collect_private_names(
           private_kind_method,
           class_def.offset,
         )
-      ClassMember::Getter(ObjKey::Private(name), _, is_static) =>
+      Getter(Private(name), _, is_static) =>
         register_private_name(
           names,
           name,
@@ -1005,7 +1001,7 @@ fn collect_private_names(
           private_kind_getter,
           class_def.offset,
         )
-      ClassMember::Setter(ObjKey::Private(name), _, is_static) =>
+      Setter(Private(name), _, is_static) =>
         register_private_name(
           names,
           name,
@@ -1013,7 +1009,7 @@ fn collect_private_names(
           private_kind_setter,
           class_def.offset,
         )
-      ClassMember::Field(ObjKey::Private(name), _, is_static) =>
+      Field(Private(name), _, is_static) =>
         register_private_name(
           names,
           name,
@@ -1131,8 +1127,7 @@ fn validate_strict_assignments_in_obj_key(
   is_strict : Bool,
 ) -> Unit raise {
   match key {
-    ObjKey::Computed(expr) =>
-      validate_strict_assignments_in_expr(expr, is_strict)
+    Computed(expr) => validate_strict_assignments_in_expr(expr, is_strict)
     _ => ()
   }
 }
@@ -1143,8 +1138,7 @@ fn validate_strict_assignments_in_member_key(
   is_strict : Bool,
 ) -> Unit raise {
   match key {
-    MemberKey::Computed(expr) =>
-      validate_strict_assignments_in_expr(expr, is_strict)
+    Computed(expr) => validate_strict_assignments_in_expr(expr, is_strict)
     _ => ()
   }
 }
@@ -1155,13 +1149,12 @@ fn validate_strict_assignments_in_binding_pattern(
   is_strict : Bool,
 ) -> Unit raise {
   match binding {
-    VarBinding::Name(_) => ()
-    VarBinding::ArrayPattern(pattern) =>
+    Name(_) => ()
+    ArrayPattern(pattern) =>
       validate_strict_assignments_in_array_pattern(pattern, is_strict)
-    VarBinding::ObjectPattern(pattern) =>
+    ObjectPattern(pattern) =>
       validate_strict_assignments_in_object_pattern(pattern, is_strict)
-    VarBinding::Target(expr) =>
-      validate_strict_assignments_in_expr(expr, is_strict)
+    Target(expr) => validate_strict_assignments_in_expr(expr, is_strict)
   }
 }
 
@@ -1172,16 +1165,16 @@ fn validate_strict_assignments_in_array_pattern(
 ) -> Unit raise {
   for elem in pattern {
     match elem {
-      ArrayPatternElem::Bind(binding, init) => {
+      Bind(binding, init) => {
         validate_strict_binding_names(binding, is_strict, 0)
         validate_strict_assignments_in_expr_opt(init, is_strict)
         validate_strict_assignments_in_binding_pattern(binding, is_strict)
       }
-      ArrayPatternElem::Rest(binding) => {
+      Rest(binding) => {
         validate_strict_binding_names(binding, is_strict, 0)
         validate_strict_assignments_in_binding_pattern(binding, is_strict)
       }
-      ArrayPatternElem::Hole => ()
+      Hole => ()
     }
   }
 }
@@ -1193,13 +1186,13 @@ fn validate_strict_assignments_in_object_pattern(
 ) -> Unit raise {
   for elem in pattern {
     match elem {
-      ObjectPatternElem::Bind(key, binding, init) => {
+      Bind(key, binding, init) => {
         validate_strict_assignments_in_obj_key(key, is_strict)
         validate_strict_binding_names(binding, is_strict, 0)
         validate_strict_assignments_in_expr_opt(init, is_strict)
         validate_strict_assignments_in_binding_pattern(binding, is_strict)
       }
-      ObjectPatternElem::Rest(binding) => {
+      Rest(binding) => {
         validate_strict_binding_names(binding, is_strict, 0)
         validate_strict_assignments_in_binding_pattern(binding, is_strict)
       }
@@ -1261,23 +1254,23 @@ fn validate_strict_assignments_in_class(
   }
   for class_member in class_def.body {
     match class_member {
-      ClassMember::Method(key, func, _) => {
+      Method(key, func, _) => {
         validate_strict_assignments_in_obj_key(key, class_strict)
         validate_strict_assignments_in_function(func, class_strict, true)
       }
-      ClassMember::Getter(key, func, _) => {
+      Getter(key, func, _) => {
         validate_strict_assignments_in_obj_key(key, class_strict)
         validate_strict_assignments_in_function(func, class_strict, true)
       }
-      ClassMember::Setter(key, func, _) => {
+      Setter(key, func, _) => {
         validate_strict_assignments_in_obj_key(key, class_strict)
         validate_strict_assignments_in_function(func, class_strict, true)
       }
-      ClassMember::Field(key, init, _) => {
+      Field(key, init, _) => {
         validate_strict_assignments_in_obj_key(key, class_strict)
         validate_strict_assignments_in_expr_opt(init, class_strict)
       }
-      ClassMember::StaticBlock(stmts) =>
+      StaticBlock(stmts) =>
         validate_strict_assignments_in_stmts(stmts, class_strict)
     }
   }
@@ -1319,7 +1312,7 @@ fn validate_strict_assignments_in_expr(
     Await(inner, _) => validate_strict_assignments_in_expr(inner, is_strict)
     Unary(op, inner, offset) => {
       if is_strict {
-        if op == UnaryOp::Delete && is_delete_identifier_reference(inner) {
+        if op == Delete && is_delete_identifier_reference(inner) {
           parse_fail_offset(offset, "invalid delete in strict code")
         }
       }
@@ -1370,20 +1363,12 @@ fn validate_strict_assignments_in_expr(
       validate_strict_assignments_in_expr(rhs, is_strict)
     }
     AssignArray(pattern, rhs) => {
-      validate_strict_binding_names(
-        VarBinding::ArrayPattern(pattern),
-        is_strict,
-        0,
-      )
+      validate_strict_binding_names(ArrayPattern(pattern), is_strict, 0)
       validate_strict_assignments_in_array_pattern(pattern, is_strict)
       validate_strict_assignments_in_expr(rhs, is_strict)
     }
     AssignObject(pattern, rhs) => {
-      validate_strict_binding_names(
-        VarBinding::ObjectPattern(pattern),
-        is_strict,
-        0,
-      )
+      validate_strict_binding_names(ObjectPattern(pattern), is_strict, 0)
       validate_strict_assignments_in_object_pattern(pattern, is_strict)
       validate_strict_assignments_in_expr(rhs, is_strict)
     }
@@ -1419,9 +1404,9 @@ fn validate_strict_assignments_in_expr(
       validate_strict_assignments_in_expr(base, is_strict)
       for segment in segments {
         match segment {
-          ChainSegment::Member(key, _, _) =>
+          Member(key, _, _) =>
             validate_strict_assignments_in_member_key(key, is_strict)
-          ChainSegment::Call(args, _, _) =>
+          Call(args, _, _) =>
             validate_strict_assignments_in_expr_list(args, is_strict)
         }
       }
@@ -1433,25 +1418,24 @@ fn validate_strict_assignments_in_expr(
     ObjectLiteral(props) =>
       for prop in props {
         match prop {
-          ObjectProp::KeyValue(key, value) => {
+          KeyValue(key, value) => {
             validate_strict_assignments_in_obj_key(key, is_strict)
             validate_strict_assignments_in_expr(value, is_strict)
           }
-          ObjectProp::Method(key, func) => {
+          Method(key, func) => {
             validate_strict_assignments_in_obj_key(key, is_strict)
             validate_strict_assignments_in_function(func, is_strict, true)
           }
-          ObjectProp::Getter(key, func) => {
+          Getter(key, func) => {
             validate_strict_assignments_in_obj_key(key, is_strict)
             validate_strict_assignments_in_function(func, is_strict, true)
           }
-          ObjectProp::Setter(key, func) => {
+          Setter(key, func) => {
             validate_strict_assignments_in_obj_key(key, is_strict)
             validate_strict_assignments_in_function(func, is_strict, true)
           }
-          ObjectProp::Spread(inner) =>
-            validate_strict_assignments_in_expr(inner, is_strict)
-          ObjectProp::Shorthand(name) =>
+          Spread(inner) => validate_strict_assignments_in_expr(inner, is_strict)
+          Shorthand(name) =>
             if is_strict && is_strict_future_keyword(name) {
               parse_fail_offset(0, "invalid identifier in strict code")
             }
@@ -1489,9 +1473,9 @@ fn validate_strict_assignments_in_for_init(
   is_strict : Bool,
 ) -> Unit raise {
   match init {
-    ForInit::None => ()
-    ForInit::Expr(expr) => validate_strict_assignments_in_expr(expr, is_strict)
-    ForInit::Var(_, decls) =>
+    None => ()
+    Expr(expr) => validate_strict_assignments_in_expr(expr, is_strict)
+    Var(_, decls) =>
       for decl in decls {
         let (binding, init_expr) = decl
         validate_strict_binding_names(binding, is_strict, 0)
@@ -1503,8 +1487,8 @@ fn validate_strict_assignments_in_for_init(
 ///|
 fn binding_is_destructuring(binding : VarBinding) -> Bool {
   match binding {
-    VarBinding::Name(_) => false
-    VarBinding::Target(_) => false
+    Name(_) => false
+    Target(_) => false
     _ => true
   }
 }
@@ -1516,7 +1500,7 @@ fn validate_for_in_of_initializer(
   is_for_of : Bool,
 ) -> Unit raise {
   match init {
-    ForInit::Var(kind, decls) => {
+    Var(kind, decls) => {
       let mut has_initializer = false
       let mut has_destructuring = false
       for decl in decls {
@@ -1533,7 +1517,7 @@ fn validate_for_in_of_initializer(
           parse_fail_offset(
             0, "a declaration in the head of a for-of loop can't have an initializer",
           )
-        } else if kind != VarKind::Var || is_strict || has_destructuring {
+        } else if kind != Var || is_strict || has_destructuring {
           parse_fail_offset(
             0, "a declaration in the head of a for-in loop can't have an initializer",
           )
@@ -1547,7 +1531,7 @@ fn validate_for_in_of_initializer(
 ///|
 fn validate_for_in_of_binding_count(init : ForInit) -> Unit raise {
   match init {
-    ForInit::Var(_, decls) =>
+    Var(_, decls) =>
       if decls.length() != 1 {
         parse_fail_offset(0, "for-in/of declaration must have a single binding")
       }
@@ -1684,11 +1668,11 @@ fn validate_strict_assignments_in_stmt(
       validate_strict_assignments_in_expr(expr, is_strict)
       for case_item in cases {
         match case_item {
-          SwitchCase::Case(case_expr, case_stmts) => {
+          Case(case_expr, case_stmts) => {
             validate_strict_assignments_in_expr(case_expr, is_strict)
             validate_strict_assignments_in_stmts(case_stmts, is_strict)
           }
-          SwitchCase::Default(case_stmts) =>
+          Default(case_stmts) =>
             validate_strict_assignments_in_stmts(case_stmts, is_strict)
         }
       }
@@ -1742,8 +1726,8 @@ fn validate_block_scope_early_errors_in_stmts(
 ///|
 fn check_for_head_lex_var_conflicts(init : ForInit, body : Stmt) -> Unit raise {
   match init {
-    ForInit::Var(kind, decls) =>
-      if kind != VarKind::Var {
+    Var(kind, decls) =>
+      if kind != Var {
         let bound_names : Array[String] = []
         for decl in decls {
           let (binding, _) = decl
@@ -1832,8 +1816,8 @@ fn validate_block_scope_early_errors_in_stmt(stmt : Stmt) -> Unit raise {
       let all_stmts : Array[Stmt] = []
       for clause in cases {
         let body = match clause {
-          SwitchCase::Case(_, case_stmts) => case_stmts
-          SwitchCase::Default(case_stmts) => case_stmts
+          Case(_, case_stmts) => case_stmts
+          Default(case_stmts) => case_stmts
         }
         for stmt in body {
           all_stmts.push(stmt)
@@ -1842,8 +1826,8 @@ fn validate_block_scope_early_errors_in_stmt(stmt : Stmt) -> Unit raise {
       check_block_redeclarations(all_stmts, true)
       for clause in cases {
         let body = match clause {
-          SwitchCase::Case(_, case_stmts) => case_stmts
-          SwitchCase::Default(case_stmts) => case_stmts
+          Case(_, case_stmts) => case_stmts
+          Default(case_stmts) => case_stmts
         }
         for stmt in body {
           validate_block_scope_early_errors_in_stmt(stmt)
@@ -1869,9 +1853,9 @@ fn validate_block_scope_early_errors_in_stmt(stmt : Stmt) -> Unit raise {
 ///|
 fn validate_block_scope_early_errors_in_for_init(init : ForInit) -> Unit raise {
   match init {
-    ForInit::None => ()
-    ForInit::Expr(expr) => validate_block_scope_early_errors_in_expr(expr)
-    ForInit::Var(_, decls) =>
+    None => ()
+    Expr(expr) => validate_block_scope_early_errors_in_expr(expr)
+    Var(_, decls) =>
       for decl in decls {
         let (_, init_expr) = decl
         validate_block_scope_early_errors_in_expr_opt(init_expr)
@@ -1897,23 +1881,23 @@ fn validate_block_scope_early_errors_in_class(
 ) -> Unit raise {
   for class_member in class_def.body {
     match class_member {
-      ClassMember::Method(key, func, _) => {
+      Method(key, func, _) => {
         validate_block_scope_early_errors_in_obj_key(key)
         validate_block_scope_early_errors_in_function(func)
       }
-      ClassMember::Getter(key, func, _) => {
+      Getter(key, func, _) => {
         validate_block_scope_early_errors_in_obj_key(key)
         validate_block_scope_early_errors_in_function(func)
       }
-      ClassMember::Setter(key, func, _) => {
+      Setter(key, func, _) => {
         validate_block_scope_early_errors_in_obj_key(key)
         validate_block_scope_early_errors_in_function(func)
       }
-      ClassMember::Field(key, init, _) => {
+      Field(key, init, _) => {
         validate_block_scope_early_errors_in_obj_key(key)
         validate_block_scope_early_errors_in_expr_opt(init)
       }
-      ClassMember::StaticBlock(stmts) =>
+      StaticBlock(stmts) =>
         with_strict_context(true, fn() raise {
           validate_block_scope_early_errors_in_stmts(stmts, true)
         })
@@ -2037,10 +2021,8 @@ fn validate_block_scope_early_errors_in_chain_segments(
 ) -> Unit raise {
   for segment in segments {
     match segment {
-      ChainSegment::Member(key, _, _) =>
-        validate_block_scope_early_errors_in_member_key(key)
-      ChainSegment::Call(args, _, _) =>
-        validate_block_scope_early_errors_in_expr_list(args)
+      Member(key, _, _) => validate_block_scope_early_errors_in_member_key(key)
+      Call(args, _, _) => validate_block_scope_early_errors_in_expr_list(args)
     }
   }
 }
@@ -2050,7 +2032,7 @@ fn validate_block_scope_early_errors_in_member_key(
   key : MemberKey,
 ) -> Unit raise {
   match key {
-    MemberKey::Computed(expr) => validate_block_scope_early_errors_in_expr(expr)
+    Computed(expr) => validate_block_scope_early_errors_in_expr(expr)
     _ => ()
   }
 }
@@ -2061,25 +2043,24 @@ fn validate_block_scope_early_errors_in_object_props(
 ) -> Unit raise {
   for prop in props {
     match prop {
-      ObjectProp::KeyValue(key, value) => {
+      KeyValue(key, value) => {
         validate_block_scope_early_errors_in_obj_key(key)
         validate_block_scope_early_errors_in_expr(value)
       }
-      ObjectProp::Method(key, func) => {
+      Method(key, func) => {
         validate_block_scope_early_errors_in_obj_key(key)
         validate_block_scope_early_errors_in_function(func)
       }
-      ObjectProp::Getter(key, func) => {
+      Getter(key, func) => {
         validate_block_scope_early_errors_in_obj_key(key)
         validate_block_scope_early_errors_in_function(func)
       }
-      ObjectProp::Setter(key, func) => {
+      Setter(key, func) => {
         validate_block_scope_early_errors_in_obj_key(key)
         validate_block_scope_early_errors_in_function(func)
       }
-      ObjectProp::Spread(expr) =>
-        validate_block_scope_early_errors_in_expr(expr)
-      ObjectProp::Shorthand(_) => ()
+      Spread(expr) => validate_block_scope_early_errors_in_expr(expr)
+      Shorthand(_) => ()
     }
   }
 }
@@ -2087,7 +2068,7 @@ fn validate_block_scope_early_errors_in_object_props(
 ///|
 fn validate_block_scope_early_errors_in_obj_key(key : ObjKey) -> Unit raise {
   match key {
-    ObjKey::Computed(expr) => validate_block_scope_early_errors_in_expr(expr)
+    Computed(expr) => validate_block_scope_early_errors_in_expr(expr)
     _ => ()
   }
 }
@@ -2098,10 +2079,9 @@ fn validate_block_scope_early_errors_in_array_pattern(
 ) -> Unit raise {
   for elem in pattern {
     match elem {
-      ArrayPatternElem::Bind(_, init) =>
-        validate_block_scope_early_errors_in_expr_opt(init)
-      ArrayPatternElem::Rest(_) => ()
-      ArrayPatternElem::Hole => ()
+      Bind(_, init) => validate_block_scope_early_errors_in_expr_opt(init)
+      Rest(_) => ()
+      Hole => ()
     }
   }
 }
@@ -2112,9 +2092,8 @@ fn validate_block_scope_early_errors_in_object_pattern(
 ) -> Unit raise {
   for elem in pattern {
     match elem {
-      ObjectPatternElem::Bind(_, _, init) =>
-        validate_block_scope_early_errors_in_expr_opt(init)
-      ObjectPatternElem::Rest(_) => ()
+      Bind(_, _, init) => validate_block_scope_early_errors_in_expr_opt(init)
+      Rest(_) => ()
     }
   }
 }
@@ -2133,9 +2112,7 @@ fn check_block_redeclarations(
       let (name, kind) = entry
       match lex_decl_kinds.get(name) {
         Some(prev_kind) =>
-          if !(kind == LexDeclKind::PlainFunc &&
-            prev_kind == LexDeclKind::PlainFunc &&
-            !is_strict) {
+          if !(kind == PlainFunc && prev_kind == PlainFunc && !is_strict) {
             parse_fail_offset(0, "duplicate lexical declaration")
           }
         None => lex_decl_kinds.set(name, kind)
@@ -2245,10 +2222,10 @@ fn collect_block_lex_decl_kinds(
 ) -> Unit {
   match stmt {
     VarDecl(kind, decls) =>
-      if kind != VarKind::Var {
+      if kind != Var {
         for decl in decls {
           let (binding, _) = decl
-          collect_binding_names_with_kind(binding, LexDeclKind::NonFunc, out)
+          collect_binding_names_with_kind(binding, NonFunc, out)
         }
       }
     FunctionDecl(func) =>
@@ -2258,7 +2235,7 @@ fn collect_block_lex_decl_kinds(
             let kind = if func.is_async || func.is_generator {
               LexDeclKind::NonPlainFunc
             } else {
-              LexDeclKind::PlainFunc
+              PlainFunc
             }
             out.push((name, kind))
           }
@@ -2267,7 +2244,7 @@ fn collect_block_lex_decl_kinds(
       }
     ClassDecl(class_def) =>
       match class_def.name {
-        Some(name) => out.push((name, LexDeclKind::NonFunc))
+        Some(name) => out.push((name, NonFunc))
         None => ()
       }
     Block(stmts) =>
@@ -2290,7 +2267,7 @@ fn collect_block_lex_names(
 ) -> Unit {
   match stmt {
     VarDecl(kind, decls) =>
-      if kind != VarKind::Var {
+      if kind != Var {
         for decl in decls {
           let (binding, _) = decl
           collect_binding_names(binding, out)
@@ -2327,7 +2304,7 @@ fn collect_block_var_names(
 ) -> Unit {
   match stmt {
     VarDecl(kind, decls) =>
-      if kind is VarKind::Var {
+      if kind is Var {
         for decl in decls {
           let (binding, _) = decl
           collect_binding_names(binding, out)
@@ -2356,8 +2333,8 @@ fn collect_block_var_names(
     While(_, body) => collect_block_var_names(body, out, include_functions)
     For(init, _, _, body) => {
       match init {
-        ForInit::Var(kind, decls) =>
-          if kind is VarKind::Var {
+        Var(kind, decls) =>
+          if kind is Var {
             for decl in decls {
               let (binding, _) = decl
               collect_binding_names(binding, out)
@@ -2369,8 +2346,8 @@ fn collect_block_var_names(
     }
     ForIn(init, _, body) => {
       match init {
-        ForInit::Var(kind, decls) =>
-          if kind is VarKind::Var {
+        Var(kind, decls) =>
+          if kind is Var {
             for decl in decls {
               let (binding, _) = decl
               collect_binding_names(binding, out)
@@ -2382,8 +2359,8 @@ fn collect_block_var_names(
     }
     ForOf(init, _, body) => {
       match init {
-        ForInit::Var(kind, decls) =>
-          if kind is VarKind::Var {
+        Var(kind, decls) =>
+          if kind is Var {
             for decl in decls {
               let (binding, _) = decl
               collect_binding_names(binding, out)
@@ -2395,8 +2372,8 @@ fn collect_block_var_names(
     }
     ForAwaitOf(init, _, body) => {
       match init {
-        ForInit::Var(kind, decls) =>
-          if kind is VarKind::Var {
+        Var(kind, decls) =>
+          if kind is Var {
             for decl in decls {
               let (binding, _) = decl
               collect_binding_names(binding, out)
@@ -2410,8 +2387,8 @@ fn collect_block_var_names(
     Switch(_, cases) =>
       for clause in cases {
         let body = match clause {
-          SwitchCase::Case(_, case_stmts) => case_stmts
-          SwitchCase::Default(case_stmts) => case_stmts
+          Case(_, case_stmts) => case_stmts
+          Default(case_stmts) => case_stmts
         }
         for inner in body {
           collect_block_var_names(inner, out, include_functions)
@@ -2513,8 +2490,8 @@ fn collect_annex_b_var_func_names_in_stmt(
     Switch(_, cases) =>
       for clause in cases {
         let body = match clause {
-          SwitchCase::Case(_, stmts) => stmts
-          SwitchCase::Default(stmts) => stmts
+          Case(_, stmts) => stmts
+          Default(stmts) => stmts
         }
         for inner in body {
           collect_annex_b_var_func_names_in_stmt(
@@ -2657,7 +2634,7 @@ fn find_import_meta_in_stmt(stmt : Stmt) -> Int? {
       }
       for clause in cases {
         match clause {
-          SwitchCase::Case(case_expr, body) => {
+          Case(case_expr, body) => {
             match find_import_meta_in_expr(case_expr) {
               Some(offset) => return Some(offset)
               None => ()
@@ -2667,7 +2644,7 @@ fn find_import_meta_in_stmt(stmt : Stmt) -> Int? {
               None => ()
             }
           }
-          SwitchCase::Default(body) =>
+          Default(body) =>
             match find_import_meta_in_stmts(body) {
               Some(offset) => return Some(offset)
               None => ()
@@ -2703,9 +2680,9 @@ fn find_import_meta_in_stmt(stmt : Stmt) -> Int? {
 ///|
 fn find_import_meta_in_for_init(init : ForInit) -> Int? {
   match init {
-    ForInit::None => None
-    ForInit::Expr(expr) => find_import_meta_in_expr(expr)
-    ForInit::Var(_, decls) => {
+    None => None
+    Expr(expr) => find_import_meta_in_expr(expr)
+    Var(_, decls) => {
       for decl in decls {
         let (binding, init_expr) = decl
         match find_import_meta_in_binding(binding) {
@@ -2725,12 +2702,10 @@ fn find_import_meta_in_for_init(init : ForInit) -> Int? {
 ///|
 fn find_import_meta_in_binding(binding : VarBinding) -> Int? {
   match binding {
-    VarBinding::Name(_) => None
-    VarBinding::ArrayPattern(pattern) =>
-      find_import_meta_in_array_pattern(pattern)
-    VarBinding::ObjectPattern(pattern) =>
-      find_import_meta_in_object_pattern(pattern)
-    VarBinding::Target(expr) => find_import_meta_in_expr(expr)
+    Name(_) => None
+    ArrayPattern(pattern) => find_import_meta_in_array_pattern(pattern)
+    ObjectPattern(pattern) => find_import_meta_in_object_pattern(pattern)
+    Target(expr) => find_import_meta_in_expr(expr)
   }
 }
 
@@ -2738,7 +2713,7 @@ fn find_import_meta_in_binding(binding : VarBinding) -> Int? {
 fn find_import_meta_in_array_pattern(pattern : Array[ArrayPatternElem]) -> Int? {
   for elem in pattern {
     match elem {
-      ArrayPatternElem::Bind(binding, init) => {
+      Bind(binding, init) => {
         match find_import_meta_in_binding(binding) {
           Some(offset) => return Some(offset)
           None => ()
@@ -2748,12 +2723,12 @@ fn find_import_meta_in_array_pattern(pattern : Array[ArrayPatternElem]) -> Int? 
           None => ()
         }
       }
-      ArrayPatternElem::Rest(binding) =>
+      Rest(binding) =>
         match find_import_meta_in_binding(binding) {
           Some(offset) => return Some(offset)
           None => ()
         }
-      ArrayPatternElem::Hole => ()
+      Hole => ()
     }
   }
   None
@@ -2765,7 +2740,7 @@ fn find_import_meta_in_object_pattern(
 ) -> Int? {
   for elem in pattern {
     match elem {
-      ObjectPatternElem::Bind(_, binding, init) => {
+      Bind(_, binding, init) => {
         match find_import_meta_in_binding(binding) {
           Some(offset) => return Some(offset)
           None => ()
@@ -2775,7 +2750,7 @@ fn find_import_meta_in_object_pattern(
           None => ()
         }
       }
-      ObjectPatternElem::Rest(binding) =>
+      Rest(binding) =>
         match find_import_meta_in_binding(binding) {
           Some(offset) => return Some(offset)
           None => ()
@@ -2796,9 +2771,9 @@ fn find_import_meta_in_expr_opt(expr_opt : Expr?) -> Int? {
 ///|
 fn for_init_contains_private_in(init : ForInit) -> Bool {
   match init {
-    ForInit::None => false
-    ForInit::Expr(expr) => expr_contains_private_in(expr)
-    ForInit::Var(_, decls) => {
+    None => false
+    Expr(expr) => expr_contains_private_in(expr)
+    Var(_, decls) => {
       for decl in decls {
         let (binding, init_expr) = decl
         if binding_contains_private_in(binding) {
@@ -2816,12 +2791,10 @@ fn for_init_contains_private_in(init : ForInit) -> Bool {
 ///|
 fn binding_contains_private_in(binding : VarBinding) -> Bool {
   match binding {
-    VarBinding::Name(_) => false
-    VarBinding::ArrayPattern(pattern) =>
-      array_pattern_contains_private_in(pattern)
-    VarBinding::ObjectPattern(pattern) =>
-      object_pattern_contains_private_in(pattern)
-    VarBinding::Target(expr) => expr_contains_private_in(expr)
+    Name(_) => false
+    ArrayPattern(pattern) => array_pattern_contains_private_in(pattern)
+    ObjectPattern(pattern) => object_pattern_contains_private_in(pattern)
+    Target(expr) => expr_contains_private_in(expr)
   }
 }
 
@@ -2829,7 +2802,7 @@ fn binding_contains_private_in(binding : VarBinding) -> Bool {
 fn array_pattern_contains_private_in(pattern : Array[ArrayPatternElem]) -> Bool {
   for elem in pattern {
     match elem {
-      ArrayPatternElem::Bind(binding, init) => {
+      Bind(binding, init) => {
         if binding_contains_private_in(binding) {
           return true
         }
@@ -2837,11 +2810,8 @@ fn array_pattern_contains_private_in(pattern : Array[ArrayPatternElem]) -> Bool 
           return true
         }
       }
-      ArrayPatternElem::Rest(binding) =>
-        if binding_contains_private_in(binding) {
-          return true
-        }
-      ArrayPatternElem::Hole => ()
+      Rest(binding) => if binding_contains_private_in(binding) { return true }
+      Hole => ()
     }
   }
   false
@@ -2853,7 +2823,7 @@ fn object_pattern_contains_private_in(
 ) -> Bool {
   for elem in pattern {
     match elem {
-      ObjectPatternElem::Bind(_, binding, init) => {
+      Bind(_, binding, init) => {
         if binding_contains_private_in(binding) {
           return true
         }
@@ -2861,10 +2831,7 @@ fn object_pattern_contains_private_in(
           return true
         }
       }
-      ObjectPatternElem::Rest(binding) =>
-        if binding_contains_private_in(binding) {
-          return true
-        }
+      Rest(binding) => if binding_contains_private_in(binding) { return true }
     }
   }
   false
@@ -2961,20 +2928,20 @@ fn expr_list_contains_private_in(exprs : Array[Expr]) -> Bool {
 ///|
 fn member_key_contains_private_in(key : MemberKey) -> Bool {
   match key {
-    MemberKey::Ident(_) => false
-    MemberKey::Private(_) => false
-    MemberKey::Computed(expr) => expr_contains_private_in(expr)
+    Ident(_) => false
+    Private(_) => false
+    Computed(expr) => expr_contains_private_in(expr)
   }
 }
 
 ///|
 fn obj_key_contains_private_in(key : ObjKey) -> Bool {
   match key {
-    ObjKey::Ident(_) => false
-    ObjKey::Private(_) => false
-    ObjKey::String(_) => false
-    ObjKey::Number(_) => false
-    ObjKey::Computed(expr) => expr_contains_private_in(expr)
+    Ident(_) => false
+    Private(_) => false
+    String(_) => false
+    Number(_) => false
+    Computed(expr) => expr_contains_private_in(expr)
   }
 }
 
@@ -2982,14 +2949,11 @@ fn obj_key_contains_private_in(key : ObjKey) -> Bool {
 fn chain_segments_contains_private_in(segments : Array[ChainSegment]) -> Bool {
   for segment in segments {
     match segment {
-      ChainSegment::Member(key, _, _) =>
+      Member(key, _, _) =>
         if member_key_contains_private_in(key) {
           return true
         }
-      ChainSegment::Call(args, _, _) =>
-        if expr_list_contains_private_in(args) {
-          return true
-        }
+      Call(args, _, _) => if expr_list_contains_private_in(args) { return true }
     }
   }
   false
@@ -2999,27 +2963,15 @@ fn chain_segments_contains_private_in(segments : Array[ChainSegment]) -> Bool {
 fn object_props_contains_private_in(props : Array[ObjectProp]) -> Bool {
   for prop in props {
     match prop {
-      ObjectProp::KeyValue(key, value) =>
+      KeyValue(key, value) =>
         if obj_key_contains_private_in(key) || expr_contains_private_in(value) {
           return true
         }
-      ObjectProp::Method(key, _) =>
-        if obj_key_contains_private_in(key) {
-          return true
-        }
-      ObjectProp::Getter(key, _) =>
-        if obj_key_contains_private_in(key) {
-          return true
-        }
-      ObjectProp::Setter(key, _) =>
-        if obj_key_contains_private_in(key) {
-          return true
-        }
-      ObjectProp::Spread(expr) =>
-        if expr_contains_private_in(expr) {
-          return true
-        }
-      ObjectProp::Shorthand(_) => ()
+      Method(key, _) => if obj_key_contains_private_in(key) { return true }
+      Getter(key, _) => if obj_key_contains_private_in(key) { return true }
+      Setter(key, _) => if obj_key_contains_private_in(key) { return true }
+      Spread(expr) => if expr_contains_private_in(expr) { return true }
+      Shorthand(_) => ()
     }
   }
   false
@@ -3150,9 +3102,9 @@ fn find_import_meta_in_expr_list(exprs : Array[Expr]) -> Int? {
 ///|
 fn find_import_meta_in_member_key(key : MemberKey) -> Int? {
   match key {
-    MemberKey::Ident(_) => None
-    MemberKey::Private(_) => None
-    MemberKey::Computed(expr) => find_import_meta_in_expr(expr)
+    Ident(_) => None
+    Private(_) => None
+    Computed(expr) => find_import_meta_in_expr(expr)
   }
 }
 
@@ -3160,12 +3112,12 @@ fn find_import_meta_in_member_key(key : MemberKey) -> Int? {
 fn find_import_meta_in_chain_segments(segments : Array[ChainSegment]) -> Int? {
   for segment in segments {
     match segment {
-      ChainSegment::Member(key, _, _) =>
+      Member(key, _, _) =>
         match find_import_meta_in_member_key(key) {
           Some(offset) => return Some(offset)
           None => ()
         }
-      ChainSegment::Call(args, _, _) =>
+      Call(args, _, _) =>
         match find_import_meta_in_expr_list(args) {
           Some(offset) => return Some(offset)
           None => ()
@@ -3179,32 +3131,32 @@ fn find_import_meta_in_chain_segments(segments : Array[ChainSegment]) -> Int? {
 fn find_import_meta_in_object_props(props : Array[ObjectProp]) -> Int? {
   for prop in props {
     match prop {
-      ObjectProp::KeyValue(_, value) =>
+      KeyValue(_, value) =>
         match find_import_meta_in_expr(value) {
           Some(offset) => return Some(offset)
           None => ()
         }
-      ObjectProp::Method(_, func) =>
+      Method(_, func) =>
         match find_import_meta_in_function(func) {
           Some(offset) => return Some(offset)
           None => ()
         }
-      ObjectProp::Getter(_, func) =>
+      Getter(_, func) =>
         match find_import_meta_in_function(func) {
           Some(offset) => return Some(offset)
           None => ()
         }
-      ObjectProp::Setter(_, func) =>
+      Setter(_, func) =>
         match find_import_meta_in_function(func) {
           Some(offset) => return Some(offset)
           None => ()
         }
-      ObjectProp::Spread(expr) =>
+      Spread(expr) =>
         match find_import_meta_in_expr(expr) {
           Some(offset) => return Some(offset)
           None => ()
         }
-      ObjectProp::Shorthand(_) => ()
+      Shorthand(_) => ()
     }
   }
   None
@@ -3233,27 +3185,27 @@ fn find_import_meta_in_class(class_def : ClassDef) -> Int? {
   }
   for class_member in class_def.body {
     match class_member {
-      ClassMember::Method(_, func, _) =>
+      Method(_, func, _) =>
         match find_import_meta_in_function(func) {
           Some(offset) => return Some(offset)
           None => ()
         }
-      ClassMember::Getter(_, func, _) =>
+      Getter(_, func, _) =>
         match find_import_meta_in_function(func) {
           Some(offset) => return Some(offset)
           None => ()
         }
-      ClassMember::Setter(_, func, _) =>
+      Setter(_, func, _) =>
         match find_import_meta_in_function(func) {
           Some(offset) => return Some(offset)
           None => ()
         }
-      ClassMember::Field(_, init, _) =>
+      Field(_, init, _) =>
         match find_import_meta_in_expr_opt(init) {
           Some(offset) => return Some(offset)
           None => ()
         }
-      ClassMember::StaticBlock(stmts) =>
+      StaticBlock(stmts) =>
         match find_import_meta_in_stmts(stmts) {
           Some(offset) => return Some(offset)
           None => ()
@@ -3725,12 +3677,12 @@ fn import_call_expr(
   offset : Int,
 ) -> Expr {
   let callee = Expr::Ident("__import", offset)
-  let args : Array[Expr] = [Expr::String(specifier, false, false)]
+  let args : Array[Expr] = [String(specifier, false, false)]
   match attributes {
     Some(value) => args.push(value)
     None => ()
   }
-  Expr::Call(callee, args, offset)
+  Call(callee, args, offset)
 }
 
 ///|
@@ -3742,14 +3694,14 @@ fn import_binding_call_expr(
 ) -> Expr {
   let callee = Expr::Ident("__import_binding", offset)
   let args : Array[Expr] = [
-    Expr::String(specifier, false, false),
-    Expr::String(name, false, false),
+    String(specifier, false, false),
+    String(name, false, false),
   ]
   match attributes {
     Some(value) => args.push(value)
     None => ()
   }
-  Expr::Call(callee, args, offset)
+  Call(callee, args, offset)
 }
 
 ///|
@@ -3762,14 +3714,10 @@ fn export_call_expr(
   let callee = Expr::Ident("__export", offset)
   let args = match binding_name {
     Some(binding) =>
-      [
-        Expr::String(name, false, false),
-        value,
-        Expr::String(binding, false, false),
-      ]
-    None => [Expr::String(name, false, false), value]
+      [Expr::String(name, false, false), value, String(binding, false, false)]
+    None => [String(name, false, false), value]
   }
-  Expr::Call(callee, args, offset)
+  Call(callee, args, offset)
 }
 
 ///|
@@ -3779,12 +3727,12 @@ fn export_star_call_expr(
   offset : Int,
 ) -> Expr {
   let callee = Expr::Ident("__export_star", offset)
-  let args : Array[Expr] = [Expr::String(specifier, false, false)]
+  let args : Array[Expr] = [String(specifier, false, false)]
   match attributes {
     Some(value) => args.push(value)
     None => ()
   }
-  Expr::Call(callee, args, offset)
+  Call(callee, args, offset)
 }
 
 ///|
@@ -3836,7 +3784,7 @@ fn parse_with_clause(tokens : Array[Token], index : Int) -> (Expr?, Int) raise {
       parse_fail(tokens, key_index, "duplicate with key")
     }
     seen.set(key, true)
-    props.push(ObjectProp::KeyValue(ObjKey::String(key), value_expr))
+    props.push(KeyValue(String(key), value_expr))
     i = i + 1
     if match_punct(tokens, i, ',') {
       i = i + 1
@@ -3854,7 +3802,7 @@ fn parse_with_clause(tokens : Array[Token], index : Int) -> (Expr?, Int) raise {
   if props.length() == 0 {
     return (None, i)
   }
-  (Some(Expr::ObjectLiteral(props)), i)
+  (Some(ObjectLiteral(props)), i)
 }
 
 ///|
@@ -3902,9 +3850,9 @@ fn parse_import(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
     }
     let import_expr = import_call_expr(specifier, attributes, import_offset)
     let decls : Array[(VarBinding, Expr?)] = [
-      (VarBinding::Name(local_name), Some(import_expr)),
+      (Name(local_name), Some(import_expr)),
     ]
-    return (VarDecl(VarKind::ConstDecl, decls), i)
+    return (VarDecl(ConstDecl, decls), i)
   }
   if is_identifier_name(peek(tokens, i).kind) {
     let default_name = peek(tokens, i).lexeme
@@ -3980,11 +3928,11 @@ fn parse_import(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
     let default_expr = import_binding_call_expr(
       specifier, "default", attributes, import_offset,
     )
-    decls.push((VarBinding::Name(default_name), Some(default_expr)))
+    decls.push((Name(default_name), Some(default_expr)))
     match namespace_name {
       Some(name) => {
         let ns_expr = import_call_expr(specifier, attributes, import_offset)
-        decls.push((VarBinding::Name(name), Some(ns_expr)))
+        decls.push((Name(name), Some(ns_expr)))
       }
       None => ()
     }
@@ -3993,9 +3941,9 @@ fn parse_import(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
       let binding_expr = import_binding_call_expr(
         specifier, import_name, attributes, import_offset,
       )
-      decls.push((VarBinding::Name(local_name), Some(binding_expr)))
+      decls.push((Name(local_name), Some(binding_expr)))
     }
-    return (VarDecl(VarKind::ConstDecl, decls), i)
+    return (VarDecl(ConstDecl, decls), i)
   }
   if match_punct(tokens, i, '{') {
     i = i + 1
@@ -4057,9 +4005,9 @@ fn parse_import(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
       let binding_expr = import_binding_call_expr(
         specifier, import_name, attributes, import_offset,
       )
-      decls.push((VarBinding::Name(local_name), Some(binding_expr)))
+      decls.push((Name(local_name), Some(binding_expr)))
     }
-    return (VarDecl(VarKind::ConstDecl, decls), i)
+    return (VarDecl(ConstDecl, decls), i)
   }
   parse_fail(tokens, i, "unsupported import")
 }
@@ -4083,7 +4031,7 @@ fn parse_export(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
             stmts.push(FunctionDecl(func))
             export_call_expr(
               "default",
-              Expr::Ident(name, export_offset),
+              Ident(name, export_offset),
               Some(name),
               export_offset,
             )
@@ -4104,7 +4052,7 @@ fn parse_export(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
             stmts.push(FunctionDecl(default_func))
             export_call_expr(
               "default",
-              Expr::Ident("default", export_offset),
+              Ident("default", export_offset),
               Some("default"),
               export_offset,
             )
@@ -4127,7 +4075,7 @@ fn parse_export(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
                 stmts.push(FunctionDecl(func))
                 export_call_expr(
                   "default",
-                  Expr::Ident(name, export_offset),
+                  Ident(name, export_offset),
                   Some(name),
                   export_offset,
                 )
@@ -4148,7 +4096,7 @@ fn parse_export(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
                 stmts.push(FunctionDecl(default_func))
                 export_call_expr(
                   "default",
-                  Expr::Ident("default", export_offset),
+                  Ident("default", export_offset),
                   Some("default"),
                   export_offset,
                 )
@@ -4169,7 +4117,7 @@ fn parse_export(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
                 stmts.push(ClassDecl(class_def))
                 export_call_expr(
                   "default",
-                  Expr::Ident(name, export_offset),
+                  Ident(name, export_offset),
                   Some(name),
                   export_offset,
                 )
@@ -4185,7 +4133,7 @@ fn parse_export(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
                 stmts.push(ClassDecl(default_class))
                 export_call_expr(
                   "default",
-                  Expr::Ident("default", export_offset),
+                  Ident("default", export_offset),
                   Some("default"),
                   export_offset,
                 )
@@ -4225,7 +4173,7 @@ fn parse_export(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
       }
       let export_expr = export_call_expr(
         name,
-        Expr::Ident(name, export_offset),
+        Ident(name, export_offset),
         Some(name),
         export_offset,
       )
@@ -4244,7 +4192,7 @@ fn parse_export(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
       }
       let export_expr = export_call_expr(
         name,
-        Expr::Ident(name, export_offset),
+        Ident(name, export_offset),
         Some(name),
         export_offset,
       )
@@ -4274,7 +4222,7 @@ fn parse_export(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
         }
         let export_expr = export_call_expr(
           name,
-          Expr::Ident(name, export_offset),
+          Ident(name, export_offset),
           Some(name),
           export_offset,
         )
@@ -4309,7 +4257,7 @@ fn parse_export(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
             let expr = if export_calls.length() == 1 {
               export_calls[0]
             } else {
-              Expr::Sequence(export_calls)
+              Sequence(export_calls)
             }
             result = Block([VarDecl(kind, decls), ExprStmt(expr)])
           }
@@ -4468,7 +4416,7 @@ fn parse_export(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
       } else if export_calls.length() == 1 {
         export_calls[0]
       } else {
-        Expr::Sequence(export_calls)
+        Sequence(export_calls)
       }
       (ExprStmt(expr), i)
     }
@@ -4598,26 +4546,26 @@ fn parse_assignment(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
   let tok = peek(tokens, i)
   let assign_op = match tok.kind {
     PlusAssign => Some(BinaryOp::Add)
-    MinusAssign => Some(BinaryOp::Sub)
-    MulAssign => Some(BinaryOp::Mul)
-    DivAssign => Some(BinaryOp::Div)
-    ModAssign => Some(BinaryOp::Mod)
-    PowAssign => Some(BinaryOp::Pow)
-    ShlAssign => Some(BinaryOp::Shl)
-    SarAssign => Some(BinaryOp::Sar)
-    ShrAssign => Some(BinaryOp::Shr)
-    AndAssign => Some(BinaryOp::BitAnd)
-    XorAssign => Some(BinaryOp::BitXor)
-    OrAssign => Some(BinaryOp::BitOr)
-    LandAssign => Some(BinaryOp::LogicalAnd)
-    LorAssign => Some(BinaryOp::LogicalOr)
-    DoubleQuestionMarkAssign => Some(BinaryOp::Coalesce)
+    MinusAssign => Some(Sub)
+    MulAssign => Some(Mul)
+    DivAssign => Some(Div)
+    ModAssign => Some(Mod)
+    PowAssign => Some(Pow)
+    ShlAssign => Some(Shl)
+    SarAssign => Some(Sar)
+    ShrAssign => Some(Shr)
+    AndAssign => Some(BitAnd)
+    XorAssign => Some(BitXor)
+    OrAssign => Some(BitOr)
+    LandAssign => Some(LogicalAnd)
+    LorAssign => Some(LogicalOr)
+    DoubleQuestionMarkAssign => Some(Coalesce)
     _ => None
   }
   match assign_op {
     Some(op) => {
       let is_logical_assign = match op {
-        BinaryOp::LogicalAnd | BinaryOp::LogicalOr | BinaryOp::Coalesce => true
+        LogicalAnd | LogicalOr | Coalesce => true
         _ => false
       }
       let mut target = lhs
@@ -4655,12 +4603,11 @@ fn expr_to_binding_with_default(
   offset : Int,
 ) -> (VarBinding, Expr?) raise {
   match expr {
-    Assign(name, rhs, _, _) => (VarBinding::Name(name), Some(rhs))
+    Assign(name, rhs, _, _) => (Name(name), Some(rhs))
     AssignMember(obj, key, rhs, member_offset) =>
-      (VarBinding::Target(Member(obj, key, member_offset)), Some(rhs))
-    AssignArray(pattern, rhs) => (VarBinding::ArrayPattern(pattern), Some(rhs))
-    AssignObject(pattern, rhs) =>
-      (VarBinding::ObjectPattern(pattern), Some(rhs))
+      (Target(Member(obj, key, member_offset)), Some(rhs))
+    AssignArray(pattern, rhs) => (ArrayPattern(pattern), Some(rhs))
+    AssignObject(pattern, rhs) => (ObjectPattern(pattern), Some(rhs))
     Paren(inner) => expr_to_binding_with_default(inner, offset)
     _ => (expr_to_binding(expr, offset), None)
   }
@@ -4669,12 +4616,11 @@ fn expr_to_binding_with_default(
 ///|
 fn expr_to_binding(expr : Expr, offset : Int) -> VarBinding raise {
   match expr {
-    Ident(name, _) => VarBinding::Name(name)
-    Member(_, _, _) => VarBinding::Target(expr)
+    Ident(name, _) => Name(name)
+    Member(_, _, _) => Target(expr)
     ArrayLiteral(elements) =>
-      VarBinding::ArrayPattern(expr_to_array_pattern(elements, offset))
-    ObjectLiteral(props) =>
-      VarBinding::ObjectPattern(expr_to_object_pattern(props, offset))
+      ArrayPattern(expr_to_array_pattern(elements, offset))
+    ObjectLiteral(props) => ObjectPattern(expr_to_object_pattern(props, offset))
     Paren(inner) => expr_to_binding(inner, offset)
     _ => parse_fail_offset(offset, "invalid assignment target")
   }
@@ -4692,15 +4638,15 @@ fn expr_to_array_pattern(
       parse_fail_offset(offset, "rest element must be last")
     }
     match elem {
-      None => bindings.push(ArrayPatternElem::Hole)
+      None => bindings.push(Hole)
       Some(Spread(inner)) => {
         let binding = expr_to_binding(inner, offset)
-        bindings.push(ArrayPatternElem::Rest(binding))
+        bindings.push(Rest(binding))
         saw_rest = true
       }
       Some(expr) => {
         let (binding, init) = expr_to_binding_with_default(expr, offset)
-        bindings.push(ArrayPatternElem::Bind(binding, init))
+        bindings.push(Bind(binding, init))
       }
     }
   }
@@ -4719,21 +4665,14 @@ fn expr_to_object_pattern(
       parse_fail_offset(offset, "rest element must be last")
     }
     match prop {
-      ObjectProp::KeyValue(key, value) => {
+      KeyValue(key, value) => {
         let (binding, init) = expr_to_binding_with_default(value, offset)
-        bindings.push(ObjectPatternElem::Bind(key, binding, init))
+        bindings.push(Bind(key, binding, init))
       }
-      ObjectProp::Shorthand(name) =>
-        bindings.push(
-          ObjectPatternElem::Bind(
-            ObjKey::Ident(name),
-            VarBinding::Name(name),
-            None,
-          ),
-        )
-      ObjectProp::Spread(expr) => {
+      Shorthand(name) => bindings.push(Bind(Ident(name), Name(name), None))
+      Spread(expr) => {
         let binding = expr_to_binding(expr, offset)
-        bindings.push(ObjectPatternElem::Rest(binding))
+        bindings.push(Rest(binding))
         saw_rest = true
       }
       _ => parse_fail_offset(offset, "invalid assignment target")
@@ -4793,7 +4732,7 @@ fn parse_arrow(tokens : Array[Token], index : Int) -> (Expr, Int)? raise {
       parse_binding_identifier(tokens, index, false, true, true)
     })
     let params : Array[ParamBinding] = [
-      ParamBinding::{ binding: VarBinding::Name(param_name), is_rest: false },
+      { binding: Name(param_name), is_rest: false },
     ]
     let param_inits : Array[Expr?] = [None]
     let outer_strict = strict_context()
@@ -4871,7 +4810,7 @@ fn parse_arrow(tokens : Array[Token], index : Int) -> (Expr, Int)? raise {
       true,
     )
     let params : Array[ParamBinding] = [
-      ParamBinding::{ binding: VarBinding::Name(param_name), is_rest: false },
+      { binding: Name(param_name), is_rest: false },
     ]
     let param_inits : Array[Expr?] = [None]
     let outer_strict = strict_context()
@@ -5094,8 +5033,7 @@ fn parse_conditional(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
 fn expr_is_mixed_logical(expr : Expr) -> Bool {
   match expr {
     Paren(_) => false
-    Binary(BinaryOp::LogicalOr, _, _, _)
-    | Binary(BinaryOp::LogicalAnd, _, _, _) => true
+    Binary(LogicalOr, _, _, _) | Binary(LogicalAnd, _, _, _) => true
     _ => false
   }
 }
@@ -5114,7 +5052,7 @@ fn parse_coalesce(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
     if expr_is_mixed_logical(rhs) {
       parse_fail(tokens, i, "unexpected token")
     }
-    lhs = Binary(BinaryOp::Coalesce, lhs, rhs, op_offset)
+    lhs = Binary(Coalesce, lhs, rhs, op_offset)
     i = next_i
   }
   (lhs, i)
@@ -5128,7 +5066,7 @@ fn parse_logical_or(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
   while match_kind(tokens, i, Lor) {
     let op_offset = peek(tokens, i).offset
     let (rhs, next_i) = parse_logical_and(tokens, i + 1)
-    lhs = Binary(BinaryOp::LogicalOr, lhs, rhs, op_offset)
+    lhs = Binary(LogicalOr, lhs, rhs, op_offset)
     i = next_i
   }
   (lhs, i)
@@ -5142,7 +5080,7 @@ fn parse_logical_and(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
   while match_kind(tokens, i, Land) {
     let op_offset = peek(tokens, i).offset
     let (rhs, next_i) = parse_bitwise_or(tokens, i + 1)
-    lhs = Binary(BinaryOp::LogicalAnd, lhs, rhs, op_offset)
+    lhs = Binary(LogicalAnd, lhs, rhs, op_offset)
     i = next_i
   }
   (lhs, i)
@@ -5156,7 +5094,7 @@ fn parse_bitwise_or(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
   while match_punct(tokens, i, '|') {
     let op_offset = peek(tokens, i).offset
     let (rhs, next_i) = parse_bitwise_xor(tokens, i + 1)
-    lhs = Binary(BinaryOp::BitOr, lhs, rhs, op_offset)
+    lhs = Binary(BitOr, lhs, rhs, op_offset)
     i = next_i
   }
   (lhs, i)
@@ -5170,7 +5108,7 @@ fn parse_bitwise_xor(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
   while match_punct(tokens, i, '^') {
     let op_offset = peek(tokens, i).offset
     let (rhs, next_i) = parse_bitwise_and(tokens, i + 1)
-    lhs = Binary(BinaryOp::BitXor, lhs, rhs, op_offset)
+    lhs = Binary(BitXor, lhs, rhs, op_offset)
     i = next_i
   }
   (lhs, i)
@@ -5184,7 +5122,7 @@ fn parse_bitwise_and(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
   while match_punct(tokens, i, '&') {
     let op_offset = peek(tokens, i).offset
     let (rhs, next_i) = parse_equality(tokens, i + 1)
-    lhs = Binary(BinaryOp::BitAnd, lhs, rhs, op_offset)
+    lhs = Binary(BitAnd, lhs, rhs, op_offset)
     i = next_i
   }
   (lhs, i)
@@ -5200,22 +5138,22 @@ fn parse_equality(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
     match tok.kind {
       Eq => {
         let (rhs, next_i) = parse_relational(tokens, i + 1)
-        lhs = Binary(BinaryOp::Eq, lhs, rhs, tok.offset)
+        lhs = Binary(Eq, lhs, rhs, tok.offset)
         i = next_i
       }
       Neq => {
         let (rhs, next_i) = parse_relational(tokens, i + 1)
-        lhs = Binary(BinaryOp::Neq, lhs, rhs, tok.offset)
+        lhs = Binary(Neq, lhs, rhs, tok.offset)
         i = next_i
       }
       StrictEq => {
         let (rhs, next_i) = parse_relational(tokens, i + 1)
-        lhs = Binary(BinaryOp::StrictEq, lhs, rhs, tok.offset)
+        lhs = Binary(StrictEq, lhs, rhs, tok.offset)
         i = next_i
       }
       StrictNeq => {
         let (rhs, next_i) = parse_relational(tokens, i + 1)
-        lhs = Binary(BinaryOp::StrictNeq, lhs, rhs, tok.offset)
+        lhs = Binary(StrictNeq, lhs, rhs, tok.offset)
         i = next_i
       }
       _ => break
@@ -5242,22 +5180,22 @@ fn parse_relational(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
     match tok.kind {
       Lt => {
         let (rhs, next_i) = parse_shift(tokens, i + 1)
-        lhs = Binary(BinaryOp::Lt, lhs, rhs, tok.offset)
+        lhs = Binary(Lt, lhs, rhs, tok.offset)
         i = next_i
       }
       Lte => {
         let (rhs, next_i) = parse_shift(tokens, i + 1)
-        lhs = Binary(BinaryOp::Lte, lhs, rhs, tok.offset)
+        lhs = Binary(Lte, lhs, rhs, tok.offset)
         i = next_i
       }
       Gt => {
         let (rhs, next_i) = parse_shift(tokens, i + 1)
-        lhs = Binary(BinaryOp::Gt, lhs, rhs, tok.offset)
+        lhs = Binary(Gt, lhs, rhs, tok.offset)
         i = next_i
       }
       Gte => {
         let (rhs, next_i) = parse_shift(tokens, i + 1)
-        lhs = Binary(BinaryOp::Gte, lhs, rhs, tok.offset)
+        lhs = Binary(Gte, lhs, rhs, tok.offset)
         i = next_i
       }
       KeywordIn => {
@@ -5265,12 +5203,12 @@ fn parse_relational(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
           break
         }
         let (rhs, next_i) = parse_shift(tokens, i + 1)
-        lhs = Binary(BinaryOp::In, lhs, rhs, tok.offset)
+        lhs = Binary(In, lhs, rhs, tok.offset)
         i = next_i
       }
       KeywordInstanceof => {
         let (rhs, next_i) = parse_shift(tokens, i + 1)
-        lhs = Binary(BinaryOp::Instanceof, lhs, rhs, tok.offset)
+        lhs = Binary(Instanceof, lhs, rhs, tok.offset)
         i = next_i
       }
       _ => break
@@ -5289,17 +5227,17 @@ fn parse_shift(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
     match tok.kind {
       Shl => {
         let (rhs, next_i) = parse_additive(tokens, i + 1)
-        lhs = Binary(BinaryOp::Shl, lhs, rhs, tok.offset)
+        lhs = Binary(Shl, lhs, rhs, tok.offset)
         i = next_i
       }
       Sar => {
         let (rhs, next_i) = parse_additive(tokens, i + 1)
-        lhs = Binary(BinaryOp::Sar, lhs, rhs, tok.offset)
+        lhs = Binary(Sar, lhs, rhs, tok.offset)
         i = next_i
       }
       Shr => {
         let (rhs, next_i) = parse_additive(tokens, i + 1)
-        lhs = Binary(BinaryOp::Shr, lhs, rhs, tok.offset)
+        lhs = Binary(Shr, lhs, rhs, tok.offset)
         i = next_i
       }
       _ => break
@@ -5318,12 +5256,12 @@ fn parse_additive(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
     match tok.kind {
       Punct('+') => {
         let (rhs, next_i) = parse_multiplicative(tokens, i + 1)
-        lhs = Binary(BinaryOp::Add, lhs, rhs, tok.offset)
+        lhs = Binary(Add, lhs, rhs, tok.offset)
         i = next_i
       }
       Punct('-') => {
         let (rhs, next_i) = parse_multiplicative(tokens, i + 1)
-        lhs = Binary(BinaryOp::Sub, lhs, rhs, tok.offset)
+        lhs = Binary(Sub, lhs, rhs, tok.offset)
         i = next_i
       }
       _ => break
@@ -5345,17 +5283,17 @@ fn parse_multiplicative(
     match tok.kind {
       Punct('*') => {
         let (rhs, next_i) = parse_power(tokens, i + 1)
-        lhs = Binary(BinaryOp::Mul, lhs, rhs, tok.offset)
+        lhs = Binary(Mul, lhs, rhs, tok.offset)
         i = next_i
       }
       Punct('/') => {
         let (rhs, next_i) = parse_power(tokens, i + 1)
-        lhs = Binary(BinaryOp::Div, lhs, rhs, tok.offset)
+        lhs = Binary(Div, lhs, rhs, tok.offset)
         i = next_i
       }
       Punct('%') => {
         let (rhs, next_i) = parse_power(tokens, i + 1)
-        lhs = Binary(BinaryOp::Mod, lhs, rhs, tok.offset)
+        lhs = Binary(Mod, lhs, rhs, tok.offset)
         i = next_i
       }
       _ => break
@@ -5375,7 +5313,7 @@ fn parse_power(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
     }
     let (rhs, next_i) = parse_power(tokens, i + 1)
     let op_offset = peek(tokens, i).offset
-    return (Binary(BinaryOp::Pow, lhs, rhs, op_offset), next_i)
+    return (Binary(Pow, lhs, rhs, op_offset), next_i)
   }
   (lhs, i)
 }
@@ -5390,7 +5328,7 @@ fn parse_unary(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
         !(!strict_context() && is_call_assignment_target(expr)) {
         parse_fail(tokens, index, "invalid update target")
       }
-      (Update(UpdateOp::Inc, expr, UpdateKind::Prefix, tok.offset), next_i)
+      (Update(Inc, expr, Prefix, tok.offset), next_i)
     }
     Dec => {
       let (expr, next_i) = parse_unary(tokens, index + 1)
@@ -5398,38 +5336,38 @@ fn parse_unary(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
         !(!strict_context() && is_call_assignment_target(expr)) {
         parse_fail(tokens, index, "invalid update target")
       }
-      (Update(UpdateOp::Dec, expr, UpdateKind::Prefix, tok.offset), next_i)
+      (Update(Dec, expr, Prefix, tok.offset), next_i)
     }
     Punct('+') => {
       let (expr, next_i) = parse_unary(tokens, index + 1)
-      (Unary(UnaryOp::Plus, expr, tok.offset), next_i)
+      (Unary(Plus, expr, tok.offset), next_i)
     }
     Punct('-') => {
       let (expr, next_i) = parse_unary(tokens, index + 1)
-      (Unary(UnaryOp::Minus, expr, tok.offset), next_i)
+      (Unary(Minus, expr, tok.offset), next_i)
     }
     Punct('!') => {
       let (expr, next_i) = parse_unary(tokens, index + 1)
-      (Unary(UnaryOp::Not, expr, tok.offset), next_i)
+      (Unary(Not, expr, tok.offset), next_i)
     }
     Punct('~') => {
       let (expr, next_i) = parse_unary(tokens, index + 1)
-      (Unary(UnaryOp::BitNot, expr, tok.offset), next_i)
+      (Unary(BitNot, expr, tok.offset), next_i)
     }
     KeywordTypeof => {
       let (expr, next_i) = parse_unary(tokens, index + 1)
-      (Unary(UnaryOp::Typeof, expr, tok.offset), next_i)
+      (Unary(Typeof, expr, tok.offset), next_i)
     }
     KeywordVoid => {
       let (expr, next_i) = parse_unary(tokens, index + 1)
-      (Unary(UnaryOp::Void, expr, tok.offset), next_i)
+      (Unary(Void, expr, tok.offset), next_i)
     }
     KeywordDelete => {
       let (expr, next_i) = parse_unary(tokens, index + 1)
       if expr_has_private_member(expr) {
         parse_fail(tokens, index, "cannot delete a private class field")
       }
-      (Unary(UnaryOp::Delete, expr, tok.offset), next_i)
+      (Unary(Delete, expr, tok.offset), next_i)
     }
     KeywordAwait =>
       if await_expr_allowed() {
@@ -5489,7 +5427,7 @@ fn parse_postfix(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
       }
       if match_punct(tokens, i + 1, '(') {
         let (args, next_i) = parse_arguments(tokens, i + 1)
-        segments.push(ChainSegment::Call(args, true, optional_offset))
+        segments.push(Call(args, true, optional_offset))
         expr = OptionalChain(base, segments)
         i = next_i
         continue
@@ -5499,13 +5437,7 @@ fn parse_postfix(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
         if !match_punct(tokens, next_i, ']') {
           parse_fail(tokens, next_i, "expected ']'")
         }
-        segments.push(
-          ChainSegment::Member(
-            MemberKey::Computed(key_expr),
-            true,
-            optional_offset,
-          ),
-        )
+        segments.push(Member(Computed(key_expr), true, optional_offset))
         expr = OptionalChain(base, segments)
         i = next_i + 1
         continue
@@ -5515,13 +5447,7 @@ fn parse_postfix(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
         if base is Super {
           parse_fail(tokens, i + 1, "private class field forbidden after super")
         }
-        segments.push(
-          ChainSegment::Member(
-            MemberKey::Private(tok.lexeme),
-            true,
-            optional_offset,
-          ),
-        )
+        segments.push(Member(Private(tok.lexeme), true, optional_offset))
         expr = OptionalChain(base, segments)
         i = i + 2
         continue
@@ -5529,13 +5455,7 @@ fn parse_postfix(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
       if !is_identifier_name(tok.kind) {
         parse_fail(tokens, i + 1, "expected property name")
       }
-      segments.push(
-        ChainSegment::Member(
-          MemberKey::Ident(tok.lexeme),
-          true,
-          optional_offset,
-        ),
-      )
+      segments.push(Member(Ident(tok.lexeme), true, optional_offset))
       expr = OptionalChain(base, segments)
       i = i + 2
       continue
@@ -5545,7 +5465,7 @@ fn parse_postfix(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
       let (args, next_i) = parse_arguments(tokens, i)
       match chain_base {
         Some(base) => {
-          segments.push(ChainSegment::Call(args, false, call_offset))
+          segments.push(Call(args, false, call_offset))
           expr = OptionalChain(base, segments)
           i = next_i
           continue
@@ -5572,19 +5492,13 @@ fn parse_postfix(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
               "private class field forbidden after super",
             )
           Some(base) => {
-            segments.push(
-              ChainSegment::Member(
-                MemberKey::Private(tok.lexeme),
-                false,
-                member_offset,
-              ),
-            )
+            segments.push(Member(Private(tok.lexeme), false, member_offset))
             expr = OptionalChain(base, segments)
             i = i + 2
             continue
           }
           None => {
-            expr = Member(expr, MemberKey::Private(tok.lexeme), member_offset)
+            expr = Member(expr, Private(tok.lexeme), member_offset)
             i = i + 2
             continue
           }
@@ -5595,19 +5509,13 @@ fn parse_postfix(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
       }
       match chain_base {
         Some(base) => {
-          segments.push(
-            ChainSegment::Member(
-              MemberKey::Ident(tok.lexeme),
-              false,
-              member_offset,
-            ),
-          )
+          segments.push(Member(Ident(tok.lexeme), false, member_offset))
           expr = OptionalChain(base, segments)
           i = i + 2
           continue
         }
         None => {
-          expr = Member(expr, MemberKey::Ident(tok.lexeme), member_offset)
+          expr = Member(expr, Ident(tok.lexeme), member_offset)
           i = i + 2
           continue
         }
@@ -5621,19 +5529,13 @@ fn parse_postfix(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
       }
       match chain_base {
         Some(base) => {
-          segments.push(
-            ChainSegment::Member(
-              MemberKey::Computed(key_expr),
-              false,
-              member_offset,
-            ),
-          )
+          segments.push(Member(Computed(key_expr), false, member_offset))
           expr = OptionalChain(base, segments)
           i = next_i + 1
           continue
         }
         None => {
-          expr = Member(expr, MemberKey::Computed(key_expr), member_offset)
+          expr = Member(expr, Computed(key_expr), member_offset)
           i = next_i + 1
           continue
         }
@@ -5650,7 +5552,7 @@ fn parse_postfix(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
       !(!strict_context() && is_call_assignment_target(expr)) {
       parse_fail(tokens, i, "invalid update target")
     }
-    return (Update(UpdateOp::Inc, expr, UpdateKind::Postfix, tok.offset), i + 1)
+    return (Update(Inc, expr, Postfix, tok.offset), i + 1)
   }
   if match_kind(tokens, i, Dec) {
     let tok = peek(tokens, i)
@@ -5661,7 +5563,7 @@ fn parse_postfix(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
       !(!strict_context() && is_call_assignment_target(expr)) {
       parse_fail(tokens, i, "invalid update target")
     }
-    return (Update(UpdateOp::Dec, expr, UpdateKind::Postfix, tok.offset), i + 1)
+    return (Update(Dec, expr, Postfix, tok.offset), i + 1)
   }
   (expr, i)
 }
@@ -5686,11 +5588,7 @@ fn parse_template_literal(
       let parts : Array[String?] = [cook_template_raw(raw)]
       let raw_parts : Array[String] = [raw]
       let exprs : Array[Expr] = []
-      (
-        TemplateParts::{ cooked: parts, raw: raw_parts, site_id },
-        exprs,
-        index + 1,
-      )
+      ({ cooked: parts, raw: raw_parts, site_id }, exprs, index + 1)
     }
     TemplateHead => {
       let raw = raw_from_token(tok)
@@ -5718,16 +5616,12 @@ fn parse_template_literal(
             let raw = raw_from_token(next_tok)
             parts.push(cook_template_raw(raw))
             raw_parts.push(raw)
-            return (
-              TemplateParts::{ cooked: parts, raw: raw_parts, site_id },
-              exprs,
-              i + 1,
-            )
+            return ({ cooked: parts, raw: raw_parts, site_id }, exprs, i + 1)
           }
           _ => parse_fail(tokens, i, "expected template literal")
         }
       }
-      (TemplateParts::{ cooked: parts, raw: raw_parts, site_id }, exprs, i)
+      ({ cooked: parts, raw: raw_parts, site_id }, exprs, i)
     }
     _ => parse_fail(tokens, index, "expected template literal")
   }
@@ -5914,14 +5808,14 @@ fn parse_member(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
         if expr is Super {
           parse_fail(tokens, i + 1, "private class field forbidden after super")
         }
-        expr = Member(expr, MemberKey::Private(tok.lexeme), member_offset)
+        expr = Member(expr, Private(tok.lexeme), member_offset)
         i = i + 2
         continue
       }
       if !is_identifier_name(tok.kind) {
         parse_fail(tokens, i + 1, "expected property name")
       }
-      expr = Member(expr, MemberKey::Ident(tok.lexeme), member_offset)
+      expr = Member(expr, Ident(tok.lexeme), member_offset)
       i = i + 2
       continue
     }
@@ -5931,7 +5825,7 @@ fn parse_member(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
       if !match_punct(tokens, next_i, ']') {
         parse_fail(tokens, next_i, "expected ']'")
       }
-      expr = Member(expr, MemberKey::Computed(key_expr), member_offset)
+      expr = Member(expr, Computed(key_expr), member_offset)
       i = next_i + 1
       continue
     }
@@ -6291,14 +6185,14 @@ fn parse_var_decl_with_mode(
 ) -> (Stmt, Int) raise {
   let kind = match peek(tokens, index).kind {
     KeywordVar => VarKind::Var
-    KeywordLet => VarKind::Let
-    KeywordConst => VarKind::ConstDecl
+    KeywordLet => Let
+    KeywordConst => ConstDecl
     _ => parse_fail(tokens, index, "expected variable declaration")
   }
   let mut i = index + 1
   let decls : Array[(VarBinding, Expr?)] = []
   for ;; {
-    let allow_keyword_ident = kind == VarKind::Var
+    let allow_keyword_ident = kind == Var
     let allow_yield_ident = true
     let allow_await_ident = true
     let (binding, next_i) = parse_var_binding(
@@ -6311,7 +6205,7 @@ fn parse_var_decl_with_mode(
       init = Some(expr)
       i = next_i
     }
-    if kind == VarKind::ConstDecl && init is None && !allow_const_without_init {
+    if kind == ConstDecl && init is None && !allow_const_without_init {
       parse_fail(tokens, i, "missing initializer in const declaration")
     }
     decls.push((binding, init))
@@ -6503,11 +6397,10 @@ fn parse_with(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
 ///|
 fn binding_to_assign_expr(binding : VarBinding, offset : Int) -> Expr {
   match binding {
-    VarBinding::Name(name) => Expr::Ident(name, offset)
-    VarBinding::ArrayPattern(pattern) => Expr::AssignArray(pattern, Expr::Null)
-    VarBinding::ObjectPattern(pattern) =>
-      Expr::AssignObject(pattern, Expr::Null)
-    VarBinding::Target(expr) => expr
+    Name(name) => Ident(name, offset)
+    ArrayPattern(pattern) => AssignArray(pattern, Null)
+    ObjectPattern(pattern) => AssignObject(pattern, Null)
+    Target(expr) => expr
   }
 }
 
@@ -6539,14 +6432,14 @@ fn parse_for(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
       parse_var_decl_with_mode(tokens, i, true)
     })
     init = match stmt {
-      VarDecl(kind, decls) => ForInit::Var(kind, decls)
+      VarDecl(kind, decls) => Var(kind, decls)
       _ => parse_fail(tokens, i, "expected var declaration")
     }
     i = next_i
     if match_kind(tokens, i, KeywordOf) || is_unescaped_ident(tokens, i, "of") {
       match init {
-        ForInit::Var(kind, decls) =>
-          if kind != VarKind::Var {
+        Var(kind, decls) =>
+          if kind != Var {
             check_for_decl_duplicates(tokens, i, decls)
           }
         _ => ()
@@ -6571,8 +6464,8 @@ fn parse_for(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
         parse_fail(tokens, i, "expected 'of'")
       }
       match init {
-        ForInit::Var(kind, decls) =>
-          if kind != VarKind::Var {
+        Var(kind, decls) =>
+          if kind != Var {
             check_for_decl_duplicates(tokens, i, decls)
           }
         _ => ()
@@ -6594,11 +6487,11 @@ fn parse_for(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
         parse_fail(tokens, i, "expected 'of'")
       }
       match init {
-        ForInit::Var(kind, decls) =>
+        Var(kind, decls) =>
           if decls.length() == 1 {
             let (binding, init_expr) = decls[0]
             match init_expr {
-              Some(Binary(BinaryOp::In, left, right, _)) => {
+              Some(Binary(In, left, right, _)) => {
                 let rewritten : Array[(VarBinding, Expr?)] = [
                   (binding, Some(left)),
                 ]
@@ -6609,10 +6502,7 @@ fn parse_for(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
                     tokens, index, "labelled function declaration not allowed",
                   )
                 }
-                return (
-                  ForIn(ForInit::Var(kind, rewritten), right, body),
-                  next_i2,
-                )
+                return (ForIn(Var(kind, rewritten), right, body), next_i2)
               }
               _ => ()
             }
@@ -6621,25 +6511,25 @@ fn parse_for(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
       }
     }
     match init {
-      ForInit::Var(kind, decls) =>
-        if kind != VarKind::Var {
+      Var(kind, decls) =>
+        if kind != Var {
           check_for_decl_duplicates(tokens, i, decls)
         }
       _ => ()
     }
     match init {
-      ForInit::Var(kind, decls) =>
-        if kind != VarKind::Var {
+      Var(kind, decls) =>
+        if kind != Var {
           for decl in decls {
             let (binding, init_expr) = decl
             if init_expr is None {
-              if kind == VarKind::ConstDecl {
+              if kind == ConstDecl {
                 parse_fail(
                   tokens, i, "missing initializer in const declaration",
                 )
               } else {
                 match binding {
-                  VarBinding::Name(_) => ()
+                  Name(_) => ()
                   _ =>
                     parse_fail(
                       tokens, i, "missing initializer in lexical declaration",
@@ -6671,7 +6561,7 @@ fn parse_for(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
               tokens, i, true, true, true,
             )
             let offset = peek(tokens, i).offset
-            init = ForInit::Expr(binding_to_assign_expr(binding, offset))
+            init = Expr(binding_to_assign_expr(binding, offset))
             i = next_i
             parsed_pattern = true
           }
@@ -6711,7 +6601,7 @@ fn parse_for(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
     let (expr, next_i) = with_in_context(false, fn() raise {
       parse_expression(tokens, i)
     })
-    init = ForInit::Expr(expr)
+    init = Expr(expr)
     i = next_i
     if match_kind(tokens, i, KeywordOf) || is_unescaped_ident(tokens, i, "of") {
       match expr {
@@ -6767,7 +6657,7 @@ fn parse_for(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
         parse_fail(tokens, i, "expected 'of'")
       }
       match expr {
-        Binary(BinaryOp::In, lhs, rhs, _) => {
+        Binary(In, lhs, rhs, _) => {
           if !is_simple_assignment_target(lhs) &&
             !(!strict_context() && is_call_assignment_target(lhs)) {
             parse_fail(tokens, i, "invalid assignment target")
@@ -6779,12 +6669,12 @@ fn parse_for(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
               tokens, index, "labelled function declaration not allowed",
             )
           }
-          return (ForIn(ForInit::Expr(lhs), rhs, body), next_i2)
+          return (ForIn(Expr(lhs), rhs, body), next_i2)
         }
         Sequence(exprs) =>
           if exprs.length() >= 2 {
             match exprs[0] {
-              Binary(BinaryOp::In, lhs, rhs, _) => {
+              Binary(In, lhs, rhs, _) => {
                 if !is_simple_assignment_target(lhs) &&
                   !(!strict_context() && is_call_assignment_target(lhs)) {
                   parse_fail(tokens, i, "invalid assignment target")
@@ -6807,7 +6697,7 @@ fn parse_for(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
                     tokens, index, "labelled function declaration not allowed",
                   )
                 }
-                return (ForIn(ForInit::Expr(lhs), rhs_expr, body), next_i2)
+                return (ForIn(Expr(lhs), rhs_expr, body), next_i2)
               }
               _ => ()
             }
@@ -6910,7 +6800,7 @@ fn parse_switch(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
       }
       i = i + 1
       let (stmts, next_i3) = parse_case_body(tokens, i)
-      cases.push(SwitchCase::Case(expr, stmts))
+      cases.push(Case(expr, stmts))
       i = next_i3
       continue
     }
@@ -6925,7 +6815,7 @@ fn parse_switch(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
       }
       i = i + 1
       let (stmts, next_i3) = parse_case_body(tokens, i)
-      cases.push(SwitchCase::Default(stmts))
+      cases.push(Default(stmts))
       i = next_i3
       continue
     }
@@ -7014,13 +6904,13 @@ fn parse_try(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
     match binding {
       Some(value) =>
         match value {
-          VarBinding::Name(name_value) => name = Some(name_value)
-          VarBinding::Target(_) => parse_fail(tokens, i, "expected identifier")
+          Name(name_value) => name = Some(name_value)
+          Target(_) => parse_fail(tokens, i, "expected identifier")
           _ => {
             let temp_name = "__catch" + Int::to_string(binding_offset)
             name = Some(temp_name)
             let init_expr = Expr::Ident(temp_name, binding_offset)
-            let decl = Stmt::VarDecl(VarKind::Let, [(value, Some(init_expr))])
+            let decl = Stmt::VarDecl(Let, [(value, Some(init_expr))])
             body = match catch_body {
               Block(stmts) => {
                 let merged : Array[Stmt] = [decl]
@@ -7035,7 +6925,7 @@ fn parse_try(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
         }
       None => ()
     }
-    catch_clause = Some(CatchClause::{ name, body })
+    catch_clause = Some({ name, body })
     i = next_i2
   }
   let mut finally_body : Stmt? = None
@@ -7082,7 +6972,7 @@ fn parse_computed_obj_key(
   if !match_punct(tokens, next_i, ']') {
     parse_fail(tokens, next_i, "expected ']'")
   }
-  (ObjKey::Computed(expr), next_i + 1)
+  (Computed(expr), next_i + 1)
 }
 
 ///|
@@ -7113,7 +7003,7 @@ fn parse_object_literal(
                 false,
                 tok.offset,
               )
-              props.push(ObjectProp::Method(key, func))
+              props.push(Method(key, func))
               i = next_i
               handled = true
             }
@@ -7127,9 +7017,8 @@ fn parse_object_literal(
             let key_tok = peek(tokens, name_index)
             let key = match key_tok.kind {
               Ident => ObjKey::Ident(key_tok.lexeme)
-              _ if is_identifier_name(key_tok.kind) =>
-                ObjKey::Ident(key_tok.lexeme)
-              String => ObjKey::String(key_tok.lexeme)
+              _ if is_identifier_name(key_tok.kind) => Ident(key_tok.lexeme)
+              String => String(key_tok.lexeme)
               Number => parse_numeric_obj_key(key_tok.lexeme, key_tok.offset)
               _ => parse_fail(tokens, name_index, "expected property name")
             }
@@ -7143,7 +7032,7 @@ fn parse_object_literal(
               false,
               tok.offset,
             )
-            props.push(ObjectProp::Method(key, func))
+            props.push(Method(key, func))
             i = next_i
             handled = true
           }
@@ -7159,7 +7048,7 @@ fn parse_object_literal(
               false,
               tok.offset,
             )
-            props.push(ObjectProp::Method(key, func))
+            props.push(Method(key, func))
             i = next_i
             handled = true
           }
@@ -7173,9 +7062,8 @@ fn parse_object_literal(
           let key_tok = peek(tokens, i + 1)
           let key = match key_tok.kind {
             Ident => ObjKey::Ident(key_tok.lexeme)
-            _ if is_identifier_name(key_tok.kind) =>
-              ObjKey::Ident(key_tok.lexeme)
-            String => ObjKey::String(key_tok.lexeme)
+            _ if is_identifier_name(key_tok.kind) => Ident(key_tok.lexeme)
+            String => String(key_tok.lexeme)
             Number => parse_numeric_obj_key(key_tok.lexeme, key_tok.offset)
             _ => parse_fail(tokens, i + 1, "expected property name")
           }
@@ -7189,7 +7077,7 @@ fn parse_object_literal(
             false,
             tok.offset,
           )
-          props.push(ObjectProp::Method(key, func))
+          props.push(Method(key, func))
           i = next_i
           handled = true
         }
@@ -7212,7 +7100,7 @@ fn parse_object_literal(
               parse_fail(tokens, i, "expected method")
             }
             let (expr, next_i) = parse_assignment(tokens, i + 1)
-            props.push(ObjectProp::Spread(expr))
+            props.push(Spread(expr))
             i = next_i
           }
           Ident => {
@@ -7233,9 +7121,9 @@ fn parse_object_literal(
                     tok.offset,
                   )
                   if is_getter {
-                    props.push(ObjectProp::Getter(key, func))
+                    props.push(Getter(key, func))
                   } else {
-                    props.push(ObjectProp::Setter(key, func))
+                    props.push(Setter(key, func))
                   }
                   i = next_i
                   handled = true
@@ -7249,9 +7137,8 @@ fn parse_object_literal(
                 let key_tok = peek(tokens, i + 1)
                 let key = match key_tok.kind {
                   Ident => ObjKey::Ident(key_tok.lexeme)
-                  _ if is_identifier_name(key_tok.kind) =>
-                    ObjKey::Ident(key_tok.lexeme)
-                  String => ObjKey::String(key_tok.lexeme)
+                  _ if is_identifier_name(key_tok.kind) => Ident(key_tok.lexeme)
+                  String => String(key_tok.lexeme)
                   Number =>
                     parse_numeric_obj_key(key_tok.lexeme, key_tok.offset)
                   _ => parse_fail(tokens, i + 1, "expected property name")
@@ -7266,9 +7153,9 @@ fn parse_object_literal(
                   tok.offset,
                 )
                 if is_getter {
-                  props.push(ObjectProp::Getter(key, func))
+                  props.push(Getter(key, func))
                 } else {
-                  props.push(ObjectProp::Setter(key, func))
+                  props.push(Setter(key, func))
                 }
                 i = next_i
                 handled = true
@@ -7286,7 +7173,7 @@ fn parse_object_literal(
                 false,
                 method_offset,
               )
-              props.push(ObjectProp::Method(ObjKey::Ident(name), func))
+              props.push(Method(Ident(name), func))
               i = next_i
             } else {
               if is_generator {
@@ -7300,10 +7187,10 @@ fn parse_object_literal(
                   }
                   has_proto = true
                 }
-                props.push(ObjectProp::KeyValue(ObjKey::Ident(name), value))
+                props.push(KeyValue(Ident(name), value))
                 i = next_i
               } else {
-                props.push(ObjectProp::Shorthand(name))
+                props.push(Shorthand(name))
                 i = i + 1
               }
             }
@@ -7320,7 +7207,7 @@ fn parse_object_literal(
                 false,
                 method_offset,
               )
-              props.push(ObjectProp::Method(ObjKey::Ident(name), func))
+              props.push(Method(Ident(name), func))
               i = next_i
             } else {
               if is_generator {
@@ -7334,14 +7221,14 @@ fn parse_object_literal(
                   }
                   has_proto = true
                 }
-                props.push(ObjectProp::KeyValue(ObjKey::Ident(name), value))
+                props.push(KeyValue(Ident(name), value))
                 i = next_i
               } else if tok.kind == KeywordLet ||
                 tok.kind == KeywordStatic ||
                 (tok.kind == KeywordYield && yield_ident_allowed()) ||
                 (tok.kind == KeywordAwait && await_ident_allowed()) ||
                 tok.kind == KeywordOf {
-                props.push(ObjectProp::Shorthand(name))
+                props.push(Shorthand(name))
                 i = i + 1
               } else {
                 parse_fail(tokens, i + 1, "expected ':'")
@@ -7360,7 +7247,7 @@ fn parse_object_literal(
                 false,
                 method_offset,
               )
-              props.push(ObjectProp::Method(ObjKey::String(key), func))
+              props.push(Method(String(key), func))
               i = next_i
             } else {
               if is_generator {
@@ -7376,7 +7263,7 @@ fn parse_object_literal(
                 }
                 has_proto = true
               }
-              props.push(ObjectProp::KeyValue(ObjKey::String(key), value))
+              props.push(KeyValue(String(key), value))
               i = next_i
             }
           }
@@ -7393,7 +7280,7 @@ fn parse_object_literal(
                 false,
                 method_offset,
               )
-              props.push(ObjectProp::Method(key, func))
+              props.push(Method(key, func))
               i = next_i
             } else {
               if is_generator {
@@ -7403,7 +7290,7 @@ fn parse_object_literal(
                 parse_fail(tokens, i + 1, "expected ':'")
               }
               let (value, next_i) = parse_assignment(tokens, i + 2)
-              props.push(ObjectProp::KeyValue(key, value))
+              props.push(KeyValue(key, value))
               i = next_i
             }
           }
@@ -7419,7 +7306,7 @@ fn parse_object_literal(
                 false,
                 method_offset,
               )
-              props.push(ObjectProp::Method(key, func))
+              props.push(Method(key, func))
               i = next_i
             } else {
               if is_generator {
@@ -7429,7 +7316,7 @@ fn parse_object_literal(
                 parse_fail(tokens, key_i, "expected ':'")
               }
               let (value, next_i) = parse_assignment(tokens, key_i + 1)
-              props.push(ObjectProp::KeyValue(key, value))
+              props.push(KeyValue(key, value))
               i = next_i
             }
           }
@@ -7520,7 +7407,7 @@ fn parse_array_pattern(
   if !match_punct(tokens, i, ']') {
     for ;; {
       if match_punct(tokens, i, ',') {
-        elems.push(ArrayPatternElem::Hole)
+        elems.push(Hole)
         i = i + 1
         if match_punct(tokens, i, ']') {
           break
@@ -7538,7 +7425,7 @@ fn parse_array_pattern(
           allow_yield,
           allow_await,
         )
-        elems.push(ArrayPatternElem::Rest(binding))
+        elems.push(Rest(binding))
         i = next_i
         saw_rest = true
       } else {
@@ -7552,7 +7439,7 @@ fn parse_array_pattern(
           init = Some(expr)
           i = next_i
         }
-        elems.push(ArrayPatternElem::Bind(binding, init))
+        elems.push(Bind(binding, init))
       }
       if match_punct(tokens, i, ',') {
         if saw_rest {
@@ -7608,11 +7495,11 @@ fn parse_object_pattern(
         )
         if !allow_assignment_target {
           match binding {
-            VarBinding::Name(_) => ()
+            Name(_) => ()
             _ => parse_fail(tokens, i + 1, "expected identifier")
           }
         }
-        elems.push(ObjectPatternElem::Rest(binding))
+        elems.push(Rest(binding))
         i = next_i
         saw_rest = true
       } else {
@@ -7637,9 +7524,9 @@ fn parse_object_pattern(
           i = next_i
         } else {
           key = match tok.kind {
-            String => ObjKey::String(tok.lexeme)
+            String => String(tok.lexeme)
             Number => parse_numeric_obj_key(tok.lexeme, tok.offset)
-            _ if is_identifier_name(tok.kind) => ObjKey::Ident(tok.lexeme)
+            _ if is_identifier_name(tok.kind) => Ident(tok.lexeme)
             _ => parse_fail(tokens, i, "expected property name")
           }
           i = i + 1
@@ -7655,8 +7542,7 @@ fn parse_object_pattern(
             i = next_i
           } else {
             match key {
-              ObjKey::String(_) | ObjKey::Number(_) =>
-                parse_fail(tokens, i, "expected ':'")
+              String(_) | Number(_) => parse_fail(tokens, i, "expected ':'")
               _ => ()
             }
             let name_kind = binding_identifier_kind(tok)
@@ -7665,7 +7551,7 @@ fn parse_object_pattern(
               ) {
               parse_fail(tokens, i - 1, "expected identifier")
             }
-            binding = Some(VarBinding::Name(obj_key_name(key)))
+            binding = Some(Name(obj_key_name(key)))
           }
         }
         let bound = match binding {
@@ -7678,7 +7564,7 @@ fn parse_object_pattern(
           init = Some(expr)
           i = next_i
         }
-        elems.push(ObjectPatternElem::Bind(key, bound, init))
+        elems.push(Bind(key, bound, init))
       }
       if match_punct(tokens, i, ',') {
         if saw_rest {
@@ -7717,20 +7603,20 @@ fn parse_var_binding(
     let (name, next_i) = parse_binding_identifier(
       tokens, index, allow_let, allow_yield, allow_await,
     )
-    (VarBinding::Name(name), next_i)
+    (Name(name), next_i)
   } else {
     match tok.kind {
       Punct('[') => {
         let (pattern, next_i) = parse_array_pattern(
           tokens, index, allow_let, allow_yield, allow_await, false,
         )
-        (VarBinding::ArrayPattern(pattern), next_i)
+        (ArrayPattern(pattern), next_i)
       }
       Punct('{') => {
         let (pattern, next_i) = parse_object_pattern(
           tokens, index, allow_let, allow_yield, allow_await, false,
         )
-        (VarBinding::ObjectPattern(pattern), next_i)
+        (ObjectPattern(pattern), next_i)
       }
       _ => parse_fail(tokens, index, "expected identifier")
     }
@@ -7756,18 +7642,18 @@ fn parse_assignment_binding(
             if !is_simple_assignment_target(expr) {
               parse_fail(tokens, index, "invalid assignment target")
             }
-            (VarBinding::Target(expr), next_i)
+            (Target(expr), next_i)
           } else {
             let (pattern, next_i) = parse_array_pattern(
               tokens, index, allow_let, allow_yield, allow_await, true,
             )
-            (VarBinding::ArrayPattern(pattern), next_i)
+            (ArrayPattern(pattern), next_i)
           }
         None => {
           let (pattern, next_i) = parse_array_pattern(
             tokens, index, allow_let, allow_yield, allow_await, true,
           )
-          (VarBinding::ArrayPattern(pattern), next_i)
+          (ArrayPattern(pattern), next_i)
         }
       }
     Punct('{') =>
@@ -7779,18 +7665,18 @@ fn parse_assignment_binding(
             if !is_simple_assignment_target(expr) {
               parse_fail(tokens, index, "invalid assignment target")
             }
-            (VarBinding::Target(expr), next_i)
+            (Target(expr), next_i)
           } else {
             let (pattern, next_i) = parse_object_pattern(
               tokens, index, allow_let, allow_yield, allow_await, true,
             )
-            (VarBinding::ObjectPattern(pattern), next_i)
+            (ObjectPattern(pattern), next_i)
           }
         None => {
           let (pattern, next_i) = parse_object_pattern(
             tokens, index, allow_let, allow_yield, allow_await, true,
           )
-          (VarBinding::ObjectPattern(pattern), next_i)
+          (ObjectPattern(pattern), next_i)
         }
       }
     Ident | KeywordLet | KeywordYield | KeywordAwait | KeywordOf =>
@@ -7803,14 +7689,14 @@ fn parse_assignment_binding(
           parse_fail(tokens, index, "invalid assignment target")
         }
         match expr {
-          Ident(name, _) => (VarBinding::Name(name), next_i)
-          _ => (VarBinding::Target(expr), next_i)
+          Ident(name, _) => (Name(name), next_i)
+          _ => (Target(expr), next_i)
         }
       } else {
         let (name, next_i) = parse_binding_identifier(
           tokens, index, allow_let, allow_yield, allow_await,
         )
-        (VarBinding::Name(name), next_i)
+        (Name(name), next_i)
       }
     _ => {
       let (expr, next_i) = parse_left_hand_side_expr(tokens, index)
@@ -7818,8 +7704,8 @@ fn parse_assignment_binding(
         parse_fail(tokens, index, "invalid assignment target")
       }
       match expr {
-        Ident(name, _) => (VarBinding::Name(name), next_i)
-        _ => (VarBinding::Target(expr), next_i)
+        Ident(name, _) => (Name(name), next_i)
+        _ => (Target(expr), next_i)
       }
     }
   }
@@ -7911,7 +7797,7 @@ fn parse_accessor(
     offset
   }
   (
-    FunctionDef::{
+    {
       name,
       params,
       param_inits,
@@ -7940,20 +7826,20 @@ fn parse_param_binding(
       let (pattern, next_i) = parse_array_pattern(
         tokens, index, false, allow_yield, allow_await, false,
       )
-      (VarBinding::ArrayPattern(pattern), next_i)
+      (ArrayPattern(pattern), next_i)
     }
     Punct('{') => {
       let (pattern, next_i) = parse_object_pattern(
         tokens, index, false, allow_yield, allow_await, false,
       )
-      (VarBinding::ObjectPattern(pattern), next_i)
+      (ObjectPattern(pattern), next_i)
     }
     _ => {
       let allow_let = !strict_context()
       let (name, next_i) = parse_binding_identifier(
         tokens, index, allow_let, allow_yield, allow_await,
       )
-      (VarBinding::Name(name), next_i)
+      (Name(name), next_i)
     }
   }
 }
@@ -7988,7 +7874,7 @@ fn parse_parameters(
         if match_punct(tokens, next_i, '=') {
           parse_fail(tokens, next_i, "rest element cannot have initializer")
         }
-        params.push(ParamBinding::{ binding, is_rest: true })
+        params.push({ binding, is_rest: true })
         param_inits.push(None)
         i = next_i
         saw_rest = true
@@ -8009,7 +7895,7 @@ fn parse_parameters(
           init = Some(expr)
           i = after_init
         }
-        params.push(ParamBinding::{ binding, is_rest: false })
+        params.push({ binding, is_rest: false })
         param_inits.push(init)
       }
       if match_punct(tokens, i, ',') {
@@ -8057,41 +7943,32 @@ fn is_strict_reserved_name(name : String) -> Bool {
 ///|
 fn var_binding_has_default(binding : VarBinding) -> Bool {
   match binding {
-    VarBinding::Name(_) => false
-    VarBinding::ArrayPattern(pattern) => {
+    Name(_) => false
+    ArrayPattern(pattern) => {
       for elem in pattern {
         match elem {
-          ArrayPatternElem::Bind(_, Some(_)) => return true
-          ArrayPatternElem::Bind(inner, None) =>
-            if var_binding_has_default(inner) {
-              return true
-            }
-          ArrayPatternElem::Rest(inner) =>
-            if var_binding_has_default(inner) {
-              return true
-            }
-          ArrayPatternElem::Hole => ()
+          Bind(_, Some(_)) => return true
+          Bind(inner, None) => if var_binding_has_default(inner) { return true }
+          Rest(inner) => if var_binding_has_default(inner) { return true }
+          Hole => ()
         }
       }
       false
     }
-    VarBinding::ObjectPattern(pattern) => {
+    ObjectPattern(pattern) => {
       for elem in pattern {
         match elem {
-          ObjectPatternElem::Bind(_, _, Some(_)) => return true
-          ObjectPatternElem::Bind(_, inner, None) =>
+          Bind(_, _, Some(_)) => return true
+          Bind(_, inner, None) =>
             if var_binding_has_default(inner) {
               return true
             }
-          ObjectPatternElem::Rest(inner) =>
-            if var_binding_has_default(inner) {
-              return true
-            }
+          Rest(inner) => if var_binding_has_default(inner) { return true }
         }
       }
       false
     }
-    VarBinding::Target(_) => false
+    Target(_) => false
   }
 }
 
@@ -8106,7 +7983,7 @@ fn is_simple_parameter_list(
       return false
     }
     match param.binding {
-      VarBinding::Name(_) => ()
+      Name(_) => ()
       _ => return false
     }
     match param_inits[i] {
@@ -8123,24 +8000,23 @@ fn is_simple_parameter_list(
 ///|
 fn collect_binding_names(binding : VarBinding, out : Array[String]) -> Unit {
   match binding {
-    VarBinding::Name(name) => out.push(name)
-    VarBinding::ArrayPattern(pattern) =>
+    Name(name) => out.push(name)
+    ArrayPattern(pattern) =>
       for elem in pattern {
         match elem {
-          ArrayPatternElem::Bind(inner, _) => collect_binding_names(inner, out)
-          ArrayPatternElem::Rest(inner) => collect_binding_names(inner, out)
-          ArrayPatternElem::Hole => ()
+          Bind(inner, _) => collect_binding_names(inner, out)
+          Rest(inner) => collect_binding_names(inner, out)
+          Hole => ()
         }
       }
-    VarBinding::ObjectPattern(pattern) =>
+    ObjectPattern(pattern) =>
       for elem in pattern {
         match elem {
-          ObjectPatternElem::Bind(_, inner, _) =>
-            collect_binding_names(inner, out)
-          ObjectPatternElem::Rest(inner) => collect_binding_names(inner, out)
+          Bind(_, inner, _) => collect_binding_names(inner, out)
+          Rest(inner) => collect_binding_names(inner, out)
         }
       }
-    VarBinding::Target(_) => ()
+    Target(_) => ()
   }
 }
 
@@ -8162,7 +8038,7 @@ fn params_have_duplicates(names : Array[String]) -> Bool {
 ///|
 fn obj_key_contains_await(key : ObjKey) -> Bool {
   match key {
-    ObjKey::Computed(expr) => expr_contains_await(expr)
+    Computed(expr) => expr_contains_await(expr)
     _ => false
   }
 }
@@ -8170,7 +8046,7 @@ fn obj_key_contains_await(key : ObjKey) -> Bool {
 ///|
 fn member_key_contains_await(key : MemberKey) -> Bool {
   match key {
-    MemberKey::Computed(expr) => expr_contains_await(expr)
+    Computed(expr) => expr_contains_await(expr)
     _ => false
   }
 }
@@ -8244,11 +8120,8 @@ fn expr_contains_await(expr : Expr) -> Bool {
       }
       for segment in segments {
         match segment {
-          ChainSegment::Member(key, _, _) =>
-            if member_key_contains_await(key) {
-              return true
-            }
-          ChainSegment::Call(args, _, _) =>
+          Member(key, _, _) => if member_key_contains_await(key) { return true }
+          Call(args, _, _) =>
             for arg in args {
               if expr_contains_await(arg) {
                 return true
@@ -8268,27 +8141,15 @@ fn expr_contains_await(expr : Expr) -> Bool {
     ObjectLiteral(props) => {
       for prop in props {
         match prop {
-          ObjectProp::KeyValue(key, value) =>
+          KeyValue(key, value) =>
             if obj_key_contains_await(key) || expr_contains_await(value) {
               return true
             }
-          ObjectProp::Method(key, _) =>
-            if obj_key_contains_await(key) {
-              return true
-            }
-          ObjectProp::Getter(key, _) =>
-            if obj_key_contains_await(key) {
-              return true
-            }
-          ObjectProp::Setter(key, _) =>
-            if obj_key_contains_await(key) {
-              return true
-            }
-          ObjectProp::Spread(inner) =>
-            if expr_contains_await(inner) {
-              return true
-            }
-          ObjectProp::Shorthand(_) => ()
+          Method(key, _) => if obj_key_contains_await(key) { return true }
+          Getter(key, _) => if obj_key_contains_await(key) { return true }
+          Setter(key, _) => if obj_key_contains_await(key) { return true }
+          Spread(inner) => if expr_contains_await(inner) { return true }
+          Shorthand(_) => ()
         }
       }
       false
@@ -8338,13 +8199,11 @@ fn class_def_contains_await(class_def : ClassDef) -> Bool {
   }
   for class_member in class_def.body {
     match class_member {
-      ClassMember::Method(key, _, _)
-      | ClassMember::Getter(key, _, _)
-      | ClassMember::Setter(key, _, _) =>
+      Method(key, _, _) | Getter(key, _, _) | Setter(key, _, _) =>
         if obj_key_contains_await(key) {
           return true
         }
-      ClassMember::Field(key, init, _) => {
+      Field(key, init, _) => {
         if obj_key_contains_await(key) {
           return true
         }
@@ -8353,10 +8212,7 @@ fn class_def_contains_await(class_def : ClassDef) -> Bool {
           None => ()
         }
       }
-      ClassMember::StaticBlock(stmts) =>
-        if stmts_contain_await(stmts) {
-          return true
-        }
+      StaticBlock(stmts) => if stmts_contain_await(stmts) { return true }
     }
   }
   false
@@ -8374,13 +8230,11 @@ fn class_def_contains_yield(class_def : ClassDef) -> Bool {
   }
   for class_member in class_def.body {
     match class_member {
-      ClassMember::Method(key, _, _)
-      | ClassMember::Getter(key, _, _)
-      | ClassMember::Setter(key, _, _) =>
+      Method(key, _, _) | Getter(key, _, _) | Setter(key, _, _) =>
         if obj_key_contains_yield(key) {
           return true
         }
-      ClassMember::Field(key, init, _) => {
+      Field(key, init, _) => {
         if obj_key_contains_yield(key) {
           return true
         }
@@ -8389,10 +8243,7 @@ fn class_def_contains_yield(class_def : ClassDef) -> Bool {
           None => ()
         }
       }
-      ClassMember::StaticBlock(stmts) =>
-        if stmts_contain_yield(stmts) {
-          return true
-        }
+      StaticBlock(stmts) => if stmts_contain_yield(stmts) { return true }
     }
   }
   false
@@ -8480,14 +8331,11 @@ fn stmt_contains_await(stmt : Stmt) -> Bool {
       }
       for clause in cases {
         match clause {
-          SwitchCase::Case(expr, body) =>
+          Case(expr, body) =>
             if expr_contains_await(expr) || stmts_contain_await(body) {
               return true
             }
-          SwitchCase::Default(body) =>
-            if stmts_contain_await(body) {
-              return true
-            }
+          Default(body) => if stmts_contain_await(body) { return true }
         }
       }
       false
@@ -8599,14 +8447,11 @@ fn stmt_contains_yield(stmt : Stmt) -> Bool {
       }
       for clause in cases {
         match clause {
-          SwitchCase::Case(expr, body) =>
+          Case(expr, body) =>
             if expr_contains_yield(expr) || stmts_contain_yield(body) {
               return true
             }
-          SwitchCase::Default(body) =>
-            if stmts_contain_yield(body) {
-              return true
-            }
+          Default(body) => if stmts_contain_yield(body) { return true }
         }
       }
       false
@@ -8660,8 +8505,8 @@ fn stmt_contains_return(stmt : Stmt) -> Bool {
     Switch(_, cases) => {
       for clause in cases {
         let body = match clause {
-          SwitchCase::Case(_, stmts) => stmts
-          SwitchCase::Default(stmts) => stmts
+          Case(_, stmts) => stmts
+          Default(stmts) => stmts
         }
         if stmts_contain_return(body) {
           return true
@@ -8693,9 +8538,9 @@ fn stmt_contains_return(stmt : Stmt) -> Bool {
 ///|
 fn for_init_contains_await(init : ForInit) -> Bool {
   match init {
-    ForInit::None => false
-    ForInit::Expr(expr) => expr_contains_await(expr)
-    ForInit::Var(_, decls) => {
+    None => false
+    Expr(expr) => expr_contains_await(expr)
+    Var(_, decls) => {
       for decl in decls {
         let (binding, init) = decl
         if var_binding_contains_await(binding) {
@@ -8714,9 +8559,9 @@ fn for_init_contains_await(init : ForInit) -> Bool {
 ///|
 fn for_init_contains_yield(init : ForInit) -> Bool {
   match init {
-    ForInit::None => false
-    ForInit::Expr(expr) => expr_contains_yield(expr)
-    ForInit::Var(_, decls) => {
+    None => false
+    Expr(expr) => expr_contains_yield(expr)
+    Var(_, decls) => {
       for decl in decls {
         let (binding, init) = decl
         if var_binding_contains_yield(binding) {
@@ -8735,7 +8580,7 @@ fn for_init_contains_yield(init : ForInit) -> Bool {
 ///|
 fn obj_key_contains_arguments(key : ObjKey) -> Bool {
   match key {
-    ObjKey::Computed(expr) => expr_contains_arguments(expr)
+    Computed(expr) => expr_contains_arguments(expr)
     _ => false
   }
 }
@@ -8743,7 +8588,7 @@ fn obj_key_contains_arguments(key : ObjKey) -> Bool {
 ///|
 fn member_key_contains_arguments(key : MemberKey) -> Bool {
   match key {
-    MemberKey::Computed(expr) => expr_contains_arguments(expr)
+    Computed(expr) => expr_contains_arguments(expr)
     _ => false
   }
 }
@@ -8817,13 +8662,11 @@ fn class_def_contains_arguments(class_def : ClassDef) -> Bool {
   }
   for class_member in class_def.body {
     match class_member {
-      ClassMember::Method(key, _, _)
-      | ClassMember::Getter(key, _, _)
-      | ClassMember::Setter(key, _, _) =>
+      Method(key, _, _) | Getter(key, _, _) | Setter(key, _, _) =>
         if obj_key_contains_arguments(key) {
           return true
         }
-      ClassMember::Field(key, init, _) => {
+      Field(key, init, _) => {
         if obj_key_contains_arguments(key) {
           return true
         }
@@ -8832,10 +8675,7 @@ fn class_def_contains_arguments(class_def : ClassDef) -> Bool {
           None => ()
         }
       }
-      ClassMember::StaticBlock(stmts) =>
-        if stmts_contain_arguments(stmts) {
-          return true
-        }
+      StaticBlock(stmts) => if stmts_contain_arguments(stmts) { return true }
     }
   }
   false
@@ -8918,14 +8758,11 @@ fn stmt_contains_arguments(stmt : Stmt) -> Bool {
       }
       for clause in cases {
         match clause {
-          SwitchCase::Case(expr, body) =>
+          Case(expr, body) =>
             if expr_contains_arguments(expr) || stmts_contain_arguments(body) {
               return true
             }
-          SwitchCase::Default(body) =>
-            if stmts_contain_arguments(body) {
-              return true
-            }
+          Default(body) => if stmts_contain_arguments(body) { return true }
         }
       }
       false
@@ -8955,9 +8792,9 @@ fn stmt_contains_arguments(stmt : Stmt) -> Bool {
 ///|
 fn for_init_contains_arguments(init : ForInit) -> Bool {
   match init {
-    ForInit::None => false
-    ForInit::Expr(expr) => expr_contains_arguments(expr)
-    ForInit::Var(_, decls) => {
+    None => false
+    Expr(expr) => expr_contains_arguments(expr)
+    Var(_, decls) => {
       for decl in decls {
         let (binding, init) = decl
         if var_binding_contains_arguments(binding) {
@@ -8998,14 +8835,8 @@ fn expr_option_list_contains_arguments(exprs : Array[Expr?]) -> Bool {
 fn chain_segments_contain_arguments(segments : Array[ChainSegment]) -> Bool {
   for segment in segments {
     match segment {
-      ChainSegment::Member(key, _, _) =>
-        if member_key_contains_arguments(key) {
-          return true
-        }
-      ChainSegment::Call(args, _, _) =>
-        if expr_list_contains_arguments(args) {
-          return true
-        }
+      Member(key, _, _) => if member_key_contains_arguments(key) { return true }
+      Call(args, _, _) => if expr_list_contains_arguments(args) { return true }
     }
   }
   false
@@ -9015,27 +8846,15 @@ fn chain_segments_contain_arguments(segments : Array[ChainSegment]) -> Bool {
 fn object_props_contain_arguments(props : Array[ObjectProp]) -> Bool {
   for prop in props {
     match prop {
-      ObjectProp::KeyValue(key, value) =>
+      KeyValue(key, value) =>
         if obj_key_contains_arguments(key) || expr_contains_arguments(value) {
           return true
         }
-      ObjectProp::Method(key, _) =>
-        if obj_key_contains_arguments(key) {
-          return true
-        }
-      ObjectProp::Getter(key, _) =>
-        if obj_key_contains_arguments(key) {
-          return true
-        }
-      ObjectProp::Setter(key, _) =>
-        if obj_key_contains_arguments(key) {
-          return true
-        }
-      ObjectProp::Spread(inner) =>
-        if expr_contains_arguments(inner) {
-          return true
-        }
-      ObjectProp::Shorthand(_) => ()
+      Method(key, _) => if obj_key_contains_arguments(key) { return true }
+      Getter(key, _) => if obj_key_contains_arguments(key) { return true }
+      Setter(key, _) => if obj_key_contains_arguments(key) { return true }
+      Spread(inner) => if expr_contains_arguments(inner) { return true }
+      Shorthand(_) => ()
     }
   }
   false
@@ -9045,7 +8864,7 @@ fn object_props_contain_arguments(props : Array[ObjectProp]) -> Bool {
 fn array_pattern_contains_arguments(pattern : Array[ArrayPatternElem]) -> Bool {
   for elem in pattern {
     match elem {
-      ArrayPatternElem::Bind(inner, init) => {
+      Bind(inner, init) => {
         if var_binding_contains_arguments(inner) {
           return true
         }
@@ -9054,11 +8873,8 @@ fn array_pattern_contains_arguments(pattern : Array[ArrayPatternElem]) -> Bool {
           None => ()
         }
       }
-      ArrayPatternElem::Rest(inner) =>
-        if var_binding_contains_arguments(inner) {
-          return true
-        }
-      ArrayPatternElem::Hole => ()
+      Rest(inner) => if var_binding_contains_arguments(inner) { return true }
+      Hole => ()
     }
   }
   false
@@ -9070,7 +8886,7 @@ fn object_pattern_contains_arguments(
 ) -> Bool {
   for elem in pattern {
     match elem {
-      ObjectPatternElem::Bind(key, inner, init) => {
+      Bind(key, inner, init) => {
         if obj_key_contains_arguments(key) ||
           var_binding_contains_arguments(inner) {
           return true
@@ -9080,10 +8896,7 @@ fn object_pattern_contains_arguments(
           None => ()
         }
       }
-      ObjectPatternElem::Rest(inner) =>
-        if var_binding_contains_arguments(inner) {
-          return true
-        }
+      Rest(inner) => if var_binding_contains_arguments(inner) { return true }
     }
   }
   false
@@ -9092,12 +8905,10 @@ fn object_pattern_contains_arguments(
 ///|
 fn var_binding_contains_arguments(binding : VarBinding) -> Bool {
   match binding {
-    VarBinding::Name(_) => false
-    VarBinding::ArrayPattern(pattern) =>
-      array_pattern_contains_arguments(pattern)
-    VarBinding::ObjectPattern(pattern) =>
-      object_pattern_contains_arguments(pattern)
-    VarBinding::Target(expr) => expr_contains_arguments(expr)
+    Name(_) => false
+    ArrayPattern(pattern) => array_pattern_contains_arguments(pattern)
+    ObjectPattern(pattern) => object_pattern_contains_arguments(pattern)
+    Target(expr) => expr_contains_arguments(expr)
   }
 }
 
@@ -9122,7 +8933,7 @@ fn params_contain_arguments_expr(
 ///|
 fn obj_key_contains_yield(key : ObjKey) -> Bool {
   match key {
-    ObjKey::Computed(expr) => expr_contains_yield(expr)
+    Computed(expr) => expr_contains_yield(expr)
     _ => false
   }
 }
@@ -9130,7 +8941,7 @@ fn obj_key_contains_yield(key : ObjKey) -> Bool {
 ///|
 fn member_key_contains_yield(key : MemberKey) -> Bool {
   match key {
-    MemberKey::Computed(expr) => expr_contains_yield(expr)
+    Computed(expr) => expr_contains_yield(expr)
     _ => false
   }
 }
@@ -9200,11 +9011,8 @@ fn expr_contains_yield(expr : Expr) -> Bool {
       }
       for segment in segments {
         match segment {
-          ChainSegment::Member(key, _, _) =>
-            if member_key_contains_yield(key) {
-              return true
-            }
-          ChainSegment::Call(args, _, _) =>
+          Member(key, _, _) => if member_key_contains_yield(key) { return true }
+          Call(args, _, _) =>
             for arg in args {
               if expr_contains_yield(arg) {
                 return true
@@ -9224,27 +9032,15 @@ fn expr_contains_yield(expr : Expr) -> Bool {
     ObjectLiteral(props) => {
       for prop in props {
         match prop {
-          ObjectProp::KeyValue(key, value) =>
+          KeyValue(key, value) =>
             if obj_key_contains_yield(key) || expr_contains_yield(value) {
               return true
             }
-          ObjectProp::Method(key, _) =>
-            if obj_key_contains_yield(key) {
-              return true
-            }
-          ObjectProp::Getter(key, _) =>
-            if obj_key_contains_yield(key) {
-              return true
-            }
-          ObjectProp::Setter(key, _) =>
-            if obj_key_contains_yield(key) {
-              return true
-            }
-          ObjectProp::Spread(inner) =>
-            if expr_contains_yield(inner) {
-              return true
-            }
-          ObjectProp::Shorthand(_) => ()
+          Method(key, _) => if obj_key_contains_yield(key) { return true }
+          Getter(key, _) => if obj_key_contains_yield(key) { return true }
+          Setter(key, _) => if obj_key_contains_yield(key) { return true }
+          Spread(inner) => if expr_contains_yield(inner) { return true }
+          Shorthand(_) => ()
         }
       }
       false
@@ -9286,7 +9082,7 @@ fn expr_contains_yield(expr : Expr) -> Bool {
 fn array_pattern_contains_await(pattern : Array[ArrayPatternElem]) -> Bool {
   for elem in pattern {
     match elem {
-      ArrayPatternElem::Bind(inner, init) => {
+      Bind(inner, init) => {
         if var_binding_contains_await(inner) {
           return true
         }
@@ -9295,11 +9091,8 @@ fn array_pattern_contains_await(pattern : Array[ArrayPatternElem]) -> Bool {
           None => ()
         }
       }
-      ArrayPatternElem::Rest(inner) =>
-        if var_binding_contains_await(inner) {
-          return true
-        }
-      ArrayPatternElem::Hole => ()
+      Rest(inner) => if var_binding_contains_await(inner) { return true }
+      Hole => ()
     }
   }
   false
@@ -9309,7 +9102,7 @@ fn array_pattern_contains_await(pattern : Array[ArrayPatternElem]) -> Bool {
 fn array_pattern_contains_yield(pattern : Array[ArrayPatternElem]) -> Bool {
   for elem in pattern {
     match elem {
-      ArrayPatternElem::Bind(inner, init) => {
+      Bind(inner, init) => {
         if var_binding_contains_yield(inner) {
           return true
         }
@@ -9318,11 +9111,8 @@ fn array_pattern_contains_yield(pattern : Array[ArrayPatternElem]) -> Bool {
           None => ()
         }
       }
-      ArrayPatternElem::Rest(inner) =>
-        if var_binding_contains_yield(inner) {
-          return true
-        }
-      ArrayPatternElem::Hole => ()
+      Rest(inner) => if var_binding_contains_yield(inner) { return true }
+      Hole => ()
     }
   }
   false
@@ -9332,7 +9122,7 @@ fn array_pattern_contains_yield(pattern : Array[ArrayPatternElem]) -> Bool {
 fn object_pattern_contains_await(pattern : Array[ObjectPatternElem]) -> Bool {
   for elem in pattern {
     match elem {
-      ObjectPatternElem::Bind(key, inner, init) => {
+      Bind(key, inner, init) => {
         if obj_key_contains_await(key) || var_binding_contains_await(inner) {
           return true
         }
@@ -9341,10 +9131,7 @@ fn object_pattern_contains_await(pattern : Array[ObjectPatternElem]) -> Bool {
           None => ()
         }
       }
-      ObjectPatternElem::Rest(inner) =>
-        if var_binding_contains_await(inner) {
-          return true
-        }
+      Rest(inner) => if var_binding_contains_await(inner) { return true }
     }
   }
   false
@@ -9354,7 +9141,7 @@ fn object_pattern_contains_await(pattern : Array[ObjectPatternElem]) -> Bool {
 fn object_pattern_contains_yield(pattern : Array[ObjectPatternElem]) -> Bool {
   for elem in pattern {
     match elem {
-      ObjectPatternElem::Bind(key, inner, init) => {
+      Bind(key, inner, init) => {
         if obj_key_contains_yield(key) || var_binding_contains_yield(inner) {
           return true
         }
@@ -9363,10 +9150,7 @@ fn object_pattern_contains_yield(pattern : Array[ObjectPatternElem]) -> Bool {
           None => ()
         }
       }
-      ObjectPatternElem::Rest(inner) =>
-        if var_binding_contains_yield(inner) {
-          return true
-        }
+      Rest(inner) => if var_binding_contains_yield(inner) { return true }
     }
   }
   false
@@ -9375,20 +9159,20 @@ fn object_pattern_contains_yield(pattern : Array[ObjectPatternElem]) -> Bool {
 ///|
 fn var_binding_contains_await(binding : VarBinding) -> Bool {
   match binding {
-    VarBinding::Name(name) => name == "await"
-    VarBinding::ArrayPattern(pattern) => array_pattern_contains_await(pattern)
-    VarBinding::ObjectPattern(pattern) => object_pattern_contains_await(pattern)
-    VarBinding::Target(expr) => expr_contains_await(expr)
+    Name(name) => name == "await"
+    ArrayPattern(pattern) => array_pattern_contains_await(pattern)
+    ObjectPattern(pattern) => object_pattern_contains_await(pattern)
+    Target(expr) => expr_contains_await(expr)
   }
 }
 
 ///|
 fn var_binding_contains_yield(binding : VarBinding) -> Bool {
   match binding {
-    VarBinding::Name(name) => name == "yield"
-    VarBinding::ArrayPattern(pattern) => array_pattern_contains_yield(pattern)
-    VarBinding::ObjectPattern(pattern) => object_pattern_contains_yield(pattern)
-    VarBinding::Target(expr) => expr_contains_yield(expr)
+    Name(name) => name == "yield"
+    ArrayPattern(pattern) => array_pattern_contains_yield(pattern)
+    ObjectPattern(pattern) => object_pattern_contains_yield(pattern)
+    Target(expr) => expr_contains_yield(expr)
   }
 }
 
@@ -9462,14 +9246,8 @@ fn stmt_contains_with(stmt : Stmt) -> Bool {
     Switch(_, cases) => {
       for entry in cases {
         match entry {
-          SwitchCase::Case(_, body) =>
-            if stmts_contain_with(body) {
-              return true
-            }
-          SwitchCase::Default(body) =>
-            if stmts_contain_with(body) {
-              return true
-            }
+          Case(_, body) => if stmts_contain_with(body) { return true }
+          Default(body) => if stmts_contain_with(body) { return true }
         }
       }
       false
@@ -9662,7 +9440,7 @@ fn parse_method_body(
     offset
   }
   (
-    FunctionDef::{
+    {
       name,
       params,
       param_inits,
@@ -9685,7 +9463,7 @@ fn parse_left_hand_side_expr(
 ) -> (Expr, Int) raise {
   let (expr, next_i) = parse_postfix(tokens, index)
   match expr {
-    Update(_, _, UpdateKind::Postfix, _) =>
+    Update(_, _, Postfix, _) =>
       parse_fail(tokens, index, "invalid class heritage")
     _ => ()
   }
@@ -9762,7 +9540,7 @@ fn parse_class(
             "arguments not allowed in class static block",
           )
         }
-        members.push(ClassMember::StaticBlock(block_stmts))
+        members.push(StaticBlock(block_stmts))
         i = next_i
         continue
       }
@@ -9794,7 +9572,7 @@ fn parse_class(
                 true,
                 tok.offset,
               )
-              members.push(ClassMember::Method(key, func, is_static))
+              members.push(Method(key, func, is_static))
               i = next_i
               handled = true
             }
@@ -9809,9 +9587,8 @@ fn parse_class(
             let key = match key_tok.kind {
               String => ObjKey::String(key_tok.lexeme)
               Number => parse_numeric_obj_key(key_tok.lexeme, key_tok.offset)
-              PrivateName => ObjKey::Private(key_tok.lexeme)
-              _ if is_identifier_name(key_tok.kind) =>
-                ObjKey::Ident(key_tok.lexeme)
+              PrivateName => Private(key_tok.lexeme)
+              _ if is_identifier_name(key_tok.kind) => Ident(key_tok.lexeme)
               _ => parse_fail(tokens, name_index, "expected property name")
             }
             let key_name = obj_key_name(key)
@@ -9829,7 +9606,7 @@ fn parse_class(
               true,
               tok.offset,
             )
-            members.push(ClassMember::Method(key, func, is_static))
+            members.push(Method(key, func, is_static))
             i = next_i
             handled = true
           }
@@ -9845,7 +9622,7 @@ fn parse_class(
               true,
               tok.offset,
             )
-            members.push(ClassMember::Method(key, func, is_static))
+            members.push(Method(key, func, is_static))
             i = next_i
             handled = true
           }
@@ -9860,9 +9637,8 @@ fn parse_class(
           let key = match key_tok.kind {
             String => ObjKey::String(key_tok.lexeme)
             Number => parse_numeric_obj_key(key_tok.lexeme, key_tok.offset)
-            PrivateName => ObjKey::Private(key_tok.lexeme)
-            _ if is_identifier_name(key_tok.kind) =>
-              ObjKey::Ident(key_tok.lexeme)
+            PrivateName => Private(key_tok.lexeme)
+            _ if is_identifier_name(key_tok.kind) => Ident(key_tok.lexeme)
             _ => parse_fail(tokens, i + 1, "expected property name")
           }
           let key_name = obj_key_name(key)
@@ -9880,7 +9656,7 @@ fn parse_class(
             true,
             tok.offset,
           )
-          members.push(ClassMember::Method(key, func, is_static))
+          members.push(Method(key, func, is_static))
           i = next_i
           handled = true
         }
@@ -9917,9 +9693,9 @@ fn parse_class(
               tok.offset,
             )
             if is_getter {
-              members.push(ClassMember::Getter(key, func, is_static))
+              members.push(Getter(key, func, is_static))
             } else {
-              members.push(ClassMember::Setter(key, func, is_static))
+              members.push(Setter(key, func, is_static))
             }
             i = next_i
             handled = true
@@ -9935,9 +9711,8 @@ fn parse_class(
           let key = match key_tok.kind {
             String => ObjKey::String(key_tok.lexeme)
             Number => parse_numeric_obj_key(key_tok.lexeme, key_tok.offset)
-            PrivateName => ObjKey::Private(key_tok.lexeme)
-            _ if is_identifier_name(key_tok.kind) =>
-              ObjKey::Ident(key_tok.lexeme)
+            PrivateName => Private(key_tok.lexeme)
+            _ if is_identifier_name(key_tok.kind) => Ident(key_tok.lexeme)
             _ => parse_fail(tokens, i + 1, "expected property name")
           }
           let key_name = obj_key_name(key)
@@ -9960,9 +9735,9 @@ fn parse_class(
             tok.offset,
           )
           if is_getter {
-            members.push(ClassMember::Getter(key, func, is_static))
+            members.push(Getter(key, func, is_static))
           } else {
-            members.push(ClassMember::Setter(key, func, is_static))
+            members.push(Setter(key, func, is_static))
           }
           i = next_i
           handled = true
@@ -9980,10 +9755,10 @@ fn parse_class(
         key_i = next_i
       } else {
         key = match tok.kind {
-          String => ObjKey::String(tok.lexeme)
+          String => String(tok.lexeme)
           Number => parse_numeric_obj_key(tok.lexeme, tok.offset)
-          PrivateName => ObjKey::Private(tok.lexeme)
-          _ if is_identifier_name(tok.kind) => ObjKey::Ident(tok.lexeme)
+          PrivateName => Private(tok.lexeme)
+          _ if is_identifier_name(tok.kind) => Ident(tok.lexeme)
           _ => parse_fail(tokens, i, "expected property name")
         }
         key_name = Some(obj_key_name(key))
@@ -10005,7 +9780,7 @@ fn parse_class(
         let (func, next_i) = parse_method_body(
           tokens, key_i, key_name, is_generator, false, true, method_offset,
         )
-        members.push(ClassMember::Method(key, func, is_static))
+        members.push(Method(key, func, is_static))
         i = next_i
       } else {
         if obj_key_is_private_constructor(key) ||
@@ -10039,13 +9814,13 @@ fn parse_class(
             parse_fail(tokens, key_i, "expected ';'")
           }
         }
-        members.push(ClassMember::Field(key, init, is_static))
+        members.push(Field(key, init, is_static))
         i = key_i
       }
     }
   })
   let end_offset = if i > 0 { token_end_offset(tokens, i) } else { offset }
-  (ClassDef::{ name, super_class, body: members, offset, end_offset }, i + 1)
+  ({ name, super_class, body: members, offset, end_offset }, i + 1)
 }
 
 ///|
@@ -10254,7 +10029,7 @@ fn parse_function(
     offset
   }
   (
-    FunctionDef::{
+    {
       name,
       params,
       param_inits,
@@ -10272,7 +10047,7 @@ fn parse_function(
 
 ///|
 fn with_function_offset(func : FunctionDef, offset : Int) -> FunctionDef {
-  FunctionDef::{
+  {
     name: func.name,
     params: func.params,
     param_inits: func.param_inits,
@@ -10703,9 +10478,9 @@ fn parse_bigint_literal_key(lexeme : String, offset : Int) -> String raise {
 ///|
 fn parse_numeric_obj_key(lexeme : String, offset : Int) -> ObjKey raise {
   if lexeme.has_suffix("n") {
-    ObjKey::String(parse_bigint_literal_key(lexeme, offset))
+    String(parse_bigint_literal_key(lexeme, offset))
   } else {
-    ObjKey::Number(parse_number_literal(lexeme, offset))
+    Number(parse_number_literal(lexeme, offset))
   }
 }
 
@@ -10725,19 +10500,19 @@ fn number_key_name(value : Double) -> String {
 ///|
 fn obj_key_name(key : ObjKey) -> String {
   match key {
-    ObjKey::Ident(id) => id
-    ObjKey::Private(id) => "#" + id
-    ObjKey::String(s) => s
-    ObjKey::Number(value) => number_key_name(value)
-    ObjKey::Computed(_) => ""
+    Ident(id) => id
+    Private(id) => "#" + id
+    String(s) => s
+    Number(value) => number_key_name(value)
+    Computed(_) => ""
   }
 }
 
 ///|
 fn obj_key_is_public_constructor(key : ObjKey) -> Bool {
   match key {
-    ObjKey::Ident(name) => name == "constructor"
-    ObjKey::String(name) => name == "constructor"
+    Ident(name) => name == "constructor"
+    String(name) => name == "constructor"
     _ => false
   }
 }
@@ -10745,8 +10520,8 @@ fn obj_key_is_public_constructor(key : ObjKey) -> Bool {
 ///|
 fn obj_key_is_public_prototype(key : ObjKey) -> Bool {
   match key {
-    ObjKey::Ident(name) => name == "prototype"
-    ObjKey::String(name) => name == "prototype"
+    Ident(name) => name == "prototype"
+    String(name) => name == "prototype"
     _ => false
   }
 }
@@ -10754,7 +10529,7 @@ fn obj_key_is_public_prototype(key : ObjKey) -> Bool {
 ///|
 fn obj_key_is_private_constructor(key : ObjKey) -> Bool {
   match key {
-    ObjKey::Private(name) => name == "constructor"
+    Private(name) => name == "constructor"
     _ => false
   }
 }
@@ -10781,7 +10556,7 @@ fn is_update_target(expr : Expr) -> Bool {
 ///|
 fn expr_has_private_member(expr : Expr) -> Bool {
   match expr {
-    Member(_, MemberKey::Private(_), _) => true
+    Member(_, Private(_), _) => true
     OptionalChain(_, segments) => chain_segments_have_private(segments)
     Paren(inner) => expr_has_private_member(inner)
     _ => false
@@ -10792,7 +10567,7 @@ fn expr_has_private_member(expr : Expr) -> Bool {
 fn chain_segments_have_private(segments : Array[ChainSegment]) -> Bool {
   for segment in segments {
     match segment {
-      ChainSegment::Member(MemberKey::Private(_), _, _) => return true
+      Member(Private(_), _, _) => return true
       _ => ()
     }
   }

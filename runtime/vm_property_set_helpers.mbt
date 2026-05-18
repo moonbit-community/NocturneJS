@@ -18,7 +18,7 @@ fn set_property_in(
           }
         None =>
           if prop.writable {
-            props_set(props, name, Property::{
+            props_set(props, name, {
               value,
               writable: prop.writable,
               configurable: prop.configurable,

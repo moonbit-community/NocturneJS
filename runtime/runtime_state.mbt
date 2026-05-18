@@ -49,8 +49,8 @@ pub impl Debug for RuntimeState with to_repr(_) {
 
 ///|
 fn RuntimeState::new() -> RuntimeState {
-  RuntimeState::{
-    gc_registry_ref: Ref(GcRegistry::{ envs: Map([]), values: Map([]) }),
+  {
+    gc_registry_ref: Ref({ envs: Map([]), values: Map([]) }),
     gc_alloc_count_ref: Ref(0),
     gc_threshold_ref: Ref(gc_default_threshold),
     gc_debug_ref: Ref(false),
@@ -149,11 +149,5 @@ fn can_block_ref() -> Ref[Bool] {
 
 ///|
 fn new_gc_state() -> GcState {
-  GcState::{
-    meta: Map([]),
-    weakrefs: [],
-    weakmaps: [],
-    weaksets: [],
-    finregs: [],
-  }
+  { meta: Map([]), weakrefs: [], weakmaps: [], weaksets: [], finregs: [] }
 }
