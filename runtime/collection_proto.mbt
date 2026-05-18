@@ -1,20 +1,20 @@
 ///|
-let map_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let map_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let set_proto_ref_cell : Ref[ObjectValue?] = Ref::new(None)
+let set_proto_ref_cell : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let weakmap_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let weakmap_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let weakset_proto_ref_cell : Ref[ObjectValue?] = Ref::new(None)
+let weakset_proto_ref_cell : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let weakref_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let weakref_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let finreg_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let finreg_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
 fn map_proto() -> ObjectValue? {

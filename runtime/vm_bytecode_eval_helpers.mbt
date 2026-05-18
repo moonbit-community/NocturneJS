@@ -392,7 +392,7 @@ fn bytecode_call_with_this_twoarg(
 }
 
 ///|
-let bytecode_class_eval_ref : Ref[Bool] = Ref::new(false)
+let bytecode_class_eval_ref : Ref[Bool] = Ref(false)
 
 ///|
 fn bytecode_class_eval_enabled() -> Bool {
@@ -1124,10 +1124,10 @@ fn bytecode_exec_with_state(
                       let with_env = Env::{
                         id: alloc_id(),
                         parent: Some(env),
-                        bindings: @hashmap.new(),
-                        readonly_bindings: @hashmap.new(),
-                        deletable_bindings: @hashmap.new(),
-                        private_bindings: @hashmap.new(),
+                        bindings: @hashmap.HashMap([]),
+                        readonly_bindings: @hashmap.HashMap([]),
+                        deletable_bindings: @hashmap.HashMap([]),
+                        private_bindings: @hashmap.HashMap([]),
                         strict: env.strict,
                         with_object: Some(obj),
                         var_object: None,
@@ -1138,8 +1138,8 @@ fn bytecode_exec_with_state(
                         this_uninitialized: false,
                         is_param_env: false,
                         is_catch_env: false,
-                        param_binding_names: @hashmap.new(),
-                        uninitialized_bindings: @hashmap.new(),
+                        param_binding_names: @hashmap.HashMap([]),
+                        uninitialized_bindings: @hashmap.HashMap([]),
                         var_env: None,
                       }
                       register_env(with_env)
@@ -3251,7 +3251,7 @@ priv struct BytecodeExecState {
 }
 
 ///|
-let current_bytecode_state_ref : Ref[Array[BytecodeExecState]] = Ref::new([])
+let current_bytecode_state_ref : Ref[Array[BytecodeExecState]] = Ref([])
 
 ///|
 fn with_current_bytecode_state_value(
@@ -3403,8 +3403,8 @@ priv struct BytecodeExecCacheEntry {
 }
 
 ///|
-let bytecode_exec_cache_ref : Ref[Map[Int, BytecodeExecCacheEntry]] = Ref::new(
-  Map::new(),
+let bytecode_exec_cache_ref : Ref[Map[Int, BytecodeExecCacheEntry]] = Ref(
+  Map([]),
 )
 
 ///|
@@ -3878,10 +3878,10 @@ fn bytecode_exec_step(
                       let with_env = Env::{
                         id: alloc_id(),
                         parent: Some(env),
-                        bindings: @hashmap.new(),
-                        readonly_bindings: @hashmap.new(),
-                        deletable_bindings: @hashmap.new(),
-                        private_bindings: @hashmap.new(),
+                        bindings: @hashmap.HashMap([]),
+                        readonly_bindings: @hashmap.HashMap([]),
+                        deletable_bindings: @hashmap.HashMap([]),
+                        private_bindings: @hashmap.HashMap([]),
                         strict: env.strict,
                         with_object: Some(obj),
                         var_object: None,
@@ -3892,8 +3892,8 @@ fn bytecode_exec_step(
                         this_uninitialized: false,
                         is_param_env: false,
                         is_catch_env: false,
-                        param_binding_names: @hashmap.new(),
-                        uninitialized_bindings: @hashmap.new(),
+                        param_binding_names: @hashmap.HashMap([]),
+                        uninitialized_bindings: @hashmap.HashMap([]),
                         var_env: None,
                       }
                       register_env(with_env)

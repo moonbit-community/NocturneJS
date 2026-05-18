@@ -1,7 +1,7 @@
 ///|
 fn bigint_to_number(value : @bigint.BigInt) -> Double {
   let text = value.to_string()
-  try @strconv.parse_double(text) catch {
+  try @string.parse_double(text) catch {
     _ => if text.has_prefix("-") { 0.0 - inf() } else { inf() }
   } noraise {
     value => value

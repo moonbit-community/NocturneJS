@@ -1,29 +1,29 @@
 ///|
-let root_env_ref : Ref[Env?] = Ref::new(None)
+let root_env_ref : Ref[Env?] = Ref(None)
 
 ///|
-let env_stack_ref : Ref[Array[Env]] = Ref::new([])
+let env_stack_ref : Ref[Array[Env]] = Ref([])
 
 ///|
-let source_stack_ref : Ref[Array[String]] = Ref::new([])
+let source_stack_ref : Ref[Array[String]] = Ref([])
 
 ///|
-let expr_pos_stack_ref : Ref[Array[Int]] = Ref::new([])
+let expr_pos_stack_ref : Ref[Array[Int]] = Ref([])
 
 ///|
-let source_path_stack_ref : Ref[Array[String]] = Ref::new([])
+let source_path_stack_ref : Ref[Array[String]] = Ref([])
 
 ///|
-let current_function_stack_ref : Ref[Array[FunctionValue]] = Ref::new([])
+let current_function_stack_ref : Ref[Array[FunctionValue]] = Ref([])
 
 ///|
-let current_generator_data_ref : Ref[GeneratorData?] = Ref::new(None)
+let current_generator_data_ref : Ref[GeneratorData?] = Ref(None)
 
 ///|
 let max_call_depth : Int = 1000
 
 ///|
-let yield_star_raw_ref : Ref[Bool] = Ref::new(false)
+let yield_star_raw_ref : Ref[Bool] = Ref(false)
 
 ///|
 fn set_root_env(env : Env) -> Unit {
@@ -84,8 +84,8 @@ fn clone_root_env() -> Env {
         this_uninitialized: false,
         is_param_env: false,
         is_catch_env: false,
-        param_binding_names: @hashmap.new(),
-        uninitialized_bindings: @hashmap.new(),
+        param_binding_names: @hashmap.HashMap([]),
+        uninitialized_bindings: @hashmap.HashMap([]),
         var_env: None,
       }
       register_env(cloned)

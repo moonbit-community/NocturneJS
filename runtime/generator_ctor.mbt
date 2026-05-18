@@ -1,46 +1,40 @@
 ///|
-let generator_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let generator_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let generator_function_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let generator_function_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let async_function_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let async_function_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let async_generator_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let async_generator_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let async_generator_function_proto_ref : Ref[ObjectValue?] = Ref::new(None)
+let async_generator_function_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let generator_function_ctor_ref : Ref[ObjectValue?] = Ref::new(None)
+let generator_function_ctor_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let async_generator_function_ctor_ref : Ref[ObjectValue?] = Ref::new(None)
+let async_generator_function_ctor_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let generator_proto_env_ref : Ref[Map[Int, ObjectValue]] = Ref::new(Map::new())
+let generator_proto_env_ref : Ref[Map[Int, ObjectValue]] = Ref(Map([]))
 
 ///|
-let async_generator_proto_env_ref : Ref[Map[Int, ObjectValue]] = Ref::new(
-  Map::new(),
+let async_generator_proto_env_ref : Ref[Map[Int, ObjectValue]] = Ref(Map([]))
+
+///|
+let generator_function_ctor_env_ref : Ref[Map[Int, BuiltinValue]] = Ref(Map([]))
+
+///|
+let async_generator_function_ctor_env_ref : Ref[Map[Int, BuiltinValue]] = Ref(
+  Map([]),
 )
 
 ///|
-let generator_function_ctor_env_ref : Ref[Map[Int, BuiltinValue]] = Ref::new(
-  Map::new(),
-)
-
-///|
-let async_generator_function_ctor_env_ref : Ref[Map[Int, BuiltinValue]] = Ref::new(
-  Map::new(),
-)
-
-///|
-let async_function_ctor_env_ref : Ref[Map[Int, BuiltinValue]] = Ref::new(
-  Map::new(),
-)
+let async_function_ctor_env_ref : Ref[Map[Int, BuiltinValue]] = Ref(Map([]))
 
 ///|
 fn generator_proto_env_clear() -> Unit {
@@ -48,7 +42,7 @@ fn generator_proto_env_clear() -> Unit {
     for _, obj in table {
       rc_decref_value(Object(obj))
     }
-    Map::new()
+    Map([])
   })
 }
 
@@ -58,7 +52,7 @@ fn async_generator_proto_env_clear() -> Unit {
     for _, obj in table {
       rc_decref_value(Object(obj))
     }
-    Map::new()
+    Map([])
   })
 }
 
@@ -68,7 +62,7 @@ fn generator_function_ctor_env_clear() -> Unit {
     for _, ctor in table {
       rc_decref_value(Builtin(ctor))
     }
-    Map::new()
+    Map([])
   })
 }
 
@@ -78,7 +72,7 @@ fn async_generator_function_ctor_env_clear() -> Unit {
     for _, ctor in table {
       rc_decref_value(Builtin(ctor))
     }
-    Map::new()
+    Map([])
   })
 }
 
@@ -88,7 +82,7 @@ fn async_function_ctor_env_clear() -> Unit {
     for _, ctor in table {
       rc_decref_value(Builtin(ctor))
     }
-    Map::new()
+    Map([])
   })
 }
 

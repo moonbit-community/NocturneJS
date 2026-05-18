@@ -22,19 +22,19 @@ priv struct WorkerState {
 }
 
 ///|
-let job_queue_ref : Ref[Array[JobEntry]] = Ref::new([])
+let job_queue_ref : Ref[Array[JobEntry]] = Ref([])
 
 ///|
-let timer_queue_ref : Ref[Array[TimerEntry]] = Ref::new([])
+let timer_queue_ref : Ref[Array[TimerEntry]] = Ref([])
 
 ///|
-let next_timer_id_ref : Ref[Int] = Ref::new(1)
+let next_timer_id_ref : Ref[Int] = Ref(1)
 
 ///|
-let worker_table_ref : Ref[Map[Int, WorkerState]] = Ref::new(Map::new())
+let worker_table_ref : Ref[Map[Int, WorkerState]] = Ref(Map([]))
 
 ///|
-let next_worker_id_ref : Ref[Int] = Ref::new(1)
+let next_worker_id_ref : Ref[Int] = Ref(1)
 
 ///|
 fn rc_decref_job_entry(entry : JobEntry) -> Unit {
@@ -379,7 +379,7 @@ fn worker_table_clear() -> Unit {
     for _, state in table {
       rc_decref_worker_state(state)
     }
-    Map::new()
+    Map([])
   })
 }
 

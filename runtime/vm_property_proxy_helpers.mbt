@@ -30,7 +30,7 @@ fn proxy_own_keys_values(data : ProxyData) -> Array[Value] raise {
       let length_uint = to_uint32(to_number(length_value))
       let length = UInt::reinterpret_as_int(length_uint)
       let values : Array[Value] = []
-      let seen : Map[String, Bool] = Map::new()
+      let seen : Map[String, Bool] = Map([])
       for i = 0; i < length; i = i + 1 {
         let entry = property_get(result_obj, "\{i}")
         match entry {
@@ -58,7 +58,7 @@ fn proxy_own_keys_values(data : ProxyData) -> Array[Value] raise {
         }
       }
       let target_keys = own_property_keys_values(target)
-      let target_set : Map[String, Bool] = Map::new()
+      let target_set : Map[String, Bool] = Map([])
       for key in target_keys {
         let key_name = match key {
           String(name) => name

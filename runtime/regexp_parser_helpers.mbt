@@ -22,8 +22,8 @@ fn parser_new(pattern : String, flags : RegexpFlags) -> RegexpParser {
     group_name_scope: 0,
     capture_count: 0,
     capture_names: [],
-    name_scopes: Map::new(),
-    name_indices: Map::new(),
+    name_scopes: Map([]),
+    name_indices: Map([]),
     total_capture_count,
     has_named_capture_hint,
   }

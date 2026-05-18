@@ -44,7 +44,7 @@ fn bjson_number_from_string(text : String) -> Double {
   } else if text == "-0" {
     -0.0
   } else {
-    @strconv.parse_double(text) catch {
+    @string.parse_double(text) catch {
       _ => nan()
     }
   }
@@ -64,12 +64,12 @@ fn bjson_encode_value(value : Value, use_refs : Bool) -> Json raise {
   let state = BjsonWriteState::{
     use_refs,
     refs: [],
-    seen: @hashmap.new(),
-    stack: @hashmap.new(),
+    seen: @hashmap.HashMap([]),
+    stack: @hashmap.HashMap([]),
   }
   let root = bjson_encode_node(value, state)
   if use_refs {
-    let obj = Map::new()
+    let obj = Map::Map([])
     obj.set("root", root)
     obj.set("refs", Json::array(state.refs))
     Json::object(obj)

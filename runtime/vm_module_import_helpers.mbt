@@ -170,7 +170,7 @@ fn module_resolve_export_name(
   path : String,
   export_name : String,
 ) -> ModuleResolveExportResult raise {
-  let resolve_set : Map[String, Bool] = Map::new()
+  let resolve_set : Map[String, Bool] = Map([])
   module_resolve_export_name_inner(path, export_name, resolve_set)
 }
 

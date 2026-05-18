@@ -38,50 +38,46 @@ priv struct AgentReportEntry {
 }
 
 ///|
-let agent_table_ref : Ref[Map[Int, Test262AgentState]] = Ref::new(Map::new())
+let agent_table_ref : Ref[Map[Int, Test262AgentState]] = Ref(Map([]))
 
 ///|
-let agent_report_queue_ref : Ref[Array[AgentReportEntry]] = Ref::new([])
+let agent_report_queue_ref : Ref[Array[AgentReportEntry]] = Ref([])
 
 ///|
-let agent_lock_queue_ref : Ref[Array[AgentLockEntry]] = Ref::new([])
+let agent_lock_queue_ref : Ref[Array[AgentLockEntry]] = Ref([])
 
 ///|
-let agent_spin_load_ref : Ref[Map[String, Int]] = Ref::new(Map::new())
+let agent_spin_load_ref : Ref[Map[String, Int]] = Ref(Map([]))
 
 ///|
-let next_agent_id_ref : Ref[Int] = Ref::new(1)
+let next_agent_id_ref : Ref[Int] = Ref(1)
 
 ///|
-let current_agent_id_ref : Ref[Int?] = Ref::new(None)
+let current_agent_id_ref : Ref[Int?] = Ref(None)
 
 ///|
-let agent_clock_ref : Ref[Int64] = Ref::new(0)
+let agent_clock_ref : Ref[Int64] = Ref(0)
 
 ///|
-let agent_local_clock_ref : Ref[Map[Int, Int64]] = Ref::new(Map::new())
+let agent_local_clock_ref : Ref[Map[Int, Int64]] = Ref(Map([]))
 
 ///|
-let atomics_waiter_table_ref : Ref[Map[Int, AtomicsWaiter]] = Ref::new(
-  Map::new(),
-)
+let atomics_waiter_table_ref : Ref[Map[Int, AtomicsWaiter]] = Ref(Map([]))
 
 ///|
-let atomics_waiter_list_ref : Ref[Array[Int]] = Ref::new([])
+let atomics_waiter_list_ref : Ref[Array[Int]] = Ref([])
 
 ///|
-let atomics_waiter_next_id_ref : Ref[Int] = Ref::new(1)
+let atomics_waiter_next_id_ref : Ref[Int] = Ref(1)
 
 ///|
-let atomics_waiter_stack_ref : Ref[Map[Int, Array[Int]]] = Ref::new(Map::new())
+let atomics_waiter_stack_ref : Ref[Map[Int, Array[Int]]] = Ref(Map([]))
 
 ///|
-let atomics_notify_time_ref : Ref[Map[Int, Int64]] = Ref::new(Map::new())
+let atomics_notify_time_ref : Ref[Map[Int, Int64]] = Ref(Map([]))
 
 ///|
-let atomics_waiter_pending_duration_ref : Ref[Map[Int, Int]] = Ref::new(
-  Map::new(),
-)
+let atomics_waiter_pending_duration_ref : Ref[Map[Int, Int]] = Ref(Map([]))
 
 ///|
 let atomics_waiter_token_prefix = "\u{00}atomics_waiter:"
@@ -176,7 +172,7 @@ fn agent_table_clear() -> Unit {
     for _, state in table {
       rc_decref_agent_state(state)
     }
-    Map::new()
+    Map([])
   })
 }
 

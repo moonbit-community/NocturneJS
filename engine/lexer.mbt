@@ -1364,7 +1364,7 @@ fn next_is_digit(chars : Array[Char], offset : Int) -> Bool {
 
 ///|
 fn slice_string(chars : Array[Char], start : Int, end : Int) -> String {
-  String::from_array(chars.sub(start~, end~))
+  String::from_array(chars[start:end])
 }
 
 ///|

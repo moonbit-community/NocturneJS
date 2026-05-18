@@ -1,47 +1,47 @@
 ///|
-let symbol_registry_ref : Ref[Map[String, SymbolValue]] = Ref::new(Map::new())
+let symbol_registry_ref : Ref[Map[String, SymbolValue]] = Ref(Map([]))
 
 ///|
-let symbol_table_ref : Ref[Map[Int, SymbolValue]] = Ref::new(Map::new())
+let symbol_table_ref : Ref[Map[Int, SymbolValue]] = Ref(Map([]))
 
 ///|
-let symbol_iterator_ref : Ref[SymbolValue?] = Ref::new(None)
+let symbol_iterator_ref : Ref[SymbolValue?] = Ref(None)
 
 ///|
-let symbol_to_string_tag_ref : Ref[SymbolValue?] = Ref::new(None)
+let symbol_to_string_tag_ref : Ref[SymbolValue?] = Ref(None)
 
 ///|
-let symbol_async_iterator_ref : Ref[SymbolValue?] = Ref::new(None)
+let symbol_async_iterator_ref : Ref[SymbolValue?] = Ref(None)
 
 ///|
-let symbol_has_instance_ref : Ref[SymbolValue?] = Ref::new(None)
+let symbol_has_instance_ref : Ref[SymbolValue?] = Ref(None)
 
 ///|
-let symbol_is_concat_spreadable_ref : Ref[SymbolValue?] = Ref::new(None)
+let symbol_is_concat_spreadable_ref : Ref[SymbolValue?] = Ref(None)
 
 ///|
-let symbol_match_ref : Ref[SymbolValue?] = Ref::new(None)
+let symbol_match_ref : Ref[SymbolValue?] = Ref(None)
 
 ///|
-let symbol_match_all_ref : Ref[SymbolValue?] = Ref::new(None)
+let symbol_match_all_ref : Ref[SymbolValue?] = Ref(None)
 
 ///|
-let symbol_replace_ref : Ref[SymbolValue?] = Ref::new(None)
+let symbol_replace_ref : Ref[SymbolValue?] = Ref(None)
 
 ///|
-let symbol_search_ref : Ref[SymbolValue?] = Ref::new(None)
+let symbol_search_ref : Ref[SymbolValue?] = Ref(None)
 
 ///|
-let symbol_species_ref : Ref[SymbolValue?] = Ref::new(None)
+let symbol_species_ref : Ref[SymbolValue?] = Ref(None)
 
 ///|
-let symbol_split_ref : Ref[SymbolValue?] = Ref::new(None)
+let symbol_split_ref : Ref[SymbolValue?] = Ref(None)
 
 ///|
-let symbol_to_primitive_ref : Ref[SymbolValue?] = Ref::new(None)
+let symbol_to_primitive_ref : Ref[SymbolValue?] = Ref(None)
 
 ///|
-let symbol_unscopables_ref : Ref[SymbolValue?] = Ref::new(None)
+let symbol_unscopables_ref : Ref[SymbolValue?] = Ref(None)
 
 ///|
 let symbol_prop_prefix : String = "@@sym:"
@@ -83,7 +83,7 @@ fn symbol_registry_clear() -> Unit {
     for _, symbol in current {
       rc_decref_value(Symbol(symbol))
     }
-    Map::new()
+    Map([])
   })
 }
 
@@ -118,7 +118,7 @@ fn symbol_table_clear() -> Unit {
     for _, symbol in current {
       rc_decref_value(Symbol(symbol))
     }
-    Map::new()
+    Map([])
   })
 }
 
@@ -158,7 +158,7 @@ fn symbol_from_prop_key(name : String) -> SymbolValue? {
     end=name.length(),
   )
   try {
-    let id = @strconv.parse_int(id_text, base=10)
+    let id = @string.parse_int(id_text, base=10)
     let mut value : SymbolValue? = None
     symbol_table_ref.update(fn(current) {
       value = current.get(id)

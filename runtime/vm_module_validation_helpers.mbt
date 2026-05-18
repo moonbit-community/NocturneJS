@@ -121,7 +121,7 @@ fn validate_module_export_bindings(script : @engine.Script) -> Unit raise {
 fn module_declared_names_from_script(
   script : @engine.Script,
 ) -> @hashmap.HashMap[String, Bool] {
-  let names = @hashmap.new()
+  let names = @hashmap.HashMap([])
   for stmt in script.body {
     module_declared_names_in_stmt(stmt, names)
   }

@@ -565,7 +565,7 @@ fn string_own_keys(obj : ObjectValue, include_non_enum : Bool) -> Array[String] 
     Some(value) => {
       let indices : Array[Int64] = []
       let non_indices : Array[String] = []
-      let seen : Map[Int64, Bool] = Map::new()
+      let seen : Map[Int64, Bool] = Map([])
       let len = value.length()
       for i = 0; i < len; i = i + 1 {
         let index = Int64::from_int(i)
@@ -607,7 +607,7 @@ fn string_own_keys(obj : ObjectValue, include_non_enum : Bool) -> Array[String] 
 fn array_own_keys(arr : ArrayValue, include_non_enum : Bool) -> Array[String] {
   let indices : Array[Int64] = []
   let non_indices : Array[String] = []
-  let seen : Map[Int64, Bool] = Map::new()
+  let seen : Map[Int64, Bool] = Map([])
   let mut use_typed_indices = false
   let mut len = arr.elements.length()
   match arr.typed_array_data {
@@ -676,7 +676,7 @@ fn arguments_own_keys(
 ) -> Array[String] {
   let indices : Array[Int64] = []
   let non_indices : Array[String] = []
-  let seen : Map[Int64, Bool] = Map::new()
+  let seen : Map[Int64, Bool] = Map([])
   let len = args.elements.length()
   for i = 0; i < len; i = i + 1 {
     let name = Int::to_string(i)

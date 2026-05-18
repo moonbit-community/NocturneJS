@@ -82,7 +82,7 @@ fn register_arguments_value(args : ArgumentsValue) -> ArgumentsValue {
 
 ///|
 fn gc_prepare_meta(state : GcState) -> Unit {
-  let mut rc_table : Map[Int, RcMeta] = Map::new()
+  let mut rc_table : Map[Int, RcMeta] = Map([])
   gc_rc_meta_ref().update(fn(table) {
     rc_table = table
     table

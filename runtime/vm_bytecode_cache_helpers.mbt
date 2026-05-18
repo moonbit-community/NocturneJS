@@ -1,5 +1,5 @@
 ///|
-let bytecode_cache_ref : Ref[Map[Int, BytecodeFunction]] = Ref::new(Map::new())
+let bytecode_cache_ref : Ref[Map[Int, BytecodeFunction]] = Ref(Map([]))
 
 ///|
 fn rc_incref_bytecode_function(code : BytecodeFunction) -> Unit {
@@ -52,6 +52,6 @@ fn bytecode_cache_clear() -> Unit {
     for _, code in cache {
       rc_decref_bytecode_function(code)
     }
-    Map::new()
+    Map([])
   })
 }

@@ -724,7 +724,7 @@ fn collect_binding_names(
 fn annex_b_param_names_for_func(
   func : FunctionValue,
 ) -> @hashmap.HashMap[String, Bool] {
-  let names : @hashmap.HashMap[String, Bool] = @hashmap.new()
+  let names : @hashmap.HashMap[String, Bool] = @hashmap.HashMap([])
   for param in func.params {
     collect_binding_names(param.binding, names)
   }
@@ -990,7 +990,7 @@ fn new_arguments_value(
     mapped.push(false)
   }
   if !is_strict && mapped_allowed && param_len > 0 {
-    let seen : Map[String, Bool] = Map::new()
+    let seen : Map[String, Bool] = Map([])
     let mut i = param_len - 1
     while i >= 0 {
       let name = param_names[i]
@@ -1180,7 +1180,7 @@ fn slice_source_range(source : String, start : Int, end : Int) -> String {
   } else {
     end
   }
-  source.view(start_offset=start_idx, end_offset=end_idx).to_string()
+  source.view(start_offset=start_idx, end_offset=end_idx).to_owned()
 }
 
 ///|

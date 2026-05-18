@@ -80,7 +80,7 @@ fn json_replacer_item_name(value : Value) -> String? raise {
 ///|
 fn json_replacer_property_list(value : Value) -> Array[String] raise {
   let list : Array[String] = []
-  let seen : Map[String, Bool] = Map::new()
+  let seen : Map[String, Bool] = Map([])
   let len_value = property_get(value, "length")
   let len = to_length_int64(to_number(len_value))
   let mut i : Int64 = 0

@@ -2,7 +2,7 @@
 let date_pool_limit : Int = 1024
 
 ///|
-let date_pool_ref : Ref[Array[ObjectValue]] = Ref::new([])
+let date_pool_ref : Ref[Array[ObjectValue]] = Ref([])
 
 ///|
 fn date_pool_take() -> ObjectValue? {

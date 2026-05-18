@@ -204,7 +204,7 @@ fn own_string_keys(target : Value) -> Array[String] raise {
 fn enumerable_string_keys_in_chain(target : Value) -> Array[String] raise {
   let mut current = to_object(target)
   let names : Array[String] = []
-  let seen : Map[String, Bool] = Map::new()
+  let seen : Map[String, Bool] = Map([])
   while true {
     let enum_keys = own_enumerable_string_keys(current)
     for key in enum_keys {

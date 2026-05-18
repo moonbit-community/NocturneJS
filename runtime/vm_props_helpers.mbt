@@ -59,17 +59,17 @@ fn clone_shape_entries(entries : Array[ShapeEntry]) -> Array[ShapeEntry] {
 
 ///|
 fn shape_new(entries : Array[ShapeEntry]) -> Shape {
-  let map = Map::new()
+  let map = Map::Map([])
   let mut index = 0
   for entry in entries {
     map.set(entry.name, index)
     index = index + 1
   }
-  Shape::{ id: alloc_id(), entries, entry_map: map, transitions: Map::new() }
+  Shape::{ id: alloc_id(), entries, entry_map: map, transitions: Map::Map([]) }
 }
 
 ///|
-let empty_shape_ref : Ref[Shape?] = Ref::new(None)
+let empty_shape_ref : Ref[Shape?] = Ref(None)
 
 ///|
 fn set_shape_ref(cell : Ref[Shape?], value : Shape?) -> Unit {
@@ -446,7 +446,7 @@ fn props_convert_to_dict(props : Props) -> Unit {
   match props.repr {
     PropsRepr::Dict(_) => ()
     PropsRepr::Shape(shape, slots) => {
-      let map : Map[String, Property] = Map::new()
+      let map : Map[String, Property] = Map::Map([])
       let order : Array[String] = []
       let entries = shape.entries
       let mut index = 0

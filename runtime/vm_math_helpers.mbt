@@ -1,5 +1,5 @@
 ///|
-let math_rand_state_ref : Ref[UInt64] = Ref::new(0x6a09e667f3bcc909UL)
+let math_rand_state_ref : Ref[UInt64] = Ref(0x6a09e667f3bcc909UL)
 
 ///|
 fn imul(left : Double, right : Double) -> Int {
