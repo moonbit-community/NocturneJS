@@ -134,15 +134,15 @@ fn generator_function_ctor_for_env(env : Env) -> BuiltinValue? {
         match generator_function_proto() {
           Some(proto_obj) =>
             match props_get(proto_obj.props, "constructor") {
-                Some(prop) =>
-                  match prop.value {
-                    Builtin(builtin) => {
-                      let clone = clone_builtin_value_for_env(builtin, env)
-                      rc_incref_value(Builtin(clone))
-                      table.set(realm_id, clone)
-                      value = Some(clone)
-                      table
-                    }
+              Some(prop) =>
+                match prop.value {
+                  Builtin(builtin) => {
+                    let clone = clone_builtin_value_for_env(builtin, env)
+                    rc_incref_value(Builtin(clone))
+                    table.set(realm_id, clone)
+                    value = Some(clone)
+                    table
+                  }
                   _ => table
                 }
               None => table
@@ -191,14 +191,14 @@ fn async_function_ctor_for_env(env : Env) -> BuiltinValue? {
           Some(proto_obj) =>
             match props_get(proto_obj.props, "constructor") {
               Some(prop) =>
-                  match prop.value {
-                    Builtin(builtin) => {
-                      let clone = clone_builtin_value_for_env(builtin, env)
-                      rc_incref_value(Builtin(clone))
-                      table.set(realm_id, clone)
-                      value = Some(clone)
-                      table
-                    }
+                match prop.value {
+                  Builtin(builtin) => {
+                    let clone = clone_builtin_value_for_env(builtin, env)
+                    rc_incref_value(Builtin(clone))
+                    table.set(realm_id, clone)
+                    value = Some(clone)
+                    table
+                  }
                   _ => table
                 }
               None => table
@@ -244,14 +244,14 @@ fn async_generator_function_ctor_for_env(env : Env) -> BuiltinValue? {
           Some(proto_obj) =>
             match props_get(proto_obj.props, "constructor") {
               Some(prop) =>
-                  match prop.value {
-                    Builtin(builtin) => {
-                      let clone = clone_builtin_value_for_env(builtin, env)
-                      rc_incref_value(Builtin(clone))
-                      table.set(realm_id, clone)
-                      value = Some(clone)
-                      table
-                    }
+                match prop.value {
+                  Builtin(builtin) => {
+                    let clone = clone_builtin_value_for_env(builtin, env)
+                    rc_incref_value(Builtin(clone))
+                    table.set(realm_id, clone)
+                    value = Some(clone)
+                    table
+                  }
                   _ => table
                 }
               None => table

@@ -369,11 +369,9 @@ fn call_builtin_object(
                   _ =>
                     if !is_object_like(desc) {
                       let _ = throw_type_error("invalid property descriptor")
-
                     } else if is_truthy(property_get(desc, "enumerable")) {
                       let value = property_get(from, name)
                       let _ = property_set(target, name, value, true)
-
                     }
                 }
               }
@@ -385,11 +383,9 @@ fn call_builtin_object(
                   _ =>
                     if !is_object_like(desc) {
                       let _ = throw_type_error("invalid property descriptor")
-
                     } else if is_truthy(property_get(desc, "enumerable")) {
                       let value = property_get(from, name)
                       let _ = property_set(target, name, value, true)
-
                     }
                 }
               }

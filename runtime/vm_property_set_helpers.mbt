@@ -86,7 +86,8 @@ fn set_property_with_proto(
               } else {
                 let desc_obj = new_object_value()
                 match desc_obj {
-                  Object(obj) => props_set(obj.props, "value", property_data(value))
+                  Object(obj) =>
+                    props_set(obj.props, "value", property_data(value))
                   _ => ()
                 }
                 define_property_value(

@@ -169,7 +169,11 @@ fn property_descriptor_object(prop : Property) -> Value {
         props_set(obj.props, "writable", property_data(Bool(prop.writable)))
       }
       props_set(obj.props, "enumerable", property_data(Bool(prop.enumerable)))
-      props_set(obj.props, "configurable", property_data(Bool(prop.configurable)))
+      props_set(
+        obj.props,
+        "configurable",
+        property_data(Bool(prop.configurable)),
+      )
     }
     _ => ()
   }
@@ -197,7 +201,11 @@ fn property_descriptor_object_from_info(info : PropertyDescInfo) -> Value {
         props_set(obj.props, "enumerable", property_data(Bool(info.enumerable)))
       }
       if info.has_configurable {
-        props_set(obj.props, "configurable", property_data(Bool(info.configurable)))
+        props_set(
+          obj.props,
+          "configurable",
+          property_data(Bool(info.configurable)),
+        )
       }
     }
     _ => ()

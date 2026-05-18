@@ -37,13 +37,10 @@ fn prepare_identifier_assignment_target(
         return fn(value) raise {
           if has_property_value(obj, name) {
             let _ = property_set(obj, name, value, strict)
-
           } else if strict {
             let _ = throw_reference_error("undefined variable")
-
           } else {
             let _ = property_set(obj, name, value, false)
-
           }
         }
       }
@@ -61,19 +58,11 @@ fn prepare_identifier_assignment_target(
             Some(obj) =>
               fn(value) raise {
                 if has_property_in_chain(obj.props, obj.proto, name) {
-                  let _ = property_set(
-                    Value::Object(obj),
-                    name,
-                    value,
-                    strict,
-                  )
-
+                  let _ = property_set(Value::Object(obj), name, value, strict)
                 } else if strict {
                   let _ = throw_reference_error("undefined variable")
-
                 } else {
                   let _ = property_set(Value::Object(obj), name, value, false)
-
                 }
               }
             None => fn(value) { env_bindings_set(env, name, value) }
@@ -150,7 +139,6 @@ fn prepare_member_assignment_target_with_roots(
             fn(value) raise {
               let name = property_key_name(key_value)
               let _ = set_property_for_value(target, name, value, env.strict)
-
             },
           )
         }
@@ -162,7 +150,6 @@ fn prepare_member_assignment_target_with_roots(
             roots,
             fn(value) raise {
               let _ = set_property_for_value(target, name, value, env.strict)
-
             },
           )
         }

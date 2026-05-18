@@ -86,7 +86,7 @@ enum CompareOp {
   CmpLte
   CmpGt
   CmpGte
-} derive(Show)
+} derive(Debug)
 
 ///|
 fn compare_values(left : Value, right : Value, op : CompareOp) -> Bool raise {

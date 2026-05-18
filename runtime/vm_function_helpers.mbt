@@ -56,7 +56,8 @@ fn ensure_function_prototype(func : FunctionValue) -> Unit {
   match proto {
     Object(obj) =>
       if !func.is_generator {
-        props_set(obj.props, 
+        props_set(
+          obj.props,
           "constructor",
           property_data_non_enum(Value::Function(func)),
         )
@@ -88,7 +89,11 @@ fn to_function_value(
       None => len = len + 1
     }
   }
-  props_set(props, "length", property_data_readonly(Number(Double::from_int(len))))
+  props_set(
+    props,
+    "length",
+    property_data_readonly(Number(Double::from_int(len))),
+  )
   let name = match func.name {
     Some(value) => value
     None => ""
@@ -480,10 +485,7 @@ fn expr_has_closure_or_eval(expr : @engine.Expr) -> Bool {
     @engine.Expr::ArrayLiteral(items) => {
       for item in items {
         match item {
-          Some(value) =>
-            if expr_has_closure_or_eval(value) {
-              return true
-            }
+          Some(value) => if expr_has_closure_or_eval(value) { return true }
           None => ()
         }
       }
@@ -827,7 +829,6 @@ fn init_instance_fields(
         define_private_property(this_value, field.name, property_data(value))
       } else {
         let _ = create_data_property_or_throw(this_value, field.name, value)
-
       }
     }
   }
@@ -1006,7 +1007,11 @@ fn new_arguments_value(
     }
   }
   let props = props_new()
-  props_set(props, "length", property_data_non_enum(Number(Double::from_int(arg_len))))
+  props_set(
+    props,
+    "length",
+    property_data_non_enum(Number(Double::from_int(arg_len))),
+  )
   if is_strict || !mapped_allowed {
     let thrower = throw_type_error_value_for_env(env)
     props_set(props, "callee", property_accessor_non_config(thrower, thrower))
@@ -1038,7 +1043,8 @@ fn new_arguments_value(
       match array_iterator_value {
         Some(value) => props_set(props, key, property_data_non_enum(value))
         None =>
-          props_set(props, 
+          props_set(
+            props,
             key,
             property_data_non_enum(
               new_builtin_value(BuiltinFunction::ArrayValues),

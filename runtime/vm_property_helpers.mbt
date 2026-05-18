@@ -16,7 +16,7 @@ fn has_own_property(value : Value, name : String) -> Bool raise {
               }
           }
         }
-        None => {
+        None =>
           if obj.is_module_namespace {
             let desc = get_own_property_descriptor(value, name)
             match desc {
@@ -30,23 +30,22 @@ fn has_own_property(value : Value, name : String) -> Bool raise {
                 }
             }
           } else {
-          if props_contains(obj.props, name) {
-            return true
-          }
-          match obj.string_data {
-            Some(text) =>
-              if name == "length" {
-                true
-              } else {
-                match parse_array_index(name) {
-                  Some(index) => index >= 0 && index < text.length()
-                  None => false
+            if props_contains(obj.props, name) {
+              return true
+            }
+            match obj.string_data {
+              Some(text) =>
+                if name == "length" {
+                  true
+                } else {
+                  match parse_array_index(name) {
+                    Some(index) => index >= 0 && index < text.length()
+                    None => false
+                  }
                 }
-              }
-            None => false
+              None => false
+            }
           }
-          }
-        }
       }
     Function(func) => {
       if name == "prototype" && !props_contains(func.props, name) {
@@ -103,7 +102,7 @@ fn own_property_is_enumerable(value : Value, name : String) -> Bool raise {
               }
           }
         }
-        None => {
+        None =>
           if obj.is_module_namespace {
             let desc = get_own_property_descriptor(value, name)
             match desc {
@@ -117,24 +116,23 @@ fn own_property_is_enumerable(value : Value, name : String) -> Bool raise {
                 }
             }
           } else {
-          match props_get(obj.props, name) {
-            Some(prop) => return prop.enumerable
-            None => ()
-          }
-          match obj.string_data {
-            Some(text) =>
-              if name == "length" {
-                false
-              } else {
-                match parse_array_index(name) {
-                  Some(index) => index >= 0 && index < text.length()
-                  None => false
+            match props_get(obj.props, name) {
+              Some(prop) => return prop.enumerable
+              None => ()
+            }
+            match obj.string_data {
+              Some(text) =>
+                if name == "length" {
+                  false
+                } else {
+                  match parse_array_index(name) {
+                    Some(index) => index >= 0 && index < text.length()
+                    None => false
+                  }
                 }
-              }
-            None => false
+              None => false
+            }
           }
-          }
-        }
       }
     Function(func) =>
       match props_get(func.props, name) {

@@ -26,7 +26,6 @@ fn typed_array_set_index_or_throw(
   value : Value,
 ) -> Unit raise {
   let _ = property_set(target, Int::to_string(index), value, true)
-
 }
 
 ///|
@@ -635,7 +634,7 @@ fn typed_array_from_value(
       None => value_from_object(array_proto())
     }
     let values : Array[Value?] = []
-    for {
+    for ;; {
       let (done, value) = iterator_step_value(iterator, next_method)
       if done {
         break
@@ -740,7 +739,6 @@ fn typed_array_set_value(
             match data.kind {
               TypedArrayKind::BigInt64 | TypedArrayKind::BigUint64 => {
                 let _ = to_bigint(value)
-
               }
               _ => ()
             }
@@ -766,7 +764,6 @@ fn typed_array_set_value(
         match data.kind {
           TypedArrayKind::BigInt64 | TypedArrayKind::BigUint64 => {
             let _ = to_bigint(value)
-
           }
           _ => ()
         }

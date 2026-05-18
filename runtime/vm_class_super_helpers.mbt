@@ -74,7 +74,6 @@ fn super_set_property(
   }
   if !ok && env.strict {
     let _ = throw_type_error("cannot set property")
-
   }
 }
 
@@ -115,7 +114,6 @@ fn super_call_with_ctor(
   )
   if already_initialized {
     let _ = throw_reference_error("this is already initialized")
-
   }
   env_set_local(super_env, "this", result)
   if super_env.this_uninitialized {

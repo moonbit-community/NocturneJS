@@ -68,17 +68,13 @@ fn fast_iterator_for_value(value : Value) -> (Value, Value)? raise {
     Array(arr) => {
       let mut own_ok : Bool? = None
       if arr.typed_array_data is Some(_) {
-        match props_has_builtin_iter(
-          arr.props,
-          iter_key,
-          BuiltinFunction::TypedArrayValues,
-        ) {
-          Some(ok) =>
-            if ok {
-              own_ok = Some(true)
-            } else {
-              return None
-            }
+        match
+          props_has_builtin_iter(
+            arr.props,
+            iter_key,
+            BuiltinFunction::TypedArrayValues,
+          ) {
+          Some(ok) => if ok { own_ok = Some(true) } else { return None }
           None => ()
         }
         if own_ok is None &&
@@ -93,13 +89,13 @@ fn fast_iterator_for_value(value : Value) -> (Value, Value)? raise {
         let next_method = property_get(iterator, "next")
         return Some((iterator, next_method))
       }
-      match props_has_builtin_iter(arr.props, iter_key, BuiltinFunction::ArrayValues) {
-        Some(ok) =>
-          if ok {
-            own_ok = Some(true)
-          } else {
-            return None
-          }
+      match
+        props_has_builtin_iter(
+          arr.props,
+          iter_key,
+          BuiltinFunction::ArrayValues,
+        ) {
+        Some(ok) => if ok { own_ok = Some(true) } else { return None }
         None => ()
       }
       if own_ok is None &&
@@ -121,7 +117,12 @@ fn fast_iterator_for_value(value : Value) -> (Value, Value)? raise {
       }
       match proto {
         Some(proto_obj) =>
-          match props_has_builtin_iter(proto_obj.props, iter_key, BuiltinFunction::StringIterator) {
+          match
+            props_has_builtin_iter(
+              proto_obj.props,
+              iter_key,
+              BuiltinFunction::StringIterator,
+            ) {
             Some(true) => {
               let text = to_string_strict(value)
               let iterator = new_string_iterator(String(text))
@@ -136,15 +137,20 @@ fn fast_iterator_for_value(value : Value) -> (Value, Value)? raise {
     Object(obj) =>
       match obj.string_data {
         Some(_) => {
-          match props_has_builtin_iter(obj.props, iter_key, BuiltinFunction::StringIterator) {
+          match
+            props_has_builtin_iter(
+              obj.props,
+              iter_key,
+              BuiltinFunction::StringIterator,
+            ) {
             Some(true) => ()
             Some(false) => return None
             None =>
               if !proto_chain_has_builtin_iter(
-                obj.proto,
-                iter_key,
-                BuiltinFunction::StringIterator,
-              ) {
+                  obj.proto,
+                  iter_key,
+                  BuiltinFunction::StringIterator,
+                ) {
                 return None
               }
           }
@@ -256,7 +262,6 @@ fn iterator_close(iterator : Value) -> Unit raise {
       let result = call_value_with_this(return_method, [], iterator)
       if !is_object_like(result) {
         let _ = throw_type_error("iterator must return an object")
-
       }
     }
   }
@@ -332,7 +337,6 @@ fn async_iterator_close(iterator : Value) -> Unit raise {
       let awaited = await_value(result)
       if !is_object_like(awaited) {
         let _ = throw_type_error("iterator must return an object")
-
       }
     }
   }

@@ -24,10 +24,7 @@ fn is_live_value_now(value : Value) -> Bool {
 }
 
 ///|
-fn gc_visit_props(
-  props : Props,
-  visit_value : (Value) -> Unit,
-) -> Unit {
+fn gc_visit_props(props : Props, visit_value : (Value) -> Unit) -> Unit {
   props_iter(props, fn(key, prop) {
     if is_symbol_prop_key(key) {
       match symbol_from_prop_key(key) {

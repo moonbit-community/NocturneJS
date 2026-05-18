@@ -9,10 +9,7 @@ fn bytecode_emit_throw(
 }
 
 ///|
-fn bytecode_emit_expr(
-  builder : BytecodeBuilder,
-  expr : @engine.Expr,
-) -> Bool {
+fn bytecode_emit_expr(builder : BytecodeBuilder, expr : @engine.Expr) -> Bool {
   fn bytecode_emit_args(
     builder : BytecodeBuilder,
     args : Array[@engine.Expr],
@@ -20,10 +17,7 @@ fn bytecode_emit_expr(
     for arg in args {
       match arg {
         @engine.Expr::Spread(_) => return false
-        _ =>
-          if !bytecode_emit_expr(builder, arg) {
-            return false
-          }
+        _ => if !bytecode_emit_expr(builder, arg) { return false }
       }
     }
     true
@@ -80,10 +74,7 @@ fn bytecode_emit_expr(
       let arg = args[i]
       match arg {
         @engine.Expr::Spread(_) => return false
-        _ =>
-          if !bytecode_emit_expr(builder, arg) {
-            return false
-          }
+        _ => if !bytecode_emit_expr(builder, arg) { return false }
       }
       if i == 1 {
         match export_name {
@@ -150,21 +141,20 @@ fn bytecode_emit_expr(
         match unwrap_paren(obj_expr) {
           Super => {
             match key {
-              @engine.MemberKey::Computed(expr) =>
-                {
+              @engine.MemberKey::Computed(expr) => {
+                bytecode_emit(
+                  builder,
+                  BytecodeInstr::Op(BytecodeOp::CheckSuperThis),
+                )
+                if !bytecode_emit_expr(builder, expr) {
+                  return false
+                } else {
                   bytecode_emit(
                     builder,
-                    BytecodeInstr::Op(BytecodeOp::CheckSuperThis),
+                    BytecodeInstr::Op(BytecodeOp::SuperGetElem),
                   )
-                  if !bytecode_emit_expr(builder, expr) {
-                    return false
-                  } else {
-                    bytecode_emit(
-                      builder,
-                      BytecodeInstr::Op(BytecodeOp::SuperGetElem),
-                    )
-                  }
                 }
+              }
               _ => {
                 let idx = bytecode_add_super_member(builder, key)
                 bytecode_emit(
@@ -285,7 +275,10 @@ fn bytecode_emit_expr(
             if !bytecode_emit_args_array(builder, args) {
               return false
             }
-            bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::CallWithThisArgs))
+            bytecode_emit(
+              builder,
+              BytecodeInstr::Op(BytecodeOp::CallWithThisArgs),
+            )
           } else {
             if !bytecode_emit_args(builder, args) {
               return false
@@ -387,7 +380,10 @@ fn bytecode_emit_expr(
                 if !bytecode_emit_expr(builder, expr) {
                   return false
                 }
-                bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::DeleteElem))
+                bytecode_emit(
+                  builder,
+                  BytecodeInstr::Op(BytecodeOp::DeleteElem),
+                )
               }
               @engine.MemberKey::Private(_) => {
                 bytecode_emit_throw(
@@ -436,7 +432,10 @@ fn bytecode_emit_expr(
             if !bytecode_emit_args_array(builder, args) {
               return false
             }
-            bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::CallWithThisArgs))
+            bytecode_emit(
+              builder,
+              BytecodeInstr::Op(BytecodeOp::CallWithThisArgs),
+            )
           } else {
             if !bytecode_emit_args(builder, args) {
               return false
@@ -479,21 +478,20 @@ fn bytecode_emit_expr(
         match unwrap_paren(obj_expr) {
           Super => {
             match key {
-              @engine.MemberKey::Computed(expr) =>
-                {
+              @engine.MemberKey::Computed(expr) => {
+                bytecode_emit(
+                  builder,
+                  BytecodeInstr::Op(BytecodeOp::CheckSuperThis),
+                )
+                if !bytecode_emit_expr(builder, expr) {
+                  return false
+                } else {
                   bytecode_emit(
                     builder,
-                    BytecodeInstr::Op(BytecodeOp::CheckSuperThis),
+                    BytecodeInstr::Op(BytecodeOp::SuperGetElem),
                   )
-                  if !bytecode_emit_expr(builder, expr) {
-                    return false
-                  } else {
-                    bytecode_emit(
-                      builder,
-                      BytecodeInstr::Op(BytecodeOp::SuperGetElem),
-                    )
-                  }
                 }
+              }
               _ => {
                 let idx = bytecode_add_super_member(builder, key)
                 bytecode_emit(
@@ -710,10 +708,7 @@ fn bytecode_emit_expr(
       }
       bytecode_emit(
         builder,
-        BytecodeInstr::I32(
-          BytecodeOp::CallWithThis,
-          exprs.length() + 1,
-        ),
+        BytecodeInstr::I32(BytecodeOp::CallWithThis, exprs.length() + 1),
       )
       true
     }
@@ -728,10 +723,7 @@ fn bytecode_emit_expr(
         builder,
         BytecodeInstr::Const(BytecodeOp::PushConst, flags_idx),
       )
-      bytecode_emit(
-        builder,
-        BytecodeInstr::I32(BytecodeOp::NewRegexp, offset),
-      )
+      bytecode_emit(builder, BytecodeInstr::I32(BytecodeOp::NewRegexp, offset))
       true
     }
     BigInt(text) => {
@@ -755,7 +747,9 @@ fn bytecode_emit_expr(
       true
     }
     ObjectLiteral(props) => {
-      let func_def_no_name = fn(func : @engine.FunctionDef) -> @engine.FunctionDef {
+      let func_def_no_name = fn(
+        func : @engine.FunctionDef,
+      ) -> @engine.FunctionDef {
         match func.name {
           Some(_) =>
             @engine.FunctionDef::new(
@@ -815,7 +809,10 @@ fn bytecode_emit_expr(
                   if !bytecode_emit_expr(builder, key_expr) {
                     return false
                   }
-                  bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::ToPropertyKey))
+                  bytecode_emit(
+                    builder,
+                    BytecodeInstr::Op(BytecodeOp::ToPropertyKey),
+                  )
                   if !bytecode_emit_expr(builder, expr) {
                     return false
                   }
@@ -824,10 +821,7 @@ fn bytecode_emit_expr(
                   } else {
                     BytecodeOp::InitPropComputed
                   }
-                  bytecode_emit(
-                    builder,
-                    BytecodeInstr::Op(op),
-                  )
+                  bytecode_emit(builder, BytecodeInstr::Op(op))
                   bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
                 }
                 _ => {
@@ -846,10 +840,7 @@ fn bytecode_emit_expr(
                   } else {
                     BytecodeOp::InitProp
                   }
-                  bytecode_emit(
-                    builder,
-                    BytecodeInstr::Const(op, idx),
-                  )
+                  bytecode_emit(builder, BytecodeInstr::Const(op, idx))
                   bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
                 }
               }
@@ -861,8 +852,14 @@ fn bytecode_emit_expr(
                 if !bytecode_emit_expr(builder, key_expr) {
                   return false
                 }
-                bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::ToPropertyKey))
-                let func_idx = bytecode_add_func(builder, func_def_no_name(func))
+                bytecode_emit(
+                  builder,
+                  BytecodeInstr::Op(BytecodeOp::ToPropertyKey),
+                )
+                let func_idx = bytecode_add_func(
+                  builder,
+                  func_def_no_name(func),
+                )
                 bytecode_emit(
                   builder,
                   BytecodeInstr::Const(BytecodeOp::NewFunction, func_idx),
@@ -876,7 +873,10 @@ fn bytecode_emit_expr(
               _ => {
                 let name = obj_key_simple_name(key)
                 let name_idx = bytecode_add_const(builder, String(name))
-                let func_idx = bytecode_add_func(builder, func_def_no_name(func))
+                let func_idx = bytecode_add_func(
+                  builder,
+                  func_def_no_name(func),
+                )
                 bytecode_emit(
                   builder,
                   BytecodeInstr::Const(BytecodeOp::NewFunction, func_idx),
@@ -909,8 +909,14 @@ fn bytecode_emit_expr(
                 if !bytecode_emit_expr(builder, key_expr) {
                   return false
                 }
-                bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::ToPropertyKey))
-                let func_idx = bytecode_add_func(builder, func_def_no_name(func))
+                bytecode_emit(
+                  builder,
+                  BytecodeInstr::Op(BytecodeOp::ToPropertyKey),
+                )
+                let func_idx = bytecode_add_func(
+                  builder,
+                  func_def_no_name(func),
+                )
                 bytecode_emit(
                   builder,
                   BytecodeInstr::Const(BytecodeOp::NewFunction, func_idx),
@@ -924,7 +930,10 @@ fn bytecode_emit_expr(
               _ => {
                 let name = obj_key_simple_name(key)
                 let name_idx = bytecode_add_const(builder, String(name))
-                let func_idx = bytecode_add_func(builder, func_def_no_name(func))
+                let func_idx = bytecode_add_func(
+                  builder,
+                  func_def_no_name(func),
+                )
                 bytecode_emit(
                   builder,
                   BytecodeInstr::Const(BytecodeOp::NewFunction, func_idx),
@@ -944,8 +953,14 @@ fn bytecode_emit_expr(
                 if !bytecode_emit_expr(builder, key_expr) {
                   return false
                 }
-                bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::ToPropertyKey))
-                let func_idx = bytecode_add_func(builder, func_def_no_name(func))
+                bytecode_emit(
+                  builder,
+                  BytecodeInstr::Op(BytecodeOp::ToPropertyKey),
+                )
+                let func_idx = bytecode_add_func(
+                  builder,
+                  func_def_no_name(func),
+                )
                 bytecode_emit(
                   builder,
                   BytecodeInstr::Const(BytecodeOp::NewFunction, func_idx),
@@ -959,7 +974,10 @@ fn bytecode_emit_expr(
               _ => {
                 let name = obj_key_simple_name(key)
                 let name_idx = bytecode_add_const(builder, String(name))
-                let func_idx = bytecode_add_func(builder, func_def_no_name(func))
+                let func_idx = bytecode_add_func(
+                  builder,
+                  func_def_no_name(func),
+                )
                 bytecode_emit(
                   builder,
                   BytecodeInstr::Const(BytecodeOp::NewFunction, func_idx),
@@ -1003,10 +1021,7 @@ fn bytecode_emit_expr(
         }
         for elem in elems {
           match elem {
-            Some(expr) =>
-              if !bytecode_emit_expr(builder, expr) {
-                return false
-              }
+            Some(expr) => if !bytecode_emit_expr(builder, expr) { return false }
             None => ()
           }
         }
@@ -1110,10 +1125,7 @@ fn bytecode_emit_expr(
         }
       }
       match expr_opt {
-        Some(expr) =>
-          if !bytecode_emit_expr(builder, expr) {
-            return false
-          }
+        Some(expr) => if !bytecode_emit_expr(builder, expr) { return false }
         None =>
           bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::PushUndefined))
       }
@@ -1207,9 +1219,8 @@ fn bytecode_emit_expr(
                     }
                   }
               }
-            OptionalChain(base, segments) => {
+            OptionalChain(base, segments) =>
               bytecode_emit_delete_optional_chain(builder, base, segments)
-            }
             _ =>
               if bytecode_emit_expr(builder, inner) {
                 let code = bytecode_unary_op_code(op)
@@ -1331,10 +1342,7 @@ fn bytecode_emit_expr(
           if !bytecode_emit_expr(builder, left) {
             false
           } else {
-            let jump_index = bytecode_emit_jump(
-              builder,
-              BytecodeOp::JmpIfFalse,
-            )
+            let jump_index = bytecode_emit_jump(builder, BytecodeOp::JmpIfFalse)
             bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
             if !bytecode_emit_expr(builder, right) {
               false
@@ -1351,10 +1359,7 @@ fn bytecode_emit_expr(
           if !bytecode_emit_expr(builder, left) {
             false
           } else {
-            let jump_index = bytecode_emit_jump(
-              builder,
-              BytecodeOp::JmpIfTrue,
-            )
+            let jump_index = bytecode_emit_jump(builder, BytecodeOp::JmpIfTrue)
             bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
             if !bytecode_emit_expr(builder, right) {
               false
@@ -1371,8 +1376,10 @@ fn bytecode_emit_expr(
           if !bytecode_emit_expr(builder, left) {
             false
           } else {
-            let nullish_jump =
-              bytecode_emit_jump(builder, BytecodeOp::JmpIfNullish)
+            let nullish_jump = bytecode_emit_jump(
+              builder,
+              BytecodeOp::JmpIfNullish,
+            )
             let end_jump = bytecode_emit_jump(builder, BytecodeOp::Jmp)
             let rhs_pc = bytecode_current_pc(builder)
             bytecode_patch_jump(builder, nullish_jump, rhs_pc)
@@ -1392,7 +1399,10 @@ fn bytecode_emit_expr(
           if bytecode_emit_expr(builder, left) {
             if bytecode_emit_expr(builder, right) {
               let code = bytecode_binary_op_code(op)
-              bytecode_emit(builder, BytecodeInstr::I32(BytecodeOp::Binary, code))
+              bytecode_emit(
+                builder,
+                BytecodeInstr::I32(BytecodeOp::Binary, code),
+              )
               true
             } else {
               false
@@ -1413,10 +1423,7 @@ fn bytecode_emit_expr(
       if !bytecode_emit_expr(builder, test_expr) {
         false
       } else {
-        let else_jump = bytecode_emit_jump(
-          builder,
-          BytecodeOp::JmpIfFalse,
-        )
+        let else_jump = bytecode_emit_jump(builder, BytecodeOp::JmpIfFalse)
         bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
         if !bytecode_emit_expr(builder, conseq) {
           false
@@ -1428,16 +1435,12 @@ fn bytecode_emit_expr(
           if !bytecode_emit_expr(builder, alt) {
             false
           } else {
-            bytecode_patch_jump(
-              builder,
-              end_jump,
-              bytecode_current_pc(builder),
-            )
+            bytecode_patch_jump(builder, end_jump, bytecode_current_pc(builder))
             true
           }
         }
       }
-    AssignInvalid(lhs, _, offset) => {
+    AssignInvalid(lhs, _, offset) =>
       if !bytecode_emit_expr(builder, lhs) {
         false
       } else {
@@ -1448,8 +1451,7 @@ fn bytecode_emit_expr(
         )
         true
       }
-    }
-    AssignArray(pattern, rhs) => {
+    AssignArray(pattern, rhs) =>
       if !bytecode_emit_expr(builder, rhs) {
         false
       } else {
@@ -1460,8 +1462,7 @@ fn bytecode_emit_expr(
         )
         true
       }
-    }
-    AssignObject(pattern, rhs) => {
+    AssignObject(pattern, rhs) =>
       if !bytecode_emit_expr(builder, rhs) {
         false
       } else {
@@ -1472,7 +1473,6 @@ fn bytecode_emit_expr(
         )
         true
       }
-    }
     Assign(name, rhs, _, is_cover) => {
       let idx = bytecode_add_const(builder, String(name))
       bytecode_emit(builder, BytecodeInstr::Const(BytecodeOp::BindName, idx))
@@ -1507,8 +1507,10 @@ fn bytecode_emit_expr(
           let need_name = !is_cover && is_anonymous_function_definition(rhs)
           match op {
             @engine.BinaryOp::LogicalAnd => {
-              let skip_jump =
-                bytecode_emit_jump(builder, BytecodeOp::JmpIfFalse)
+              let skip_jump = bytecode_emit_jump(
+                builder,
+                BytecodeOp::JmpIfFalse,
+              )
               bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
               if need_name {
                 if !bytecode_emit_named_expr(builder, rhs, name) {
@@ -1537,8 +1539,7 @@ fn bytecode_emit_expr(
               true
             }
             @engine.BinaryOp::LogicalOr => {
-              let skip_jump =
-                bytecode_emit_jump(builder, BytecodeOp::JmpIfTrue)
+              let skip_jump = bytecode_emit_jump(builder, BytecodeOp::JmpIfTrue)
               bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
               if need_name {
                 if !bytecode_emit_named_expr(builder, rhs, name) {
@@ -1567,8 +1568,10 @@ fn bytecode_emit_expr(
               true
             }
             @engine.BinaryOp::Coalesce => {
-              let assign_jump =
-                bytecode_emit_jump(builder, BytecodeOp::JmpIfNullish)
+              let assign_jump = bytecode_emit_jump(
+                builder,
+                BytecodeOp::JmpIfNullish,
+              )
               bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::PopTarget))
               let end_jump = bytecode_emit_jump(builder, BytecodeOp::Jmp)
               let assign_pc = bytecode_current_pc(builder)
@@ -1615,7 +1618,7 @@ fn bytecode_emit_expr(
         }
         @engine.Expr::Member(obj_expr, key, _) =>
           match unwrap_paren(obj_expr) {
-            Super => {
+            Super =>
               match key {
                 @engine.MemberKey::Private(_) => {
                   bytecode_emit_throw(
@@ -1640,8 +1643,10 @@ fn bytecode_emit_expr(
                   )
                   match op {
                     @engine.BinaryOp::LogicalAnd => {
-                      let skip_jump =
-                        bytecode_emit_jump(builder, BytecodeOp::JmpIfFalse)
+                      let skip_jump = bytecode_emit_jump(
+                        builder,
+                        BytecodeOp::JmpIfFalse,
+                      )
                       bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
                       if !bytecode_emit_expr(builder, rhs) {
                         return false
@@ -1650,10 +1655,15 @@ fn bytecode_emit_expr(
                         builder,
                         BytecodeInstr::Op(BytecodeOp::SuperSetElem),
                       )
-                      let end_jump =
-                        bytecode_emit_jump(builder, BytecodeOp::Jmp)
+                      let end_jump = bytecode_emit_jump(
+                        builder,
+                        BytecodeOp::Jmp,
+                      )
                       let skip_pc = bytecode_current_pc(builder)
-                      bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Swap))
+                      bytecode_emit(
+                        builder,
+                        BytecodeInstr::Op(BytecodeOp::Swap),
+                      )
                       bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
                       bytecode_patch_jump(builder, skip_jump, skip_pc)
                       bytecode_patch_jump(
@@ -1664,8 +1674,10 @@ fn bytecode_emit_expr(
                       true
                     }
                     @engine.BinaryOp::LogicalOr => {
-                      let skip_jump =
-                        bytecode_emit_jump(builder, BytecodeOp::JmpIfTrue)
+                      let skip_jump = bytecode_emit_jump(
+                        builder,
+                        BytecodeOp::JmpIfTrue,
+                      )
                       bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
                       if !bytecode_emit_expr(builder, rhs) {
                         return false
@@ -1674,10 +1686,15 @@ fn bytecode_emit_expr(
                         builder,
                         BytecodeInstr::Op(BytecodeOp::SuperSetElem),
                       )
-                      let end_jump =
-                        bytecode_emit_jump(builder, BytecodeOp::Jmp)
+                      let end_jump = bytecode_emit_jump(
+                        builder,
+                        BytecodeOp::Jmp,
+                      )
                       let skip_pc = bytecode_current_pc(builder)
-                      bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Swap))
+                      bytecode_emit(
+                        builder,
+                        BytecodeInstr::Op(BytecodeOp::Swap),
+                      )
                       bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
                       bytecode_patch_jump(builder, skip_jump, skip_pc)
                       bytecode_patch_jump(
@@ -1688,12 +1705,19 @@ fn bytecode_emit_expr(
                       true
                     }
                     @engine.BinaryOp::Coalesce => {
-                      let assign_jump =
-                        bytecode_emit_jump(builder, BytecodeOp::JmpIfNullish)
-                      bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Swap))
+                      let assign_jump = bytecode_emit_jump(
+                        builder,
+                        BytecodeOp::JmpIfNullish,
+                      )
+                      bytecode_emit(
+                        builder,
+                        BytecodeInstr::Op(BytecodeOp::Swap),
+                      )
                       bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
-                      let end_jump =
-                        bytecode_emit_jump(builder, BytecodeOp::Jmp)
+                      let end_jump = bytecode_emit_jump(
+                        builder,
+                        BytecodeOp::Jmp,
+                      )
                       let assign_pc = bytecode_current_pc(builder)
                       bytecode_patch_jump(builder, assign_jump, assign_pc)
                       bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
@@ -1737,8 +1761,10 @@ fn bytecode_emit_expr(
                   )
                   match op {
                     @engine.BinaryOp::LogicalAnd => {
-                      let skip_jump =
-                        bytecode_emit_jump(builder, BytecodeOp::JmpIfFalse)
+                      let skip_jump = bytecode_emit_jump(
+                        builder,
+                        BytecodeOp::JmpIfFalse,
+                      )
                       bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
                       if !bytecode_emit_expr(builder, rhs) {
                         return false
@@ -1747,8 +1773,10 @@ fn bytecode_emit_expr(
                         builder,
                         BytecodeInstr::Const(BytecodeOp::SuperSetProp, name_idx),
                       )
-                      let end_jump =
-                        bytecode_emit_jump(builder, BytecodeOp::Jmp)
+                      let end_jump = bytecode_emit_jump(
+                        builder,
+                        BytecodeOp::Jmp,
+                      )
                       let skip_pc = bytecode_current_pc(builder)
                       bytecode_patch_jump(builder, skip_jump, skip_pc)
                       bytecode_patch_jump(
@@ -1759,8 +1787,10 @@ fn bytecode_emit_expr(
                       true
                     }
                     @engine.BinaryOp::LogicalOr => {
-                      let skip_jump =
-                        bytecode_emit_jump(builder, BytecodeOp::JmpIfTrue)
+                      let skip_jump = bytecode_emit_jump(
+                        builder,
+                        BytecodeOp::JmpIfTrue,
+                      )
                       bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
                       if !bytecode_emit_expr(builder, rhs) {
                         return false
@@ -1769,8 +1799,10 @@ fn bytecode_emit_expr(
                         builder,
                         BytecodeInstr::Const(BytecodeOp::SuperSetProp, name_idx),
                       )
-                      let end_jump =
-                        bytecode_emit_jump(builder, BytecodeOp::Jmp)
+                      let end_jump = bytecode_emit_jump(
+                        builder,
+                        BytecodeOp::Jmp,
+                      )
                       let skip_pc = bytecode_current_pc(builder)
                       bytecode_patch_jump(builder, skip_jump, skip_pc)
                       bytecode_patch_jump(
@@ -1781,10 +1813,14 @@ fn bytecode_emit_expr(
                       true
                     }
                     @engine.BinaryOp::Coalesce => {
-                      let assign_jump =
-                        bytecode_emit_jump(builder, BytecodeOp::JmpIfNullish)
-                      let end_jump =
-                        bytecode_emit_jump(builder, BytecodeOp::Jmp)
+                      let assign_jump = bytecode_emit_jump(
+                        builder,
+                        BytecodeOp::JmpIfNullish,
+                      )
+                      let end_jump = bytecode_emit_jump(
+                        builder,
+                        BytecodeOp::Jmp,
+                      )
                       let assign_pc = bytecode_current_pc(builder)
                       bytecode_patch_jump(builder, assign_jump, assign_pc)
                       bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
@@ -1811,7 +1847,10 @@ fn bytecode_emit_expr(
                         )
                         bytecode_emit(
                           builder,
-                          BytecodeInstr::Const(BytecodeOp::SuperSetProp, name_idx),
+                          BytecodeInstr::Const(
+                            BytecodeOp::SuperSetProp,
+                            name_idx,
+                          ),
                         )
                         true
                       } else {
@@ -1820,7 +1859,6 @@ fn bytecode_emit_expr(
                   }
                 }
               }
-            }
             _ =>
               match key {
                 @engine.MemberKey::Ident(name) => {
@@ -1835,8 +1873,10 @@ fn bytecode_emit_expr(
                   )
                   match op {
                     @engine.BinaryOp::LogicalAnd => {
-                      let skip_jump =
-                        bytecode_emit_jump(builder, BytecodeOp::JmpIfFalse)
+                      let skip_jump = bytecode_emit_jump(
+                        builder,
+                        BytecodeOp::JmpIfFalse,
+                      )
                       bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
                       if !bytecode_emit_expr(builder, rhs) {
                         return false
@@ -1845,10 +1885,15 @@ fn bytecode_emit_expr(
                         builder,
                         BytecodeInstr::Const(BytecodeOp::SetProp, idx),
                       )
-                      let end_jump =
-                        bytecode_emit_jump(builder, BytecodeOp::Jmp)
+                      let end_jump = bytecode_emit_jump(
+                        builder,
+                        BytecodeOp::Jmp,
+                      )
                       let skip_pc = bytecode_current_pc(builder)
-                      bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Swap))
+                      bytecode_emit(
+                        builder,
+                        BytecodeInstr::Op(BytecodeOp::Swap),
+                      )
                       bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
                       bytecode_patch_jump(builder, skip_jump, skip_pc)
                       bytecode_patch_jump(
@@ -1859,8 +1904,10 @@ fn bytecode_emit_expr(
                       true
                     }
                     @engine.BinaryOp::LogicalOr => {
-                      let skip_jump =
-                        bytecode_emit_jump(builder, BytecodeOp::JmpIfTrue)
+                      let skip_jump = bytecode_emit_jump(
+                        builder,
+                        BytecodeOp::JmpIfTrue,
+                      )
                       bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
                       if !bytecode_emit_expr(builder, rhs) {
                         return false
@@ -1869,10 +1916,15 @@ fn bytecode_emit_expr(
                         builder,
                         BytecodeInstr::Const(BytecodeOp::SetProp, idx),
                       )
-                      let end_jump =
-                        bytecode_emit_jump(builder, BytecodeOp::Jmp)
+                      let end_jump = bytecode_emit_jump(
+                        builder,
+                        BytecodeOp::Jmp,
+                      )
                       let skip_pc = bytecode_current_pc(builder)
-                      bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Swap))
+                      bytecode_emit(
+                        builder,
+                        BytecodeInstr::Op(BytecodeOp::Swap),
+                      )
                       bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
                       bytecode_patch_jump(builder, skip_jump, skip_pc)
                       bytecode_patch_jump(
@@ -1883,12 +1935,19 @@ fn bytecode_emit_expr(
                       true
                     }
                     @engine.BinaryOp::Coalesce => {
-                      let assign_jump =
-                        bytecode_emit_jump(builder, BytecodeOp::JmpIfNullish)
-                      bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Swap))
+                      let assign_jump = bytecode_emit_jump(
+                        builder,
+                        BytecodeOp::JmpIfNullish,
+                      )
+                      bytecode_emit(
+                        builder,
+                        BytecodeInstr::Op(BytecodeOp::Swap),
+                      )
                       bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
-                      let end_jump =
-                        bytecode_emit_jump(builder, BytecodeOp::Jmp)
+                      let end_jump = bytecode_emit_jump(
+                        builder,
+                        BytecodeOp::Jmp,
+                      )
                       let assign_pc = bytecode_current_pc(builder)
                       bytecode_patch_jump(builder, assign_jump, assign_pc)
                       bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
@@ -1935,8 +1994,10 @@ fn bytecode_emit_expr(
                   )
                   match op {
                     @engine.BinaryOp::LogicalAnd => {
-                      let skip_jump =
-                        bytecode_emit_jump(builder, BytecodeOp::JmpIfFalse)
+                      let skip_jump = bytecode_emit_jump(
+                        builder,
+                        BytecodeOp::JmpIfFalse,
+                      )
                       bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
                       if !bytecode_emit_expr(builder, rhs) {
                         return false
@@ -1945,10 +2006,15 @@ fn bytecode_emit_expr(
                         builder,
                         BytecodeInstr::Const(BytecodeOp::SetPrivate, idx),
                       )
-                      let end_jump =
-                        bytecode_emit_jump(builder, BytecodeOp::Jmp)
+                      let end_jump = bytecode_emit_jump(
+                        builder,
+                        BytecodeOp::Jmp,
+                      )
                       let skip_pc = bytecode_current_pc(builder)
-                      bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Swap))
+                      bytecode_emit(
+                        builder,
+                        BytecodeInstr::Op(BytecodeOp::Swap),
+                      )
                       bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
                       bytecode_patch_jump(builder, skip_jump, skip_pc)
                       bytecode_patch_jump(
@@ -1959,8 +2025,10 @@ fn bytecode_emit_expr(
                       true
                     }
                     @engine.BinaryOp::LogicalOr => {
-                      let skip_jump =
-                        bytecode_emit_jump(builder, BytecodeOp::JmpIfTrue)
+                      let skip_jump = bytecode_emit_jump(
+                        builder,
+                        BytecodeOp::JmpIfTrue,
+                      )
                       bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
                       if !bytecode_emit_expr(builder, rhs) {
                         return false
@@ -1969,10 +2037,15 @@ fn bytecode_emit_expr(
                         builder,
                         BytecodeInstr::Const(BytecodeOp::SetPrivate, idx),
                       )
-                      let end_jump =
-                        bytecode_emit_jump(builder, BytecodeOp::Jmp)
+                      let end_jump = bytecode_emit_jump(
+                        builder,
+                        BytecodeOp::Jmp,
+                      )
                       let skip_pc = bytecode_current_pc(builder)
-                      bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Swap))
+                      bytecode_emit(
+                        builder,
+                        BytecodeInstr::Op(BytecodeOp::Swap),
+                      )
                       bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
                       bytecode_patch_jump(builder, skip_jump, skip_pc)
                       bytecode_patch_jump(
@@ -1983,12 +2056,19 @@ fn bytecode_emit_expr(
                       true
                     }
                     @engine.BinaryOp::Coalesce => {
-                      let assign_jump =
-                        bytecode_emit_jump(builder, BytecodeOp::JmpIfNullish)
-                      bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Swap))
+                      let assign_jump = bytecode_emit_jump(
+                        builder,
+                        BytecodeOp::JmpIfNullish,
+                      )
+                      bytecode_emit(
+                        builder,
+                        BytecodeInstr::Op(BytecodeOp::Swap),
+                      )
                       bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
-                      let end_jump =
-                        bytecode_emit_jump(builder, BytecodeOp::Jmp)
+                      let end_jump = bytecode_emit_jump(
+                        builder,
+                        BytecodeOp::Jmp,
+                      )
                       let assign_pc = bytecode_current_pc(builder)
                       bytecode_patch_jump(builder, assign_jump, assign_pc)
                       bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
@@ -2030,22 +2110,38 @@ fn bytecode_emit_expr(
                   if !bytecode_emit_expr(builder, expr) {
                     return false
                   }
-                  bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::GetElemRef))
+                  bytecode_emit(
+                    builder,
+                    BytecodeInstr::Op(BytecodeOp::GetElemRef),
+                  )
                   match op {
                     @engine.BinaryOp::LogicalAnd => {
-                      let skip_jump =
-                        bytecode_emit_jump(builder, BytecodeOp::JmpIfFalse)
+                      let skip_jump = bytecode_emit_jump(
+                        builder,
+                        BytecodeOp::JmpIfFalse,
+                      )
                       bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
                       if !bytecode_emit_expr(builder, rhs) {
                         return false
                       }
-                      bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::SetElem))
-                      let end_jump =
-                        bytecode_emit_jump(builder, BytecodeOp::Jmp)
+                      bytecode_emit(
+                        builder,
+                        BytecodeInstr::Op(BytecodeOp::SetElem),
+                      )
+                      let end_jump = bytecode_emit_jump(
+                        builder,
+                        BytecodeOp::Jmp,
+                      )
                       let skip_pc = bytecode_current_pc(builder)
-                      bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Swap))
+                      bytecode_emit(
+                        builder,
+                        BytecodeInstr::Op(BytecodeOp::Swap),
+                      )
                       bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
-                      bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Swap))
+                      bytecode_emit(
+                        builder,
+                        BytecodeInstr::Op(BytecodeOp::Swap),
+                      )
                       bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
                       bytecode_patch_jump(builder, skip_jump, skip_pc)
                       bytecode_patch_jump(
@@ -2056,19 +2152,32 @@ fn bytecode_emit_expr(
                       true
                     }
                     @engine.BinaryOp::LogicalOr => {
-                      let skip_jump =
-                        bytecode_emit_jump(builder, BytecodeOp::JmpIfTrue)
+                      let skip_jump = bytecode_emit_jump(
+                        builder,
+                        BytecodeOp::JmpIfTrue,
+                      )
                       bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
                       if !bytecode_emit_expr(builder, rhs) {
                         return false
                       }
-                      bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::SetElem))
-                      let end_jump =
-                        bytecode_emit_jump(builder, BytecodeOp::Jmp)
+                      bytecode_emit(
+                        builder,
+                        BytecodeInstr::Op(BytecodeOp::SetElem),
+                      )
+                      let end_jump = bytecode_emit_jump(
+                        builder,
+                        BytecodeOp::Jmp,
+                      )
                       let skip_pc = bytecode_current_pc(builder)
-                      bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Swap))
+                      bytecode_emit(
+                        builder,
+                        BytecodeInstr::Op(BytecodeOp::Swap),
+                      )
                       bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
-                      bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Swap))
+                      bytecode_emit(
+                        builder,
+                        BytecodeInstr::Op(BytecodeOp::Swap),
+                      )
                       bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
                       bytecode_patch_jump(builder, skip_jump, skip_pc)
                       bytecode_patch_jump(
@@ -2079,21 +2188,34 @@ fn bytecode_emit_expr(
                       true
                     }
                     @engine.BinaryOp::Coalesce => {
-                      let assign_jump =
-                        bytecode_emit_jump(builder, BytecodeOp::JmpIfNullish)
-                      bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Swap))
+                      let assign_jump = bytecode_emit_jump(
+                        builder,
+                        BytecodeOp::JmpIfNullish,
+                      )
+                      bytecode_emit(
+                        builder,
+                        BytecodeInstr::Op(BytecodeOp::Swap),
+                      )
                       bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
-                      bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Swap))
+                      bytecode_emit(
+                        builder,
+                        BytecodeInstr::Op(BytecodeOp::Swap),
+                      )
                       bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
-                      let end_jump =
-                        bytecode_emit_jump(builder, BytecodeOp::Jmp)
+                      let end_jump = bytecode_emit_jump(
+                        builder,
+                        BytecodeOp::Jmp,
+                      )
                       let assign_pc = bytecode_current_pc(builder)
                       bytecode_patch_jump(builder, assign_jump, assign_pc)
                       bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
                       if !bytecode_emit_expr(builder, rhs) {
                         return false
                       }
-                      bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::SetElem))
+                      bytecode_emit(
+                        builder,
+                        BytecodeInstr::Op(BytecodeOp::SetElem),
+                      )
                       bytecode_patch_jump(
                         builder,
                         end_jump,
@@ -2108,7 +2230,10 @@ fn bytecode_emit_expr(
                           builder,
                           BytecodeInstr::I32(BytecodeOp::Binary, code),
                         )
-                        bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::SetElem))
+                        bytecode_emit(
+                          builder,
+                          BytecodeInstr::Op(BytecodeOp::SetElem),
+                        )
                         true
                       } else {
                         false
@@ -2240,24 +2365,23 @@ fn bytecode_emit_expr(
       }
     Member(obj_expr, key, _) =>
       match unwrap_paren(obj_expr) {
-        Super => {
+        Super =>
           match key {
-            @engine.MemberKey::Computed(expr) =>
-              {
+            @engine.MemberKey::Computed(expr) => {
+              bytecode_emit(
+                builder,
+                BytecodeInstr::Op(BytecodeOp::CheckSuperThis),
+              )
+              if !bytecode_emit_expr(builder, expr) {
+                false
+              } else {
                 bytecode_emit(
                   builder,
-                  BytecodeInstr::Op(BytecodeOp::CheckSuperThis),
+                  BytecodeInstr::Op(BytecodeOp::SuperGetElem),
                 )
-                if !bytecode_emit_expr(builder, expr) {
-                  false
-                } else {
-                  bytecode_emit(
-                    builder,
-                    BytecodeInstr::Op(BytecodeOp::SuperGetElem),
-                  )
-                  true
-                }
+                true
               }
+            }
             _ => {
               let idx = bytecode_add_super_member(builder, key)
               bytecode_emit(
@@ -2267,7 +2391,6 @@ fn bytecode_emit_expr(
               true
             }
           }
-        }
         _ =>
           match key {
             @engine.MemberKey::Ident(name) =>
@@ -2318,7 +2441,10 @@ fn bytecode_emit_expr(
         @engine.Expr::Ident(name, _) =>
           if name == "eval" {
             let idx = bytecode_add_const(builder, String(name))
-            bytecode_emit(builder, BytecodeInstr::Const(BytecodeOp::GetCallRef, idx))
+            bytecode_emit(
+              builder,
+              BytecodeInstr::Const(BytecodeOp::GetCallRef, idx),
+            )
             if args_have_spread(args) {
               if !bytecode_emit_args_array(builder, args) {
                 return false
@@ -2333,21 +2459,24 @@ fn bytecode_emit_expr(
               }
               bytecode_emit(
                 builder,
-                BytecodeInstr::I32(
-                  BytecodeOp::CallWithThisEval,
-                  args.length(),
-                ),
+                BytecodeInstr::I32(BytecodeOp::CallWithThisEval, args.length()),
               )
             }
             true
           } else if name == "__export" {
             let idx = bytecode_add_const(builder, String(name))
-            bytecode_emit(builder, BytecodeInstr::Const(BytecodeOp::GetCallRef, idx))
+            bytecode_emit(
+              builder,
+              BytecodeInstr::Const(BytecodeOp::GetCallRef, idx),
+            )
             if args_have_spread(args) {
               if !bytecode_emit_export_args_array(builder, args) {
                 return false
               }
-              bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::CallWithThisArgs))
+              bytecode_emit(
+                builder,
+                BytecodeInstr::Op(BytecodeOp::CallWithThisArgs),
+              )
             } else {
               if !bytecode_emit_export_args(builder, args) {
                 return false
@@ -2360,12 +2489,18 @@ fn bytecode_emit_expr(
             true
           } else {
             let idx = bytecode_add_const(builder, String(name))
-            bytecode_emit(builder, BytecodeInstr::Const(BytecodeOp::GetCallRef, idx))
+            bytecode_emit(
+              builder,
+              BytecodeInstr::Const(BytecodeOp::GetCallRef, idx),
+            )
             if args_have_spread(args) {
               if !bytecode_emit_args_array(builder, args) {
                 return false
               }
-              bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::CallWithThisArgs))
+              bytecode_emit(
+                builder,
+                BytecodeInstr::Op(BytecodeOp::CallWithThisArgs),
+              )
             } else {
               if !bytecode_emit_args(builder, args) {
                 return false
@@ -2382,16 +2517,15 @@ fn bytecode_emit_expr(
             Super => {
               let idx = bytecode_add_super_member_call(builder, key, args)
               match key {
-                @engine.MemberKey::Computed(expr) =>
-                  {
-                    bytecode_emit(
-                      builder,
-                      BytecodeInstr::Op(BytecodeOp::CheckSuperThis),
-                    )
-                    if !bytecode_emit_expr(builder, expr) {
-                      return false
-                    }
+                @engine.MemberKey::Computed(expr) => {
+                  bytecode_emit(
+                    builder,
+                    BytecodeInstr::Op(BytecodeOp::CheckSuperThis),
+                  )
+                  if !bytecode_emit_expr(builder, expr) {
+                    return false
                   }
+                }
                 _ => ()
               }
               bytecode_emit(
@@ -2412,10 +2546,7 @@ fn bytecode_emit_expr(
                 }
                 bytecode_emit(
                   builder,
-                  BytecodeInstr::I32(
-                    BytecodeOp::CallWithThis,
-                    args.length(),
-                  ),
+                  BytecodeInstr::I32(BytecodeOp::CallWithThis, args.length()),
                 )
               }
               true
@@ -2460,7 +2591,10 @@ fn bytecode_emit_expr(
                     if !bytecode_emit_expr(builder, expr) {
                       return false
                     }
-                    bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::GetElem))
+                    bytecode_emit(
+                      builder,
+                      BytecodeInstr::Op(BytecodeOp::GetElem),
+                    )
                     if args_have_spread(args) {
                       if !bytecode_emit_args_array(builder, args) {
                         return false
@@ -2573,9 +2707,8 @@ fn bytecode_emit_expr(
       bytecode_emit(builder, BytecodeInstr::Const(BytecodeOp::NewClass, idx))
       true
     }
-    OptionalChain(base, segments) => {
+    OptionalChain(base, segments) =>
       bytecode_emit_optional_chain_value(builder, base, segments)
-    }
     Spread(_) => {
       bytecode_emit_throw(
         builder,
@@ -2667,7 +2800,10 @@ fn bytecode_emit_var_decl(
               )
               return true
             } else if kind is @engine.VarKind::Let {
-              bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::PushUndefined))
+              bytecode_emit(
+                builder,
+                BytecodeInstr::Op(BytecodeOp::PushUndefined),
+              )
             } else {
               continue
             }
@@ -2791,10 +2927,7 @@ fn bytecode_for_of_depth_set(depth_ref : Ref[Int], value : Int) -> Unit {
 }
 
 ///|
-fn bytecode_emit_for_of_close(
-  builder : BytecodeBuilder,
-  count : Int,
-) -> Unit {
+fn bytecode_emit_for_of_close(builder : BytecodeBuilder, count : Int) -> Unit {
   if count > 0 {
     bytecode_emit(builder, BytecodeInstr::I32(BytecodeOp::ForOfClose, count))
   }
@@ -2839,10 +2972,7 @@ fn bytecode_emit_leave_try_to_base(
 }
 
 ///|
-fn bytecode_emit_pop_env(
-  builder : BytecodeBuilder,
-  count : Int,
-) -> Unit {
+fn bytecode_emit_pop_env(builder : BytecodeBuilder, count : Int) -> Unit {
   if count > 0 {
     bytecode_emit(builder, BytecodeInstr::I32(BytecodeOp::PopEnv, count))
   }
@@ -2864,9 +2994,7 @@ fn bytecode_finally_push(
 }
 
 ///|
-fn bytecode_finally_pop(
-  builder : BytecodeBuilder,
-) -> FinallyContext? {
+fn bytecode_finally_pop(builder : BytecodeBuilder) -> FinallyContext? {
   builder.finally_stack.pop()
 }
 
@@ -2881,15 +3009,13 @@ fn bytecode_finally_add_resume_at(
 ) -> Int {
   let code = builder.finally_stack[index].next_code
   builder.finally_stack[index].next_code = code + 1
-  builder.finally_stack[index].resume_entries.push(
-    FinallyResumeEntry::{
-      code,
-      targets,
-      close_for_of,
-      pop_env,
-      restore_value,
-    },
-  )
+  builder.finally_stack[index].resume_entries.push(FinallyResumeEntry::{
+    code,
+    targets,
+    close_for_of,
+    pop_env,
+    restore_value,
+  })
   code
 }
 
@@ -2972,6 +3098,7 @@ fn bytecode_finally_body_exit(builder : BytecodeBuilder) -> Unit {
 }
 
 ///|
+
 ///|
 fn bytecode_finally_emit_dispatch(
   builder : BytecodeBuilder,
@@ -3000,7 +3127,10 @@ fn bytecode_finally_emit_dispatch(
     let entry = ctx.resume_entries[i]
     bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Dup))
     bytecode_emit(builder, BytecodeInstr::I32(BytecodeOp::PushI32, entry.code))
-    bytecode_emit(builder, BytecodeInstr::I32(BytecodeOp::Binary, strict_eq_code))
+    bytecode_emit(
+      builder,
+      BytecodeInstr::I32(BytecodeOp::Binary, strict_eq_code),
+    )
     let jump_index = bytecode_emit_jump(builder, BytecodeOp::JmpIfTrue)
     bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
     resume_jumps.push((jump_index, entry))
@@ -3073,26 +3203,14 @@ fn bytecode_emit_try_body(
   match try_body {
     @engine.Stmt::Block(stmts) =>
       bytecode_emit_block(
-        builder,
-        loop_breaks,
-        loop_continues,
-        label_stack,
-        stmts,
-        result_needed,
-        loop_for_of_depths,
-        for_of_depth_ref,
+        builder, loop_breaks, loop_continues, label_stack, stmts, result_needed,
+        loop_for_of_depths, for_of_depth_ref,
       )
     _ =>
       if bytecode_emit_stmt(
-        builder,
-        loop_breaks,
-        loop_continues,
-        label_stack,
-        try_body,
-        try_updates,
-        loop_for_of_depths,
-        for_of_depth_ref,
-      ) {
+          builder, loop_breaks, loop_continues, label_stack, try_body, try_updates,
+          loop_for_of_depths, for_of_depth_ref,
+        ) {
         if try_updates && builder.try_depth > 0 {
           bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::UpdateTryLast))
         }
@@ -3134,13 +3252,7 @@ fn bytecode_emit_try_catch_inner(
     builder.try_depth = builder.try_depth + 1
   }
   let try_ok = bytecode_emit_try_body(
-    builder,
-    loop_breaks,
-    loop_continues,
-    label_stack,
-    try_body,
-    result_needed,
-    loop_for_of_depths,
+    builder, loop_breaks, loop_continues, label_stack, try_body, result_needed, loop_for_of_depths,
     for_of_depth_ref,
   )
   bytecode_try_body_pop(builder)
@@ -3156,15 +3268,10 @@ fn bytecode_emit_try_catch_inner(
   bytecode_patch_jump(builder, enter_index, catch_pc)
   let lex_bindings : Array[@engine.VarBinding] = []
   match catch_clause.name {
-    Some(name) =>
-      lex_bindings.push(@engine.var_binding_name(name))
+    Some(name) => lex_bindings.push(@engine.var_binding_name(name))
     None => ()
   }
-  let def = BlockEnvDef::{
-    func_indices: [],
-    lex_bindings,
-    class_names: [],
-  }
+  let def = BlockEnvDef::{ func_indices: [], lex_bindings, class_names: [] }
   let env_idx = bytecode_add_block_env(builder, def)
   bytecode_emit(
     builder,
@@ -3175,11 +3282,12 @@ fn bytecode_emit_try_catch_inner(
   match catch_clause.name {
     Some(name) => {
       let name_idx = bytecode_add_const(builder, String(name))
-      bytecode_emit(builder, BytecodeInstr::Const(BytecodeOp::InitName, name_idx))
+      bytecode_emit(
+        builder,
+        BytecodeInstr::Const(BytecodeOp::InitName, name_idx),
+      )
     }
-    None => {
-      bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
-    }
+    None => bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
   }
   builder.try_stack_depth = builder.try_stack_depth + 1
   bytecode_try_body_push(builder, base_depth)
@@ -3208,14 +3316,8 @@ fn bytecode_emit_try_catch_inner(
                             idx = idx + 1
                           }
                           catch_ok = bytecode_emit_block(
-                            builder,
-                            loop_breaks,
-                            loop_continues,
-                            label_stack,
-                            rest,
-                            result_needed,
-                            loop_for_of_depths,
-                            for_of_depth_ref,
+                            builder, loop_breaks, loop_continues, label_stack, rest,
+                            result_needed, loop_for_of_depths, for_of_depth_ref,
                           )
                         }
                       }
@@ -3227,27 +3329,15 @@ fn bytecode_emit_try_catch_inner(
           }
           if !handled {
             catch_ok = bytecode_emit_block(
-              builder,
-              loop_breaks,
-              loop_continues,
-              label_stack,
-              stmts,
-              result_needed,
-              loop_for_of_depths,
-              for_of_depth_ref,
+              builder, loop_breaks, loop_continues, label_stack, stmts, result_needed,
+              loop_for_of_depths, for_of_depth_ref,
             )
           }
         }
         None =>
           catch_ok = bytecode_emit_block(
-            builder,
-            loop_breaks,
-            loop_continues,
-            label_stack,
-            stmts,
-            result_needed,
-            loop_for_of_depths,
-            for_of_depth_ref,
+            builder, loop_breaks, loop_continues, label_stack, stmts, result_needed,
+            loop_for_of_depths, for_of_depth_ref,
           )
       }
     _ =>
@@ -3311,22 +3401,15 @@ fn bytecode_emit_try_finally(
         for_of_depth_ref,
         Some(try_body_base_depth),
       )
-    None =>
-      {
-        bytecode_try_body_push(builder, try_body_base_depth)
-        let ok = bytecode_emit_try_body(
-          builder,
-          loop_breaks,
-          loop_continues,
-          label_stack,
-          try_body,
-          result_needed,
-          loop_for_of_depths,
-          for_of_depth_ref,
-        )
-        bytecode_try_body_pop(builder)
-        ok
-      }
+    None => {
+      bytecode_try_body_push(builder, try_body_base_depth)
+      let ok = bytecode_emit_try_body(
+        builder, loop_breaks, loop_continues, label_stack, try_body, result_needed,
+        loop_for_of_depths, for_of_depth_ref,
+      )
+      bytecode_try_body_pop(builder)
+      ok
+    }
   }
   if !ok {
     let _ = bytecode_finally_pop(builder)
@@ -3353,13 +3436,7 @@ fn bytecode_emit_try_finally(
   let finally_enter = bytecode_emit_enter_try(builder)
   bytecode_finally_body_enter(builder, loop_for_of_depths, label_stack)
   let finally_ok = bytecode_emit_stmt(
-    builder,
-    loop_breaks,
-    loop_continues,
-    label_stack,
-    finally_body,
-    false,
-    loop_for_of_depths,
+    builder, loop_breaks, loop_continues, label_stack, finally_body, false, loop_for_of_depths,
     for_of_depth_ref,
   )
   bytecode_finally_body_exit(builder)
@@ -3459,19 +3536,12 @@ fn bytecode_find_label(
       continue_env_depth,
       breaks,
       continues,
-    ) =
-      label_stack[i]
+    ) = label_stack[i]
     if label_name == name {
       return Some(
         (
-          is_iteration,
-          for_of_depth,
-          is_for_of,
-          break_env_depth,
-          continue_env_depth,
-          breaks,
-          continues,
-          i,
+          is_iteration, for_of_depth, is_for_of, break_env_depth, continue_env_depth,
+          breaks, continues, i,
         ),
       )
     }
@@ -3497,19 +3567,11 @@ fn bytecode_label_update_continue_env(
     _,
     breaks,
     continues,
-  ) =
-    label_stack[index]
-  label_stack[index] =
-    (
-      name,
-      is_iteration,
-      for_of_depth,
-      is_for_of,
-      break_env_depth,
-      continue_env_depth,
-      breaks,
-      continues,
-    )
+  ) = label_stack[index]
+  label_stack[index] = (
+    name, is_iteration, for_of_depth, is_for_of, break_env_depth, continue_env_depth,
+    breaks, continues,
+  )
 }
 
 ///|
@@ -3558,9 +3620,7 @@ fn bytecode_collect_block_env(
 }
 
 ///|
-fn bytecode_for_init_binding_names(
-  init : @engine.ForInit,
-) -> Array[String] {
+fn bytecode_for_init_binding_names(init : @engine.ForInit) -> Array[String] {
   let names : @hashmap.HashMap[String, Bool] = @hashmap.new()
   match init {
     @engine.ForInit::Var(_, decls) =>
@@ -3594,7 +3654,10 @@ fn bytecode_emit_block(
   }
   if needs_lex_env {
     let env_idx = bytecode_collect_block_env(builder, stmts)
-    bytecode_emit(builder, BytecodeInstr::Const(BytecodeOp::EnterBlockEnv, env_idx))
+    bytecode_emit(
+      builder,
+      BytecodeInstr::Const(BytecodeOp::EnterBlockEnv, env_idx),
+    )
     builder.block_env_depth = builder.block_env_depth + 1
   }
   let mut track_completion = false
@@ -3613,15 +3676,15 @@ fn bytecode_emit_block(
   while i < stmts.length() {
     let updates = stmt_updates_completion(stmts[i])
     if !bytecode_emit_stmt(
-      builder,
-      loop_breaks,
-      loop_continues,
-      label_stack,
-      stmts[i],
-      updates,
-      loop_for_of_depths,
-      for_of_depth_ref,
-    ) {
+        builder,
+        loop_breaks,
+        loop_continues,
+        label_stack,
+        stmts[i],
+        updates,
+        loop_for_of_depths,
+        for_of_depth_ref,
+      ) {
       if needs_lex_env {
         builder.block_env_depth = builder.block_env_depth - 1
       }
@@ -3665,14 +3728,8 @@ fn bytecode_emit_stmt_with_lex_env(
     match stmt {
       @engine.Stmt::Block(_) =>
         bytecode_emit_stmt(
-          builder,
-          loop_breaks,
-          loop_continues,
-          label_stack,
-          stmt,
-          result_needed,
-          loop_for_of_depths,
-          for_of_depth_ref,
+          builder, loop_breaks, loop_continues, label_stack, stmt, result_needed,
+          loop_for_of_depths, for_of_depth_ref,
         )
       _ => {
         let env_idx = bytecode_collect_block_env(builder, [stmt])
@@ -3682,15 +3739,9 @@ fn bytecode_emit_stmt_with_lex_env(
         )
         builder.block_env_depth = builder.block_env_depth + 1
         if !bytecode_emit_stmt(
-          builder,
-          loop_breaks,
-          loop_continues,
-          label_stack,
-          stmt,
-          result_needed,
-          loop_for_of_depths,
-          for_of_depth_ref,
-        ) {
+            builder, loop_breaks, loop_continues, label_stack, stmt, result_needed,
+            loop_for_of_depths, for_of_depth_ref,
+          ) {
           builder.block_env_depth = builder.block_env_depth - 1
           return false
         }
@@ -3701,13 +3752,7 @@ fn bytecode_emit_stmt_with_lex_env(
     }
   } else {
     bytecode_emit_stmt(
-      builder,
-      loop_breaks,
-      loop_continues,
-      label_stack,
-      stmt,
-      result_needed,
-      loop_for_of_depths,
+      builder, loop_breaks, loop_continues, label_stack, stmt, result_needed, loop_for_of_depths,
       for_of_depth_ref,
     )
   }
@@ -3752,7 +3797,10 @@ fn bytecode_emit_stmt(
       }
     @engine.Stmt::FunctionDecl(func) => {
       let idx = bytecode_add_func(builder, func)
-      bytecode_emit(builder, BytecodeInstr::Const(BytecodeOp::FunctionDecl, idx))
+      bytecode_emit(
+        builder,
+        BytecodeInstr::Const(BytecodeOp::FunctionDecl, idx),
+      )
       if result_needed {
         bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::PushUndefined))
       }
@@ -3778,14 +3826,8 @@ fn bytecode_emit_stmt(
     }
     @engine.Stmt::Block(stmts) =>
       bytecode_emit_block(
-        builder,
-        loop_breaks,
-        loop_continues,
-        label_stack,
-        stmts,
-        result_needed,
-        loop_for_of_depths,
-        for_of_depth_ref,
+        builder, loop_breaks, loop_continues, label_stack, stmts, result_needed,
+        loop_for_of_depths, for_of_depth_ref,
       )
     @engine.Stmt::If(cond_expr, conseq, alt) => {
       if !bytecode_emit_expr(builder, cond_expr) {
@@ -3794,15 +3836,9 @@ fn bytecode_emit_stmt(
       let else_jump = bytecode_emit_jump(builder, BytecodeOp::JmpIfFalse)
       bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
       if !bytecode_emit_stmt_with_lex_env(
-        builder,
-        loop_breaks,
-        loop_continues,
-        label_stack,
-        conseq,
-        result_needed,
-        loop_for_of_depths,
-        for_of_depth_ref,
-      ) {
+          builder, loop_breaks, loop_continues, label_stack, conseq, result_needed,
+          loop_for_of_depths, for_of_depth_ref,
+        ) {
         return false
       }
       let end_jump = bytecode_emit_jump(builder, BytecodeOp::Jmp)
@@ -3812,15 +3848,9 @@ fn bytecode_emit_stmt(
       match alt {
         Some(stmt) =>
           if !bytecode_emit_stmt_with_lex_env(
-            builder,
-            loop_breaks,
-            loop_continues,
-            label_stack,
-            stmt,
-            result_needed,
-            loop_for_of_depths,
-            for_of_depth_ref,
-          ) {
+              builder, loop_breaks, loop_continues, label_stack, stmt, result_needed,
+              loop_for_of_depths, for_of_depth_ref,
+            ) {
             return false
           }
         None =>
@@ -3838,15 +3868,9 @@ fn bytecode_emit_stmt(
       bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::EnterWithEnv))
       builder.block_env_depth = builder.block_env_depth + 1
       if !bytecode_emit_stmt(
-        builder,
-        loop_breaks,
-        loop_continues,
-        label_stack,
-        body,
-        result_needed,
-        loop_for_of_depths,
-        for_of_depth_ref,
-      ) {
+          builder, loop_breaks, loop_continues, label_stack, body, result_needed,
+          loop_for_of_depths, for_of_depth_ref,
+        ) {
         builder.block_env_depth = builder.block_env_depth - 1
         return false
       }
@@ -3866,10 +3890,7 @@ fn bytecode_emit_stmt(
       let is_async_gen = builder.allow_yield && builder.allow_await
       let return_no_await = is_async_gen && expr_opt is None
       match expr_opt {
-        Some(expr) =>
-          if !bytecode_emit_expr(builder, expr) {
-            return false
-          }
+        Some(expr) => if !bytecode_emit_expr(builder, expr) { return false }
         None =>
           bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::PushUndefined))
       }
@@ -3881,7 +3902,8 @@ fn bytecode_emit_stmt(
         bytecode_emit_leave_try_to_base(builder, base_depth)
       }
       if use_finally && !builder.finally_body_scopes.is_empty() {
-        if builder.finally_body_scopes.length() >= builder.finally_stack.length() {
+        if builder.finally_body_scopes.length() >=
+          builder.finally_stack.length() {
           jump_to_dispatch = true
         }
       }
@@ -3890,10 +3912,7 @@ fn bytecode_emit_stmt(
         let return_code = if return_no_await { 3 } else { 2 }
         if jump_to_dispatch {
           bytecode_finally_emit_dispatch_jump_at(
-            builder,
-            top_index,
-            return_code,
-            true,
+            builder, top_index, return_code, true,
           )
         } else {
           bytecode_finally_emit_jump_at(builder, top_index, return_code, true)
@@ -3919,16 +3938,8 @@ fn bytecode_emit_stmt(
       match finally_body_opt {
         Some(finally_body) =>
           bytecode_emit_try_finally(
-            builder,
-            loop_breaks,
-            loop_continues,
-            label_stack,
-            try_body,
-            catch_clause_opt,
-            finally_body,
-            result_needed,
-            loop_for_of_depths,
-            for_of_depth_ref,
+            builder, loop_breaks, loop_continues, label_stack, try_body, catch_clause_opt,
+            finally_body, result_needed, loop_for_of_depths, for_of_depth_ref,
           )
         None =>
           match catch_clause_opt {
@@ -3995,10 +4006,7 @@ fn bytecode_emit_stmt(
             }
             bytecode_emit(
               builder,
-              BytecodeInstr::I32(
-                BytecodeOp::Binary,
-                strict_eq_code,
-              ),
+              BytecodeInstr::I32(BytecodeOp::Binary, strict_eq_code),
             )
             let false_jump = bytecode_emit_jump(builder, BytecodeOp::JmpIfFalse)
             bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
@@ -4042,30 +4050,18 @@ fn bytecode_emit_stmt(
           let updates = stmt_updates_completion(stmt)
           if result_needed && updates {
             if !bytecode_emit_stmt(
-              builder,
-              loop_breaks,
-              loop_continues,
-              label_stack,
-              stmt,
-              true,
-              loop_for_of_depths,
-              for_of_depth_ref,
-            ) {
+                builder, loop_breaks, loop_continues, label_stack, stmt, true, loop_for_of_depths,
+                for_of_depth_ref,
+              ) {
               bytecode_loop_pop(loop_for_of_depths, for_of_depth_ref)
               return false
             }
             bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Swap))
             bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
           } else if !bytecode_emit_stmt(
-            builder,
-            loop_breaks,
-            loop_continues,
-            label_stack,
-            stmt,
-            false,
-            loop_for_of_depths,
-            for_of_depth_ref,
-          ) {
+              builder, loop_breaks, loop_continues, label_stack, stmt, false, loop_for_of_depths,
+              for_of_depth_ref,
+            ) {
             bytecode_loop_pop(loop_for_of_depths, for_of_depth_ref)
             return false
           }
@@ -4116,15 +4112,9 @@ fn bytecode_emit_stmt(
         builder.block_env_depth,
       )
       if !bytecode_emit_stmt_with_lex_env(
-        builder,
-        loop_breaks,
-        loop_continues,
-        label_stack,
-        body,
-        result_needed,
-        loop_for_of_depths,
-        for_of_depth_ref,
-      ) {
+          builder, loop_breaks, loop_continues, label_stack, body, result_needed,
+          loop_for_of_depths, for_of_depth_ref,
+        ) {
         bytecode_loop_pop(loop_for_of_depths, for_of_depth_ref)
         return false
       }
@@ -4201,8 +4191,7 @@ fn bytecode_emit_stmt(
       if result_needed {
         bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::PushUndefined))
       }
-      let per_iter =
-        use_loop_env &&
+      let per_iter = use_loop_env &&
         for_loop_needs_per_iteration_env(init, test_expr, update_expr, body)
       let loop_entry_env_depth = builder.block_env_depth
       let init_op = match loop_kind {
@@ -4247,22 +4236,12 @@ fn bytecode_emit_stmt(
       loop_breaks.push([])
       loop_continues.push([])
       bytecode_loop_push(
-        loop_for_of_depths,
-        for_of_depth_ref,
-        false,
-        true,
-        loop_entry_env_depth,
+        loop_for_of_depths, for_of_depth_ref, false, true, loop_entry_env_depth,
       )
       if !bytecode_emit_stmt_with_lex_env(
-        builder,
-        loop_breaks,
-        loop_continues,
-        label_stack,
-        body,
-        result_needed,
-        loop_for_of_depths,
-        for_of_depth_ref,
-      ) {
+          builder, loop_breaks, loop_continues, label_stack, body, result_needed,
+          loop_for_of_depths, for_of_depth_ref,
+        ) {
         bytecode_loop_pop(loop_for_of_depths, for_of_depth_ref)
         if per_iter {
           builder.block_env_depth = builder.block_env_depth - 1
@@ -4443,10 +4422,8 @@ fn bytecode_emit_stmt(
           }
           None => return false
         }
-      } else {
-        if !bytecode_emit_expr(builder, expr) {
-          return false
-        }
+      } else if !bytecode_emit_expr(builder, expr) {
+        return false
       }
       bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::ForInInit))
       let loop_start = bytecode_current_pc(builder)
@@ -4469,7 +4446,10 @@ fn bytecode_emit_stmt(
             match (init_kind, binding) {
               (Some(@engine.VarKind::Let), @engine.VarBinding::Name(name)) => {
                 let idx = bytecode_add_const(builder, String(name))
-                bytecode_emit(builder, BytecodeInstr::Const(BytecodeOp::InitName, idx))
+                bytecode_emit(
+                  builder,
+                  BytecodeInstr::Const(BytecodeOp::InitName, idx),
+                )
               }
               (Some(@engine.VarKind::ConstDecl), @engine.VarBinding::Name(name)) => {
                 let idx = bytecode_add_const(builder, String(name))
@@ -4508,7 +4488,10 @@ fn bytecode_emit_stmt(
               )
             } else {
               let idx = bytecode_add_const(builder, String(name))
-              bytecode_emit(builder, BytecodeInstr::Const(BytecodeOp::BindName, idx))
+              bytecode_emit(
+                builder,
+                BytecodeInstr::Const(BytecodeOp::BindName, idx),
+              )
               bytecode_emit(
                 builder,
                 BytecodeInstr::Const(BytecodeOp::AssignNameNoName, idx),
@@ -4528,7 +4511,9 @@ fn bytecode_emit_stmt(
                 match init_binding {
                   Some(@engine.VarBinding::ArrayPattern(pattern)) =>
                     if init_kind is Some(kind) {
-                      let idx = bytecode_add_var_decl_array(builder, kind, pattern)
+                      let idx = bytecode_add_var_decl_array(
+                        builder, kind, pattern,
+                      )
                       bytecode_emit(
                         builder,
                         BytecodeInstr::Const(BytecodeOp::VarDeclArray, idx),
@@ -4538,7 +4523,9 @@ fn bytecode_emit_stmt(
                     }
                   Some(@engine.VarBinding::ObjectPattern(pattern)) =>
                     if init_kind is Some(kind) {
-                      let idx = bytecode_add_var_decl_object(builder, kind, pattern)
+                      let idx = bytecode_add_var_decl_object(
+                        builder, kind, pattern,
+                      )
                       bytecode_emit(
                         builder,
                         BytecodeInstr::Const(BytecodeOp::VarDeclObject, idx),
@@ -4561,15 +4548,9 @@ fn bytecode_emit_stmt(
         builder.block_env_depth,
       )
       if !bytecode_emit_stmt_with_lex_env(
-        builder,
-        loop_breaks,
-        loop_continues,
-        label_stack,
-        body,
-        result_needed,
-        loop_for_of_depths,
-        for_of_depth_ref,
-      ) {
+          builder, loop_breaks, loop_continues, label_stack, body, result_needed,
+          loop_for_of_depths, for_of_depth_ref,
+        ) {
         bytecode_loop_pop(loop_for_of_depths, for_of_depth_ref)
         return false
       }
@@ -4692,10 +4673,8 @@ fn bytecode_emit_stmt(
           }
           None => return false
         }
-      } else {
-        if !bytecode_emit_expr(builder, expr) {
-          return false
-        }
+      } else if !bytecode_emit_expr(builder, expr) {
+        return false
       }
       bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::ForOfInit))
       let loop_start = bytecode_current_pc(builder)
@@ -4719,7 +4698,10 @@ fn bytecode_emit_stmt(
             match (init_kind, binding) {
               (Some(@engine.VarKind::Let), @engine.VarBinding::Name(name)) => {
                 let idx = bytecode_add_const(builder, String(name))
-                bytecode_emit(builder, BytecodeInstr::Const(BytecodeOp::InitName, idx))
+                bytecode_emit(
+                  builder,
+                  BytecodeInstr::Const(BytecodeOp::InitName, idx),
+                )
               }
               (Some(@engine.VarKind::ConstDecl), @engine.VarBinding::Name(name)) => {
                 let idx = bytecode_add_const(builder, String(name))
@@ -4758,7 +4740,10 @@ fn bytecode_emit_stmt(
               )
             } else {
               let idx = bytecode_add_const(builder, String(name))
-              bytecode_emit(builder, BytecodeInstr::Const(BytecodeOp::BindName, idx))
+              bytecode_emit(
+                builder,
+                BytecodeInstr::Const(BytecodeOp::BindName, idx),
+              )
               bytecode_emit(
                 builder,
                 BytecodeInstr::Const(BytecodeOp::AssignNameNoName, idx),
@@ -4778,7 +4763,9 @@ fn bytecode_emit_stmt(
                 match init_binding {
                   Some(@engine.VarBinding::ArrayPattern(pattern)) =>
                     if init_kind is Some(kind) {
-                      let idx = bytecode_add_var_decl_array(builder, kind, pattern)
+                      let idx = bytecode_add_var_decl_array(
+                        builder, kind, pattern,
+                      )
                       bytecode_emit(
                         builder,
                         BytecodeInstr::Const(BytecodeOp::VarDeclArray, idx),
@@ -4788,7 +4775,9 @@ fn bytecode_emit_stmt(
                     }
                   Some(@engine.VarBinding::ObjectPattern(pattern)) =>
                     if init_kind is Some(kind) {
-                      let idx = bytecode_add_var_decl_object(builder, kind, pattern)
+                      let idx = bytecode_add_var_decl_object(
+                        builder, kind, pattern,
+                      )
                       bytecode_emit(
                         builder,
                         BytecodeInstr::Const(BytecodeOp::VarDeclObject, idx),
@@ -4811,15 +4800,9 @@ fn bytecode_emit_stmt(
         builder.block_env_depth,
       )
       if !bytecode_emit_stmt_with_lex_env(
-        builder,
-        loop_breaks,
-        loop_continues,
-        label_stack,
-        body,
-        result_needed,
-        loop_for_of_depths,
-        for_of_depth_ref,
-      ) {
+          builder, loop_breaks, loop_continues, label_stack, body, result_needed,
+          loop_for_of_depths, for_of_depth_ref,
+        ) {
         bytecode_loop_pop(loop_for_of_depths, for_of_depth_ref)
         return false
       }
@@ -4943,10 +4926,8 @@ fn bytecode_emit_stmt(
           }
           None => return false
         }
-      } else {
-        if !bytecode_emit_expr(builder, expr) {
-          return false
-        }
+      } else if !bytecode_emit_expr(builder, expr) {
+        return false
       }
       bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::ForAwaitInit))
       let loop_start = bytecode_current_pc(builder)
@@ -4970,7 +4951,10 @@ fn bytecode_emit_stmt(
             match (init_kind, binding) {
               (Some(@engine.VarKind::Let), @engine.VarBinding::Name(name)) => {
                 let idx = bytecode_add_const(builder, String(name))
-                bytecode_emit(builder, BytecodeInstr::Const(BytecodeOp::InitName, idx))
+                bytecode_emit(
+                  builder,
+                  BytecodeInstr::Const(BytecodeOp::InitName, idx),
+                )
               }
               (Some(@engine.VarKind::ConstDecl), @engine.VarBinding::Name(name)) => {
                 let idx = bytecode_add_const(builder, String(name))
@@ -5009,7 +4993,10 @@ fn bytecode_emit_stmt(
               )
             } else {
               let idx = bytecode_add_const(builder, String(name))
-              bytecode_emit(builder, BytecodeInstr::Const(BytecodeOp::BindName, idx))
+              bytecode_emit(
+                builder,
+                BytecodeInstr::Const(BytecodeOp::BindName, idx),
+              )
               bytecode_emit(
                 builder,
                 BytecodeInstr::Const(BytecodeOp::AssignNameNoName, idx),
@@ -5029,7 +5016,9 @@ fn bytecode_emit_stmt(
                 match init_binding {
                   Some(@engine.VarBinding::ArrayPattern(pattern)) =>
                     if init_kind is Some(kind) {
-                      let idx = bytecode_add_var_decl_array(builder, kind, pattern)
+                      let idx = bytecode_add_var_decl_array(
+                        builder, kind, pattern,
+                      )
                       bytecode_emit(
                         builder,
                         BytecodeInstr::Const(BytecodeOp::VarDeclArray, idx),
@@ -5039,7 +5028,9 @@ fn bytecode_emit_stmt(
                     }
                   Some(@engine.VarBinding::ObjectPattern(pattern)) =>
                     if init_kind is Some(kind) {
-                      let idx = bytecode_add_var_decl_object(builder, kind, pattern)
+                      let idx = bytecode_add_var_decl_object(
+                        builder, kind, pattern,
+                      )
                       bytecode_emit(
                         builder,
                         BytecodeInstr::Const(BytecodeOp::VarDeclObject, idx),
@@ -5062,15 +5053,9 @@ fn bytecode_emit_stmt(
         builder.block_env_depth,
       )
       if !bytecode_emit_stmt_with_lex_env(
-        builder,
-        loop_breaks,
-        loop_continues,
-        label_stack,
-        body,
-        result_needed,
-        loop_for_of_depths,
-        for_of_depth_ref,
-      ) {
+          builder, loop_breaks, loop_continues, label_stack, body, result_needed,
+          loop_for_of_depths, for_of_depth_ref,
+        ) {
         bytecode_loop_pop(loop_for_of_depths, for_of_depth_ref)
         return false
       }
@@ -5122,15 +5107,9 @@ fn bytecode_emit_stmt(
         builder.block_env_depth,
       )
       if !bytecode_emit_stmt_with_lex_env(
-        builder,
-        loop_breaks,
-        loop_continues,
-        label_stack,
-        body,
-        result_needed,
-        loop_for_of_depths,
-        for_of_depth_ref,
-      ) {
+          builder, loop_breaks, loop_continues, label_stack, body, result_needed,
+          loop_for_of_depths, for_of_depth_ref,
+        ) {
         bytecode_loop_pop(loop_for_of_depths, for_of_depth_ref)
         return false
       }
@@ -5181,7 +5160,7 @@ fn bytecode_emit_stmt(
                 breaks,
                 _,
                 label_index,
-              ),
+              )
             ) => {
               let current_depth = bytecode_for_of_depth_get(for_of_depth_ref)
               let mut close_count = current_depth - label_depth
@@ -5191,7 +5170,8 @@ fn bytecode_emit_stmt(
               if close_count < 0 {
                 close_count = 0
               }
-              let mut env_close_count = builder.block_env_depth - break_env_depth
+              let mut env_close_count = builder.block_env_depth -
+                break_env_depth
               if env_close_count < 0 {
                 env_close_count = 0
               }
@@ -5209,26 +5189,15 @@ fn bytecode_emit_stmt(
               if use_finally {
                 let top_index = builder.finally_stack.length() - 1
                 let code = bytecode_finally_add_resume_at(
-                  builder,
-                  top_index,
-                  breaks,
-                  close_count,
-                  env_close_count,
-                  result_needed,
+                  builder, top_index, breaks, close_count, env_close_count, result_needed,
                 )
                 if jump_to_dispatch {
                   bytecode_finally_emit_dispatch_jump_at(
-                    builder,
-                    top_index,
-                    code,
-                    result_needed,
+                    builder, top_index, code, result_needed,
                   )
                 } else {
                   bytecode_finally_emit_jump_at(
-                    builder,
-                    top_index,
-                    code,
-                    result_needed,
+                    builder, top_index, code, result_needed,
                   )
                 }
               } else {
@@ -5292,26 +5261,15 @@ fn bytecode_emit_stmt(
               let top_index = builder.finally_stack.length() - 1
               let targets = loop_breaks[loop_breaks.length() - 1]
               let code = bytecode_finally_add_resume_at(
-                builder,
-                top_index,
-                targets,
-                close_count,
-                env_close_count,
-                result_needed,
+                builder, top_index, targets, close_count, env_close_count, result_needed,
               )
               if jump_to_dispatch {
                 bytecode_finally_emit_dispatch_jump_at(
-                  builder,
-                  top_index,
-                  code,
-                  result_needed,
+                  builder, top_index, code, result_needed,
                 )
               } else {
                 bytecode_finally_emit_jump_at(
-                  builder,
-                  top_index,
-                  code,
-                  result_needed,
+                  builder, top_index, code, result_needed,
                 )
               }
             } else {
@@ -5337,7 +5295,7 @@ fn bytecode_emit_stmt(
                 _,
                 continues,
                 label_index,
-              ),
+              )
             ) =>
               if is_iteration {
                 let current_depth = bytecode_for_of_depth_get(for_of_depth_ref)
@@ -5348,8 +5306,8 @@ fn bytecode_emit_stmt(
                 if close_count < 0 {
                   close_count = 0
                 }
-                let mut env_close_count =
-                  builder.block_env_depth - continue_env_depth
+                let mut env_close_count = builder.block_env_depth -
+                  continue_env_depth
                 if env_close_count < 0 {
                   env_close_count = 0
                 }
@@ -5367,26 +5325,16 @@ fn bytecode_emit_stmt(
                 if use_finally {
                   let top_index = builder.finally_stack.length() - 1
                   let code = bytecode_finally_add_resume_at(
-                    builder,
-                    top_index,
-                    continues,
-                    close_count,
-                    env_close_count,
+                    builder, top_index, continues, close_count, env_close_count,
                     result_needed,
                   )
                   if jump_to_dispatch {
                     bytecode_finally_emit_dispatch_jump_at(
-                      builder,
-                      top_index,
-                      code,
-                      result_needed,
+                      builder, top_index, code, result_needed,
                     )
                   } else {
                     bytecode_finally_emit_jump_at(
-                      builder,
-                      top_index,
-                      code,
-                      result_needed,
+                      builder, top_index, code, result_needed,
                     )
                   }
                 } else {
@@ -5460,26 +5408,15 @@ fn bytecode_emit_stmt(
               let top_index = builder.finally_stack.length() - 1
               let targets = loop_continues[loop_continues.length() - 1]
               let code = bytecode_finally_add_resume_at(
-                builder,
-                top_index,
-                targets,
-                close_count,
-                env_close_count,
-                result_needed,
+                builder, top_index, targets, close_count, env_close_count, result_needed,
               )
               if jump_to_dispatch {
                 bytecode_finally_emit_dispatch_jump_at(
-                  builder,
-                  top_index,
-                  code,
-                  result_needed,
+                  builder, top_index, code, result_needed,
                 )
               } else {
                 bytecode_finally_emit_jump_at(
-                  builder,
-                  top_index,
-                  code,
-                  result_needed,
+                  builder, top_index, code, result_needed,
                 )
               }
             } else {
@@ -5526,27 +5463,15 @@ fn bytecode_emit_stmt(
           loop_continues.push([])
           let loop_entry_env_depth = builder.block_env_depth
           bytecode_label_update_continue_env(
-            label_stack,
-            label_index,
-            loop_entry_env_depth,
+            label_stack, label_index, loop_entry_env_depth,
           )
           bytecode_loop_push(
-            loop_for_of_depths,
-            for_of_depth_ref,
-            false,
-            true,
-            loop_entry_env_depth,
+            loop_for_of_depths, for_of_depth_ref, false, true, loop_entry_env_depth,
           )
           if !bytecode_emit_stmt(
-            builder,
-            loop_breaks,
-            loop_continues,
-            label_stack,
-            inner,
-            result_needed,
-            loop_for_of_depths,
-            for_of_depth_ref,
-          ) {
+              builder, loop_breaks, loop_continues, label_stack, inner, result_needed,
+              loop_for_of_depths, for_of_depth_ref,
+            ) {
             bytecode_loop_pop(loop_for_of_depths, for_of_depth_ref)
             let _ = label_stack.pop()
             return false
@@ -5566,7 +5491,10 @@ fn bytecode_emit_stmt(
           for idx in label_continues {
             bytecode_patch_jump(builder, idx, continue_target)
           }
-          bytecode_emit(builder, BytecodeInstr::I32(BytecodeOp::Jmp, loop_start))
+          bytecode_emit(
+            builder,
+            BytecodeInstr::I32(BytecodeOp::Jmp, loop_start),
+          )
           let exit_cond_pc = bytecode_current_pc(builder)
           bytecode_patch_jump(builder, exit_jump, exit_cond_pc)
           bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
@@ -5634,9 +5562,10 @@ fn bytecode_emit_stmt(
           if result_needed {
             bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::PushUndefined))
           }
-          let per_iter =
-            use_loop_env &&
-            for_loop_needs_per_iteration_env(init, test_expr, update_expr, inner)
+          let per_iter = use_loop_env &&
+            for_loop_needs_per_iteration_env(
+              init, test_expr, update_expr, inner,
+            )
           let loop_entry_env_depth = builder.block_env_depth
           let init_op = match loop_kind {
             Some(@engine.VarKind::ConstDecl) => BytecodeOp::InitConstName
@@ -5645,7 +5574,10 @@ fn bytecode_emit_stmt(
           if per_iter {
             for name in loop_names {
               let idx = bytecode_add_const(builder, String(name))
-              bytecode_emit(builder, BytecodeInstr::Const(BytecodeOp::GetName, idx))
+              bytecode_emit(
+                builder,
+                BytecodeInstr::Const(BytecodeOp::GetName, idx),
+              )
             }
             let def = BlockEnvDef::{
               func_indices: [],
@@ -5681,27 +5613,15 @@ fn bytecode_emit_stmt(
           loop_breaks.push([])
           loop_continues.push([])
           bytecode_loop_push(
-            loop_for_of_depths,
-            for_of_depth_ref,
-            false,
-            true,
-            loop_entry_env_depth,
+            loop_for_of_depths, for_of_depth_ref, false, true, loop_entry_env_depth,
           )
           bytecode_label_update_continue_env(
-            label_stack,
-            label_index,
-            loop_entry_env_depth,
+            label_stack, label_index, loop_entry_env_depth,
           )
           if !bytecode_emit_stmt_with_lex_env(
-            builder,
-            loop_breaks,
-            loop_continues,
-            label_stack,
-            inner,
-            result_needed,
-            loop_for_of_depths,
-            for_of_depth_ref,
-          ) {
+              builder, loop_breaks, loop_continues, label_stack, inner, result_needed,
+              loop_for_of_depths, for_of_depth_ref,
+            ) {
             bytecode_loop_pop(loop_for_of_depths, for_of_depth_ref)
             if per_iter {
               builder.block_env_depth = builder.block_env_depth - 1
@@ -5722,7 +5642,10 @@ fn bytecode_emit_stmt(
           if per_iter {
             for name in loop_names {
               let idx = bytecode_add_const(builder, String(name))
-              bytecode_emit(builder, BytecodeInstr::Const(BytecodeOp::GetName, idx))
+              bytecode_emit(
+                builder,
+                BytecodeInstr::Const(BytecodeOp::GetName, idx),
+              )
             }
             builder.block_env_depth = builder.block_env_depth - 1
             bytecode_emit(builder, BytecodeInstr::I32(BytecodeOp::PopEnv, 1))
@@ -5752,11 +5675,17 @@ fn bytecode_emit_stmt(
                 bytecode_loop_pop(loop_for_of_depths, for_of_depth_ref)
                 if per_iter {
                   builder.block_env_depth = builder.block_env_depth - 1
-                  bytecode_emit(builder, BytecodeInstr::I32(BytecodeOp::PopEnv, 1))
+                  bytecode_emit(
+                    builder,
+                    BytecodeInstr::I32(BytecodeOp::PopEnv, 1),
+                  )
                 }
                 if use_loop_env {
                   builder.block_env_depth = builder.block_env_depth - 1
-                  bytecode_emit(builder, BytecodeInstr::I32(BytecodeOp::PopEnv, 1))
+                  bytecode_emit(
+                    builder,
+                    BytecodeInstr::I32(BytecodeOp::PopEnv, 1),
+                  )
                 }
                 let _ = label_stack.pop()
                 return false
@@ -5773,7 +5702,10 @@ fn bytecode_emit_stmt(
           for idx in label_continues {
             bytecode_patch_jump(builder, idx, update_start)
           }
-          bytecode_emit(builder, BytecodeInstr::I32(BytecodeOp::Jmp, loop_start))
+          bytecode_emit(
+            builder,
+            BytecodeInstr::I32(BytecodeOp::Jmp, loop_start),
+          )
           let exit_cond_pc = bytecode_current_pc(builder)
           if exit_jump >= 0 {
             bytecode_patch_jump(builder, exit_jump, exit_cond_pc)
@@ -5873,9 +5805,7 @@ fn bytecode_emit_stmt(
             return true
           }
           if !init_is_lex {
-            if init_name is None &&
-              init_binding is None &&
-              init_expr is None {
+            if init_name is None && init_binding is None && init_expr is None {
               let _ = label_stack.pop()
               return false
             }
@@ -5903,18 +5833,19 @@ fn bytecode_emit_stmt(
                   return false
                 }
                 builder.block_env_depth = builder.block_env_depth - 1
-                bytecode_emit(builder, BytecodeInstr::I32(BytecodeOp::PopEnv, 1))
+                bytecode_emit(
+                  builder,
+                  BytecodeInstr::I32(BytecodeOp::PopEnv, 1),
+                )
               }
               None => {
                 let _ = label_stack.pop()
                 return false
               }
             }
-          } else {
-            if !bytecode_emit_expr(builder, expr) {
-              let _ = label_stack.pop()
-              return false
-            }
+          } else if !bytecode_emit_expr(builder, expr) {
+            let _ = label_stack.pop()
+            return false
           }
           bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::ForInInit))
           let loop_start = bytecode_current_pc(builder)
@@ -5937,9 +5868,15 @@ fn bytecode_emit_stmt(
                 match (init_kind, binding) {
                   (Some(@engine.VarKind::Let), @engine.VarBinding::Name(name)) => {
                     let idx = bytecode_add_const(builder, String(name))
-                    bytecode_emit(builder, BytecodeInstr::Const(BytecodeOp::InitName, idx))
+                    bytecode_emit(
+                      builder,
+                      BytecodeInstr::Const(BytecodeOp::InitName, idx),
+                    )
                   }
-                  (Some(@engine.VarKind::ConstDecl), @engine.VarBinding::Name(name)) => {
+                  (
+                    Some(@engine.VarKind::ConstDecl),
+                    @engine.VarBinding::Name(name),
+                  ) => {
                     let idx = bytecode_add_const(builder, String(name))
                     bytecode_emit(
                       builder,
@@ -5947,14 +5884,18 @@ fn bytecode_emit_stmt(
                     )
                   }
                   (Some(kind), @engine.VarBinding::ArrayPattern(pattern)) => {
-                    let idx = bytecode_add_var_decl_array(builder, kind, pattern)
+                    let idx = bytecode_add_var_decl_array(
+                      builder, kind, pattern,
+                    )
                     bytecode_emit(
                       builder,
                       BytecodeInstr::Const(BytecodeOp::VarDeclArray, idx),
                     )
                   }
                   (Some(kind), @engine.VarBinding::ObjectPattern(pattern)) => {
-                    let idx = bytecode_add_var_decl_object(builder, kind, pattern)
+                    let idx = bytecode_add_var_decl_object(
+                      builder, kind, pattern,
+                    )
                     bytecode_emit(
                       builder,
                       BytecodeInstr::Const(BytecodeOp::VarDeclObject, idx),
@@ -6005,7 +5946,9 @@ fn bytecode_emit_stmt(
                     match init_binding {
                       Some(@engine.VarBinding::ArrayPattern(pattern)) =>
                         if init_kind is Some(kind) {
-                          let idx = bytecode_add_var_decl_array(builder, kind, pattern)
+                          let idx = bytecode_add_var_decl_array(
+                            builder, kind, pattern,
+                          )
                           bytecode_emit(
                             builder,
                             BytecodeInstr::Const(BytecodeOp::VarDeclArray, idx),
@@ -6016,7 +5959,9 @@ fn bytecode_emit_stmt(
                         }
                       Some(@engine.VarBinding::ObjectPattern(pattern)) =>
                         if init_kind is Some(kind) {
-                          let idx = bytecode_add_var_decl_object(builder, kind, pattern)
+                          let idx = bytecode_add_var_decl_object(
+                            builder, kind, pattern,
+                          )
                           bytecode_emit(
                             builder,
                             BytecodeInstr::Const(BytecodeOp::VarDeclObject, idx),
@@ -6037,27 +5982,15 @@ fn bytecode_emit_stmt(
           loop_continues.push([])
           let loop_entry_env_depth = builder.block_env_depth
           bytecode_label_update_continue_env(
-            label_stack,
-            label_index,
-            loop_entry_env_depth,
+            label_stack, label_index, loop_entry_env_depth,
           )
           bytecode_loop_push(
-            loop_for_of_depths,
-            for_of_depth_ref,
-            false,
-            true,
-            loop_entry_env_depth,
+            loop_for_of_depths, for_of_depth_ref, false, true, loop_entry_env_depth,
           )
           if !bytecode_emit_stmt_with_lex_env(
-            builder,
-            loop_breaks,
-            loop_continues,
-            label_stack,
-            inner,
-            result_needed,
-            loop_for_of_depths,
-            for_of_depth_ref,
-          ) {
+              builder, loop_breaks, loop_continues, label_stack, inner, result_needed,
+              loop_for_of_depths, for_of_depth_ref,
+            ) {
             bytecode_loop_pop(loop_for_of_depths, for_of_depth_ref)
             let _ = label_stack.pop()
             return false
@@ -6081,7 +6014,10 @@ fn bytecode_emit_stmt(
             builder.block_env_depth = builder.block_env_depth - 1
             bytecode_emit(builder, BytecodeInstr::I32(BytecodeOp::PopEnv, 1))
           }
-          bytecode_emit(builder, BytecodeInstr::I32(BytecodeOp::Jmp, loop_start))
+          bytecode_emit(
+            builder,
+            BytecodeInstr::I32(BytecodeOp::Jmp, loop_start),
+          )
           let exit_pc = bytecode_current_pc(builder)
           bytecode_patch_jump(builder, exit_jump, exit_pc)
           bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
@@ -6167,9 +6103,7 @@ fn bytecode_emit_stmt(
             return true
           }
           if !init_is_lex {
-            if init_name is None &&
-              init_binding is None &&
-              init_expr is None {
+            if init_name is None && init_binding is None && init_expr is None {
               let _ = label_stack.pop()
               return false
             }
@@ -6197,18 +6131,19 @@ fn bytecode_emit_stmt(
                   return false
                 }
                 builder.block_env_depth = builder.block_env_depth - 1
-                bytecode_emit(builder, BytecodeInstr::I32(BytecodeOp::PopEnv, 1))
+                bytecode_emit(
+                  builder,
+                  BytecodeInstr::I32(BytecodeOp::PopEnv, 1),
+                )
               }
               None => {
                 let _ = label_stack.pop()
                 return false
               }
             }
-          } else {
-            if !bytecode_emit_expr(builder, expr) {
-              let _ = label_stack.pop()
-              return false
-            }
+          } else if !bytecode_emit_expr(builder, expr) {
+            let _ = label_stack.pop()
+            return false
           }
           bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::ForOfInit))
           let loop_start = bytecode_current_pc(builder)
@@ -6232,9 +6167,15 @@ fn bytecode_emit_stmt(
                 match (init_kind, binding) {
                   (Some(@engine.VarKind::Let), @engine.VarBinding::Name(name)) => {
                     let idx = bytecode_add_const(builder, String(name))
-                    bytecode_emit(builder, BytecodeInstr::Const(BytecodeOp::InitName, idx))
+                    bytecode_emit(
+                      builder,
+                      BytecodeInstr::Const(BytecodeOp::InitName, idx),
+                    )
                   }
-                  (Some(@engine.VarKind::ConstDecl), @engine.VarBinding::Name(name)) => {
+                  (
+                    Some(@engine.VarKind::ConstDecl),
+                    @engine.VarBinding::Name(name),
+                  ) => {
                     let idx = bytecode_add_const(builder, String(name))
                     bytecode_emit(
                       builder,
@@ -6242,14 +6183,18 @@ fn bytecode_emit_stmt(
                     )
                   }
                   (Some(kind), @engine.VarBinding::ArrayPattern(pattern)) => {
-                    let idx = bytecode_add_var_decl_array(builder, kind, pattern)
+                    let idx = bytecode_add_var_decl_array(
+                      builder, kind, pattern,
+                    )
                     bytecode_emit(
                       builder,
                       BytecodeInstr::Const(BytecodeOp::VarDeclArray, idx),
                     )
                   }
                   (Some(kind), @engine.VarBinding::ObjectPattern(pattern)) => {
-                    let idx = bytecode_add_var_decl_object(builder, kind, pattern)
+                    let idx = bytecode_add_var_decl_object(
+                      builder, kind, pattern,
+                    )
                     bytecode_emit(
                       builder,
                       BytecodeInstr::Const(BytecodeOp::VarDeclObject, idx),
@@ -6300,7 +6245,9 @@ fn bytecode_emit_stmt(
                     match init_binding {
                       Some(@engine.VarBinding::ArrayPattern(pattern)) =>
                         if init_kind is Some(kind) {
-                          let idx = bytecode_add_var_decl_array(builder, kind, pattern)
+                          let idx = bytecode_add_var_decl_array(
+                            builder, kind, pattern,
+                          )
                           bytecode_emit(
                             builder,
                             BytecodeInstr::Const(BytecodeOp::VarDeclArray, idx),
@@ -6311,7 +6258,9 @@ fn bytecode_emit_stmt(
                         }
                       Some(@engine.VarBinding::ObjectPattern(pattern)) =>
                         if init_kind is Some(kind) {
-                          let idx = bytecode_add_var_decl_object(builder, kind, pattern)
+                          let idx = bytecode_add_var_decl_object(
+                            builder, kind, pattern,
+                          )
                           bytecode_emit(
                             builder,
                             BytecodeInstr::Const(BytecodeOp::VarDeclObject, idx),
@@ -6332,27 +6281,15 @@ fn bytecode_emit_stmt(
           loop_continues.push([])
           let loop_entry_env_depth = builder.block_env_depth
           bytecode_label_update_continue_env(
-            label_stack,
-            label_index,
-            loop_entry_env_depth,
+            label_stack, label_index, loop_entry_env_depth,
           )
           bytecode_loop_push(
-            loop_for_of_depths,
-            for_of_depth_ref,
-            true,
-            true,
-            loop_entry_env_depth,
+            loop_for_of_depths, for_of_depth_ref, true, true, loop_entry_env_depth,
           )
           if !bytecode_emit_stmt_with_lex_env(
-            builder,
-            loop_breaks,
-            loop_continues,
-            label_stack,
-            inner,
-            result_needed,
-            loop_for_of_depths,
-            for_of_depth_ref,
-          ) {
+              builder, loop_breaks, loop_continues, label_stack, inner, result_needed,
+              loop_for_of_depths, for_of_depth_ref,
+            ) {
             bytecode_loop_pop(loop_for_of_depths, for_of_depth_ref)
             let _ = label_stack.pop()
             return false
@@ -6376,7 +6313,10 @@ fn bytecode_emit_stmt(
             builder.block_env_depth = builder.block_env_depth - 1
             bytecode_emit(builder, BytecodeInstr::I32(BytecodeOp::PopEnv, 1))
           }
-          bytecode_emit(builder, BytecodeInstr::I32(BytecodeOp::Jmp, loop_start))
+          bytecode_emit(
+            builder,
+            BytecodeInstr::I32(BytecodeOp::Jmp, loop_start),
+          )
           let exit_pc = bytecode_current_pc(builder)
           bytecode_patch_jump(builder, exit_jump, exit_pc)
           bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
@@ -6463,9 +6403,7 @@ fn bytecode_emit_stmt(
             return true
           }
           if !init_is_lex {
-            if init_name is None &&
-              init_binding is None &&
-              init_expr is None {
+            if init_name is None && init_binding is None && init_expr is None {
               let _ = label_stack.pop()
               return false
             }
@@ -6493,18 +6431,19 @@ fn bytecode_emit_stmt(
                   return false
                 }
                 builder.block_env_depth = builder.block_env_depth - 1
-                bytecode_emit(builder, BytecodeInstr::I32(BytecodeOp::PopEnv, 1))
+                bytecode_emit(
+                  builder,
+                  BytecodeInstr::I32(BytecodeOp::PopEnv, 1),
+                )
               }
               None => {
                 let _ = label_stack.pop()
                 return false
               }
             }
-          } else {
-            if !bytecode_emit_expr(builder, expr) {
-              let _ = label_stack.pop()
-              return false
-            }
+          } else if !bytecode_emit_expr(builder, expr) {
+            let _ = label_stack.pop()
+            return false
           }
           bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::ForAwaitInit))
           let loop_start = bytecode_current_pc(builder)
@@ -6528,9 +6467,15 @@ fn bytecode_emit_stmt(
                 match (init_kind, binding) {
                   (Some(@engine.VarKind::Let), @engine.VarBinding::Name(name)) => {
                     let idx = bytecode_add_const(builder, String(name))
-                    bytecode_emit(builder, BytecodeInstr::Const(BytecodeOp::InitName, idx))
+                    bytecode_emit(
+                      builder,
+                      BytecodeInstr::Const(BytecodeOp::InitName, idx),
+                    )
                   }
-                  (Some(@engine.VarKind::ConstDecl), @engine.VarBinding::Name(name)) => {
+                  (
+                    Some(@engine.VarKind::ConstDecl),
+                    @engine.VarBinding::Name(name),
+                  ) => {
                     let idx = bytecode_add_const(builder, String(name))
                     bytecode_emit(
                       builder,
@@ -6538,14 +6483,18 @@ fn bytecode_emit_stmt(
                     )
                   }
                   (Some(kind), @engine.VarBinding::ArrayPattern(pattern)) => {
-                    let idx = bytecode_add_var_decl_array(builder, kind, pattern)
+                    let idx = bytecode_add_var_decl_array(
+                      builder, kind, pattern,
+                    )
                     bytecode_emit(
                       builder,
                       BytecodeInstr::Const(BytecodeOp::VarDeclArray, idx),
                     )
                   }
                   (Some(kind), @engine.VarBinding::ObjectPattern(pattern)) => {
-                    let idx = bytecode_add_var_decl_object(builder, kind, pattern)
+                    let idx = bytecode_add_var_decl_object(
+                      builder, kind, pattern,
+                    )
                     bytecode_emit(
                       builder,
                       BytecodeInstr::Const(BytecodeOp::VarDeclObject, idx),
@@ -6596,7 +6545,9 @@ fn bytecode_emit_stmt(
                     match init_binding {
                       Some(@engine.VarBinding::ArrayPattern(pattern)) =>
                         if init_kind is Some(kind) {
-                          let idx = bytecode_add_var_decl_array(builder, kind, pattern)
+                          let idx = bytecode_add_var_decl_array(
+                            builder, kind, pattern,
+                          )
                           bytecode_emit(
                             builder,
                             BytecodeInstr::Const(BytecodeOp::VarDeclArray, idx),
@@ -6607,7 +6558,9 @@ fn bytecode_emit_stmt(
                         }
                       Some(@engine.VarBinding::ObjectPattern(pattern)) =>
                         if init_kind is Some(kind) {
-                          let idx = bytecode_add_var_decl_object(builder, kind, pattern)
+                          let idx = bytecode_add_var_decl_object(
+                            builder, kind, pattern,
+                          )
                           bytecode_emit(
                             builder,
                             BytecodeInstr::Const(BytecodeOp::VarDeclObject, idx),
@@ -6628,27 +6581,15 @@ fn bytecode_emit_stmt(
           loop_continues.push([])
           let loop_entry_env_depth = builder.block_env_depth
           bytecode_label_update_continue_env(
-            label_stack,
-            label_index,
-            loop_entry_env_depth,
+            label_stack, label_index, loop_entry_env_depth,
           )
           bytecode_loop_push(
-            loop_for_of_depths,
-            for_of_depth_ref,
-            true,
-            true,
-            loop_entry_env_depth,
+            loop_for_of_depths, for_of_depth_ref, true, true, loop_entry_env_depth,
           )
           if !bytecode_emit_stmt_with_lex_env(
-            builder,
-            loop_breaks,
-            loop_continues,
-            label_stack,
-            inner,
-            result_needed,
-            loop_for_of_depths,
-            for_of_depth_ref,
-          ) {
+              builder, loop_breaks, loop_continues, label_stack, inner, result_needed,
+              loop_for_of_depths, for_of_depth_ref,
+            ) {
             bytecode_loop_pop(loop_for_of_depths, for_of_depth_ref)
             let _ = label_stack.pop()
             return false
@@ -6672,7 +6613,10 @@ fn bytecode_emit_stmt(
             builder.block_env_depth = builder.block_env_depth - 1
             bytecode_emit(builder, BytecodeInstr::I32(BytecodeOp::PopEnv, 1))
           }
-          bytecode_emit(builder, BytecodeInstr::I32(BytecodeOp::Jmp, loop_start))
+          bytecode_emit(
+            builder,
+            BytecodeInstr::I32(BytecodeOp::Jmp, loop_start),
+          )
           let exit_pc = bytecode_current_pc(builder)
           bytecode_patch_jump(builder, exit_jump, exit_pc)
           bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
@@ -6702,27 +6646,15 @@ fn bytecode_emit_stmt(
           loop_continues.push([])
           let loop_entry_env_depth = builder.block_env_depth
           bytecode_label_update_continue_env(
-            label_stack,
-            label_index,
-            loop_entry_env_depth,
+            label_stack, label_index, loop_entry_env_depth,
           )
           bytecode_loop_push(
-            loop_for_of_depths,
-            for_of_depth_ref,
-            false,
-            true,
-            loop_entry_env_depth,
+            loop_for_of_depths, for_of_depth_ref, false, true, loop_entry_env_depth,
           )
           if !bytecode_emit_stmt_with_lex_env(
-            builder,
-            loop_breaks,
-            loop_continues,
-            label_stack,
-            inner,
-            result_needed,
-            loop_for_of_depths,
-            for_of_depth_ref,
-          ) {
+              builder, loop_breaks, loop_continues, label_stack, inner, result_needed,
+              loop_for_of_depths, for_of_depth_ref,
+            ) {
             bytecode_loop_pop(loop_for_of_depths, for_of_depth_ref)
             let _ = label_stack.pop()
             return false
@@ -6749,7 +6681,10 @@ fn bytecode_emit_stmt(
           for idx in label_continues {
             bytecode_patch_jump(builder, idx, continue_target)
           }
-          bytecode_emit(builder, BytecodeInstr::I32(BytecodeOp::Jmp, loop_start))
+          bytecode_emit(
+            builder,
+            BytecodeInstr::I32(BytecodeOp::Jmp, loop_start),
+          )
           let exit_cond_pc = bytecode_current_pc(builder)
           bytecode_patch_jump(builder, exit_jump, exit_cond_pc)
           bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Pop))
@@ -6774,15 +6709,15 @@ fn bytecode_emit_stmt(
             bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::PushUndefined))
           }
           if !bytecode_emit_stmt(
-            builder,
-            loop_breaks,
-            loop_continues,
-            label_stack,
-            body,
-            result_needed && updates,
-            loop_for_of_depths,
-            for_of_depth_ref,
-          ) {
+              builder,
+              loop_breaks,
+              loop_continues,
+              label_stack,
+              body,
+              result_needed && updates,
+              loop_for_of_depths,
+              for_of_depth_ref,
+            ) {
             let _ = label_stack.pop()
             return false
           }
@@ -6808,9 +6743,7 @@ fn bytecode_emit_stmt(
 }
 
 ///|
-fn bytecode_compile_script(
-  script : @engine.Script,
-) -> BytecodeFunction? {
+fn bytecode_compile_script(script : @engine.Script) -> BytecodeFunction? {
   if script.is_module {
     return None
   }
@@ -6833,15 +6766,15 @@ fn bytecode_compile_script(
   while i < stmts.length() {
     let updates = stmt_updates_completion(stmts[i])
     if !bytecode_emit_stmt(
-      builder,
-      loop_breaks,
-      loop_continues,
-      label_stack,
-      stmts[i],
-      updates,
-      loop_for_of_depths,
-      for_of_depth_ref,
-    ) {
+        builder,
+        loop_breaks,
+        loop_continues,
+        label_stack,
+        stmts[i],
+        updates,
+        loop_for_of_depths,
+        for_of_depth_ref,
+      ) {
       return None
     }
     if updates && i != last_completion_index {
@@ -6853,18 +6786,17 @@ fn bytecode_compile_script(
     bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::PushUndefined))
   }
   bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Return))
-  Some(bytecode_finish(
-    builder,
-    0,
-    0,
-    BytecodeDebug::{ filename: None, source_len: script.source.length(), pc2line: [] },
-  ))
+  Some(
+    bytecode_finish(builder, 0, 0, BytecodeDebug::{
+      filename: None,
+      source_len: script.source.length(),
+      pc2line: [],
+    }),
+  )
 }
 
 ///|
-fn bytecode_compile_function_body(
-  func : FunctionValue,
-) -> BytecodeFunction? {
+fn bytecode_compile_function_body(func : FunctionValue) -> BytecodeFunction? {
   match bytecode_cache_get(func.id) {
     Some(code) => return Some(code)
     None => ()
@@ -6881,15 +6813,15 @@ fn bytecode_compile_function_body(
   let mut i = 0
   while i < func.body.length() {
     if !bytecode_emit_stmt(
-      builder,
-      loop_breaks,
-      loop_continues,
-      label_stack,
-      func.body[i],
-      false,
-      loop_for_of_depths,
-      for_of_depth_ref,
-    ) {
+        builder,
+        loop_breaks,
+        loop_continues,
+        label_stack,
+        func.body[i],
+        false,
+        loop_for_of_depths,
+        for_of_depth_ref,
+      ) {
       return None
     }
     i = i + 1
@@ -6905,12 +6837,11 @@ fn bytecode_compile_function_body(
     Some(source) => source.length()
     None => 0
   }
-  let compiled = bytecode_finish(
-    builder,
-    func.params.length(),
-    0,
-    BytecodeDebug::{ filename: func.source_path, source_len, pc2line: [] },
-  )
+  let compiled = bytecode_finish(builder, func.params.length(), 0, BytecodeDebug::{
+    filename: func.source_path,
+    source_len,
+    pc2line: [],
+  })
   bytecode_cache_set(func.id, compiled)
   Some(compiled)
 }
@@ -6929,12 +6860,13 @@ fn bytecode_compile_expr(
     return None
   }
   bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Return))
-  Some(bytecode_finish(
-    builder,
-    0,
-    0,
-    BytecodeDebug::{ filename: None, source_len: 0, pc2line: [] },
-  ))
+  Some(
+    bytecode_finish(builder, 0, 0, BytecodeDebug::{
+      filename: None,
+      source_len: 0,
+      pc2line: [],
+    }),
+  )
 }
 
 ///|
@@ -6955,25 +6887,26 @@ fn bytecode_compile_block(
   let mut i = 0
   while i < stmts.length() {
     if !bytecode_emit_stmt(
-      builder,
-      loop_breaks,
-      loop_continues,
-      label_stack,
-      stmts[i],
-      false,
-      loop_for_of_depths,
-      for_of_depth_ref,
-    ) {
+        builder,
+        loop_breaks,
+        loop_continues,
+        label_stack,
+        stmts[i],
+        false,
+        loop_for_of_depths,
+        for_of_depth_ref,
+      ) {
       return None
     }
     i = i + 1
   }
   bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::PushUndefined))
   bytecode_emit(builder, BytecodeInstr::Op(BytecodeOp::Return))
-  Some(bytecode_finish(
-    builder,
-    0,
-    0,
-    BytecodeDebug::{ filename: None, source_len: 0, pc2line: [] },
-  ))
+  Some(
+    bytecode_finish(builder, 0, 0, BytecodeDebug::{
+      filename: None,
+      source_len: 0,
+      pc2line: [],
+    }),
+  )
 }

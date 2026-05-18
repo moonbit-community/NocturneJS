@@ -140,24 +140,18 @@ fn assign_binding_value_to_target(
     BindingTarget::WithObject(obj) =>
       if has_property_value(obj, name) {
         let _ = property_set(obj, name, value, strict)
-
       } else if strict {
         let _ = throw_reference_error("undefined variable")
-
       } else {
         let _ = property_set(obj, name, value, false)
-
       }
     BindingTarget::VarObject(obj) =>
       if has_property_value(obj, name) {
         let _ = property_set(obj, name, value, strict)
-
       } else if strict {
         let _ = throw_reference_error("undefined variable")
-
       } else {
         let _ = property_set(obj, name, value, false)
-
       }
     BindingTarget::Env(target_env) =>
       env_set_with_strict_no_with(target_env, name, value, strict)
@@ -374,9 +368,12 @@ fn global_create_var_binding(
         None =>
           if !obj.extensible {
             let _ = throw_type_error("cannot define property")
-
           } else {
-            props_set(obj.props, name, property_data_global(Undefined, configurable))
+            props_set(
+              obj.props,
+              name,
+              property_data_global(Undefined, configurable),
+            )
           }
       }
     None => env_bindings_set(env, name, Undefined)
@@ -395,10 +392,13 @@ fn global_create_function_binding(
       match props_get(obj.props, name) {
         Some(prop) =>
           if prop.configurable {
-            props_set(obj.props, name, property_data_global(value, configurable))
+            props_set(
+              obj.props,
+              name,
+              property_data_global(value, configurable),
+            )
           } else if !is_data_property(prop) {
             let _ = throw_type_error("cannot redefine property")
-
           } else {
             props_set(obj.props, name, Property::{
               value,
@@ -412,9 +412,12 @@ fn global_create_function_binding(
         None =>
           if !obj.extensible {
             let _ = throw_type_error("cannot define property")
-
           } else {
-            props_set(obj.props, name, property_data_global(value, configurable))
+            props_set(
+              obj.props,
+              name,
+              property_data_global(value, configurable),
+            )
           }
       }
     None => env_bindings_set(env, name, value)
@@ -430,9 +433,12 @@ fn env_declare_var(env : Env, name : String, configurable : Bool) -> Unit raise 
         None =>
           if !obj.extensible {
             let _ = throw_type_error("cannot define property")
-
           } else {
-            props_set(obj.props, name, property_data_global(Undefined, configurable))
+            props_set(
+              obj.props,
+              name,
+              property_data_global(Undefined, configurable),
+            )
           }
       }
       return
@@ -481,14 +487,16 @@ fn env_set_local_or_var_object(
       match props_get(obj.props, name) {
         Some(_) => {
           let _ = property_set(Value::Object(obj), name, value, env.strict)
-
         }
         None =>
           if !obj.extensible {
             let _ = throw_type_error("cannot define property")
-
           } else {
-            props_set(obj.props, name, property_data_global(value, configurable))
+            props_set(
+              obj.props,
+              name,
+              property_data_global(value, configurable),
+            )
           }
       }
     Some(_) => ()
@@ -562,7 +570,6 @@ fn env_set_local(env : Env, name : String, value : Value) -> Unit raise {
                 value,
                 Value::Object(obj),
               )
-
             }
             None => env_bindings_set(env, name, value)
           }
@@ -600,7 +607,6 @@ fn env_set_with_strict(
         Some(always_throw) =>
           if always_throw || strict {
             let _ = throw_type_error("invalid assignment")
-
           } else {
             ()
           }
@@ -618,13 +624,10 @@ fn env_set_with_strict(
             Some(obj) =>
               if has_property_in_chain(obj.props, obj.proto, name) {
                 let _ = property_set(Value::Object(obj), name, value, strict)
-
               } else if strict {
                 let _ = throw_reference_error("undefined variable")
-
               } else {
                 let _ = property_set(Value::Object(obj), name, value, false)
-
               }
             None => env_bindings_set(env, name, value)
           }
@@ -649,7 +652,6 @@ fn env_set_with_strict_no_with(
         Some(always_throw) =>
           if always_throw || strict {
             let _ = throw_type_error("invalid assignment")
-
           } else {
             ()
           }
@@ -667,13 +669,10 @@ fn env_set_with_strict_no_with(
             Some(obj) =>
               if has_property_in_chain(obj.props, obj.proto, name) {
                 let _ = property_set(Value::Object(obj), name, value, strict)
-
               } else if strict {
                 let _ = throw_reference_error("undefined variable")
-
               } else {
                 let _ = property_set(Value::Object(obj), name, value, false)
-
               }
             None => env_bindings_set(env, name, value)
           }

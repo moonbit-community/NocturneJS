@@ -54,7 +54,6 @@ fn copy_data_properties_excluding(
       _ =>
         if !is_object_like(desc) {
           let _ = throw_type_error("invalid property descriptor")
-
         } else {
           let enumerable_value = property_get(desc, "enumerable")
           if is_truthy(enumerable_value) {

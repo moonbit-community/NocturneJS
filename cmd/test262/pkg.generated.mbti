@@ -12,8 +12,7 @@ type RunnerConfig
 
 type TestMeta
 
-type TestMode
-pub impl Eq for TestMode
+type TestMode derive(Eq)
 
 type TestOutcome
 

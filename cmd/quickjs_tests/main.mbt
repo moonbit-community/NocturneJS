@@ -91,7 +91,7 @@ async fn main {
       }
     }
     match result {
-      Ok(value) => println("ok: \{value}")
+      Ok(value) => println("ok: " + @debug.to_string(value))
       Err(error_value) => println("error: \{engine.format_error(error_value)}")
     }
     return
@@ -107,8 +107,8 @@ async fn main {
     Ok(value) =>
       match expected_error {
         Some(expected) =>
-          println("error: expected \{expected} but got ok: \{value}")
-        None => println("ok: \{value}")
+          println("error: expected \{expected} but got ok: " + @debug.to_string(value))
+        None => println("ok: " + @debug.to_string(value))
       }
     Err(error_value) =>
       match expected_error {

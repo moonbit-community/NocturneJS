@@ -42,12 +42,12 @@ pub struct FunctionValue {
 }
 
 ///|
-pub impl Show for FunctionValue with output(self, logger) {
+pub impl Debug for FunctionValue with to_repr(self) {
   let label = match self.name {
     Some(name) => "function \{name}"
     None => "function"
   }
-  logger.write_string(label)
+  Repr::literal(label)
 }
 
 ///|
@@ -136,9 +136,8 @@ pub struct BoundFunctionValue {
 }
 
 ///|
-pub impl Show for BoundFunctionValue with output(self, logger) {
-  let _ = self
-  logger.write_string("function")
+pub impl Debug for BoundFunctionValue with to_repr(_) {
+  Repr::literal("function")
 }
 
 ///|

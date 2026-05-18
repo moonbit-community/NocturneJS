@@ -41,7 +41,6 @@ fn own_enumerable_property_names(target : Value) -> Array[String] raise {
           _ =>
             if !is_object_like(desc) {
               let _ = throw_type_error("invalid property descriptor")
-
             } else if is_truthy(property_get(desc, "enumerable")) {
               names.push(name)
             }
@@ -70,7 +69,6 @@ fn object_keys(target : Value) -> Value raise {
                   _ =>
                     if !is_object_like(desc) {
                       let _ = throw_type_error("invalid property descriptor")
-
                     } else if is_truthy(property_get(desc, "enumerable")) {
                       names.push(name)
                     }
@@ -83,9 +81,7 @@ fn object_keys(target : Value) -> Value raise {
         }
         None => names_to_array_value(own_enumerable_property_names(target))
       }
-    _ => {
-      names_to_array_value(own_enumerable_property_names(target))
-    }
+    _ => names_to_array_value(own_enumerable_property_names(target))
   }
 }
 
@@ -131,7 +127,6 @@ fn object_key_values(target : Value, kind : Int) -> Value raise {
                   _ =>
                     if !is_object_like(desc) {
                       let _ = throw_type_error("invalid property descriptor")
-
                     } else if is_truthy(property_get(desc, "enumerable")) {
                       if kind == OBJECT_KEYS_KIND_KEYS {
                         entries.push(Some(String(name)))
@@ -157,7 +152,6 @@ fn object_key_values(target : Value, kind : Int) -> Value raise {
                   _ =>
                     if !is_object_like(desc) {
                       let _ = throw_type_error("invalid property descriptor")
-
                     } else if is_truthy(property_get(desc, "enumerable")) {
                       if kind == OBJECT_KEYS_KIND_KEYS {
                         entries.push(Some(String(name)))
@@ -184,7 +178,6 @@ fn object_key_values(target : Value, kind : Int) -> Value raise {
               _ =>
                 if !is_object_like(desc) {
                   let _ = throw_type_error("invalid property descriptor")
-
                 } else if is_truthy(property_get(desc, "enumerable")) {
                   if kind == OBJECT_KEYS_KIND_KEYS {
                     entries.push(Some(String(name)))
@@ -256,7 +249,6 @@ fn object_get_own_property_descriptors(target : Value) -> Value raise {
             if !(desc is Undefined) {
               let desc_prop = property_descriptor_object(property_data(desc))
               let _ = define_property(Object(obj), String(name), desc_prop)
-
             }
           }
           Symbol(symbol) => {
@@ -265,7 +257,6 @@ fn object_get_own_property_descriptors(target : Value) -> Value raise {
             if !(desc is Undefined) {
               let desc_prop = property_descriptor_object(property_data(desc))
               let _ = define_property(Object(obj), Symbol(symbol), desc_prop)
-
             }
           }
           _ => ()
@@ -337,7 +328,6 @@ fn object_from_entries(iterable : Value) -> Value raise {
     try {
       if !is_object_like(item) {
         let _ = throw_type_error("not an object")
-
       }
       let key = property_get(item, "0")
       let value = property_get(item, "1")
@@ -375,7 +365,6 @@ fn object_group_by(iterable : Value, callback : Value) -> Value raise {
     while true {
       if index >= max_safe {
         let _ = throw_type_error("too many elements")
-
       }
       let (done, item) = iterator_step_value(iterator, next_method)
       if done {
@@ -391,7 +380,6 @@ fn object_group_by(iterable : Value, callback : Value) -> Value raise {
       if bucket is Undefined {
         bucket = new_array_value([])
         let _ = create_data_property(groups, name, bucket)
-
       }
       let _ = array_push_value(bucket, [item])
       index = index + 1L
@@ -444,7 +432,6 @@ fn map_group_by(iterable : Value, callback : Value) -> Value raise {
     while true {
       if index >= max_safe {
         let _ = throw_type_error("too many elements")
-
       }
       let (done, item) = iterator_step_value(iterator, next_method)
       if done {
@@ -567,7 +554,6 @@ fn object_proto_set(this_value : Value, proto_value : Value) -> Value raise {
   if is_object_like(this_value) {
     let proto = if proto_value is Null { None } else { Some(proto_value) }
     let _ = set_proto_of_value(this_value, proto, true)
-
   }
   Undefined
 }

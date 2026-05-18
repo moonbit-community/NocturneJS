@@ -1,5 +1,5 @@
 ///|
-pub struct Host {} derive(Show)
+pub struct Host {} derive(Debug)
 
 ///|
 pub fn Host::new() -> Host {

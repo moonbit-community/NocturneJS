@@ -96,7 +96,6 @@ fn call_builtin_module(
                 let eval_promise = module_evaluate(key)
                 let chained = promise_then_value(eval_promise, module_value)
                 let _ = promise_invoke_then(chained, data.resolve, data.reject)
-
               }
               None => {
                 let _ = call_value_with_this(
@@ -104,13 +103,11 @@ fn call_builtin_module(
                   [module_value],
                   Undefined,
                 )
-
               }
             }
           } catch {
             ThrowSignal(value) => {
               let _ = call_value_with_this(data.reject, [value], Undefined)
-
             }
             err => {
               module_import_dynamic_job_data_release(data)

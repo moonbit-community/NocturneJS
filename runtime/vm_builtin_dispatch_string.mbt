@@ -288,7 +288,6 @@ fn call_builtin_string(
       let search_value = if args.is_empty() { Undefined } else { args[0] }
       if is_regexp_value(search_value) {
         let _ = throw_type_error("regexp not supported")
-
       }
       let search = to_string_strict(search_value)
       let len = value.length()
@@ -304,7 +303,6 @@ fn call_builtin_string(
       let search_value = if args.is_empty() { Undefined } else { args[0] }
       if is_regexp_value(search_value) {
         let _ = throw_type_error("regexp not supported")
-
       }
       let search = to_string_strict(search_value)
       let len = value.length()
@@ -327,7 +325,6 @@ fn call_builtin_string(
       let search_value = if args.is_empty() { Undefined } else { args[0] }
       if is_regexp_value(search_value) {
         let _ = throw_type_error("regexp not supported")
-
       }
       let search = to_string_strict(search_value)
       let len = value.length()

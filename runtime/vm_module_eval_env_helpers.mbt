@@ -40,7 +40,6 @@ fn eval_with_env_mode(
     String(source) => {
       if @engine.contains_module_syntax(source) {
         let _ = throw_syntax_error("unexpected token")
-
       }
       let direct_strict = if direct { env.strict } else { false }
       let force_strict = if direct { direct_strict } else { false }
@@ -66,7 +65,6 @@ fn eval_with_env_mode(
         let _ = throw_syntax_error(
           "arguments not allowed in class field initializer",
         )
-
       }
       let (allow_new_target_value, allow_super_value, allow_super_call_value) = if direct {
         (env.allow_new_target, env.allow_super, env.allow_super_call)

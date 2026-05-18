@@ -236,13 +236,12 @@ fn collect_iterator_values(
 ) -> Array[Value] raise {
   let values : Array[Value] = []
   while true {
-    let (done, value) =
-      try iterator_step_value(iterator, next_method) catch {
-        err => {
-          iterator_close_on_error(iterator)
-          raise err
-        }
+    let (done, value) = iterator_step_value(iterator, next_method) catch {
+      err => {
+        iterator_close_on_error(iterator)
+        raise err
       }
+    }
     if done {
       break
     }
@@ -296,10 +295,7 @@ fn new_typed_array_from_object_like(
       new_typed_array_from_values(kind, values, proto, buffer_proto)
     None =>
       new_typed_array_from_array_like_value(
-        kind,
-        source_value,
-        proto,
-        buffer_proto,
+        kind, source_value, proto, buffer_proto,
       )
   }
 }
@@ -570,12 +566,7 @@ fn new_typed_array_from_args(
       }
     _ if is_object_like(args[0]) => {
       let proto = typed_array_proto_from_target(kind, target_value)
-      new_typed_array_from_object_like(
-        kind,
-        args[0],
-        proto,
-        buffer_proto,
-      )
+      new_typed_array_from_object_like(kind, args[0], proto, buffer_proto)
     }
     _ => {
       let len64 = to_index_int64(args[0])
@@ -881,7 +872,6 @@ fn require_typed_array_checked(
   let (arr, data) = require_typed_array(value)
   if typed_array_is_oob(data) {
     let _ = throw_type_error("ArrayBuffer is detached")
-
   }
   (arr, data)
 }

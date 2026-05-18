@@ -125,7 +125,6 @@ fn string_split_value(
 fn add_string_length(base : Int, extra : Int) -> Int raise {
   if extra < 0 || base > js_string_len_max - extra {
     let _ = throw_range_error("invalid string length")
-
   }
   base + extra
 }

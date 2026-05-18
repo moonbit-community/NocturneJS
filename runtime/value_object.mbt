@@ -43,9 +43,8 @@ pub struct ObjectValue {
 }
 
 ///|
-pub impl Show for ObjectValue with output(self, logger) {
-  let _ = self
-  logger.write_string("[object Object]")
+pub impl Debug for ObjectValue with to_repr(_) {
+  Repr::literal("[object Object]")
 }
 
 ///|

@@ -67,7 +67,6 @@ fn eval_module_script(
               let _ = throw_syntax_error(
                 "exported variable '\{binding}' does not exist",
               )
-
             }
           }
         }

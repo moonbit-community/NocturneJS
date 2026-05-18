@@ -182,11 +182,7 @@ fn tmp_file_handle() -> Int {
 
 ///|
 fn pipe_handle_pair() -> (Int, Int) {
-  let state = PipeState::{
-    buffer: [],
-    read_pos: 0,
-    closed_write: false,
-  }
+  let state = PipeState::{ buffer: [], read_pos: 0, closed_write: false }
   let read_fd = alloc_fd(FdHandle::{
     kind: FdKind::PipeRead,
     file: None,
@@ -611,6 +607,6 @@ fn set_process(pid : Int, proc : ProcessInfo?) -> Unit {
 
 ///|
 fn spawn_process(status : Int?) -> Int {
-  let proc = ProcessInfo::{ status }
+  let proc = ProcessInfo::{ status, }
   alloc_pid(proc)
 }

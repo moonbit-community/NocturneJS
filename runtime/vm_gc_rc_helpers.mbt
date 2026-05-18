@@ -111,10 +111,7 @@ fn rc_replace_value(old_value : Value, new_value : Value) -> Unit {
 }
 
 ///|
-fn rc_replace_optional_value(
-  old_value : Value?,
-  new_value : Value?,
-) -> Unit {
+fn rc_replace_optional_value(old_value : Value?, new_value : Value?) -> Unit {
   match (old_value, new_value) {
     (None, None) => ()
     (Some(old), Some(new)) => rc_replace_value(old, new)
@@ -164,11 +161,7 @@ fn rc_decref_property(name : String, prop : Property) -> Unit {
 }
 
 ///|
-fn props_set(
-  props : Props,
-  name : String,
-  prop : Property,
-) -> Unit {
+fn props_set(props : Props, name : String, prop : Property) -> Unit {
   props.version = props.version + 1
   match props.repr {
     PropsRepr::Shape(shape, slots) => {
@@ -187,14 +180,13 @@ fn props_set(
             if entry.writable != prop.writable ||
               entry.enumerable != prop.enumerable ||
               entry.configurable != prop.configurable {
-              next_shape =
-                shape_transition_update(
-                  shape,
-                  name,
-                  prop.writable,
-                  prop.enumerable,
-                  prop.configurable,
-                )
+              next_shape = shape_transition_update(
+                shape,
+                name,
+                prop.writable,
+                prop.enumerable,
+                prop.configurable,
+              )
             }
             let old_prop = property_from_entry_slot(entry, slots[index])
             rc_decref_property(name, old_prop)
@@ -210,14 +202,13 @@ fn props_set(
             props.repr = PropsRepr::Shape(shape, slots)
           }
         None => {
-          let next_shape =
-            shape_transition_add(
-              shape,
-              name,
-              prop.writable,
-              prop.enumerable,
-              prop.configurable,
-            )
+          let next_shape = shape_transition_add(
+            shape,
+            name,
+            prop.writable,
+            prop.enumerable,
+            prop.configurable,
+          )
           rc_incref_property(name, prop)
           slots.push(new_slot)
           props.repr = PropsRepr::Shape(next_shape, slots)
@@ -284,9 +275,7 @@ fn props_clear(props : Props) -> Unit {
   if props_is_empty(props) {
     return ()
   }
-  props_iter(props, fn(name, prop) {
-    rc_decref_property(name, prop)
-  })
+  props_iter(props, fn(name, prop) { rc_decref_property(name, prop) })
   props_reset_empty(props)
 }
 

@@ -1,10 +1,11 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "Lampese/nocturnejs"
 
-import(
-  "Lampese/nocturnejs/runtime"
-  "Lampese/nocturnejs/value"
-)
+import {
+  "Lampese/nocturnejs/runtime",
+  "Lampese/nocturnejs/value",
+  "moonbitlang/core/debug",
+}
 
 // Values
 
@@ -13,7 +14,7 @@ import(
 // Types and methods
 pub struct Engine {
   runtime : @runtime.Vm
-}
+} derive(@debug.Debug)
 pub fn Engine::async_done_count(Self) -> Int
 pub fn Engine::error_name(Self, @value.Value) -> String?
 pub fn Engine::eval(Self, String) -> @value.Value raise
@@ -31,7 +32,6 @@ pub fn Engine::set_gc_debug(Self, Bool) -> Unit
 pub fn Engine::set_gc_threshold(Self, Int) -> Unit
 pub fn Engine::take_print_log(Self) -> Array[String]
 pub fn Engine::value_to_string(Self, @value.Value) -> String
-pub impl Show for Engine
 
 // Type aliases
 pub using @value {type Value}

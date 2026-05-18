@@ -23,7 +23,6 @@ fn call_constructor(
     Function(func) => {
       if !func.is_constructor {
         let _ = throw_not_constructor(Value::Function(func))
-
       }
       if func.is_default_constructor {
         match func.super_constructor {
@@ -54,7 +53,6 @@ fn call_constructor(
                 init_instance_fields(func, frame, result)
                 result
               })
-
             }
             return result
           }
@@ -684,11 +682,9 @@ fn call_constructor(
                 [resolve, reject],
                 Undefined,
               )
-
             } catch {
               ThrowSignal(value) => {
                 let _ = call_value_with_this(reject, [value], Undefined)
-
               }
               err => raise err
             }

@@ -12,7 +12,7 @@ enum TypedArrayKind {
   Float32
   Float64
   Uint8Clamped
-} derive(Eq, Show, ToJson)
+} derive(Eq, Debug, ToJson)
 
 ///|
 struct TypedArrayData {

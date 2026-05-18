@@ -49,14 +49,12 @@ fn validate_break_continue_in_stmt(
         None =>
           if loop_depth == 0 && switch_depth == 0 {
             let _ = throw_syntax_error("break must be inside loop or switch")
-
           }
         Some(name) =>
           match find_label(labels, name) {
             Some(_) => ()
             None => {
               let _ = throw_syntax_error("break/continue label not found")
-
             }
           }
       }
@@ -65,14 +63,12 @@ fn validate_break_continue_in_stmt(
         None =>
           if loop_depth == 0 {
             let _ = throw_syntax_error("continue must be inside loop")
-
           }
         Some(name) =>
           match find_label(labels, name) {
             Some(true) => ()
             _ => {
               let _ = throw_syntax_error("break/continue label not found")
-
             }
           }
       }
@@ -84,7 +80,6 @@ fn validate_break_continue_in_stmt(
       match find_label(labels, name) {
         Some(_) => {
           let _ = throw_syntax_error("duplicate label")
-
         }
         None => ()
       }
@@ -92,7 +87,6 @@ fn validate_break_continue_in_stmt(
       labels.push((name, is_iteration))
       validate_break_continue_in_stmt(body, loop_depth, switch_depth, labels)
       let _ = labels.pop()
-
     }
     @engine.Stmt::With(_, body) =>
       validate_break_continue_in_stmt(body, loop_depth, switch_depth, labels)

@@ -43,33 +43,39 @@ fn init_number_proto(object_proto_obj : ObjectValue) -> (ObjectValue, Value) {
     _ => new_object_struct(Some(Object(object_proto_obj)))
   }
   set_proto_ref(number_proto_ref, Some(number_proto_obj))
-  props_set(number_proto_obj.props, 
+  props_set(
+    number_proto_obj.props,
     "toString",
     property_data_non_enum(new_builtin_value(BuiltinFunction::NumberToString)),
   )
-  props_set(number_proto_obj.props, 
+  props_set(
+    number_proto_obj.props,
     "toLocaleString",
     property_data_non_enum(
       new_builtin_value(BuiltinFunction::NumberToLocaleString),
     ),
   )
-  props_set(number_proto_obj.props, 
+  props_set(
+    number_proto_obj.props,
     "toFixed",
     property_data_non_enum(new_builtin_value(BuiltinFunction::NumberToFixed)),
   )
-  props_set(number_proto_obj.props, 
+  props_set(
+    number_proto_obj.props,
     "toExponential",
     property_data_non_enum(
       new_builtin_value(BuiltinFunction::NumberToExponential),
     ),
   )
-  props_set(number_proto_obj.props, 
+  props_set(
+    number_proto_obj.props,
     "toPrecision",
     property_data_non_enum(
       new_builtin_value(BuiltinFunction::NumberToPrecision),
     ),
   )
-  props_set(number_proto_obj.props, 
+  props_set(
+    number_proto_obj.props,
     "valueOf",
     property_data_non_enum(new_builtin_value(BuiltinFunction::NumberValueOf)),
   )
@@ -121,11 +127,13 @@ fn init_bool_proto(object_proto_obj : ObjectValue) -> (ObjectValue, Value) {
     _ => new_object_struct(Some(Object(object_proto_obj)))
   }
   set_proto_ref(bool_proto_ref, Some(bool_proto_obj))
-  props_set(bool_proto_obj.props, 
+  props_set(
+    bool_proto_obj.props,
     "toString",
     property_data_non_enum(new_builtin_value(BuiltinFunction::BooleanToString)),
   )
-  props_set(bool_proto_obj.props, 
+  props_set(
+    bool_proto_obj.props,
     "valueOf",
     property_data_non_enum(new_builtin_value(BuiltinFunction::BooleanValueOf)),
   )
@@ -144,14 +152,20 @@ fn init_bigint_proto(object_proto_obj : ObjectValue) -> (ObjectValue, Value) {
   set_proto_ref(bigint_proto_ref, Some(bigint_proto_obj))
   match symbol_to_string_tag_key() {
     Some(key) =>
-      props_set(bigint_proto_obj.props, key, property_data_readonly(String("BigInt")))
+      props_set(
+        bigint_proto_obj.props,
+        key,
+        property_data_readonly(String("BigInt")),
+      )
     None => ()
   }
-  props_set(bigint_proto_obj.props, 
+  props_set(
+    bigint_proto_obj.props,
     "toString",
     property_data_non_enum(new_builtin_value(BuiltinFunction::BigIntToString)),
   )
-  props_set(bigint_proto_obj.props, 
+  props_set(
+    bigint_proto_obj.props,
     "valueOf",
     property_data_non_enum(new_builtin_value(BuiltinFunction::BigIntValueOf)),
   )

@@ -25,8 +25,12 @@ fn array_sort_compare(
       if strict_eq(left_value, right_value) {
         cmp = 0
       } else {
-        let res =
-          call_value_with_this_twoargs(func, Undefined, left_value, right_value)
+        let res = call_value_with_this_twoargs(
+          func,
+          Undefined,
+          left_value,
+          right_value,
+        )
         let num = to_number(res)
         if Double::is_nan(num) {
           cmp = 0

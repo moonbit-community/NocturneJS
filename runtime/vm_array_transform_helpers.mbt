@@ -290,7 +290,11 @@ fn array_to_spliced_value(
       let mut i = 0L
       while i < start {
         let value = get_value(i)
-        create_data_property_or_throw(result, Int64::to_string(write_index), value)
+        create_data_property_or_throw(
+          result,
+          Int64::to_string(write_index),
+          value,
+        )
         write_index = write_index + 1L
         i = i + 1L
       }
@@ -307,7 +311,11 @@ fn array_to_spliced_value(
       i = start + del
       while i < len64 {
         let value = get_value(i)
-        create_data_property_or_throw(result, Int64::to_string(write_index), value)
+        create_data_property_or_throw(
+          result,
+          Int64::to_string(write_index),
+          value,
+        )
         write_index = write_index + 1L
         i = i + 1L
       }

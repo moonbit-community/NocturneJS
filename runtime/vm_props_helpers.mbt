@@ -65,12 +65,7 @@ fn shape_new(entries : Array[ShapeEntry]) -> Shape {
     map.set(entry.name, index)
     index = index + 1
   }
-  Shape::{
-    id: alloc_id(),
-    entries,
-    entry_map: map,
-    transitions: Map::new(),
-  }
+  Shape::{ id: alloc_id(), entries, entry_map: map, transitions: Map::new() }
 }
 
 ///|
@@ -109,7 +104,11 @@ fn props_shape_cache_clear() -> Unit {
 }
 
 ///|
-fn prop_attr_bits(writable : Bool, enumerable : Bool, configurable : Bool) -> Int {
+fn prop_attr_bits(
+  writable : Bool,
+  enumerable : Bool,
+  configurable : Bool,
+) -> Int {
   let mut bits = 0
   if writable {
     bits = bits + 1
@@ -133,10 +132,7 @@ fn shape_transitions_new() -> ShapeTransitions {
 }
 
 ///|
-fn shape_transitions_for_name(
-  shape : Shape,
-  name : String,
-) -> ShapeTransitions {
+fn shape_transitions_for_name(shape : Shape, name : String) -> ShapeTransitions {
   match shape.transitions.get(name) {
     Some(value) => value
     None => {
@@ -186,8 +182,12 @@ fn shape_transition_update(
       match shape.entry_map.get(name) {
         Some(index) =>
           if index >= 0 && index < entries.length() {
-            entries[index] =
-              ShapeEntry::{ name, writable, enumerable, configurable }
+            entries[index] = ShapeEntry::{
+              name,
+              writable,
+              enumerable,
+              configurable,
+            }
           }
         None => ()
       }
@@ -210,12 +210,11 @@ fn shape_transition_remove(shape : Shape, name : String) -> Shape {
           entries.push(entry)
         }
       }
-      let next =
-        if entries.is_empty() {
-          empty_shape()
-        } else {
-          shape_new(entries)
-        }
+      let next = if entries.is_empty() {
+        empty_shape()
+      } else {
+        shape_new(entries)
+      }
       transitions.remove[0] = Some(next)
       next
     }
@@ -382,11 +381,7 @@ fn props_iter(props : Props, f : (String, Property) -> Unit) -> Unit {
 }
 
 ///|
-fn props_set_data_slot_value(
-  props : Props,
-  index : Int,
-  value : Value,
-) -> Bool {
+fn props_set_data_slot_value(props : Props, index : Int, value : Value) -> Bool {
   match props.repr {
     PropsRepr::Shape(shape, slots) =>
       if index >= 0 && index < slots.length() {

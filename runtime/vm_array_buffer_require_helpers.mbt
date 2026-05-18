@@ -41,7 +41,6 @@ fn require_non_shared_array_buffer(
   let (obj, data) = require_array_buffer(value)
   if data.shared {
     let _ = throw_type_error("not an ArrayBuffer")
-
   }
   (obj, data)
 }
@@ -53,7 +52,6 @@ fn require_shared_array_buffer(
   let (obj, data) = require_array_buffer(value)
   if !data.shared {
     let _ = throw_type_error("not a SharedArrayBuffer")
-
   }
   (obj, data)
 }

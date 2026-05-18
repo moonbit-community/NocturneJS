@@ -44,13 +44,11 @@ fn async_generator_request(
         None => {
           let err = type_error_value("not an AsyncGenerator object")
           let _ = call_value_with_this(reject, [err], Undefined)
-
         }
       }
     _ => {
       let err = type_error_value("not an AsyncGenerator object")
       let _ = call_value_with_this(reject, [err], Undefined)
-
     }
   }
   promise
@@ -157,7 +155,6 @@ fn async_generator_resolve_or_reject(
       let popped_index = data.queue_index - 1
       try {
         let _ = call_value_with_this(handler, [result], Undefined)
-
       } catch {
         err => {
           async_generator_clear_request(data, popped_index, request)
@@ -165,7 +162,6 @@ fn async_generator_resolve_or_reject(
         }
       }
       async_generator_clear_request(data, popped_index, request)
-
     }
     None => ()
   }
@@ -265,11 +261,9 @@ fn async_generator_completed_return(
     }
     None => {
       let _ = throw_type_error("not a Promise")
-
     }
   }
   let _ = data
-
 }
 
 ///|
@@ -290,7 +284,6 @@ fn async_generator_await(obj : ObjectValue, value : Value) -> Unit raise {
     }
     None => {
       let _ = throw_type_error("not a Promise")
-
     }
   }
 }
@@ -494,7 +487,6 @@ fn async_function_await(obj : ObjectValue, value : Value) -> Unit raise {
     }
     None => {
       let _ = throw_type_error("not a Promise")
-
     }
   }
 }
@@ -528,14 +520,12 @@ fn async_function_resume(
         [type_error_value("yield in async function")],
         Undefined,
       )
-
     }
     Await(value, _) =>
       async_function_await(obj, value) catch {
         ThrowSignal(err) => {
           async_function_data_clear(obj.id)
           let _ = call_value_with_this(async_data.reject, [err], Undefined)
-
         }
         err => raise err
       }
@@ -544,15 +534,12 @@ fn async_function_resume(
       match control {
         Normal(value) => {
           let _ = call_value_with_this(async_data.resolve, [value], Undefined)
-
         }
         Return(value) => {
           let _ = call_value_with_this(async_data.resolve, [value], Undefined)
-
         }
         Throw(value) => {
           let _ = call_value_with_this(async_data.reject, [value], Undefined)
-
         }
         Break(_, _) => fail("illegal break")
         Continue(_, _) => fail("illegal continue")

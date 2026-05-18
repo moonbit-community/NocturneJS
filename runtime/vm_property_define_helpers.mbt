@@ -18,7 +18,6 @@ fn module_namespace_define_property(
     None => {
       if throw_flag {
         let _ = throw_type_error("cannot define property")
-
       }
       false
     }
@@ -26,7 +25,6 @@ fn module_namespace_define_property(
       if desc_info.has_get || desc_info.has_set {
         if throw_flag {
           let _ = throw_type_error("cannot redefine property")
-
         }
         return false
       }
@@ -38,21 +36,18 @@ fn module_namespace_define_property(
         desc_info.configurable != prop.configurable {
         if throw_flag {
           let _ = throw_type_error("cannot redefine property")
-
         }
         return false
       }
       if desc_info.has_enumerable && desc_info.enumerable != prop.enumerable {
         if throw_flag {
           let _ = throw_type_error("cannot redefine property")
-
         }
         return false
       }
       if desc_info.has_writable && desc_info.writable != current_writable {
         if throw_flag {
           let _ = throw_type_error("cannot redefine property")
-
         }
         return false
       }
@@ -64,7 +59,6 @@ fn module_namespace_define_property(
         if !same_value(desc_info.value, current_value) {
           if throw_flag {
             let _ = throw_type_error("cannot redefine property")
-
           }
           return false
         }
@@ -114,7 +108,6 @@ fn define_property_value(
         if !is_extensible_value(target) {
           if throw_flag {
             let _ = throw_type_error("object is not extensible")
-
           }
           return false
         }
@@ -138,7 +131,6 @@ fn define_property_value(
             if desc_info.has_configurable && desc_info.configurable {
               if throw_flag {
                 let _ = throw_type_error("cannot redefine property")
-
               }
               return false
             }
@@ -146,7 +138,6 @@ fn define_property_value(
               desc_info.enumerable != current_enumerable {
               if throw_flag {
                 let _ = throw_type_error("cannot redefine property")
-
               }
               return false
             }
@@ -161,7 +152,6 @@ fn define_property_value(
               ) {
               if throw_flag {
                 let _ = throw_type_error("cannot redefine property")
-
               }
               return false
             }
@@ -175,7 +165,6 @@ fn define_property_value(
                 if desc_info.has_writable && desc_info.writable {
                   if throw_flag {
                     let _ = throw_type_error("cannot redefine property")
-
                   }
                   return false
                 }
@@ -183,7 +172,6 @@ fn define_property_value(
                   !same_value(desc_info.value, current_info.value) {
                   if throw_flag {
                     let _ = throw_type_error("cannot redefine property")
-
                   }
                   return false
                 }
@@ -193,7 +181,6 @@ fn define_property_value(
                 !same_value(desc_info.getter, current_info.getter) {
                 if throw_flag {
                   let _ = throw_type_error("cannot redefine property")
-
                 }
                 return false
               }
@@ -201,7 +188,6 @@ fn define_property_value(
                 !same_value(desc_info.setter, current_info.setter) {
                 if throw_flag {
                   let _ = throw_type_error("cannot redefine property")
-
                 }
                 return false
               }
@@ -325,7 +311,6 @@ fn create_data_property_or_throw(
 ) -> Unit raise {
   if !create_data_property(target, name, value) {
     let _ = throw_type_error("cannot define property")
-
   }
 }
 
@@ -351,7 +336,6 @@ fn define_properties_from_object(target : Value, props : Value) -> Unit raise {
                   _ =>
                     if !is_object_like(desc_obj) {
                       let _ = throw_type_error("invalid property descriptor")
-
                     } else if is_truthy(property_get(desc_obj, "enumerable")) {
                       filtered.push(String(name))
                     }
@@ -365,7 +349,6 @@ fn define_properties_from_object(target : Value, props : Value) -> Unit raise {
                   _ =>
                     if !is_object_like(desc_obj) {
                       let _ = throw_type_error("invalid property descriptor")
-
                     } else if is_truthy(property_get(desc_obj, "enumerable")) {
                       filtered.push(Symbol(symbol))
                     }
@@ -379,13 +362,11 @@ fn define_properties_from_object(target : Value, props : Value) -> Unit raise {
               String(name) => {
                 let desc = property_get(props_obj, name)
                 let _ = define_property(target, String(name), desc)
-
               }
               Symbol(symbol) => {
                 let key_name = symbol_prop_key(symbol)
                 let desc = property_get(props_obj, key_name)
                 let _ = define_property(target, Symbol(symbol), desc)
-
               }
               _ => ()
             }
@@ -405,7 +386,6 @@ fn define_properties_from_object(target : Value, props : Value) -> Unit raise {
           Some(String(name)) => {
             let desc = property_get(props_obj, name)
             let _ = define_property(target, String(name), desc)
-
           }
           _ => ()
         }
@@ -418,7 +398,6 @@ fn define_properties_from_object(target : Value, props : Value) -> Unit raise {
     let name = symbol_prop_key(symbol)
     let desc = property_get(props_obj, name)
     let _ = define_property(target, Symbol(symbol), desc)
-
   }
 }
 

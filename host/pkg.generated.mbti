@@ -1,9 +1,10 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "Lampese/nocturnejs/host"
 
-import(
-  "Lampese/nocturnejs/runtime"
-)
+import {
+  "Lampese/nocturnejs/runtime",
+  "moonbitlang/core/debug",
+}
 
 // Values
 
@@ -11,10 +12,9 @@ import(
 
 // Types and methods
 pub struct Host {
-}
+} derive(@debug.Debug)
 pub fn Host::install(Self, @runtime.Vm) -> @runtime.Vm
 pub fn Host::new() -> Self
-pub impl Show for Host
 
 // Type aliases
 

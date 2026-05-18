@@ -34,8 +34,7 @@ fn array_index_from_key_value_raw(value : Value) -> Int64? {
         let trunc = Double::trunc(num)
         if trunc != num {
           None
-        } else if trunc < 0.0 ||
-          trunc > Int64::to_double(max_array_index) {
+        } else if trunc < 0.0 || trunc > Int64::to_double(max_array_index) {
           None
         } else {
           Some(Double::to_int64(trunc))
@@ -82,10 +81,7 @@ fn string_property_get(value : String, name : String) -> Value raise {
 }
 
 ///|
-fn ordered_prop_keys(
-  props : Props,
-  include_non_enum : Bool,
-) -> Array[String] {
+fn ordered_prop_keys(props : Props, include_non_enum : Bool) -> Array[String] {
   let indices : Array[Int64] = []
   let non_indices : Array[String] = []
   props_iter(props, fn(key, prop) {

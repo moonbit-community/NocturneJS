@@ -1,7 +1,7 @@
 ///|
 pub(all) suberror ParseError {
   At(offset~ : Int, message~ : String)
-} derive(Show, Eq, ToJson)
+} derive(Debug, Eq, ToJson)
 
 ///|
 fn[T] parse_fail(
@@ -76,7 +76,6 @@ fn source_chars() -> Array[Char] {
 ///|
 fn set_source_chars(chars : Array[Char]) -> Unit {
   let _ = source_chars_ref.update(fn(_) { chars })
-
 }
 
 ///|
@@ -187,55 +186,46 @@ fn strict_context() -> Bool {
 ///|
 fn set_yield_expr_allowed(value : Bool) -> Unit {
   let _ = yield_expr_allowed_ref.update(fn(_) { value })
-
 }
 
 ///|
 fn set_yield_ident_allowed(value : Bool) -> Unit {
   let _ = yield_ident_allowed_ref.update(fn(_) { value })
-
 }
 
 ///|
 fn set_await_expr_allowed(value : Bool) -> Unit {
   let _ = await_expr_allowed_ref.update(fn(_) { value })
-
 }
 
 ///|
 fn set_await_ident_allowed(value : Bool) -> Unit {
   let _ = await_ident_allowed_ref.update(fn(_) { value })
-
 }
 
 ///|
 fn set_await_param_override(value : Bool) -> Unit {
   let _ = await_param_override_ref.update(fn(_) { value })
-
 }
 
 ///|
 fn set_return_allowed(value : Bool) -> Unit {
   let _ = return_allowed_ref.update(fn(_) { value })
-
 }
 
 ///|
 fn set_module_context(value : Bool) -> Unit {
   let _ = module_context_ref.update(fn(_) { value })
-
 }
 
 ///|
 fn set_in_expr_allowed(value : Bool) -> Unit {
   let _ = in_expr_allowed_ref.update(fn(_) { value })
-
 }
 
 ///|
 fn set_strict_context(value : Bool) -> Unit {
   let _ = strict_context_ref.update(fn(_) { value })
-
 }
 
 ///|
@@ -2232,7 +2222,7 @@ enum LexDeclKind {
   NonFunc
   PlainFunc
   NonPlainFunc
-} derive(Show, Eq)
+} derive(Debug, Eq)
 
 ///|
 fn collect_binding_names_with_kind(
@@ -5205,7 +5195,7 @@ fn parse_equality(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
   let (lhs0, i0) = parse_relational(tokens, index)
   let mut lhs = lhs0
   let mut i = i0
-  for {
+  for ;; {
     let tok = peek(tokens, i)
     match tok.kind {
       Eq => {
@@ -5247,7 +5237,7 @@ fn parse_relational(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
   let (lhs0, i0) = parse_shift(tokens, index)
   let mut lhs = lhs0
   let mut i = i0
-  for {
+  for ;; {
     let tok = peek(tokens, i)
     match tok.kind {
       Lt => {
@@ -5294,7 +5284,7 @@ fn parse_shift(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
   let (lhs0, i0) = parse_additive(tokens, index)
   let mut lhs = lhs0
   let mut i = i0
-  for {
+  for ;; {
     let tok = peek(tokens, i)
     match tok.kind {
       Shl => {
@@ -5323,7 +5313,7 @@ fn parse_additive(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
   let (lhs0, i0) = parse_multiplicative(tokens, index)
   let mut lhs = lhs0
   let mut i = i0
-  for {
+  for ;; {
     let tok = peek(tokens, i)
     match tok.kind {
       Punct('+') => {
@@ -5350,7 +5340,7 @@ fn parse_multiplicative(
   let (lhs0, i0) = parse_power(tokens, index)
   let mut lhs = lhs0
   let mut i = i0
-  for {
+  for ;; {
     let tok = peek(tokens, i)
     match tok.kind {
       Punct('*') => {
@@ -5467,7 +5457,7 @@ fn parse_postfix(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
     }
   }
 
-  for {
+  for ;; {
     if match_kind(tokens, i, Template) || match_kind(tokens, i, TemplateHead) {
       if is_optional_chain_tag_target(expr) {
         parse_fail(tokens, i, "invalid optional chain in tagged template")
@@ -5708,7 +5698,7 @@ fn parse_template_literal(
       let raw_parts : Array[String] = [raw]
       let exprs : Array[Expr] = []
       let mut i = index + 1
-      for {
+      for ;; {
         let (expr, next_i) = parse_expression(tokens, i)
         if !match_punct(tokens, next_i, '}') {
           parse_fail(tokens, next_i, "expected '}'")
@@ -5916,7 +5906,7 @@ fn parse_member(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
   let (expr0, i0) = parse_primary(tokens, index)
   let mut expr = expr0
   let mut i = i0
-  for {
+  for ;; {
     if match_punct(tokens, i, '.') {
       let member_offset = peek(tokens, i).offset
       let tok = peek(tokens, i + 1)
@@ -6219,7 +6209,7 @@ fn parse_arguments(
   let args : Array[Expr] = []
   let mut i = index + 1
   if !match_punct(tokens, i, ')') {
-    for {
+    for ;; {
       if match_kind(tokens, i, Ellipsis) {
         let (expr, next_i) = parse_assignment(tokens, i + 1)
         args.push(Spread(expr))
@@ -6307,7 +6297,7 @@ fn parse_var_decl_with_mode(
   }
   let mut i = index + 1
   let decls : Array[(VarBinding, Expr?)] = []
-  for {
+  for ;; {
     let allow_keyword_ident = kind == VarKind::Var
     let allow_yield_ident = true
     let allow_await_ident = true
@@ -7104,7 +7094,7 @@ fn parse_object_literal(
   let props : Array[ObjectProp] = []
   let mut has_proto = false
   if !match_punct(tokens, i, '}') {
-    for {
+    for ;; {
       let tok = peek(tokens, i)
       let mut handled = false
       if is_unescaped_ident(tokens, i, "async") &&
@@ -7528,7 +7518,7 @@ fn parse_array_pattern(
     parse_var_binding
   }
   if !match_punct(tokens, i, ']') {
-    for {
+    for ;; {
       if match_punct(tokens, i, ',') {
         elems.push(ArrayPatternElem::Hole)
         i = i + 1
@@ -7604,7 +7594,7 @@ fn parse_object_pattern(
     parse_var_binding
   }
   if !match_punct(tokens, i, '}') {
-    for {
+    for ;; {
       if match_kind(tokens, i, Ellipsis) {
         if saw_rest {
           parse_fail(tokens, i, "duplicate rest element")
@@ -7984,7 +7974,7 @@ fn parse_parameters(
   let mut i = index + 1
   let mut saw_rest = false
   if !match_punct(tokens, i, ')') {
-    for {
+    for ;; {
       if match_kind(tokens, i, Ellipsis) {
         if saw_rest {
           parse_fail(tokens, i, "duplicate rest element")
@@ -10063,7 +10053,7 @@ fn parse_array_literal(tokens : Array[Token], index : Int) -> (Expr, Int) raise 
   let mut i = index + 1
   let elems : Array[Expr?] = []
   if !match_punct(tokens, i, ']') {
-    for {
+    for ;; {
       if match_punct(tokens, i, ',') {
         elems.push(None)
         i = i + 1

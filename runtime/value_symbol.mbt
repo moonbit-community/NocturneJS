@@ -3,4 +3,4 @@ pub struct SymbolValue {
   id : Int
   description : String?
   key : String?
-} derive(Eq, Show, ToJson)
+} derive(Eq, Debug, ToJson)

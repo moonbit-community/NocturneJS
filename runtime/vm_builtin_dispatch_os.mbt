@@ -146,8 +146,16 @@ fn call_builtin_os(builtin : BuiltinValue, args : Array[Value]) -> Value raise {
       let stat = new_object_value()
       match stat {
         Object(obj) => {
-          props_set(obj.props, "mode", property_data(Number(Double::from_int(mode))))
-          props_set(obj.props, "mtime", property_data(Number(mtime.to_double())))
+          props_set(
+            obj.props,
+            "mode",
+            property_data(Number(Double::from_int(mode))),
+          )
+          props_set(
+            obj.props,
+            "mtime",
+            property_data(Number(mtime.to_double())),
+          )
         }
         _ => ()
       }
@@ -176,8 +184,16 @@ fn call_builtin_os(builtin : BuiltinValue, args : Array[Value]) -> Value raise {
       let stat = new_object_value()
       match stat {
         Object(obj) => {
-          props_set(obj.props, "mode", property_data(Number(Double::from_int(mode))))
-          props_set(obj.props, "mtime", property_data(Number(mtime.to_double())))
+          props_set(
+            obj.props,
+            "mode",
+            property_data(Number(Double::from_int(mode))),
+          )
+          props_set(
+            obj.props,
+            "mtime",
+            property_data(Number(mtime.to_double())),
+          )
         }
         _ => ()
       }
@@ -312,7 +328,6 @@ fn call_builtin_os(builtin : BuiltinValue, args : Array[Value]) -> Value raise {
           if !output.is_empty() {
             let bytes = bytes_from_string(output)
             let _ = fd_write_bytes(fd, bytes, 0, bytes.length())
-
           }
         None => ()
       }

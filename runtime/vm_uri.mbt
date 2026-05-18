@@ -24,6 +24,7 @@ fn init_uri_hex_table() -> Array[Int] {
   table
 }
 
+///|
 let uri_hex_table : Array[Int] = init_uri_hex_table()
 
 ///|
@@ -251,15 +252,21 @@ fn uri_decode_fast_4byte_component(text : String) -> String? {
       if byte1 < 0xF0 || byte1 > 0xF4 {
         return None
       }
-      if byte2 < 0x80 || byte2 > 0xBF || byte3 < 0x80 || byte3 > 0xBF ||
-        byte4 < 0x80 || byte4 > 0xBF {
+      if byte2 < 0x80 ||
+        byte2 > 0xBF ||
+        byte3 < 0x80 ||
+        byte3 > 0xBF ||
+        byte4 < 0x80 ||
+        byte4 > 0xBF {
         return None
       }
       if (byte1 == 0xF0 && byte2 < 0xA0) || (byte1 == 0xF4 && byte2 > 0x8F) {
         return None
       }
-      let code = ((byte1 & 0x07) << 18) | ((byte2 & 0x3F) << 12) |
-        ((byte3 & 0x3F) << 6) | (byte4 & 0x3F)
+      let code = ((byte1 & 0x07) << 18) |
+        ((byte2 & 0x3F) << 12) |
+        ((byte3 & 0x3F) << 6) |
+        (byte4 & 0x3F)
       let cp = code - 0x10000
       let high = 0xD800 + (cp >> 10)
       let low = 0xDC00 + (cp & 0x3FF)
@@ -299,8 +306,14 @@ fn uri_decode(text : String, is_component : Bool) -> String raise {
     if byte < 0x80 {
       if !is_component && is_uri_reserved(byte) {
         push_code_unit_bytes(bytes, percent)
-        push_code_unit_bytes(bytes, UInt16::to_int(text.code_unit_at(index - 2)))
-        push_code_unit_bytes(bytes, UInt16::to_int(text.code_unit_at(index - 1)))
+        push_code_unit_bytes(
+          bytes,
+          UInt16::to_int(text.code_unit_at(index - 2)),
+        )
+        push_code_unit_bytes(
+          bytes,
+          UInt16::to_int(text.code_unit_at(index - 1)),
+        )
       } else {
         push_code_unit_bytes(bytes, byte)
       }

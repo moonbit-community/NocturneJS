@@ -196,21 +196,18 @@ fn set_proto_of_object(
   if obj.immutable_proto {
     if throw_flag {
       let _ = throw_type_error("prototype is immutable")
-
     }
     return false
   }
   if !obj.extensible {
     if throw_flag {
       let _ = throw_type_error("object is not extensible")
-
     }
     return false
   }
   if proto_chain_contains(proto, obj.id) {
     if throw_flag {
       let _ = throw_type_error("circular prototype chain")
-
     }
     return false
   }
@@ -229,7 +226,6 @@ fn set_proto_of_value(
     Null | Undefined => {
       if throw_flag {
         let _ = throw_type_error("not an object")
-
       }
       false
     }
@@ -245,7 +241,6 @@ fn set_proto_of_value(
       if !func.extensible {
         if throw_flag {
           let _ = throw_type_error("object is not extensible")
-
         }
         return false
       }
@@ -260,7 +255,6 @@ fn set_proto_of_value(
       if !bound.extensible {
         if throw_flag {
           let _ = throw_type_error("object is not extensible")
-
         }
         return false
       }
@@ -275,7 +269,6 @@ fn set_proto_of_value(
       if !builtin.extensible {
         if throw_flag {
           let _ = throw_type_error("object is not extensible")
-
         }
         return false
       }
@@ -290,7 +283,6 @@ fn set_proto_of_value(
       if !arr.extensible {
         if throw_flag {
           let _ = throw_type_error("object is not extensible")
-
         }
         return false
       }
@@ -305,7 +297,6 @@ fn set_proto_of_value(
       if !args.extensible {
         if throw_flag {
           let _ = throw_type_error("object is not extensible")
-
         }
         return false
       }

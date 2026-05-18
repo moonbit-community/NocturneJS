@@ -14,7 +14,6 @@ fn integer_indexed_element_set(
   }
   let index_int = Double::to_int(index)
   let _ = typed_array_set_index(data, index_int, converted)
-
 }
 
 ///|

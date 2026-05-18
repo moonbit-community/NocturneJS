@@ -144,7 +144,6 @@ fn pop_source() -> Unit {
   source_stack_ref.update(fn(current) {
     if !current.is_empty() {
       let _ = current.pop()
-
     }
     current
   })
@@ -175,7 +174,6 @@ fn pop_source_path() -> Unit {
   source_path_stack_ref.update(fn(current) {
     if !current.is_empty() {
       let _ = current.pop()
-
     }
     current
   })
@@ -304,7 +302,6 @@ fn with_source_path_step(
 ///|
 fn set_yield_star_raw(value : Bool) -> Unit {
   let _ = yield_star_raw_ref.update(fn(_) { value })
-
 }
 
 ///|
@@ -334,7 +331,6 @@ fn pop_expr_pos() -> Unit {
   expr_pos_stack_ref.update(fn(current) {
     if !current.is_empty() {
       let _ = current.pop()
-
     }
     current
   })
@@ -443,7 +439,6 @@ fn with_current_function(
   })
   if depth >= max_call_depth {
     let _ = throw_range_error("stack overflow")
-
   }
   current_function_stack_ref.update(fn(current) {
     current.push(func)
@@ -479,7 +474,6 @@ fn with_current_function_step(
   })
   if depth >= max_call_depth {
     let _ = throw_range_error("stack overflow")
-
   }
   current_function_stack_ref.update(fn(current) {
     current.push(func)
@@ -581,7 +575,6 @@ fn gen_root_pop_to(depth : Int) -> Unit {
             Some(value) => rc_decref_value(value)
             None => ()
           }
-
         }
       None => ()
     }

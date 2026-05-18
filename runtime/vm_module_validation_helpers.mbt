@@ -30,7 +30,6 @@ fn validate_module_returns(body : Array[@engine.Stmt]) -> Unit raise {
   for stmt in body {
     if module_stmt_contains_return(stmt) {
       let _ = throw_syntax_error("illegal return")
-
     }
   }
 }
@@ -114,7 +113,6 @@ fn validate_module_export_bindings(script : @engine.Script) -> Unit raise {
       let _ = throw_syntax_error(
         "exported variable '\{binding}' does not exist",
       )
-
     }
   }
 }
@@ -182,7 +180,6 @@ fn validate_module_decl_positions_in_stmt(
     }
   } else if stmt_is_import_decl(stmt) || stmt_is_export_decl(stmt) {
     let _ = throw_syntax_error("invalid declaration position")
-
   }
   match stmt {
     @engine.Stmt::Block(stmts) =>

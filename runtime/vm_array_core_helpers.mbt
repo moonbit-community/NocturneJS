@@ -199,7 +199,6 @@ fn typed_array_species_constructor(
   }
   if !is_constructor_value(species) {
     let _ = throw_type_error("not a constructor")
-
   }
   species
 }
@@ -341,7 +340,6 @@ fn value_to_locale_string(value : Value) -> String raise {
       )
       if !is_callable(locale_method) {
         let _ = throw_type_error("not a function")
-
       }
       let result = call_value_with_this(locale_method, [], value)
       to_string_strict(result)

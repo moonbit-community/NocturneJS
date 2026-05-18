@@ -85,7 +85,6 @@ fn gen_yield_star_loop(
               Undefined | Null => ()
               _ => {
                 let _ = call_value_with_this(return_method, [], iterator)
-
               }
             }
             let _ = throw_type_error("iterator does not have a throw method")

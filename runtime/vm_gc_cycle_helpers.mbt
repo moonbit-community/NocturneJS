@@ -36,7 +36,6 @@ fn gc_remove_weak_objects(state : GcState) -> Unit {
           } else {
             gc_decref_value(state, value)
             weakmap_remove_index(data, i)
-
           }
         }
       }
@@ -56,7 +55,6 @@ fn gc_remove_weak_objects(state : GcState) -> Unit {
             i = i + 1
           } else {
             let _ = data.entries.remove(i)
-
           }
         }
       }

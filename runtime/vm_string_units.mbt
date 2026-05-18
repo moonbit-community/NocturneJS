@@ -70,7 +70,7 @@ fn test262_code_point_range(start : UInt, end : UInt) -> String {
   } else if start_int >= 0x10000 {
     unit_count = (end_int - start_int) * 2
   } else {
-    unit_count = (0x10000 - start_int) + (end_int - 0x10000) * 2
+    unit_count = 0x10000 - start_int + (end_int - 0x10000) * 2
   }
   let bytes_len = unit_count * 2
   let bytes : Array[Byte] = Array::make(bytes_len, Int::to_byte(0))

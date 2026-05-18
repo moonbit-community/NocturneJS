@@ -9,9 +9,8 @@ pub struct ArrayValue {
 }
 
 ///|
-pub impl Show for ArrayValue with output(self, logger) {
-  let _ = self
-  logger.write_string("[object Array]")
+pub impl Debug for ArrayValue with to_repr(_) {
+  Repr::literal("[object Array]")
 }
 
 ///|
@@ -33,9 +32,8 @@ pub struct ArgumentsValue {
 }
 
 ///|
-pub impl Show for ArgumentsValue with output(self, logger) {
-  let _ = self
-  logger.write_string("[object Arguments]")
+pub impl Debug for ArgumentsValue with to_repr(_) {
+  Repr::literal("[object Arguments]")
 }
 
 ///|

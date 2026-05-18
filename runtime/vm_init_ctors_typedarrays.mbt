@@ -11,8 +11,13 @@ fn init_typed_array_ctor(
     Builtin(builtin) => {
       rc_replace_optional_value(builtin.proto, Some(typed_array_ctor))
       builtin.proto = Some(typed_array_ctor)
-      props_set(builtin.props, "prototype", property_data_const(Object(proto_obj)))
-      props_set(builtin.props, 
+      props_set(
+        builtin.props,
+        "prototype",
+        property_data_const(Object(proto_obj)),
+      )
+      props_set(
+        builtin.props,
         "BYTES_PER_ELEMENT",
         property_data_const(Number(Double::from_int(bytes_per_element))),
       )
@@ -26,7 +31,8 @@ fn init_typed_array_ctor(
     _ => ()
   }
   props_set(proto_obj.props, "constructor", property_data_non_enum(ctor))
-  props_set(proto_obj.props, 
+  props_set(
+    proto_obj.props,
     "BYTES_PER_ELEMENT",
     property_data_const(Number(Double::from_int(bytes_per_element))),
   )

@@ -371,7 +371,11 @@ fn update_result_with_flags(
   old_value : Value,
   new_value : Value,
 ) -> Value {
-  if is_prefix { new_value } else { old_value }
+  if is_prefix {
+    new_value
+  } else {
+    old_value
+  }
 }
 
 ///|
@@ -613,6 +617,5 @@ fn delete_property_or_throw(target : Value, name : String) -> Unit raise {
   let ok = delete_property_value(target, name)
   if !ok {
     let _ = throw_type_error("cannot delete property")
-
   }
 }

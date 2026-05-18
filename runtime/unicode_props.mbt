@@ -105,10 +105,14 @@ let unicode_gc_set_cache_ref : Ref[Map[String, ClassSet]?] = Ref::new(None)
 let unicode_script_set_cache_ref : Ref[Map[String, ClassSet]?] = Ref::new(None)
 
 ///|
-let unicode_sequence_set_cache_ref : Ref[Map[String, ClassSet]?] = Ref::new(None)
+let unicode_sequence_set_cache_ref : Ref[Map[String, ClassSet]?] = Ref::new(
+  None,
+)
 
 ///|
-let unicode_script_ext_set_cache_ref : Ref[Map[String, ClassSet]?] = Ref::new(None)
+let unicode_script_ext_set_cache_ref : Ref[Map[String, ClassSet]?] = Ref::new(
+  None,
+)
 
 ///|
 fn unicode_name_map(table : String) -> Map[String, Int] {
@@ -203,8 +207,7 @@ fn unicode_class_set_cache_set(
 ///|
 fn unicode_prop_name_index(name : String) -> Int? {
   let map = unicode_name_map_from_ref(
-    unicode_prop_name_map_ref,
-    unicode_prop_name_table,
+    unicode_prop_name_map_ref, unicode_prop_name_table,
   )
   map.get(name)
 }
@@ -212,8 +215,7 @@ fn unicode_prop_name_index(name : String) -> Int? {
 ///|
 fn unicode_gc_name_index(name : String) -> Int? {
   let map = unicode_name_map_from_ref(
-    unicode_gc_name_map_ref,
-    unicode_gc_name_table,
+    unicode_gc_name_map_ref, unicode_gc_name_table,
   )
   map.get(name)
 }
@@ -221,8 +223,7 @@ fn unicode_gc_name_index(name : String) -> Int? {
 ///|
 fn unicode_script_name_index(name : String) -> Int? {
   let map = unicode_name_map_from_ref(
-    unicode_script_name_map_ref,
-    unicode_script_name_table,
+    unicode_script_name_map_ref, unicode_script_name_table,
   )
   map.get(name)
 }
@@ -230,8 +231,7 @@ fn unicode_script_name_index(name : String) -> Int? {
 ///|
 fn unicode_sequence_name_index(name : String) -> Int? {
   let map = unicode_name_map_from_ref(
-    unicode_sequence_name_map_ref,
-    unicode_sequence_prop_name_table,
+    unicode_sequence_name_map_ref, unicode_sequence_prop_name_table,
   )
   map.get(name)
 }
@@ -476,12 +476,11 @@ fn unicode_script_ranges(script_idx : Int, is_ext : Bool) -> Array[Range] {
 
 ///|
 fn unicode_script_set(name : String, is_ext : Bool) -> ClassSet? {
-  let cache_ref =
-    if is_ext {
-      unicode_script_ext_set_cache_ref
-    } else {
-      unicode_script_set_cache_ref
-    }
+  let cache_ref = if is_ext {
+    unicode_script_ext_set_cache_ref
+  } else {
+    unicode_script_set_cache_ref
+  }
   match unicode_class_set_cache_get(cache_ref, name) {
     Some(value) => return Some(value)
     None => ()

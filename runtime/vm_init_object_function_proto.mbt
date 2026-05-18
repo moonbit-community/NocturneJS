@@ -52,42 +52,50 @@ fn init_object_and_function_proto(env : Env) -> (ObjectValue, Value, Value) {
   let throw_type_error = throw_type_error_value_for_env(env)
   match function_proto_value {
     Function(func) => {
-      props_set(func.props, 
+      props_set(
+        func.props,
         "caller",
         property_accessor(throw_type_error, throw_type_error),
       )
-      props_set(func.props, 
+      props_set(
+        func.props,
         "arguments",
         property_accessor(throw_type_error, throw_type_error),
       )
-      props_set(func.props, 
+      props_set(
+        func.props,
         "call",
         property_data_non_enum(new_builtin_value(BuiltinFunction::FunctionCall)),
       )
-      props_set(func.props, 
+      props_set(
+        func.props,
         "apply",
         property_data_non_enum(
           new_builtin_value(BuiltinFunction::FunctionApply),
         ),
       )
-      props_set(func.props, 
+      props_set(
+        func.props,
         "bind",
         property_data_non_enum(new_builtin_value(BuiltinFunction::FunctionBind)),
       )
-      props_set(func.props, 
+      props_set(
+        func.props,
         "toString",
         property_data_non_enum(
           new_builtin_value(BuiltinFunction::FunctionToString),
         ),
       )
-      props_set(func.props, 
+      props_set(
+        func.props,
         "lineNumber",
         property_accessor(
           new_builtin_value(BuiltinFunction::FunctionProtoLineNumber),
           Undefined,
         ),
       )
-      props_set(func.props, 
+      props_set(
+        func.props,
         "columnNumber",
         property_accessor(
           new_builtin_value(BuiltinFunction::FunctionProtoColumnNumber),

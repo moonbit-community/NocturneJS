@@ -2,7 +2,6 @@
 fn ensure_strict_binding_name(env : Env, name : String) -> Unit raise {
   if env.strict && (name == "eval" || name == "arguments") {
     let _ = throw_syntax_error("invalid identifier")
-
   }
 }
 

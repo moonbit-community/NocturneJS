@@ -98,7 +98,6 @@ fn call_builtin_test262(
                 call_value_with_this(callback, [sab, val], Undefined)
               })
             })
-
           }
           None => ()
         }
@@ -177,8 +176,7 @@ fn call_builtin_test262(
     }
     BuiltinFunction::Test262AgentMonotonicNow =>
       match current_agent_id() {
-        Some(agent_id) =>
-          Number(agent_local_clock_now(agent_id).to_double())
+        Some(agent_id) => Number(agent_local_clock_now(agent_id).to_double())
         None => Number(agent_clock_now().to_double())
       }
     _ => throw_type_error("invalid builtin")

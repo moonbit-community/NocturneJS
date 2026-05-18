@@ -9,7 +9,11 @@ fn new_error_value(
     Object(value) => {
       value.is_error = true
       if set_message {
-        props_set(value.props, "message", property_data_non_enum(String(message)))
+        props_set(
+          value.props,
+          "message",
+          property_data_non_enum(String(message)),
+        )
       }
       match current_source() {
         Some(source) => {
@@ -18,11 +22,13 @@ fn new_error_value(
             let (stack, line, column) = build_stack_from_positions(
               message, source, positions,
             )
-            props_set(value.props, 
+            props_set(
+              value.props,
               "lineNumber",
               property_data(Number(Double::from_int(line))),
             )
-            props_set(value.props, 
+            props_set(
+              value.props,
               "columnNumber",
               property_data(Number(Double::from_int(column))),
             )
@@ -38,12 +44,21 @@ fn new_error_value(
                 i = i - 1
                 let func = funcs[i]
                 let name = match func.name {
-                  Some(value) => if value.is_empty() { "<anonymous>" } else { value }
+                  Some(value) =>
+                    if value.is_empty() {
+                      "<anonymous>"
+                    } else {
+                      value
+                    }
                   None => "<anonymous>"
                 }
                 lines.push("at " + name)
               }
-              props_set(value.props, "stack", property_data(String(lines.join("\n"))))
+              props_set(
+                value.props,
+                "stack",
+                property_data(String(lines.join("\n"))),
+              )
             }
           }
         }
@@ -80,11 +95,13 @@ fn new_error_value_with_pos(
     Object(value) => {
       value.is_error = true
       props_set(value.props, "message", property_data_non_enum(String(message)))
-      props_set(value.props, 
+      props_set(
+        value.props,
         "lineNumber",
         property_data(Number(Double::from_int(line))),
       )
-      props_set(value.props, 
+      props_set(
+        value.props,
         "columnNumber",
         property_data(Number(Double::from_int(column))),
       )

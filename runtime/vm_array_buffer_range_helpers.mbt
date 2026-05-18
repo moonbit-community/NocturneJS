@@ -7,7 +7,6 @@ fn ensure_array_buffer_range(
   let end = offset + len
   if offset < 0 || len < 0 || end < offset || end > buf_len {
     let _ = throw_range_error("read/write array buffer overflow")
-
   }
 }
 

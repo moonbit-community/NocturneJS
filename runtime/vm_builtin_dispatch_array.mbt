@@ -105,7 +105,6 @@ fn call_builtin_array(
               if has_property(obj, from) {
                 let from_value = property_get(obj, from)
                 let _ = property_set(obj, to, from_value, true)
-
               } else {
                 delete_property_or_throw(obj, to)
               }
@@ -156,7 +155,7 @@ fn call_builtin_array(
       )
     BuiltinFunction::ArrayConcat =>
       match builtin.this_value {
-        Some(this_value) => {
+        Some(this_value) =>
           with_gc_frame(fn() raise {
             let obj = to_object(this_value)
             let _ = gc_root_push(obj)
@@ -207,7 +206,6 @@ fn call_builtin_array(
             )
             result
           })
-        }
         None => new_array_value([])
       }
     BuiltinFunction::ArrayJoin => {

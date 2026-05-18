@@ -107,7 +107,11 @@ fn regexp_exec_value(
       match result {
         Array(arr) => {
           props_convert_to_dict(arr.props)
-          props_set(arr.props, "index", property_data(Number(Double::from_int(start))))
+          props_set(
+            arr.props,
+            "index",
+            property_data(Number(Double::from_int(start))),
+          )
           props_set(arr.props, "input", property_data(String(input)))
           props_set(arr.props, "groups", property_data(groups_value))
           if exec_data.has_indices {
@@ -155,7 +159,8 @@ fn regexp_test_value(
     }
   }
   let start_index = if use_last_index { Int64::to_int(last_index) } else { 0 }
-  match regexp_match_indices_from(exec_data, input, start_index, exec_data.sticky) {
+  match
+    regexp_match_indices_from(exec_data, input, start_index, exec_data.sticky) {
     None => {
       if use_last_index {
         set_regexp_last_index(obj, 0)
@@ -209,7 +214,7 @@ fn build_regexp_elements(
   captures : Array[CaptureSpan?],
 ) -> Array[Value?] {
   let values = Array::make(captures.length() + 1, None)
-  values[0] = Some(String(input.unsafe_substring(start=start, end=end)))
+  values[0] = Some(String(input.unsafe_substring(start~, end~)))
   let mut i = 0
   for entry in captures {
     match entry {
@@ -333,5 +338,4 @@ fn set_regexp_last_index(obj : ObjectValue, index : Int) -> Unit raise {
     Number(Double::from_int(index)),
     true,
   )
-
 }

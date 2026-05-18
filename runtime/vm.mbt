@@ -22,16 +22,15 @@ pub struct Env {
 }
 
 ///|
-pub impl Show for Env with output(self, logger) {
-  let _ = self
-  logger.write_string("Env")
+pub impl Debug for Env with to_repr(_) {
+  Repr::literal("Env")
 }
 
 ///|
 pub struct Vm {
   env : Env
   runtime : RuntimeState
-} derive(Show)
+} derive(Debug)
 
 ///|
 priv suberror ThrowSignal {

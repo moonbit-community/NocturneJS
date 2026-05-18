@@ -280,11 +280,9 @@ fn validate_context_in_expr(
     @engine.Expr::NewTarget(_) =>
       if !allow_new_target {
         let _ = throw_syntax_error("new.target only allowed within functions")
-
       }
     @engine.Expr::Super => {
       let _ = throw_syntax_error("invalid use of 'super'")
-
     }
     @engine.Expr::New(callee, args) => {
       validate_context_in_expr(
@@ -366,7 +364,6 @@ fn validate_context_in_expr(
         @engine.Expr::Super => {
           if !allow_super {
             let _ = throw_syntax_error("'super' is only valid in a method")
-
           }
           validate_context_in_member_key(
             key, allow_new_target, allow_super, allow_super_call,
@@ -394,12 +391,10 @@ fn validate_context_in_expr(
             let _ = throw_syntax_error(
               "super() is only valid in a derived class constructor",
             )
-
           }
         @engine.Expr::Member(@engine.Expr::Super, key, _) => {
           if !allow_super {
             let _ = throw_syntax_error("'super' is only valid in a method")
-
           }
           validate_context_in_member_key(
             key, allow_new_target, allow_super, allow_super_call,
@@ -419,7 +414,6 @@ fn validate_context_in_expr(
         @engine.Expr::Super => {
           if !allow_super {
             let _ = throw_syntax_error("'super' is only valid in a method")
-
           }
           validate_context_in_member_key(
             key, allow_new_target, allow_super, allow_super_call,
@@ -809,7 +803,6 @@ fn validate_for_head_lexical_conflicts(
           for name in bound_names {
             if seen.contains(name) {
               let _ = throw_syntax_error("invalid identifier")
-
             }
           }
         }

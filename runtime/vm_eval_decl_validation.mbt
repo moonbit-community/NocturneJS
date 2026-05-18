@@ -3,7 +3,6 @@ fn check_eval_var_conflict_name(env : Env, name : String) -> Unit raise {
   match env.param_binding_names.get(name) {
     Some(_) => {
       let _ = throw_syntax_error("invalid identifier")
-
     }
     None => ()
   }
@@ -234,7 +233,6 @@ fn eval_predeclare_lexical_decls(
               for name in names {
                 if global_has_restricted_property(env, name) {
                   let _ = throw_syntax_error("invalid identifier")
-
                 }
               }
             }
@@ -246,7 +244,6 @@ fn eval_predeclare_lexical_decls(
           Some(name) =>
             if env.parent is None && global_has_restricted_property(env, name) {
               let _ = throw_syntax_error("invalid identifier")
-
             } else {
               env_declare_uninitialized(env, name)
             }
@@ -504,7 +501,6 @@ fn eval_check_global_var_lex_conflicts(
   for name in names {
     if global_has_lexical_declaration(env, name) {
       let _ = throw_syntax_error("invalid identifier")
-
     }
   }
   let funcs = eval_collect_function_decls(body, is_strict)
@@ -513,7 +509,6 @@ fn eval_check_global_var_lex_conflicts(
       Some(name) =>
         if global_has_lexical_declaration(env, name) {
           let _ = throw_syntax_error("invalid identifier")
-
         }
       None => ()
     }
@@ -549,7 +544,6 @@ fn eval_check_var_lex_conflicts(
             for name in names {
               if scope.bindings.contains(name) {
                 let _ = throw_syntax_error("invalid identifier")
-
               }
             }
           }
@@ -580,7 +574,6 @@ fn eval_check_global_function_decls(
           seen.set(name, true)
           if !global_can_declare_function(env, name) {
             let _ = throw_type_error("cannot declare global function")
-
           }
         }
       None => ()
@@ -602,7 +595,6 @@ fn check_global_script_decls(
     if global_has_restricted_property(env, name) ||
       global_has_lexical_declaration(env, name) {
       let _ = throw_syntax_error("invalid identifier")
-
     }
   }
   let var_names = eval_collect_var_names(body)
@@ -620,13 +612,11 @@ fn check_global_script_decls(
   for name in var_like_names {
     if lex_names.contains(name) || global_has_lexical_declaration(env, name) {
       let _ = throw_syntax_error("invalid identifier")
-
     }
   }
   for name in var_names {
     if !global_can_declare_var(env, name) {
       let _ = throw_type_error("cannot declare global var")
-
     }
   }
   eval_check_global_function_decls(env, body, is_strict)

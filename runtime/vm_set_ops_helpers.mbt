@@ -22,16 +22,13 @@ fn init_map_or_set_from_iterable(
     try {
       if is_set {
         let _ = call_value_with_this(adder, [item], obj)
-
       } else {
         if !is_object_like(item) {
           let _ = throw_type_error("not an object")
-
         }
         let key = property_get(item, "0")
         let value = property_get(item, "1")
         let _ = call_value_with_this(adder, [key, value], obj)
-
       }
     } catch {
       err => {
@@ -72,11 +69,9 @@ fn get_set_record(obj : Value) -> (Int64, Value, Value) raise {
       }
       if Double::is_nan(size_num) {
         let _ = throw_type_error(".size is not a number")
-
       }
       if size_num < 0.0 {
         let _ = throw_range_error(".size must be positive")
-
       }
       let max_double = 9.223372036854776e18
       let max_value : Int64 = 9223372036854775807
@@ -120,7 +115,6 @@ fn iterator_from_keys(obj : Value, keys : Value) -> (Value, Value) raise {
   let next_method = property_get(iterator, "next")
   if !is_callable(next_method) {
     let _ = throw_type_error("not a function")
-
   }
   (iterator, next_method)
 }
@@ -296,7 +290,6 @@ fn set_difference(this_value : Value?, other : Value) -> Value raise {
           let result = call_value_with_this(has, [value], other)
           if is_truthy(result) {
             let _ = set_delete_value(new_data, value)
-
           }
         }
         None => ()
@@ -311,7 +304,6 @@ fn set_difference(this_value : Value?, other : Value) -> Value raise {
         break
       }
       let _ = set_delete_value(new_data, item)
-
     }
   }
   new_value
@@ -333,7 +325,6 @@ fn set_symmetric_difference(this_value : Value?, other : Value) -> Value raise {
     let present_in_new = set_has_value(new_data, item)
     if present_in_this {
       let _ = set_delete_value(new_data, item)
-
     } else if present_in_new {
       ()
     } else {

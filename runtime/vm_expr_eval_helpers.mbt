@@ -21,7 +21,8 @@ fn build_template_object(
       let cooked_value = new_array_value(cooked)
       let raw_value = new_array_value(raw_parts)
       match cooked_value {
-        Array(arr) => props_set(arr.props, "raw", property_data_non_enum(raw_value))
+        Array(arr) =>
+          props_set(arr.props, "raw", property_data_non_enum(raw_value))
         _ => ()
       }
       let _ = object_freeze(raw_value)

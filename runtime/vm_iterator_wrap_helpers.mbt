@@ -94,7 +94,7 @@ fn iterator_concat_next(this_value : Value?) -> Value raise {
   }
   data.running = true
   try {
-    for {
+    for ;; {
       if data.index >= data.count {
         data.running = false
         return iterator_result(Undefined, true)
