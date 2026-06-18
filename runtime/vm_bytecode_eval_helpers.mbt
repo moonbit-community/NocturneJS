@@ -4485,11 +4485,10 @@ fn bytecode_exec_step(
                                   ),
                                 )
                               }
-                              let done_result : Result[Value, Error] = try? property_get(
-                                awaited, "done",
-                              )
-                              let done = match done_result {
-                                Err(err) => {
+                              let done = try
+                                property_get(awaited, "done")
+                              catch {
+                                err => {
                                   let throw_value = bytecode_error_to_value(err)
                                   for_of_stack[top_index] = (
                                     Undefined,
@@ -4506,7 +4505,8 @@ fn bytecode_exec_step(
                                     Throw(throw_value),
                                   )
                                 }
-                                Ok(value) => is_truthy(value)
+                              } noraise {
+                                value => is_truthy(value)
                               }
                               if done {
                                 for_of_stack[top_index] = (
@@ -4517,11 +4517,8 @@ fn bytecode_exec_step(
                                 stack.push(Undefined)
                                 stack.push(Bool(true))
                               } else {
-                                let value_result : Result[Value, Error] = try? property_get(
-                                  awaited, "value",
-                                )
-                                match value_result {
-                                  Err(err) => {
+                                try property_get(awaited, "value") catch {
+                                  err => {
                                     let throw_value = bytecode_error_to_value(
                                       err,
                                     )
@@ -4540,7 +4537,8 @@ fn bytecode_exec_step(
                                       Throw(throw_value),
                                     )
                                   }
-                                  Ok(value) => {
+                                } noraise {
+                                  value => {
                                     stack.push(value)
                                     stack.push(Bool(false))
                                   }

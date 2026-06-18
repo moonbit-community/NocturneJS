@@ -2,4 +2,5 @@ import {
   "Lampese/nocturnejs/runtime",
   "Lampese/nocturnejs/value",
   "moonbitlang/core/debug",
+  "moonbitlang/core/test",
 }

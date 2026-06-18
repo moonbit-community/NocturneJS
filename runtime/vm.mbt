@@ -22,7 +22,7 @@ pub struct Env {
 }
 
 ///|
-pub impl Debug for Env with to_repr(_) {
+pub impl Debug for Env with fn to_repr(_) {
   Repr::literal("Env")
 }
 
