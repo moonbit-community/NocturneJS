@@ -43,7 +43,7 @@ pub struct RuntimeState {
 }
 
 ///|
-pub impl Debug for RuntimeState with to_repr(_) {
+pub impl Debug for RuntimeState with fn to_repr(_) {
   Repr::literal("RuntimeState")
 }
 

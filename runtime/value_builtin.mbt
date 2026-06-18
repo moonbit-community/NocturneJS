@@ -11,12 +11,12 @@ pub struct BuiltinValue {
 }
 
 ///|
-pub impl Debug for BuiltinValue with to_repr(_) {
+pub impl Debug for BuiltinValue with fn to_repr(_) {
   Repr::literal("function")
 }
 
 ///|
-pub impl ToJson for BuiltinValue with to_json(self) {
+pub impl ToJson for BuiltinValue with fn to_json(self) {
   let _ = self
   Json::string("function")
 }

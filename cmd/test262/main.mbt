@@ -1041,10 +1041,10 @@ fn parse_args(
 
 ///|
 fn parse_int_value(value : String) -> Int? {
-  let parsed : Result[Int, Error] = try? @string.parse_int(value, base=10)
-  match parsed {
-    Ok(index) => Some(index)
-    Err(_) => None
+  try @string.parse_int(value, base=10) catch {
+    _ => None
+  } noraise {
+    index => Some(index)
   }
 }
 
@@ -1062,10 +1062,10 @@ fn parse_bool_value(value : String) -> Bool? {
 
 ///|
 fn parse_nonneg_int(value : String) -> Int? {
-  let parsed : Result[Int, Error] = try? @string.parse_int(value, base=10)
-  match parsed {
-    Ok(index) => if index >= 0 { Some(index) } else { None }
-    Err(_) => None
+  try @string.parse_int(value, base=10) catch {
+    _ => None
+  } noraise {
+    index => if index >= 0 { Some(index) } else { None }
   }
 }
 

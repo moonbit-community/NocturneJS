@@ -9,12 +9,12 @@ pub struct ArrayValue {
 }
 
 ///|
-pub impl Debug for ArrayValue with to_repr(_) {
+pub impl Debug for ArrayValue with fn to_repr(_) {
   Repr::literal("[object Array]")
 }
 
 ///|
-pub impl ToJson for ArrayValue with to_json(self) {
+pub impl ToJson for ArrayValue with fn to_json(self) {
   let _ = self
   Json::string("[object Array]")
 }
@@ -32,12 +32,12 @@ pub struct ArgumentsValue {
 }
 
 ///|
-pub impl Debug for ArgumentsValue with to_repr(_) {
+pub impl Debug for ArgumentsValue with fn to_repr(_) {
   Repr::literal("[object Arguments]")
 }
 
 ///|
-pub impl ToJson for ArgumentsValue with to_json(self) {
+pub impl ToJson for ArgumentsValue with fn to_json(self) {
   let _ = self
   Json::string("[object Arguments]")
 }

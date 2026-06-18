@@ -42,7 +42,7 @@ pub struct FunctionValue {
 }
 
 ///|
-pub impl Debug for FunctionValue with to_repr(self) {
+pub impl Debug for FunctionValue with fn to_repr(self) {
   let label = match self.name {
     Some(name) => "function \{name}"
     None => "function"
@@ -51,7 +51,7 @@ pub impl Debug for FunctionValue with to_repr(self) {
 }
 
 ///|
-pub impl ToJson for FunctionValue with to_json(self) {
+pub impl ToJson for FunctionValue with fn to_json(self) {
   let label = match self.name {
     Some(name) => "function \{name}"
     None => "function"
@@ -136,12 +136,12 @@ pub struct BoundFunctionValue {
 }
 
 ///|
-pub impl Debug for BoundFunctionValue with to_repr(_) {
+pub impl Debug for BoundFunctionValue with fn to_repr(_) {
   Repr::literal("function")
 }
 
 ///|
-pub impl ToJson for BoundFunctionValue with to_json(self) {
+pub impl ToJson for BoundFunctionValue with fn to_json(self) {
   let _ = self
   Json::string("function")
 }

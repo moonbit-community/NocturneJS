@@ -43,12 +43,12 @@ pub struct ObjectValue {
 }
 
 ///|
-pub impl Debug for ObjectValue with to_repr(_) {
+pub impl Debug for ObjectValue with fn to_repr(_) {
   Repr::literal("[object Object]")
 }
 
 ///|
-pub impl ToJson for ObjectValue with to_json(self) {
+pub impl ToJson for ObjectValue with fn to_json(self) {
   let _ = self
   Json::string("[object Object]")
 }
