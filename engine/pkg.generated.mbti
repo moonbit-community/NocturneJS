@@ -382,4 +382,3 @@ pub enum VarKind {
 // Type aliases
 
 // Traits
-

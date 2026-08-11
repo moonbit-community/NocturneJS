@@ -18,7 +18,7 @@ fn to_int32(value : Double) -> Int {
 ///|
 fn to_uint32(value : Double) -> UInt {
   if Double::is_nan(value) || Double::is_inf(value) {
-    return UInt::default()
+    return Default::default()
   }
   let trunc = Double::trunc(value)
   let two32 = 4294967296.0

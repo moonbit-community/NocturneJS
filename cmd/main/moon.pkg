@@ -5,6 +5,4 @@ import {
   "Lampese/nocturnejs" @qjs,
 }
 
-options(
-  "is-main": true,
-)
+pkgtype(kind: "executable")
