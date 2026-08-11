@@ -25,14 +25,14 @@ fn call_builtin_test262(
     }
     Test262CodePointRange => {
       let start = if args.is_empty() {
-        UInt::default()
+        Default::default()
       } else {
         to_uint32(to_number(args[0]))
       }
       let end = if args.length() > 1 {
         to_uint32(to_number(args[1]))
       } else {
-        UInt::default()
+        Default::default()
       }
       String(test262_code_point_range(start, end))
     }

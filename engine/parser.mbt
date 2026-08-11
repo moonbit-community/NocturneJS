@@ -10065,17 +10065,17 @@ fn with_function_offset(func : FunctionDef, offset : Int) -> FunctionDef {
 fn parse_number_literal(lexeme : String, offset : Int) -> Double raise {
   let lexeme = strip_numeric_separators(lexeme, offset)
   if lexeme.has_prefix("0x") || lexeme.has_prefix("0X") {
-    let digits = lexeme.op_as_view(start=2)
+    let digits = lexeme[2:]
     let value = @string.parse_uint64(digits, base=16)
     return Double::convert_uint64(value)
   }
   if lexeme.has_prefix("0o") || lexeme.has_prefix("0O") {
-    let digits = lexeme.op_as_view(start=2)
+    let digits = lexeme[2:]
     let value = @string.parse_uint64(digits, base=8)
     return Double::convert_uint64(value)
   }
   if lexeme.has_prefix("0b") || lexeme.has_prefix("0B") {
-    let digits = lexeme.op_as_view(start=2)
+    let digits = lexeme[2:]
     let value = @string.parse_uint64(digits, base=2)
     return Double::convert_uint64(value)
   }
@@ -10095,7 +10095,7 @@ fn parse_number_literal(lexeme : String, offset : Int) -> Double raise {
       i = i + 1
     }
     if is_octal {
-      let value = @string.parse_uint64(lexeme.op_as_view(), base=8)
+      let value = @string.parse_uint64(lexeme[:], base=8)
       return Double::convert_uint64(value)
     }
   }
