@@ -50,9 +50,9 @@ fn typed_array_with_value(
   args : Array[Value],
 ) -> Value raise {
   let (_, data) = require_typed_array_checked(Some(this_value))
-  let len64 = Int64::from_int(typed_array_effective_length(data))
+  let len64 = Int::to_int64(typed_array_effective_length(data))
   let max_int = 2147483647
-  if len64 > Int64::from_int(max_int) {
+  if len64 > Int::to_int64(max_int) {
     return throw_range_error("invalid typed array length")
   }
   let len = Int64::to_int(len64)
@@ -63,14 +63,14 @@ fn typed_array_with_value(
   }
   let replacement_value = if args.length() > 1 { args[1] } else { Undefined }
   let replacement = to_primitive(replacement_value, false)
-  let current_len = Int64::from_int(typed_array_effective_length(data))
+  let current_len = Int::to_int64(typed_array_effective_length(data))
   if typed_array_is_oob(data) || idx64 < 0L || idx64 >= current_len {
     return throw_range_error("invalid array index")
   }
   let result = new_typed_array_value(data.kind, len)
   let mut k = 0
   while k < len {
-    let value = if Int64::from_int(k) == idx64 {
+    let value = if Int::to_int64(k) == idx64 {
       replacement
     } else {
       typed_array_get_index(data, k)
@@ -96,14 +96,14 @@ fn typed_array_map_value(
   let result = typed_array_species_create64(
     this_value,
     data.kind,
-    Int64::from_int(len),
+    Int::to_int64(len),
   )
   let mut k = 0
   while k < len {
     let value = typed_array_get_index(data, k)
     let mapped = call_value_with_this(
       callback,
-      [value, Number(Double::from_int(k)), Array(arr)],
+      [value, Number(Int::to_double(k)), Array(arr)],
       this_arg,
     )
     typed_array_set_index_or_throw(result, k, mapped)
@@ -130,7 +130,7 @@ fn typed_array_filter_value(
     let value = typed_array_get_index(data, k)
     let res = call_value_with_this(
       callback,
-      [value, Number(Double::from_int(k)), Array(arr)],
+      [value, Number(Int::to_double(k)), Array(arr)],
       this_arg,
     )
     if is_truthy(res) {
@@ -142,7 +142,7 @@ fn typed_array_filter_value(
   let result = typed_array_species_create64(
     this_value,
     data.kind,
-    Int64::from_int(result_len),
+    Int::to_int64(result_len),
   )
   let mut i = 0
   while i < result_len {
@@ -159,7 +159,7 @@ fn typed_array_slice_value(
 ) -> Value raise {
   let (_, data) = require_typed_array_checked(Some(this_value))
   let len = typed_array_effective_length(data)
-  let len64 = Int64::from_int(len)
+  let len64 = Int::to_int64(len)
   let mut start = 0L
   if args.length() > 0 {
     start = to_int64_clamp64(args[0], 0L, len64, len64)
@@ -176,7 +176,7 @@ fn typed_array_slice_value(
   }
   let (_, data_checked) = require_typed_array_checked(Some(this_value))
   let (_, result_data) = require_typed_array_checked(Some(result))
-  let current_len64 = Int64::from_int(
+  let current_len64 = Int::to_int64(
     typed_array_effective_length(data_checked),
   )
   let mut space64 = current_len64 - start
@@ -222,7 +222,7 @@ fn typed_array_subarray_value(
   args : Array[Value],
 ) -> Value raise {
   let (_, data) = require_typed_array(Some(this_value))
-  let len64 = Int64::from_int(typed_array_effective_length(data))
+  let len64 = Int::to_int64(typed_array_effective_length(data))
   let mut start = 0L
   if args.length() > 0 {
     start = to_int64_clamp64(args[0], 0L, len64, len64)
@@ -239,12 +239,12 @@ fn typed_array_subarray_value(
   let result = if tracking {
     call_constructor(ctor, [
       Object(data.buffer),
-      Number(Double::from_int(offset)),
+      Number(Int::to_double(offset)),
     ])
   } else {
     call_constructor(ctor, [
       Object(data.buffer),
-      Number(Double::from_int(offset)),
+      Number(Int::to_double(offset)),
       Number(Int64::to_double(count64)),
     ])
   }
@@ -311,7 +311,7 @@ fn typed_array_join_impl(
     }
   }
   let len = if new_len < old_len { new_len } else { old_len }
-  let sb = StringBuilder::new()
+  let sb = StringBuilder()
   let mut i = 0
   while i < len {
     if i > 0 {
@@ -372,7 +372,7 @@ fn typed_array_iterate_value(
     let value = typed_array_get_index(data, k)
     let res = call_value_with_this(
       callback,
-      [value, Number(Double::from_int(k)), this_value],
+      [value, Number(Int::to_double(k)), this_value],
       this_arg,
     )
     match kind {
@@ -421,7 +421,7 @@ fn typed_array_reduce_value(
     let value = typed_array_get_index(data, index)
     current = call_value_with_this(
       callback,
-      [current, value, Number(Double::from_int(index)), this_value],
+      [current, value, Number(Int::to_double(index)), this_value],
       Undefined,
     )
     k = k + 1
@@ -459,12 +459,12 @@ fn typed_array_find_value(
     let value = typed_array_get_index(data, k)
     let result = call_value_with_this(
       callback,
-      [value, Number(Double::from_int(k)), this_value],
+      [value, Number(Int::to_double(k)), this_value],
       this_arg,
     )
     if is_truthy(result) {
       return match kind {
-        FindIndex | FindLastIndex => Number(Double::from_int(k))
+        FindIndex | FindLastIndex => Number(Int::to_double(k))
         _ => value
       }
     }
@@ -487,7 +487,7 @@ fn typed_array_index_of_value(
     return Number(-1.0)
   }
   let search = if args.is_empty() { Undefined } else { args[0] }
-  let len64 = Int64::from_int(len)
+  let len64 = Int::to_int64(len)
   let mut from_index = 0L
   if args.length() > 1 {
     from_index = to_int64_clamp64(args[1], 0L, len64, len64)
@@ -501,7 +501,7 @@ fn typed_array_index_of_value(
   if search_len <= 0 {
     return Number(-1.0)
   }
-  let search_len64 = Int64::from_int(search_len)
+  let search_len64 = Int::to_int64(search_len)
   if from_index >= search_len64 {
     return Number(-1.0)
   }
@@ -509,7 +509,7 @@ fn typed_array_index_of_value(
   while k < search_len {
     let value = typed_array_get_index(data_checked, k)
     if strict_eq(value, search) {
-      return Number(Double::from_int(k))
+      return Number(Int::to_double(k))
     }
     k = k + 1
   }
@@ -527,7 +527,7 @@ fn typed_array_last_index_of_value(
     return Number(-1.0)
   }
   let search = if args.is_empty() { Undefined } else { args[0] }
-  let len64 = Int64::from_int(len)
+  let len64 = Int::to_int64(len)
   let mut from_index = len64 - 1L
   if args.length() > 1 {
     from_index = to_int64_clamp64(args[1], -1L, len64 - 1L, len64)
@@ -540,7 +540,7 @@ fn typed_array_last_index_of_value(
   if current_len <= 0 {
     return Number(-1.0)
   }
-  let current_len64 = Int64::from_int(current_len)
+  let current_len64 = Int::to_int64(current_len)
   if from_index >= current_len64 {
     from_index = current_len64 - 1L
   }
@@ -551,7 +551,7 @@ fn typed_array_last_index_of_value(
   while k >= 0 {
     let value = typed_array_get_index(data_checked, k)
     if strict_eq(value, search) {
-      return Number(Double::from_int(k))
+      return Number(Int::to_double(k))
     }
     if k == 0 {
       break
@@ -572,7 +572,7 @@ fn typed_array_includes_value(
     return Bool(false)
   }
   let search = if args.is_empty() { Undefined } else { args[0] }
-  let len64 = Int64::from_int(len)
+  let len64 = Int::to_int64(len)
   let mut from_index = 0L
   if args.length() > 1 {
     from_index = to_int64_clamp64(args[1], 0L, len64, len64)
@@ -641,7 +641,7 @@ fn typed_array_from_value(
       values.push(Some(value))
     }
     array_value = new_array_value_with_proto(values, proto=array_proto_value)
-    len64 = Int64::from_int(values.length())
+    len64 = Int::to_int64(values.length())
   } else {
     let obj = to_object(items)
     len64 = array_like_length_int64(obj)
@@ -671,7 +671,7 @@ fn typed_array_of_value(this_value : Value, args : Array[Value]) -> Value raise 
   if !is_constructor_value(this_value) {
     return throw_type_error("not a constructor")
   }
-  let len64 = Int64::from_int(args.length())
+  let len64 = Int::to_int64(args.length())
   let result = typed_array_create_from_constructor(this_value, len64)
   let mut i = 0
   while i < args.length() {
@@ -698,7 +698,7 @@ fn typed_array_set_value(
   if typed_array_is_oob(data) {
     return throw_type_error("ArrayBuffer is detached")
   }
-  let target_len64 = Int64::from_int(typed_array_effective_length(data))
+  let target_len64 = Int::to_int64(typed_array_effective_length(data))
   let source = args[0]
   match source {
     Array(src_arr) =>
@@ -708,7 +708,7 @@ fn typed_array_set_value(
             return throw_type_error("ArrayBuffer is detached")
           }
           let source_len = typed_array_effective_length(src_data)
-          let source_len64 = Int64::from_int(source_len)
+          let source_len64 = Int::to_int64(source_len)
           if offset64 > target_len64 - source_len64 {
             return throw_range_error("invalid array length")
           }
@@ -781,7 +781,7 @@ fn typed_array_copy_within_value(
 ) -> Value raise {
   let (_, data) = require_typed_array_checked(Some(this_value))
   let len = typed_array_effective_length(data)
-  let len64 = Int64::from_int(len)
+  let len64 = Int::to_int64(len)
   let to_value = if args.is_empty() { Undefined } else { args[0] }
   let from_value = if args.length() > 1 { args[1] } else { Undefined }
   let to = to_int64_clamp64(to_value, 0L, len64, len64)
@@ -791,7 +791,7 @@ fn typed_array_copy_within_value(
     final_index = to_int64_clamp64(args[2], 0L, len64, len64)
   }
   let (_, data_checked) = require_typed_array_checked(Some(this_value))
-  let current_len64 = Int64::from_int(
+  let current_len64 = Int::to_int64(
     typed_array_effective_length(data_checked),
   )
   let mut count = final_index - from
@@ -825,7 +825,7 @@ fn typed_array_fill_value(
 ) -> Value raise {
   let (_, data) = require_typed_array_checked(Some(this_value))
   let len = typed_array_effective_length(data)
-  let len64 = Int64::from_int(len)
+  let len64 = Int::to_int64(len)
   let fill_arg = if args.is_empty() { Undefined } else { args[0] }
   let fill_value = match data.kind {
     BigInt64 | BigUint64 => BigInt(to_bigint(fill_arg))
@@ -842,7 +842,7 @@ fn typed_array_fill_value(
   if typed_array_is_oob(data) {
     return throw_type_error("ArrayBuffer is detached")
   }
-  let current_len64 = Int64::from_int(typed_array_effective_length(data))
+  let current_len64 = Int::to_int64(typed_array_effective_length(data))
   if end > current_len64 {
     end = current_len64
   }

@@ -3,7 +3,7 @@ fn clamp_index(num : Double, len : Int) -> Int {
   if Double::is_nan(num) || num <= 0.0 {
     return 0
   }
-  let max = Double::from_int(len)
+  let max = Int::to_double(len)
   if num >= max {
     return len
   }
@@ -41,7 +41,7 @@ fn clamp_last_index(num : Double, len : Int) -> Int {
   if num < 0.0 {
     return 0
   }
-  let max = Double::from_int(len)
+  let max = Int::to_double(len)
   if num >= max {
     return len
   }
@@ -76,12 +76,12 @@ fn parse_array_index(name : String) -> Int? {
       first = false
     }
   }
-  try @string.parse_int64(name, base=10) catch {
+  try @string.parse_int64(name, radix=10) catch {
     _ => None
   } noraise {
     value => {
       let max_int = 2147483647
-      if value < 0L || value > Int64::from_int(max_int) {
+      if value < 0L || value > Int::to_int64(max_int) {
         None
       } else {
         Some(Int64::to_int(value))
@@ -106,7 +106,7 @@ fn canonical_numeric_index_string(name : String) -> Double? {
 
 ///|
 fn array_index_from_name(name : String) -> Int64? {
-  try @string.parse_int64(name, base=10) catch {
+  try @string.parse_int64(name, radix=10) catch {
     _ => None
   } noraise {
     value =>

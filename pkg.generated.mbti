@@ -12,10 +12,11 @@ import {
 // Errors
 
 // Types and methods
+#derive(@debug.Debug)
 pub struct Engine {
   runtime : @runtime.Vm
-} derive(@debug.Debug)
-pub fn Engine::async_done_count(Self) -> Int
+}
+pub fn Engine::async_done_count(Self) -> Int32
 pub fn Engine::error_name(Self, @value.Value) -> String?
 pub fn Engine::eval(Self, String) -> @value.Value raise
 pub fn Engine::eval_result(Self, String) -> Result[@value.Value, @value.Value] raise
@@ -29,7 +30,7 @@ pub fn Engine::reset_runtime_state(Self) -> Unit
 pub fn Engine::run_gc(Self) -> Unit
 pub fn Engine::set_can_block(Self, Bool) -> Unit
 pub fn Engine::set_gc_debug(Self, Bool) -> Unit
-pub fn Engine::set_gc_threshold(Self, Int) -> Unit
+pub fn Engine::set_gc_threshold(Self, Int32) -> Unit
 pub fn Engine::take_print_log(Self) -> Array[String]
 pub fn Engine::value_to_string(Self, @value.Value) -> String
 

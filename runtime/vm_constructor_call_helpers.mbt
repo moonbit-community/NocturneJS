@@ -441,10 +441,10 @@ fn call_constructor(
               target_value, default_proto,
             )
             let max_int = 2147483647
-            if len64 > Int64::from_int(max_int) {
+            if len64 > Int::to_int64(max_int) {
               return throw_range_error("invalid array buffer length")
             }
-            if max_len64 > Int64::from_int(max_int) {
+            if max_len64 > Int::to_int64(max_int) {
               return throw_range_error("invalid max array buffer length")
             }
             let len = Int64::to_int(len64)
@@ -493,10 +493,10 @@ fn call_constructor(
               target_value, default_proto,
             )
             let max_int = 2147483647
-            if len64 > Int64::from_int(max_int) {
+            if len64 > Int::to_int64(max_int) {
               return throw_range_error("invalid array buffer length")
             }
-            if max_len64 > Int64::from_int(max_int) {
+            if max_len64 > Int::to_int64(max_int) {
               return throw_range_error("invalid max array buffer length")
             }
             let len = Int64::to_int(len64)

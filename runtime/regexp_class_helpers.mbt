@@ -56,7 +56,7 @@ fn parse_hex(p : RegexpParser, count : Int) -> Int? {
 ///|
 fn parse_decimal(p : RegexpParser) -> Int? {
   let max_int = 2147483647
-  let max_int64 = Int64::from_int(max_int)
+  let max_int64 = Int::to_int64(max_int)
   let mut value = 0L
   let mut found = false
   while true {
@@ -65,7 +65,7 @@ fn parse_decimal(p : RegexpParser) -> Int? {
         if code >= 48 && code <= 57 {
           let _ = parser_next(p)
           if value < max_int64 {
-            value = value * 10L + Int64::from_int(code - 48)
+            value = value * 10L + Int::to_int64(code - 48)
             if value > max_int64 {
               value = max_int64
             }
@@ -149,7 +149,7 @@ fn parse_unicode_property(p : RegexpParser, inverted : Bool) -> ClassSet raise {
   let mut name = ""
   let mut value = ""
   let mut seen_equal = false
-  let sb = StringBuilder::new()
+  let sb = StringBuilder()
   while true {
     match parser_peek(p) {
       Some(code) =>
@@ -243,7 +243,7 @@ fn is_ident_continue_char(ch : Char) -> Bool {
 
 ///|
 fn parse_group_name(p : RegexpParser) -> String raise {
-  let sb = StringBuilder::new()
+  let sb = StringBuilder()
   let mut first = true
   while true {
     match parser_peek(p) {

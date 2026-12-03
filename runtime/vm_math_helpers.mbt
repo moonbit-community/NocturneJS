@@ -5,7 +5,7 @@ let math_rand_state_ref : Ref[UInt64] = Ref(0x6a09e667f3bcc909UL)
 fn imul(left : Double, right : Double) -> Int {
   let a = to_int32(left)
   let b = to_int32(right)
-  let product = Int64::from_int(a) * Int64::from_int(b)
+  let product = Int::to_int64(a) * Int::to_int64(b)
   let two32 = 1L << 32
   let mut n = Int64::mod(product, two32)
   if n < 0L {
@@ -199,11 +199,11 @@ fn math_clz32_value(num : Double) -> Int {
 fn math_random_value() -> Double {
   let mut value = 0.0
   let mask = (1UL << 53) - 1UL
-  let denom = Double::convert_uint64(1UL << 53)
+  let denom = UInt64::to_double(1UL << 53)
   math_rand_state_ref.update(fn(state) {
     let next = state * 6364136223846793005UL + 1UL
     let mantissa = (next >> 11) & mask
-    value = Double::convert_uint64(mantissa) / denom
+    value = UInt64::to_double(mantissa) / denom
     next
   })
   value
@@ -216,12 +216,13 @@ fn math_f16round_value(num : Double) -> Double {
 }
 
 ///|
+#derive(Eq)
 priv enum SumPreciseStateEnum {
   Finite
   Infinity
   MinusInfinity
   Nan
-} derive(Eq)
+}
 
 ///|
 priv struct SumPreciseState {

@@ -16,7 +16,7 @@ fn function_debug_location(this_value : Value?, want_column : Bool) -> Value {
     Some(Function(func)) => {
       let slot = if want_column { func.column_number } else { func.line_number }
       match slot {
-        Some(value) => Number(Double::from_int(value))
+        Some(value) => Number(Int::to_double(value))
         None => Undefined
       }
     }
@@ -92,7 +92,7 @@ fn to_function_value(
   props_set(
     props,
     "length",
-    property_data_readonly(Number(Double::from_int(len))),
+    property_data_readonly(Number(Int::to_double(len))),
   )
   let name = match func.name {
     Some(value) => value
@@ -247,7 +247,7 @@ fn new_bound_function(
   let mut new_len_num = if Double::is_inf(target_len) {
     target_len
   } else {
-    target_len - Double::from_int(bound_args.length())
+    target_len - Int::to_double(bound_args.length())
   }
   if new_len_num < 0.0 {
     new_len_num = 0.0
@@ -990,7 +990,7 @@ fn new_arguments_value(
   props_set(
     props,
     "length",
-    property_data_non_enum(Number(Double::from_int(arg_len))),
+    property_data_non_enum(Number(Int::to_double(arg_len))),
   )
   if is_strict || !mapped_allowed {
     let thrower = throw_type_error_value_for_env(env)
@@ -1158,7 +1158,7 @@ fn slice_source_range(source : String, start : Int, end : Int) -> String {
   } else {
     end
   }
-  source.view(start_offset=start_idx, end_offset=end_idx).to_owned()
+  source.unsafe_substring(start=start_idx, end=end_idx)
 }
 
 ///|

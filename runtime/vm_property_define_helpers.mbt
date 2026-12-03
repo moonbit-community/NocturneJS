@@ -585,14 +585,14 @@ fn define_array_property(
           None => ()
         }
         let elements_len = arr.elements.length()
-        if index64 <= Int64::from_int(elements_len) {
+        if index64 <= Int::to_int64(elements_len) {
           let index = Int64::to_int(index64)
           if index == elements_len {
             arr.elements.push(None)
           }
         }
         let current_len = array_length_from_props(arr)
-        let elem_len = Int64::from_int(arr.elements.length())
+        let elem_len = Int::to_int64(arr.elements.length())
         let mut new_len = if elem_len > current_len {
           elem_len
         } else {
@@ -618,8 +618,8 @@ fn define_array_property(
       if is_plain_data &&
         arr.typed_array_data is None &&
         index64 >= 0L &&
-        index64 <= Int64::from_int(max_dense_index) &&
-        index64 <= Int64::from_int(elements_len) {
+        index64 <= Int::to_int64(max_dense_index) &&
+        index64 <= Int::to_int64(elements_len) {
         if props_contains(arr.props, name) {
           props_remove(arr.props, name)
         }
@@ -639,7 +639,7 @@ fn define_array_property(
       if arr.typed_array_data is None &&
         !props_contains(arr.props, name) &&
         index64 >= 0L &&
-        index64 < Int64::from_int(arr.elements.length()) {
+        index64 < Int::to_int64(arr.elements.length()) {
         let index = Int64::to_int(index64)
         match arr.elements[index] {
           Some(value) => {

@@ -45,14 +45,14 @@ fn buffer_read_u32_be(buf : ArrayBufferData, index : Int) -> UInt {
 
 ///|
 fn buffer_read_u64_le(buf : ArrayBufferData, index : Int) -> UInt64 {
-  let b0 = UInt64::extend_uint(byte_to_uint(buf.bytes[index]))
-  let b1 = UInt64::extend_uint(byte_to_uint(buf.bytes[index + 1])) << 8
-  let b2 = UInt64::extend_uint(byte_to_uint(buf.bytes[index + 2])) << 16
-  let b3 = UInt64::extend_uint(byte_to_uint(buf.bytes[index + 3])) << 24
-  let b4 = UInt64::extend_uint(byte_to_uint(buf.bytes[index + 4])) << 32
-  let b5 = UInt64::extend_uint(byte_to_uint(buf.bytes[index + 5])) << 40
-  let b6 = UInt64::extend_uint(byte_to_uint(buf.bytes[index + 6])) << 48
-  let b7 = UInt64::extend_uint(byte_to_uint(buf.bytes[index + 7])) << 56
+  let b0 = UInt::to_uint64(byte_to_uint(buf.bytes[index]))
+  let b1 = UInt::to_uint64(byte_to_uint(buf.bytes[index + 1])) << 8
+  let b2 = UInt::to_uint64(byte_to_uint(buf.bytes[index + 2])) << 16
+  let b3 = UInt::to_uint64(byte_to_uint(buf.bytes[index + 3])) << 24
+  let b4 = UInt::to_uint64(byte_to_uint(buf.bytes[index + 4])) << 32
+  let b5 = UInt::to_uint64(byte_to_uint(buf.bytes[index + 5])) << 40
+  let b6 = UInt::to_uint64(byte_to_uint(buf.bytes[index + 6])) << 48
+  let b7 = UInt::to_uint64(byte_to_uint(buf.bytes[index + 7])) << 56
   let v0 = UInt64::lor(b0, b1)
   let v1 = UInt64::lor(b2, b3)
   let v2 = UInt64::lor(b4, b5)
@@ -62,14 +62,14 @@ fn buffer_read_u64_le(buf : ArrayBufferData, index : Int) -> UInt64 {
 
 ///|
 fn buffer_read_u64_be(buf : ArrayBufferData, index : Int) -> UInt64 {
-  let b0 = UInt64::extend_uint(byte_to_uint(buf.bytes[index])) << 56
-  let b1 = UInt64::extend_uint(byte_to_uint(buf.bytes[index + 1])) << 48
-  let b2 = UInt64::extend_uint(byte_to_uint(buf.bytes[index + 2])) << 40
-  let b3 = UInt64::extend_uint(byte_to_uint(buf.bytes[index + 3])) << 32
-  let b4 = UInt64::extend_uint(byte_to_uint(buf.bytes[index + 4])) << 24
-  let b5 = UInt64::extend_uint(byte_to_uint(buf.bytes[index + 5])) << 16
-  let b6 = UInt64::extend_uint(byte_to_uint(buf.bytes[index + 6])) << 8
-  let b7 = UInt64::extend_uint(byte_to_uint(buf.bytes[index + 7]))
+  let b0 = UInt::to_uint64(byte_to_uint(buf.bytes[index])) << 56
+  let b1 = UInt::to_uint64(byte_to_uint(buf.bytes[index + 1])) << 48
+  let b2 = UInt::to_uint64(byte_to_uint(buf.bytes[index + 2])) << 40
+  let b3 = UInt::to_uint64(byte_to_uint(buf.bytes[index + 3])) << 32
+  let b4 = UInt::to_uint64(byte_to_uint(buf.bytes[index + 4])) << 24
+  let b5 = UInt::to_uint64(byte_to_uint(buf.bytes[index + 5])) << 16
+  let b6 = UInt::to_uint64(byte_to_uint(buf.bytes[index + 6])) << 8
+  let b7 = UInt::to_uint64(byte_to_uint(buf.bytes[index + 7]))
   let v0 = UInt64::lor(b0, b1)
   let v1 = UInt64::lor(b2, b3)
   let v2 = UInt64::lor(b4, b5)
@@ -302,8 +302,8 @@ fn dataview_get_value(
         return throw_type_error("ArrayBuffer is detached")
       }
       let len = dataview_effective_length(data)
-      let end = pos64 + Int64::from_int(size)
-      if end > Int64::from_int(len) {
+      let end = pos64 + Int::to_int64(size)
+      if end > Int::to_int64(len) {
         return throw_range_error("out of bound")
       }
       if dataview_is_oob(data) {
@@ -318,11 +318,11 @@ fn dataview_get_value(
         Int8 => {
           let raw = Byte::to_int(buf.bytes[byte_index])
           let value = if raw >= 128 { raw - 256 } else { raw }
-          Number(Double::from_int(value))
+          Number(Int::to_double(value))
         }
         Uint8 => {
           let value = Byte::to_int(buf.bytes[byte_index])
-          Number(Double::from_int(value))
+          Number(Int::to_double(value))
         }
         Int16 => {
           let raw = if little_endian {
@@ -331,7 +331,7 @@ fn dataview_get_value(
             buffer_read_u16_be(buf, byte_index)
           }
           let value = if raw >= 0x8000 { raw - 0x10000 } else { raw }
-          Number(Double::from_int(value))
+          Number(Int::to_double(value))
         }
         Uint16 => {
           let value = if little_endian {
@@ -339,7 +339,7 @@ fn dataview_get_value(
           } else {
             buffer_read_u16_be(buf, byte_index)
           }
-          Number(Double::from_int(value))
+          Number(Int::to_double(value))
         }
         Int32 => {
           let raw = if little_endian {
@@ -347,7 +347,7 @@ fn dataview_get_value(
           } else {
             buffer_read_u32_be(buf, byte_index)
           }
-          Number(Double::from_int(UInt::reinterpret_as_int(raw)))
+          Number(Int::to_double(UInt::reinterpret_as_int(raw)))
         }
         Uint32 => {
           let value = if little_endian {
@@ -468,8 +468,8 @@ fn dataview_set_value(
         return throw_type_error("ArrayBuffer is detached")
       }
       let len = dataview_effective_length(data)
-      let end = pos64 + Int64::from_int(size)
-      if end > Int64::from_int(len) {
+      let end = pos64 + Int::to_int64(size)
+      if end > Int::to_int64(len) {
         return throw_range_error("out of bound")
       }
       if dataview_is_oob(data) {

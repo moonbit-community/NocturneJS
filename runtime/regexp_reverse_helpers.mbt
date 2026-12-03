@@ -4,7 +4,7 @@ fn reverse_string_units(value : String) -> String {
   if len == 0 {
     return ""
   }
-  let sb = StringBuilder::new()
+  let sb = StringBuilder()
   let mut i = len
   while i > 0 {
     i = i - 1

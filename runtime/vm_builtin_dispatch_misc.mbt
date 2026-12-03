@@ -160,7 +160,7 @@ fn call_builtin_misc(
       Undefined
     }
     Print => {
-      let sb = StringBuilder::new()
+      let sb = StringBuilder()
       let mut i = 0
       while i < args.length() {
         if i > 0 {

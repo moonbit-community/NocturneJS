@@ -52,9 +52,8 @@ fn string_from_code_points(args : Array[Value]) -> String raise {
 
 ///|
 fn test262_code_point_range(start : UInt, end : UInt) -> String {
-  let max_end = 0x10ffff + 1
-  let max_end_u = UInt::trunc_double(Double::from_int(max_end))
-  let end_value = if end > max_end_u { max_end_u } else { end }
+  let max_end : UInt = 0x10ffff + 1
+  let end_value = if end > max_end { max_end } else { end }
   let mut start_value = start
   if start_value > end_value {
     start_value = end_value

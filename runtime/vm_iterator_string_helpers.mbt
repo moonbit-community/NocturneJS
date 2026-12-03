@@ -65,7 +65,7 @@ fn string_iterator_next(this_value : Value?) -> Value raise {
       props_set(
         iter_obj.props,
         string_iter_index_key,
-        property_data_non_enum(Number(Double::from_int(next_index))),
+        property_data_non_enum(Number(Int::to_double(next_index))),
       )
       iterator_result(String(ch.to_string()), false)
     }
@@ -75,7 +75,7 @@ fn string_iterator_next(this_value : Value?) -> Value raise {
       props_set(
         iter_obj.props,
         string_iter_index_key,
-        property_data_non_enum(Number(Double::from_int(next_index))),
+        property_data_non_enum(Number(Int::to_double(next_index))),
       )
       iterator_result(String(part), false)
     }

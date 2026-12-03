@@ -1,11 +1,12 @@
 ///|
+#derive(Eq)
 enum TestMode {
   DefaultNoStrict
   DefaultStrict
   NoStrict
   Strict
   All
-} derive(Eq)
+}
 
 ///|
 enum ConfigSection {
@@ -1042,7 +1043,7 @@ fn parse_args(
 
 ///|
 fn parse_int_value(value : String) -> Int? {
-  try @string.parse_int(value, base=10) catch {
+  try @string.parse_int(value, radix=10) catch {
     _ => None
   } noraise {
     index => Some(index)
@@ -1063,7 +1064,7 @@ fn parse_bool_value(value : String) -> Bool? {
 
 ///|
 fn parse_nonneg_int(value : String) -> Int? {
-  try @string.parse_int(value, base=10) catch {
+  try @string.parse_int(value, radix=10) catch {
     _ => None
   } noraise {
     index => if index >= 0 { Some(index) } else { None }

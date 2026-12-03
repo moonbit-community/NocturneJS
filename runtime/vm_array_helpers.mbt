@@ -8,7 +8,7 @@ fn new_array_value_with_proto(
     props,
     "length",
     property_data_non_enum_non_config(
-      Number(Double::from_int(elements.length())),
+      Number(Int::to_double(elements.length())),
     ),
   )
   let proto_value = match proto {

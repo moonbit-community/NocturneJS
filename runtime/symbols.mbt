@@ -158,7 +158,7 @@ fn symbol_from_prop_key(name : String) -> SymbolValue? {
     end=name.length(),
   )
   try {
-    let id = @string.parse_int(id_text, base=10)
+    let id = @string.parse_int(id_text, radix=10)
     let mut value : SymbolValue? = None
     symbol_table_ref.update(fn(current) {
       value = current.get(id)

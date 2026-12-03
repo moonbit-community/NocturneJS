@@ -1,5 +1,6 @@
 ///|
-pub struct Host {} derive(Debug)
+#derive(Debug)
+pub struct Host {}
 
 ///|
 #warnings("-unnecessary_annotation")

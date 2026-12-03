@@ -3,7 +3,7 @@ fn array_with_value(this_value : Value, args : Array[Value]) -> Value raise {
   let obj = to_object(this_value)
   let len64 = array_like_length_int64(obj)
   let max_int = 2147483647
-  if len64 > Int64::from_int(max_int) {
+  if len64 > Int::to_int64(max_int) {
     return throw_range_error("invalid array length")
   }
   let len = Int64::to_int(len64)
@@ -50,7 +50,7 @@ fn array_with_value(this_value : Value, args : Array[Value]) -> Value raise {
   )
   let mut k = 0
   while k < len {
-    let value = if Int64::from_int(k) == idx64 {
+    let value = if Int::to_int64(k) == idx64 {
       replacement
     } else {
       let key = Int::to_string(k)
@@ -71,7 +71,7 @@ fn array_to_reversed_value(this_value : Value) -> Value raise {
   let obj = to_object(this_value)
   let len64 = array_like_length_int64(obj)
   let max_int = 2147483647
-  if len64 > Int64::from_int(max_int) {
+  if len64 > Int::to_int64(max_int) {
     return throw_range_error("invalid array length")
   }
   let len = Int64::to_int(len64)
@@ -123,7 +123,7 @@ fn array_to_sorted_value(
   let obj = to_object(this_value)
   let len64 = array_like_length_int64(obj)
   let max_int = 2147483647
-  if len64 > Int64::from_int(max_int) {
+  if len64 > Int::to_int64(max_int) {
     return throw_range_error("invalid array length")
   }
   let len = Int64::to_int(len64)
@@ -186,7 +186,7 @@ fn array_to_spliced_value(
     del = to_int64_clamp64(args[1], 0L, del, 0L)
   }
   let add = if args.length() > 2 {
-    Int64::from_int(args.length() - 2)
+    Int::to_int64(args.length() - 2)
   } else {
     0L
   }
@@ -198,7 +198,7 @@ fn array_to_spliced_value(
     return throw_range_error("invalid array length")
   }
   let max_int = 2147483647
-  let max_int64 = Int64::from_int(max_int)
+  let max_int64 = Int::to_int64(max_int)
   if new_len64 > max_int64 {
     return throw_range_error("invalid array length")
   }

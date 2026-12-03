@@ -135,7 +135,7 @@ fn json_number_string(value : Double) -> String {
 
 ///|
 fn json_quote_string(text : String) -> String {
-  let sb = StringBuilder::new()
+  let sb = StringBuilder()
   sb.write_char('"')
   sb.write_string(json_escape(text))
   sb.write_char('"')
@@ -180,7 +180,7 @@ fn json_serialize_array(
   let result = if len == 0L {
     "[]"
   } else if state.gap.is_empty() {
-    let sb = StringBuilder::new()
+    let sb = StringBuilder()
     sb.write_char('[')
     let mut i : Int64 = 0
     while i < len {
@@ -200,7 +200,7 @@ fn json_serialize_array(
   } else {
     let inner_indent = state.indent
     let outer_indent = stepback
-    let sb = StringBuilder::new()
+    let sb = StringBuilder()
     sb.write_string("[\n")
     let mut i : Int64 = 0
     while i < len {
@@ -241,7 +241,7 @@ fn json_serialize_object(
     None => own_enumerable_string_keys(value)
   }
   let use_gap = !state.gap.is_empty()
-  let sb = StringBuilder::new()
+  let sb = StringBuilder()
   if use_gap {
     sb.write_string("{\n")
   } else {
@@ -427,7 +427,7 @@ fn json_stringify_array(arr : ArrayValue) -> String raise {
   if len == 0 {
     return "[]"
   }
-  let sb = StringBuilder::new()
+  let sb = StringBuilder()
   sb.write_char('[')
   for i = 0; i < len; i = i + 1 {
     if i > 0 {
@@ -477,7 +477,7 @@ fn json_stringify_array_with_indent(
   if len == 0 {
     return "[]"
   }
-  let sb = StringBuilder::new()
+  let sb = StringBuilder()
   sb.write_string("[\n")
   let inner_indent = json_indent_prefix(indent, level + 1)
   for i = 0; i < len; i = i + 1 {
@@ -535,7 +535,7 @@ fn json_stringify_array_with_indent(
 fn json_stringify_object(obj : ObjectValue) -> String raise {
   let target = Object(obj)
   let keys = own_enumerable_string_keys(target)
-  let sb = StringBuilder::new()
+  let sb = StringBuilder()
   sb.write_char('{')
   let mut has_any = false
   for key in keys {
@@ -574,7 +574,7 @@ fn json_stringify_object_with_indent(
   let outer_indent = json_indent_prefix(indent, level)
   let target = Object(obj)
   let keys = own_enumerable_string_keys(target)
-  let sb = StringBuilder::new()
+  let sb = StringBuilder()
   sb.write_string("{\n")
   let mut has_any = false
   for key in keys {
@@ -610,7 +610,7 @@ fn json_stringify_object_with_indent(
 
 ///|
 fn json_stringify_arguments(args : ArgumentsValue) -> String raise {
-  let sb = StringBuilder::new()
+  let sb = StringBuilder()
   sb.write_char('{')
   let mut has_any = false
   let len = args.elements.length()
@@ -694,7 +694,7 @@ fn json_stringify_arguments_with_indent(
   let len = args.elements.length()
   let inner_indent = json_indent_prefix(indent, level + 1)
   let outer_indent = json_indent_prefix(indent, level)
-  let sb = StringBuilder::new()
+  let sb = StringBuilder()
   sb.write_string("{\n")
   let mut has_any = false
   for i = 0; i < len; i = i + 1 {
@@ -801,7 +801,7 @@ fn json_stringify_member_with_indent(
 
 ///|
 fn json_escape(value : String) -> String {
-  let sb = StringBuilder::new()
+  let sb = StringBuilder()
   let len = value.length()
   let mut i = 0
   while i < len {
@@ -872,7 +872,7 @@ fn json_escape(value : String) -> String {
 
 ///|
 fn unicode_escape(code : Int) -> String {
-  let sb = StringBuilder::new()
+  let sb = StringBuilder()
   sb.write_string("\\u")
   sb.write_char(hex_digit((code >> 12) & 0x0f))
   sb.write_char(hex_digit((code >> 8) & 0x0f))

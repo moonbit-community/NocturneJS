@@ -1,6 +1,6 @@
 ///|
 fn repeat_char(ch : Char, count : Int) -> String {
-  let sb = StringBuilder::new()
+  let sb = StringBuilder()
   let mut i = 0
   while i < count {
     sb.write_char(ch)
@@ -45,7 +45,7 @@ fn format_hex_uint64(value : UInt64) -> String {
     digits.push(hex_digit(digit))
     v = v >> 4
   }
-  let sb = StringBuilder::new()
+  let sb = StringBuilder()
   let mut i = digits.length()
   while i > 0 {
     i = i - 1
@@ -108,7 +108,7 @@ fn std_sprintf(args : Array[Value]) -> Value raise {
   for ch in format {
     chars.push(ch)
   }
-  let sb = StringBuilder::new()
+  let sb = StringBuilder()
   let mut i = 0
   let mut arg_index = 1
   while i < chars.length() {

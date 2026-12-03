@@ -177,7 +177,7 @@ fn string_create_html(
   attr : String?,
 ) -> Value raise {
   let text = this_to_string_coerce(this_value)
-  let result = StringBuilder::new()
+  let result = StringBuilder()
   result.write_string("<")
   result.write_string(tag)
   match attr {

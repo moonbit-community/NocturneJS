@@ -16,9 +16,9 @@ fn array_length_from_props(arr : ArrayValue) -> Int64 {
               Double::to_int64(trunc)
             }
           }
-        _ => Int64::from_int(arr.elements.length())
+        _ => Int::to_int64(arr.elements.length())
       }
-    None => Int64::from_int(arr.elements.length())
+    None => Int::to_int64(arr.elements.length())
   }
 }
 
@@ -29,7 +29,7 @@ fn array_length_value_from_props(
 ) -> Value raise {
   match property_get_from_props(arr.props, "length", receiver) {
     Some(value) => value
-    None => Number(Double::from_int(arr.elements.length()))
+    None => Number(Int::to_double(arr.elements.length()))
   }
 }
 
@@ -52,7 +52,7 @@ fn array_set_length_int64(
   }
   if target_len >= current_len {
     let max_dense_len = 2147483647
-    if target_len <= Int64::from_int(max_dense_len) {
+    if target_len <= Int::to_int64(max_dense_len) {
       let target_int = Int64::to_int(target_len)
       while arr.elements.length() < target_int {
         arr.elements.push(None)
@@ -87,7 +87,7 @@ fn array_set_length_int64(
   for key in to_remove {
     props_remove(arr.props, key)
   }
-  if final_len <= Int64::from_int(arr.elements.length()) {
+  if final_len <= Int::to_int64(arr.elements.length()) {
     let final_int = Int64::to_int(final_len)
     rc_truncate_optional_values(arr.elements, final_int)
   }
@@ -154,7 +154,7 @@ fn array_set(arr : ArrayValue, name : String, value : Value) -> Bool raise {
         None => ()
       }
       let max_dense_index = 2147483646
-      if index64 <= Int64::from_int(max_dense_index) {
+      if index64 <= Int::to_int64(max_dense_index) {
         let index = Int64::to_int(index64)
         let elements_len = arr.elements.length()
         if index > elements_len {
@@ -176,7 +176,7 @@ fn array_set(arr : ArrayValue, name : String, value : Value) -> Bool raise {
             arr.elements[index] = Some(value)
           }
           let current_len = array_length_from_props(arr)
-          let elem_len = Int64::from_int(arr.elements.length())
+          let elem_len = Int::to_int64(arr.elements.length())
           let new_len = if elem_len > current_len {
             elem_len
           } else {
@@ -204,7 +204,7 @@ fn array_set(arr : ArrayValue, name : String, value : Value) -> Bool raise {
           arr.elements[index] = Some(value)
         }
         let current_len = array_length_from_props(arr)
-        let elem_len = Int64::from_int(arr.elements.length())
+        let elem_len = Int::to_int64(arr.elements.length())
         let new_len = if elem_len > current_len {
           elem_len
         } else {
@@ -280,7 +280,7 @@ fn array_proto_set_length(obj : ObjectValue, value : Value) -> Bool raise {
         Some(prop) =>
           if !prop.configurable {
             let final_len = i + 1
-            set_length_prop(obj.props, Number(Double::from_int(final_len)))
+            set_length_prop(obj.props, Number(Int::to_double(final_len)))
             return false
           } else {
             props_remove(obj.props, index_name)
@@ -293,7 +293,7 @@ fn array_proto_set_length(obj : ObjectValue, value : Value) -> Bool raise {
       i = i - 1
     }
   }
-  set_length_prop(obj.props, Number(Double::from_int(target)))
+  set_length_prop(obj.props, Number(Int::to_double(target)))
   true
 }
 
@@ -344,7 +344,7 @@ fn array_proto_set(
       }
       let _ = set_property_in(obj.props, name, value, receiver)
       if index >= current_len {
-        set_length_prop(obj.props, Number(Double::from_int(index + 1)))
+        set_length_prop(obj.props, Number(Int::to_double(index + 1)))
       }
       true
     }

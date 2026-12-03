@@ -64,7 +64,7 @@ fn member_key_name(env : Env, key : @engine.MemberKey) -> String raise {
 ///|
 fn string_property_get(value : String, name : String) -> Value raise {
   if name == "length" {
-    return Number(Double::from_int(value.length()))
+    return Number(Int::to_double(value.length()))
   }
   match parse_array_index(name) {
     Some(index) =>

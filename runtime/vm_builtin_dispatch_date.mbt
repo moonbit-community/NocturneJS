@@ -199,7 +199,7 @@ fn call_builtin_date(
       }
       let ms = date_value_of(this_value)
       match date_fields_or_none(ms) {
-        Some((year, _, _, _, _, _, _)) => Number(Double::from_int(year - 1900))
+        Some((year, _, _, _, _, _, _)) => Number(Int::to_double(year - 1900))
         None => Number(nan())
       }
     }
@@ -210,7 +210,7 @@ fn call_builtin_date(
       }
       let ms = date_value_of(this_value)
       match date_fields_or_none(ms) {
-        Some((year, _, _, _, _, _, _)) => Number(Double::from_int(year))
+        Some((year, _, _, _, _, _, _)) => Number(Int::to_double(year))
         None => Number(nan())
       }
     }
@@ -221,7 +221,7 @@ fn call_builtin_date(
       }
       let ms = date_value_of(this_value)
       match date_fields_or_none(ms) {
-        Some((year, _, _, _, _, _, _)) => Number(Double::from_int(year))
+        Some((year, _, _, _, _, _, _)) => Number(Int::to_double(year))
         None => Number(nan())
       }
     }
@@ -232,7 +232,7 @@ fn call_builtin_date(
       }
       let ms = date_value_of(this_value)
       match date_fields_or_none(ms) {
-        Some((_, month, _, _, _, _, _)) => Number(Double::from_int(month))
+        Some((_, month, _, _, _, _, _)) => Number(Int::to_double(month))
         None => Number(nan())
       }
     }
@@ -243,7 +243,7 @@ fn call_builtin_date(
       }
       let ms = date_value_of(this_value)
       match date_fields_or_none(ms) {
-        Some((_, month, _, _, _, _, _)) => Number(Double::from_int(month))
+        Some((_, month, _, _, _, _, _)) => Number(Int::to_double(month))
         None => Number(nan())
       }
     }
@@ -254,7 +254,7 @@ fn call_builtin_date(
       }
       let ms = date_value_of(this_value)
       match date_fields_or_none(ms) {
-        Some((_, _, day, _, _, _, _)) => Number(Double::from_int(day))
+        Some((_, _, day, _, _, _, _)) => Number(Int::to_double(day))
         None => Number(nan())
       }
     }
@@ -265,7 +265,7 @@ fn call_builtin_date(
       }
       let ms = date_value_of(this_value)
       match date_fields_or_none(ms) {
-        Some((_, _, day, _, _, _, _)) => Number(Double::from_int(day))
+        Some((_, _, day, _, _, _, _)) => Number(Int::to_double(day))
         None => Number(nan())
       }
     }
@@ -278,7 +278,7 @@ fn call_builtin_date(
       if !date_is_valid(ms) {
         Number(nan())
       } else {
-        Number(Double::from_int(date_day_of_week(ms)))
+        Number(Int::to_double(date_day_of_week(ms)))
       }
     }
     DateGetUTCDay => {
@@ -290,7 +290,7 @@ fn call_builtin_date(
       if !date_is_valid(ms) {
         Number(nan())
       } else {
-        Number(Double::from_int(date_day_of_week(ms)))
+        Number(Int::to_double(date_day_of_week(ms)))
       }
     }
     DateGetHours => {
@@ -300,7 +300,7 @@ fn call_builtin_date(
       }
       let ms = date_value_of(this_value)
       match date_fields_or_none(ms) {
-        Some((_, _, _, hour, _, _, _)) => Number(Double::from_int(hour))
+        Some((_, _, _, hour, _, _, _)) => Number(Int::to_double(hour))
         None => Number(nan())
       }
     }
@@ -311,7 +311,7 @@ fn call_builtin_date(
       }
       let ms = date_value_of(this_value)
       match date_fields_or_none(ms) {
-        Some((_, _, _, hour, _, _, _)) => Number(Double::from_int(hour))
+        Some((_, _, _, hour, _, _, _)) => Number(Int::to_double(hour))
         None => Number(nan())
       }
     }
@@ -322,7 +322,7 @@ fn call_builtin_date(
       }
       let ms = date_value_of(this_value)
       match date_fields_or_none(ms) {
-        Some((_, _, _, _, minute, _, _)) => Number(Double::from_int(minute))
+        Some((_, _, _, _, minute, _, _)) => Number(Int::to_double(minute))
         None => Number(nan())
       }
     }
@@ -333,7 +333,7 @@ fn call_builtin_date(
       }
       let ms = date_value_of(this_value)
       match date_fields_or_none(ms) {
-        Some((_, _, _, _, minute, _, _)) => Number(Double::from_int(minute))
+        Some((_, _, _, _, minute, _, _)) => Number(Int::to_double(minute))
         None => Number(nan())
       }
     }
@@ -344,7 +344,7 @@ fn call_builtin_date(
       }
       let ms = date_value_of(this_value)
       match date_fields_or_none(ms) {
-        Some((_, _, _, _, _, sec, _)) => Number(Double::from_int(sec))
+        Some((_, _, _, _, _, sec, _)) => Number(Int::to_double(sec))
         None => Number(nan())
       }
     }
@@ -355,7 +355,7 @@ fn call_builtin_date(
       }
       let ms = date_value_of(this_value)
       match date_fields_or_none(ms) {
-        Some((_, _, _, _, _, sec, _)) => Number(Double::from_int(sec))
+        Some((_, _, _, _, _, sec, _)) => Number(Int::to_double(sec))
         None => Number(nan())
       }
     }
@@ -366,7 +366,7 @@ fn call_builtin_date(
       }
       let ms = date_value_of(this_value)
       match date_fields_or_none(ms) {
-        Some((_, _, _, _, _, _, milli)) => Number(Double::from_int(milli))
+        Some((_, _, _, _, _, _, milli)) => Number(Int::to_double(milli))
         None => Number(nan())
       }
     }
@@ -377,7 +377,7 @@ fn call_builtin_date(
       }
       let ms = date_value_of(this_value)
       match date_fields_or_none(ms) {
-        Some((_, _, _, _, _, _, milli)) => Number(Double::from_int(milli))
+        Some((_, _, _, _, _, _, milli)) => Number(Int::to_double(milli))
         None => Number(nan())
       }
     }

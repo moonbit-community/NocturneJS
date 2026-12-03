@@ -19,7 +19,7 @@ fn flatten_into_array(
         Some(func) =>
           element = call_value_with_this(
             func,
-            [element, Number(Double::from_int(source_index)), source],
+            [element, Number(Int::to_double(source_index)), source],
             this_arg,
           )
         None => ()

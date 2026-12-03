@@ -104,7 +104,7 @@ fn typed_array_counting_sort_16(
     let count = counts[v]
     if count > 0 {
       let num = if signed { v - 0x8000 } else { v }
-      let val = Number(Double::from_int(num))
+      let val = Number(Int::to_double(num))
       let mut c = 0
       while c < count {
         sorted[out] = val

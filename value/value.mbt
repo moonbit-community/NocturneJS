@@ -20,6 +20,7 @@ pub type ArrayValue = @runtime.ArrayValue
 pub type ArgumentsValue = @runtime.ArgumentsValue
 
 ///|
+#derive(Debug, ToJson)
 pub enum Value {
   Undefined
   Null
@@ -34,7 +35,7 @@ pub enum Value {
   Object(ObjectValue)
   Array(ArrayValue)
   Arguments(ArgumentsValue)
-} derive(Debug, ToJson)
+}
 
 ///|
 pub fn value_undefined() -> Value {

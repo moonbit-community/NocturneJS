@@ -31,9 +31,10 @@ fn wrap_runtime_result(
 }
 
 ///|
+#derive(Debug)
 pub struct Engine {
   runtime : @runtime.Vm
-} derive(Debug)
+}
 
 ///|
 pub fn Engine::new() -> Engine {

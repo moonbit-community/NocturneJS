@@ -92,7 +92,7 @@ fn call_builtin_array(
             let _ = property_set(
               obj,
               "length",
-              Number(Double::from_int(0)),
+              Number(Int::to_double(0)),
               true,
             )
             Undefined

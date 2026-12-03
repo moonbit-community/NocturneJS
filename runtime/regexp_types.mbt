@@ -360,7 +360,7 @@ fn class_set_canonicalize(set : ClassSet, unicode : Bool) -> ClassSet {
   let canonical_ranges = ranges_union(result_ranges, sub_ranges)
   let result_strings : Array[String] = []
   for value in set.strings {
-    let sb = StringBuilder::new()
+    let sb = StringBuilder()
     for ch in value {
       let code = ch.to_int()
       sb.write_char(Int::unsafe_to_char(unicode_canonicalize(code, unicode)))

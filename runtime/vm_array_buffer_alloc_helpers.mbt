@@ -107,7 +107,7 @@ fn new_dataview_from_args(
     return throw_type_error("ArrayBuffer is detached")
   }
   let max_len = array_buffer_data_length(data)
-  if offset64 > Int64::from_int(max_len) {
+  if offset64 > Int::to_int64(max_len) {
     return throw_range_error("invalid byteOffset")
   }
   let offset = Int64::to_int(offset64)
@@ -115,7 +115,7 @@ fn new_dataview_from_args(
   let mut length_tracking = false
   if args.length() > 2 && !(args[2] is Undefined) {
     let len64 = to_index_int64(args[2])
-    if len64 > Int64::from_int(len) {
+    if len64 > Int::to_int64(len) {
       return throw_range_error("invalid byteLength")
     }
     len = Int64::to_int(len64)

@@ -68,7 +68,7 @@ fn regexp_exec_value(
   let use_last_index = exec_data.global || exec_data.sticky
   let mut last_index = if use_last_index { last_index_value } else { 0L }
   if use_last_index {
-    let len64 = Int64::from_int(len)
+    let len64 = Int::to_int64(len)
     if last_index > len64 {
       set_regexp_last_index(obj, 0)
       return Null
@@ -110,7 +110,7 @@ fn regexp_exec_value(
           props_set(
             arr.props,
             "index",
-            property_data(Number(Double::from_int(start))),
+            property_data(Number(Int::to_double(start))),
           )
           props_set(arr.props, "input", property_data(String(input)))
           props_set(arr.props, "groups", property_data(groups_value))
@@ -147,7 +147,7 @@ fn regexp_test_value(
   let use_last_index = exec_data.global || exec_data.sticky
   let mut last_index = if use_last_index { last_index_value } else { 0L }
   if use_last_index {
-    let len64 = Int64::from_int(len)
+    let len64 = Int::to_int64(len)
     if last_index > len64 {
       set_regexp_last_index(obj, 0)
       return false
@@ -285,8 +285,8 @@ fn build_regexp_indices(
     }
   }
   let pair : Array[Value?] = [
-    Some(Number(Double::from_int(start))),
-    Some(Number(Double::from_int(end))),
+    Some(Number(Int::to_double(start))),
+    Some(Number(Int::to_double(end))),
   ]
   values[0] = Some(new_array_value(pair))
   let mut i = 0
@@ -294,8 +294,8 @@ fn build_regexp_indices(
     let val = match entry {
       Some(span) =>
         new_array_value([
-          Some(Number(Double::from_int(span.start))),
-          Some(Number(Double::from_int(span.end))),
+          Some(Number(Int::to_double(span.start))),
+          Some(Number(Int::to_double(span.end))),
         ])
       None => Undefined
     }
@@ -335,7 +335,7 @@ fn set_regexp_last_index(obj : ObjectValue, index : Int) -> Unit raise {
   let _ = property_set(
     Object(obj),
     "lastIndex",
-    Number(Double::from_int(index)),
+    Number(Int::to_double(index)),
     true,
   )
 }

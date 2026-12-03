@@ -49,7 +49,7 @@ fn is_worker_module(source : String) -> Bool {
 
 ///|
 fn escape_js_string(text : String) -> String {
-  let sb = StringBuilder::new()
+  let sb = StringBuilder()
   for ch in text {
     match ch {
       '\\' => sb.write_string("\\\\")

@@ -98,7 +98,7 @@ fn bigint_as_n(
   let bits64 = to_index_int64(bits_value)
   let value = to_bigint(bigint_value)
   let max_int = 2147483647
-  if bits64 > Int64::from_int(max_int) {
+  if bits64 > Int::to_int64(max_int) {
     let _ = throw_range_error("invalid bit length")
     return BigInt(@bigint.BigInt::from_int(0))
   }
@@ -146,7 +146,7 @@ fn strip_bigint_separators(
   let mut any = false
   let mut prev_digit = false
   let underscore = Char::to_int('_')
-  let sb = StringBuilder::new()
+  let sb = StringBuilder()
   while index < end {
     let unit = lexeme.code_unit_at(index)
     let code = UInt16::to_int(unit)
@@ -194,7 +194,7 @@ fn parse_bigint_literal(lexeme : String) -> @bigint.BigInt raise {
     index = 2
   }
   let digits = strip_bigint_separators(lexeme, index, len, radix)
-  let view = digits.view(start_offset=0, end_offset=digits.length())
+  let view = digits[:]
   let (value, ok) = parse_bigint_digits(view, radix)
   if !ok {
     fail("invalid bigint literal")
@@ -264,7 +264,7 @@ fn parse_bigint_string_inner(text : String) -> @bigint.BigInt? {
   if index >= len {
     return None
   }
-  let view = trimmed.view(start_offset=index, end_offset=len)
+  let view = trimmed.exact_view(start=index, end=len)
   let (value, ok) = parse_bigint_digits(view, radix)
   if !ok {
     return None

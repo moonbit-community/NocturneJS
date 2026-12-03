@@ -1,4 +1,5 @@
 ///|
+#derive(Eq)
 enum AtomicsOpKind {
   Add
   And
@@ -8,7 +9,7 @@ enum AtomicsOpKind {
   Exchange
   CompareExchange
   Load
-} derive(Eq)
+}
 
 ///|
 fn atomics_kind_is_integer(kind : TypedArrayKind) -> Bool {
@@ -132,7 +133,7 @@ fn atomics_get_op_data(
   }
   let old_len = typed_array_effective_length(data)
   let index64 = to_index_int64(index_value)
-  if index64 >= Int64::from_int(old_len) {
+  if index64 >= Int::to_int64(old_len) {
     let _ = throw_range_error("out-of-bound access")
     return (data, 0)
   }
@@ -141,7 +142,7 @@ fn atomics_get_op_data(
     return (data, 0)
   }
   let current_len = typed_array_effective_length(data)
-  if index64 >= Int64::from_int(current_len) {
+  if index64 >= Int::to_int64(current_len) {
     let _ = throw_range_error("out-of-bound access")
     return (data, 0)
   }
@@ -175,7 +176,7 @@ fn atomics_get_wait_data(
   }
   let old_len = typed_array_effective_length(data)
   let index64 = to_index_int64(index_value)
-  if index64 >= Int64::from_int(old_len) {
+  if index64 >= Int::to_int64(old_len) {
     let _ = throw_range_error("out-of-bound access")
     return (data, 0, shared, false)
   }
@@ -185,13 +186,13 @@ fn atomics_get_wait_data(
       return (data, 0, shared, false)
     }
     let current_len = typed_array_effective_length(data)
-    if index64 >= Int64::from_int(current_len) {
+    if index64 >= Int::to_int64(current_len) {
       let _ = throw_range_error("out-of-bound access")
       return (data, 0, shared, false)
     }
   }
   let current_len = typed_array_effective_length(data)
-  let valid_now = index64 < Int64::from_int(current_len)
+  let valid_now = index64 < Int::to_int64(current_len)
   (data, Int64::to_int(index64), shared, valid_now)
 }
 
@@ -209,21 +210,21 @@ fn atomics_value_from_bits(kind : TypedArrayKind, bits : UInt) -> Value {
       } else {
         UInt::reinterpret_as_int(bits)
       }
-      Number(Double::from_int(value))
+      Number(Int::to_double(value))
     }
-    Uint8 => Number(Double::from_int(UInt::reinterpret_as_int(bits)))
+    Uint8 => Number(Int::to_double(UInt::reinterpret_as_int(bits)))
     Int16 => {
       let value = if bits >= 0x8000U {
         UInt::reinterpret_as_int(bits) - 0x10000
       } else {
         UInt::reinterpret_as_int(bits)
       }
-      Number(Double::from_int(value))
+      Number(Int::to_double(value))
     }
-    Uint16 => Number(Double::from_int(UInt::reinterpret_as_int(bits)))
-    Int32 => Number(Double::from_int(UInt::reinterpret_as_int(bits)))
+    Uint16 => Number(Int::to_double(UInt::reinterpret_as_int(bits)))
+    Int32 => Number(Int::to_double(UInt::reinterpret_as_int(bits)))
     Uint32 => Number(UInt::to_double(bits))
-    Uint8Clamped => Number(Double::from_int(UInt::reinterpret_as_int(bits)))
+    Uint8Clamped => Number(Int::to_double(UInt::reinterpret_as_int(bits)))
     _ => Number(UInt::to_double(bits))
   }
 }
@@ -609,7 +610,7 @@ fn atomics_notify_value(args : Array[Value]) -> Value raise {
     Int64::to_int(count64)
   }
   if !shared || !valid_now || count <= 0 {
-    return Number(Double::from_int(0))
+    return Number(Int::to_double(0))
   }
   let now = agent_clock_now()
   atomics_record_notify_time(data.buffer.id, now)
@@ -632,5 +633,5 @@ fn atomics_notify_value(args : Array[Value]) -> Value raise {
     }
     list
   })
-  Number(Double::from_int(woken))
+  Number(Int::to_double(woken))
 }

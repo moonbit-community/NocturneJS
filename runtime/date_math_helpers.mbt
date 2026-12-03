@@ -142,11 +142,11 @@ fn date_fields_from_ms(ms : Double) -> (Int, Int, Int, Int, Int, Int, Int) {
   let mut h = math_mod(d, 86400000)
   let days = (d - h) / 86400000
   let milli = Int64::to_int(math_mod(h, 1000))
-  h = (h - Int64::from_int(milli)) / 1000
+  h = (h - Int::to_int64(milli)) / 1000
   let sec = Int64::to_int(math_mod(h, 60))
-  h = (h - Int64::from_int(sec)) / 60
+  h = (h - Int::to_int64(sec)) / 60
   let min = Int64::to_int(math_mod(h, 60))
-  h = (h - Int64::from_int(min)) / 60
+  h = (h - Int::to_int64(min)) / 60
   let hour = Int64::to_int(h)
   let (year_i64, day_of_year) = year_from_days(days)
   let mut month = 0

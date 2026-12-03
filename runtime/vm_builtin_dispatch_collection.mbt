@@ -92,7 +92,7 @@ fn call_builtin_collection(
     }
     MapSize => {
       let (_, data) = require_map(builtin.this_value)
-      Number(Double::from_int(map_entry_count(data)))
+      Number(Int::to_double(map_entry_count(data)))
     }
     MapKeys => {
       let (_, data) = require_map(builtin.this_value)
@@ -165,7 +165,7 @@ fn call_builtin_collection(
     }
     SetSize => {
       let (_, data) = require_set(builtin.this_value)
-      Number(Double::from_int(set_entry_count(data)))
+      Number(Int::to_double(set_entry_count(data)))
     }
     SetValues => {
       let (_, data) = require_set(builtin.this_value)

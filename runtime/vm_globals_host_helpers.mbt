@@ -51,17 +51,17 @@ fn init_std_object(object_proto_obj : ObjectValue) -> Value {
       props_set(
         obj.props,
         "SEEK_SET",
-        property_data_non_enum(Number(Double::from_int(seek_set))),
+        property_data_non_enum(Number(Int::to_double(seek_set))),
       )
       props_set(
         obj.props,
         "SEEK_CUR",
-        property_data_non_enum(Number(Double::from_int(seek_cur))),
+        property_data_non_enum(Number(Int::to_double(seek_cur))),
       )
       props_set(
         obj.props,
         "SEEK_END",
-        property_data_non_enum(Number(Double::from_int(seek_end))),
+        property_data_non_enum(Number(Int::to_double(seek_end))),
       )
     }
     _ => ()
@@ -192,47 +192,47 @@ fn init_os_object(object_proto_obj : ObjectValue) -> Value {
       props_set(
         obj.props,
         "O_RDONLY",
-        property_data_non_enum(Number(Double::from_int(os_flag_rdonly))),
+        property_data_non_enum(Number(Int::to_double(os_flag_rdonly))),
       )
       props_set(
         obj.props,
         "O_WRONLY",
-        property_data_non_enum(Number(Double::from_int(os_flag_wronly))),
+        property_data_non_enum(Number(Int::to_double(os_flag_wronly))),
       )
       props_set(
         obj.props,
         "O_RDWR",
-        property_data_non_enum(Number(Double::from_int(os_flag_rdwr))),
+        property_data_non_enum(Number(Int::to_double(os_flag_rdwr))),
       )
       props_set(
         obj.props,
         "O_CREAT",
-        property_data_non_enum(Number(Double::from_int(os_flag_creat))),
+        property_data_non_enum(Number(Int::to_double(os_flag_creat))),
       )
       props_set(
         obj.props,
         "O_TRUNC",
-        property_data_non_enum(Number(Double::from_int(os_flag_trunc))),
+        property_data_non_enum(Number(Int::to_double(os_flag_trunc))),
       )
       props_set(
         obj.props,
         "S_IFMT",
-        property_data_non_enum(Number(Double::from_int(os_mode_ifmt))),
+        property_data_non_enum(Number(Int::to_double(os_mode_ifmt))),
       )
       props_set(
         obj.props,
         "S_IFREG",
-        property_data_non_enum(Number(Double::from_int(os_mode_ifreg))),
+        property_data_non_enum(Number(Int::to_double(os_mode_ifreg))),
       )
       props_set(
         obj.props,
         "S_IFLNK",
-        property_data_non_enum(Number(Double::from_int(os_mode_iflnk))),
+        property_data_non_enum(Number(Int::to_double(os_mode_iflnk))),
       )
       props_set(
         obj.props,
         "SIGTERM",
-        property_data_non_enum(Number(Double::from_int(os_sigterm))),
+        property_data_non_enum(Number(Int::to_double(os_sigterm))),
       )
     }
     _ => ()

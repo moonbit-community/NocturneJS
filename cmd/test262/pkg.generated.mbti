@@ -12,7 +12,8 @@ type RunnerConfig
 
 type TestMeta
 
-type TestMode derive(Eq)
+#derive(Eq)
+type TestMode
 
 type TestOutcome
 
