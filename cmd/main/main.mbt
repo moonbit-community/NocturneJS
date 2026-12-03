@@ -11,7 +11,7 @@ async fn main {
     return
   }
   let path = args[1]
-  let source = @fs.read_file(path).text() catch {
+  let source = @fs.read_text(path) catch {
     err => {
       println("error: \{err}")
       return

@@ -71,7 +71,7 @@ async fn main {
     return
   }
   let path = args[1]
-  let source = @fs.read_file(path).text()
+  let source = @fs.read_text(path)
   let engine = @qjs.Engine::new()
   if is_worker_module(source) {
     let worker_path = match @env.current_dir() {

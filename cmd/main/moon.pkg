@@ -1,8 +1,9 @@
 import {
-  "moonbitlang/async",
-  "moonbitlang/async/fs",
+  "moonbitlang/core/async/fs",
   "moonbitlang/core/env",
   "Lampese/nocturnejs" @qjs,
 }
 
 pkgtype(kind: "executable")
+
+options("allow-experimental-packages": [ "moonbitlang/core/async/fs" ])
