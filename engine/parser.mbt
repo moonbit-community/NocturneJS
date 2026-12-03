@@ -239,18 +239,11 @@ fn[T] with_yield_context(
   let prev_ident = yield_ident_allowed()
   set_yield_expr_allowed(allow_expr)
   set_yield_ident_allowed(allow_ident)
-  try {
-    let result = f()
+  defer {
     set_yield_expr_allowed(prev_expr)
     set_yield_ident_allowed(prev_ident)
-    result
-  } catch {
-    err => {
-      set_yield_expr_allowed(prev_expr)
-      set_yield_ident_allowed(prev_ident)
-      raise err
-    }
   }
+  f()
 }
 
 ///|
@@ -263,50 +256,27 @@ fn[T] with_await_context(
   let prev_ident = await_ident_allowed_raw()
   set_await_expr_allowed(allow_expr)
   set_await_ident_allowed(allow_ident)
-  try {
-    let result = f()
+  defer {
     set_await_expr_allowed(prev_expr)
     set_await_ident_allowed(prev_ident)
-    result
-  } catch {
-    err => {
-      set_await_expr_allowed(prev_expr)
-      set_await_ident_allowed(prev_ident)
-      raise err
-    }
   }
+  f()
 }
 
 ///|
 fn[T] with_await_param_override(allow : Bool, f : () -> T raise) -> T raise {
   let prev = await_param_override()
   set_await_param_override(allow)
-  try {
-    let result = f()
-    set_await_param_override(prev)
-    result
-  } catch {
-    err => {
-      set_await_param_override(prev)
-      raise err
-    }
-  }
+  defer set_await_param_override(prev)
+  f()
 }
 
 ///|
 fn[T] with_return_context(allow_return : Bool, f : () -> T raise) -> T raise {
   let prev_return = return_allowed()
   set_return_allowed(allow_return)
-  try {
-    let result = f()
-    set_return_allowed(prev_return)
-    result
-  } catch {
-    err => {
-      set_return_allowed(prev_return)
-      raise err
-    }
-  }
+  defer set_return_allowed(prev_return)
+  f()
 }
 
 ///|
@@ -317,68 +287,36 @@ fn[T] with_module_context(is_module : Bool, f : () -> T raise) -> T raise {
   set_module_context(is_module)
   set_await_expr_allowed(is_module)
   set_await_ident_allowed(true)
-  try {
-    let result = f()
+  defer {
     set_module_context(prev_module)
     set_await_expr_allowed(prev_expr)
     set_await_ident_allowed(prev_ident)
-    result
-  } catch {
-    err => {
-      set_module_context(prev_module)
-      set_await_expr_allowed(prev_expr)
-      set_await_ident_allowed(prev_ident)
-      raise err
-    }
   }
+  f()
 }
 
 ///|
 fn[T] with_strict_context(is_strict : Bool, f : () -> T raise) -> T raise {
   let prev_strict = strict_context()
   set_strict_context(is_strict)
-  try {
-    let result = f()
-    set_strict_context(prev_strict)
-    result
-  } catch {
-    err => {
-      set_strict_context(prev_strict)
-      raise err
-    }
-  }
+  defer set_strict_context(prev_strict)
+  f()
 }
 
 ///|
 fn[T] with_source_context(chars : Array[Char], f : () -> T raise) -> T raise {
   let prev_chars = source_chars()
   set_source_chars(chars)
-  try {
-    let result = f()
-    set_source_chars(prev_chars)
-    result
-  } catch {
-    err => {
-      set_source_chars(prev_chars)
-      raise err
-    }
-  }
+  defer set_source_chars(prev_chars)
+  f()
 }
 
 ///|
 fn[T] with_in_context(allow_in : Bool, f : () -> T raise) -> T raise {
   let prev_in = in_expr_allowed()
   set_in_expr_allowed(allow_in)
-  try {
-    let result = f()
-    set_in_expr_allowed(prev_in)
-    result
-  } catch {
-    err => {
-      set_in_expr_allowed(prev_in)
-      raise err
-    }
-  }
+  defer set_in_expr_allowed(prev_in)
+  f()
 }
 
 ///|

@@ -109,17 +109,8 @@ fn current_agent_id() -> Int? {
 fn with_agent_id(id : Int?, f : () -> Value raise) -> Value raise {
   let prev = current_agent_id()
   current_agent_id_ref.update(fn(_) { id })
-  try f() catch {
-    err => {
-      current_agent_id_ref.update(fn(_) { prev })
-      raise err
-    }
-  } noraise {
-    result => {
-      current_agent_id_ref.update(fn(_) { prev })
-      result
-    }
-  }
+  defer current_agent_id_ref.update(fn(_) { prev })
+  f()
 }
 
 ///|

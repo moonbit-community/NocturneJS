@@ -319,26 +319,18 @@ fn object_from_entries(iterable : Value) -> Value raise {
   let obj = new_object_value()
   let (iterator, next_method) = get_iterator_from_value(iterable)
   while true {
-    let (done, item) = iterator_step_value(iterator, next_method) catch {
-      err => raise err
-    }
+    let (done, item) = iterator_step_value(iterator, next_method)
     if done {
       break
     }
-    try {
-      if !is_object_like(item) {
-        let _ = throw_type_error("not an object")
-      }
-      let key = property_get(item, "0")
-      let value = property_get(item, "1")
-      let name = property_key_name(key)
-      create_data_property_or_throw(obj, name, value)
-    } catch {
-      err => {
-        iterator_close_on_error(iterator)
-        raise err
-      }
+    errdefer iterator_close_on_error(iterator)
+    if !is_object_like(item) {
+      let _ = throw_type_error("not an object")
     }
+    let key = property_get(item, "0")
+    let value = property_get(item, "1")
+    let name = property_key_name(key)
+    create_data_property_or_throw(obj, name, value)
   }
   obj
 }
@@ -361,7 +353,8 @@ fn object_group_by(iterable : Value, callback : Value) -> Value raise {
       }
     None => Undefined
   }
-  try {
+  {
+    errdefer iterator_close_on_error(iterator)
     while true {
       if index >= max_safe {
         let _ = throw_type_error("too many elements")
@@ -383,11 +376,6 @@ fn object_group_by(iterable : Value, callback : Value) -> Value raise {
       }
       let _ = array_push_value(bucket, [item])
       index = index + 1L
-    }
-  } catch {
-    err => {
-      iterator_close_on_error(iterator)
-      raise err
     }
   }
   groups
@@ -428,7 +416,8 @@ fn map_group_by(iterable : Value, callback : Value) -> Value raise {
       }
     None => Undefined
   }
-  try {
+  {
+    errdefer iterator_close_on_error(iterator)
     while true {
       if index >= max_safe {
         let _ = throw_type_error("too many elements")
@@ -457,11 +446,6 @@ fn map_group_by(iterable : Value, callback : Value) -> Value raise {
       }
       let _ = array_push_value(bucket, [item])
       index = index + 1L
-    }
-  } catch {
-    err => {
-      iterator_close_on_error(iterator)
-      raise err
     }
   }
   groups

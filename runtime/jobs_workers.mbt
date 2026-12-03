@@ -115,7 +115,15 @@ fn run_pending_jobs() -> Unit raise {
     let mut index = 0
     while index < pending.length() {
       let entry = pending[index]
-      try {
+      {
+        errdefer {
+          rc_decref_job_entry(entry)
+          index = index + 1
+          while index < pending.length() {
+            rc_decref_job_entry(pending[index])
+            index = index + 1
+          }
+        }
         match entry.env {
           Some(env) => {
             let result = with_env_value(env, fn() raise {
@@ -129,16 +137,6 @@ fn run_pending_jobs() -> Unit raise {
           }
         }
         rc_decref_job_entry(entry)
-      } catch {
-        err => {
-          rc_decref_job_entry(entry)
-          index = index + 1
-          while index < pending.length() {
-            rc_decref_job_entry(pending[index])
-            index = index + 1
-          }
-          raise err
-        }
       }
       index = index + 1
     }
@@ -254,20 +252,18 @@ fn run_pending_timers() -> Unit raise {
     let mut index = 0
     while index < current.length() {
       let entry = current[index]
-      try {
-        let result = call_value(entry.callback, [])
-        gc_maybe_collect_with_root(result)
-        rc_decref_value(entry.callback)
-      } catch {
-        err => {
+      {
+        errdefer {
           rc_decref_value(entry.callback)
           index = index + 1
           while index < current.length() {
             rc_decref_value(current[index].callback)
             index = index + 1
           }
-          raise err
         }
+        let result = call_value(entry.callback, [])
+        gc_maybe_collect_with_root(result)
+        rc_decref_value(entry.callback)
       }
       index = index + 1
     }
@@ -308,19 +304,17 @@ fn run_pending_workers() -> Unit raise {
         let mut index = 0
         while index < pending.length() {
           let message = pending[index]
-          try {
-            deliver_worker_message_main(state, message)
-            rc_decref_value(message)
-          } catch {
-            err => {
+          {
+            errdefer {
               rc_decref_value(message)
               index = index + 1
               while index < pending.length() {
                 rc_decref_value(pending[index])
                 index = index + 1
               }
-              raise err
             }
+            deliver_worker_message_main(state, message)
+            rc_decref_value(message)
           }
           index = index + 1
         }
@@ -332,19 +326,17 @@ fn run_pending_workers() -> Unit raise {
         let mut index = 0
         while index < pending.length() {
           let message = pending[index]
-          try {
-            deliver_worker_message_worker(state, message)
-            rc_decref_value(message)
-          } catch {
-            err => {
+          {
+            errdefer {
               rc_decref_value(message)
               index = index + 1
               while index < pending.length() {
                 rc_decref_value(pending[index])
                 index = index + 1
               }
-              raise err
             }
+            deliver_worker_message_worker(state, message)
+            rc_decref_value(message)
           }
           index = index + 1
         }

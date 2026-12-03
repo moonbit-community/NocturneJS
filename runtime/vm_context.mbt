@@ -44,23 +44,13 @@ fn root_env() -> Env? {
 fn with_root_env(env : Env, f : () -> Value raise) -> Value raise {
   let prev = root_env()
   set_root_env(env)
-  try f() catch {
-    err => {
-      match prev {
-        Some(prev_env) => set_root_env(prev_env)
-        None => ()
-      }
-      raise err
-    }
-  } noraise {
-    result => {
-      match prev {
-        Some(prev_env) => set_root_env(prev_env)
-        None => ()
-      }
-      result
+  defer {
+    match prev {
+      Some(prev_env) => set_root_env(prev_env)
+      None => ()
     }
   }
+  f()
 }
 
 ///|
@@ -194,16 +184,8 @@ fn current_source_path() -> String? {
 ///|
 fn with_source_value(source : String, f : () -> Value raise) -> Value raise {
   push_source(source)
-  try {
-    let result = f()
-    pop_source()
-    result
-  } catch {
-    err => {
-      pop_source()
-      raise err
-    }
-  }
+  defer pop_source()
+  f()
 }
 
 ///|
@@ -212,16 +194,8 @@ fn with_source_value_step(
   f : () -> GenStep raise,
 ) -> GenStep raise {
   push_source(source)
-  try {
-    let result = f()
-    pop_source()
-    result
-  } catch {
-    err => {
-      pop_source()
-      raise err
-    }
-  }
+  defer pop_source()
+  f()
 }
 
 ///|
@@ -249,16 +223,8 @@ fn with_function_source_step(
 ///|
 fn with_source_path(path : String, f : () -> Value raise) -> Value raise {
   push_source_path(path)
-  try {
-    let result = f()
-    pop_source_path()
-    result
-  } catch {
-    err => {
-      pop_source_path()
-      raise err
-    }
-  }
+  defer pop_source_path()
+  f()
 }
 
 ///|
@@ -267,16 +233,8 @@ fn with_source_path_string_option(
   f : () -> String? raise,
 ) -> String? raise {
   push_source_path(path)
-  try {
-    let result = f()
-    pop_source_path()
-    result
-  } catch {
-    err => {
-      pop_source_path()
-      raise err
-    }
-  }
+  defer pop_source_path()
+  f()
 }
 
 ///|
@@ -285,16 +243,8 @@ fn with_source_path_step(
   f : () -> GenStep raise,
 ) -> GenStep raise {
   push_source_path(path)
-  try {
-    let result = f()
-    pop_source_path()
-    result
-  } catch {
-    err => {
-      pop_source_path()
-      raise err
-    }
-  }
+  defer pop_source_path()
+  f()
 }
 
 ///|
@@ -349,16 +299,8 @@ fn expr_pos_stack() -> Array[Int] {
 ///|
 fn with_expr_pos(offset : Int, f : () -> Value raise) -> Value raise {
   push_expr_pos(offset)
-  try {
-    let result = f()
-    pop_expr_pos()
-    result
-  } catch {
-    err => {
-      pop_expr_pos()
-      raise err
-    }
-  }
+  defer pop_expr_pos()
+  f()
 }
 
 ///|
@@ -444,22 +386,13 @@ fn with_current_function(
     current.push(func)
     current
   })
-  try {
-    let result = f()
+  defer {
     current_function_stack_ref.update(fn(current) {
       let _ = current.pop()
       current
     })
-    result
-  } catch {
-    err => {
-      current_function_stack_ref.update(fn(current) {
-        let _ = current.pop()
-        current
-      })
-      raise err
-    }
   }
+  f()
 }
 
 ///|
@@ -479,22 +412,13 @@ fn with_current_function_step(
     current.push(func)
     current
   })
-  try {
-    let result = f()
+  defer {
     current_function_stack_ref.update(fn(current) {
       let _ = current.pop()
       current
     })
-    result
-  } catch {
-    err => {
-      current_function_stack_ref.update(fn(current) {
-        let _ = current.pop()
-        current
-      })
-      raise err
-    }
   }
+  f()
 }
 
 ///|
@@ -507,16 +431,8 @@ fn with_current_generator_data_step(
     saved = current
     Some(data)
   })
-  try {
-    let result = f()
-    current_generator_data_ref.update(fn(_) { saved })
-    result
-  } catch {
-    err => {
-      current_generator_data_ref.update(fn(_) { saved })
-      raise err
-    }
-  }
+  defer current_generator_data_ref.update(fn(_) { saved })
+  f()
 }
 
 ///|
@@ -620,43 +536,21 @@ fn gen_wrap_step_with_root(base : Int, step : GenStep) -> GenStep {
 ///|
 fn gen_with_root_frame(f : () -> GenStep raise) -> GenStep raise {
   let base = gen_root_depth()
-  try {
-    let step = f()
-    gen_wrap_step_with_root(base, step)
-  } catch {
-    err => {
-      gen_root_pop_to(base)
-      raise err
-    }
-  }
+  errdefer gen_root_pop_to(base)
+  let step = f()
+  gen_wrap_step_with_root(base, step)
 }
 
 ///|
 fn with_env_value(env : Env, f : () -> Value raise) -> Value raise {
   push_env(env)
-  try {
-    let result = f()
-    pop_env()
-    result
-  } catch {
-    err => {
-      pop_env()
-      raise err
-    }
-  }
+  defer pop_env()
+  f()
 }
 
 ///|
 fn with_env_step(env : Env, f : () -> GenStep raise) -> GenStep raise {
   push_env(env)
-  try {
-    let result = f()
-    pop_env()
-    result
-  } catch {
-    err => {
-      pop_env()
-      raise err
-    }
-  }
+  defer pop_env()
+  f()
 }

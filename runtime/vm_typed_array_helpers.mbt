@@ -236,11 +236,9 @@ fn collect_iterator_values(
 ) -> Array[Value] raise {
   let values : Array[Value] = []
   while true {
-    let (done, value) = iterator_step_value(iterator, next_method) catch {
-      err => {
-        iterator_close_on_error(iterator)
-        raise err
-      }
+    let (done, value) = {
+      errdefer iterator_close_on_error(iterator)
+      iterator_step_value(iterator, next_method)
     }
     if done {
       break

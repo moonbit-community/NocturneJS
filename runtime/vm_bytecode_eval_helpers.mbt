@@ -410,30 +410,18 @@ fn set_bytecode_class_eval_enabled(enabled : Bool) -> Unit {
 fn with_bytecode_class_eval(f : () -> Value raise) -> Value raise {
   let prev = bytecode_class_eval_enabled()
   set_bytecode_class_eval_enabled(true)
-  try f() catch {
-    err => {
-      set_bytecode_class_eval_enabled(prev)
-      raise err
-    }
-  } noraise {
-    value => {
-      set_bytecode_class_eval_enabled(prev)
-      value
-    }
-  }
+  defer set_bytecode_class_eval_enabled(prev)
+  f()
 }
 
 ///|
 fn with_bytecode_class_eval_step(f : () -> GenStep raise) -> GenStep raise {
   let prev = bytecode_class_eval_enabled()
   set_bytecode_class_eval_enabled(true)
-  let step = f() catch {
-    err => {
-      set_bytecode_class_eval_enabled(prev)
-      raise err
-    }
+  let step = {
+    defer set_bytecode_class_eval_enabled(prev)
+    f()
   }
-  set_bytecode_class_eval_enabled(prev)
   match step {
     Yield(value, next_step) =>
       Yield(value, fn(resume_state) raise {
@@ -899,7 +887,11 @@ fn bytecode_exec_with_state(
       }
       let mut pc = 0
       let mut finally_body_depth = 0
-      let result = try {
+      let result = {
+        errdefer {
+          bytecode_close_for_of_stack(for_of_stack, true)
+          pop_envs()
+        }
         while pc < code.length() {
           gc_tick = gc_tick + 1
           if Int::land(gc_tick, 1023) == 0 && gc_is_pending() {
@@ -1702,23 +1694,19 @@ fn bytecode_exec_with_state(
                         stack.push(Undefined)
                         stack.push(Bool(true))
                       } else {
-                        let (done, value) = try {
-                          if is_async {
-                            async_iterator_step_value(iterator, next_method)
-                          } else {
-                            iterator_step_value(iterator, next_method)
-                          }
-                        } catch {
-                          err => {
+                        let (done, value) = {
+                          errdefer {
                             for_of_stack[top_index] = (
                               Undefined,
                               Undefined,
                               is_async,
                             )
-                            raise err
                           }
-                        } noraise {
-                          pair => pair
+                          if is_async {
+                            async_iterator_step_value(iterator, next_method)
+                          } else {
+                            iterator_step_value(iterator, next_method)
+                          }
                         }
                         if done {
                           for_of_stack[top_index] = (
@@ -2323,17 +2311,15 @@ fn bytecode_exec_with_state(
                     if index >= 0 && index < assign_array_pool.length() {
                       let def = assign_array_pool[index]
                       let value = bytecode_stack_peek(stack)
+                      errdefer {
+                        let _ = bytecode_stack_pop(stack)
+                      }
                       destructure_array_pattern(env, def.pattern, value, fn(
                         name,
                         v,
                       ) raise {
                         env_set(env, name, v)
-                      }) catch {
-                        err => {
-                          let _ = bytecode_stack_pop(stack)
-                          raise err
-                        }
-                      }
+                      })
                     } else {
                       let _ = throw_type_error("invalid bytecode assign array")
                     }
@@ -2341,17 +2327,15 @@ fn bytecode_exec_with_state(
                     if index >= 0 && index < assign_object_pool.length() {
                       let def = assign_object_pool[index]
                       let value = bytecode_stack_peek(stack)
+                      errdefer {
+                        let _ = bytecode_stack_pop(stack)
+                      }
                       destructure_object_pattern(env, def.pattern, value, fn(
                         name,
                         v,
                       ) raise {
                         env_set(env, name, v)
-                      }) catch {
-                        err => {
-                          let _ = bytecode_stack_pop(stack)
-                          raise err
-                        }
-                      }
+                      })
                     } else {
                       let _ = throw_type_error("invalid bytecode assign object")
                     }
@@ -2372,15 +2356,11 @@ fn bytecode_exec_with_state(
                     if index >= 0 && index < assign_for_in_pool.length() {
                       let def = assign_for_in_pool[index]
                       let value = bytecode_stack_peek(stack)
-                      try {
-                        assign_for_in_expr(env, def.expr, value)
+                      errdefer {
                         let _ = bytecode_stack_pop(stack)
-                      } catch {
-                        err => {
-                          let _ = bytecode_stack_pop(stack)
-                          raise err
-                        }
                       }
+                      assign_for_in_expr(env, def.expr, value)
+                      let _ = bytecode_stack_pop(stack)
                     } else {
                       let _ = throw_type_error("invalid bytecode assign for-in")
                     }
@@ -2391,27 +2371,23 @@ fn bytecode_exec_with_state(
                     if index >= 0 && index < var_decl_array_pool.length() {
                       let def = var_decl_array_pool[index]
                       let value = bytecode_stack_peek(stack)
-                      try {
-                        let assign = fn(name : String, v : Value) raise {
-                          match def.kind {
-                            ConstDecl => env_define_readonly(env, name, v, true)
-                            Var => env_set(env, name, v)
-                            _ => env_initialize_binding(env, name, v)
-                          }
-                        }
-                        destructure_array_pattern(
-                          env,
-                          def.pattern,
-                          value,
-                          assign,
-                        )
+                      errdefer {
                         let _ = bytecode_stack_pop(stack)
-                      } catch {
-                        err => {
-                          let _ = bytecode_stack_pop(stack)
-                          raise err
+                      }
+                      let assign = fn(name : String, v : Value) raise {
+                        match def.kind {
+                          ConstDecl => env_define_readonly(env, name, v, true)
+                          Var => env_set(env, name, v)
+                          _ => env_initialize_binding(env, name, v)
                         }
                       }
+                      destructure_array_pattern(
+                        env,
+                        def.pattern,
+                        value,
+                        assign,
+                      )
+                      let _ = bytecode_stack_pop(stack)
                     } else {
                       let _ = throw_type_error(
                         "invalid bytecode var decl array",
@@ -2421,27 +2397,23 @@ fn bytecode_exec_with_state(
                     if index >= 0 && index < var_decl_object_pool.length() {
                       let def = var_decl_object_pool[index]
                       let value = bytecode_stack_peek(stack)
-                      try {
-                        let assign = fn(name : String, v : Value) raise {
-                          match def.kind {
-                            ConstDecl => env_define_readonly(env, name, v, true)
-                            Var => env_set(env, name, v)
-                            _ => env_initialize_binding(env, name, v)
-                          }
-                        }
-                        destructure_object_pattern(
-                          env,
-                          def.pattern,
-                          value,
-                          assign,
-                        )
+                      errdefer {
                         let _ = bytecode_stack_pop(stack)
-                      } catch {
-                        err => {
-                          let _ = bytecode_stack_pop(stack)
-                          raise err
+                      }
+                      let assign = fn(name : String, v : Value) raise {
+                        match def.kind {
+                          ConstDecl => env_define_readonly(env, name, v, true)
+                          Var => env_set(env, name, v)
+                          _ => env_initialize_binding(env, name, v)
                         }
                       }
+                      destructure_object_pattern(
+                        env,
+                        def.pattern,
+                        value,
+                        assign,
+                      )
+                      let _ = bytecode_stack_pop(stack)
                     } else {
                       let _ = throw_type_error(
                         "invalid bytecode var decl object",
@@ -3200,12 +3172,6 @@ fn bytecode_exec_with_state(
         bytecode_close_for_of_stack(for_of_stack, false)
         pop_envs()
         Undefined
-      } catch {
-        err => {
-          bytecode_close_for_of_stack(for_of_stack, true)
-          pop_envs()
-          raise err
-        }
       }
       result
     })
@@ -3248,26 +3214,15 @@ fn with_current_bytecode_state_value(
     stack.push(state)
     stack
   })
-  try {
-    let result = f()
+  defer {
     current_bytecode_state_ref.update(fn(stack) {
       if !stack.is_empty() {
         let _ = stack.pop()
       }
       stack
     })
-    result
-  } catch {
-    err => {
-      current_bytecode_state_ref.update(fn(stack) {
-        if !stack.is_empty() {
-          let _ = stack.pop()
-        }
-        stack
-      })
-      raise err
-    }
   }
+  f()
 }
 
 ///|
@@ -3279,26 +3234,15 @@ fn with_current_bytecode_state_step(
     stack.push(state)
     stack
   })
-  try {
-    let result = f()
+  defer {
     current_bytecode_state_ref.update(fn(stack) {
       if !stack.is_empty() {
         let _ = stack.pop()
       }
       stack
     })
-    result
-  } catch {
-    err => {
-      current_bytecode_state_ref.update(fn(stack) {
-        if !stack.is_empty() {
-          let _ = stack.pop()
-        }
-        stack
-      })
-      raise err
-    }
   }
+  f()
 }
 
 ///|
@@ -3423,26 +3367,15 @@ fn bytecode_exec_cached(
         cache.set(cache_id, entry)
         cache
       })
-      try {
-        let result = bytecode_exec_with_state(env, entry.state)
+      defer {
         bytecode_exec_state_reset(entry.state, env)
         entry.busy = false
         bytecode_exec_cache_ref.update(fn(cache) {
           cache.set(cache_id, entry)
           cache
         })
-        result
-      } catch {
-        err => {
-          bytecode_exec_state_reset(entry.state, env)
-          entry.busy = false
-          bytecode_exec_cache_ref.update(fn(cache) {
-            cache.set(cache_id, entry)
-            cache
-          })
-          raise err
-        }
       }
+      bytecode_exec_with_state(env, entry.state)
     }
     None => {
       let state = bytecode_exec_state_new(env, func)
@@ -3451,26 +3384,15 @@ fn bytecode_exec_cached(
         cache.set(cache_id, entry)
         cache
       })
-      try {
-        let result = bytecode_exec_with_state(env, entry.state)
+      defer {
         bytecode_exec_state_reset(entry.state, env)
         entry.busy = false
         bytecode_exec_cache_ref.update(fn(cache) {
           cache.set(cache_id, entry)
           cache
         })
-        result
-      } catch {
-        err => {
-          bytecode_exec_state_reset(entry.state, env)
-          entry.busy = false
-          bytecode_exec_cache_ref.update(fn(cache) {
-            cache.set(cache_id, entry)
-            cache
-          })
-          raise err
-        }
       }
+      bytecode_exec_with_state(env, entry.state)
     }
   }
 }
@@ -3591,7 +3513,15 @@ fn bytecode_exec_step(
         Return(value) => resume_return = Some(value)
       }
     }
-    let result = try {
+    let result = {
+      errdefer {
+        bytecode_close_for_of_stack(for_of_stack, true)
+        pop_envs()
+        state.env = env
+        state.pc = pc
+        state.finally_body_depth = finally_body_depth
+        gen_root_replace([])
+      }
       while pc < code.length() ||
             resume_throw is Some(_) ||
             resume_return is Some(_) {
@@ -4443,19 +4373,15 @@ fn bytecode_exec_step(
                         stack.push(Undefined)
                         stack.push(Bool(true))
                       } else if is_async {
-                        let result = try
-                          call_value_with_this(next_method, [], iterator)
-                        catch {
-                          err => {
+                        let result = {
+                          errdefer {
                             for_of_stack[top_index] = (
                               Undefined,
                               Undefined,
                               is_async,
                             )
-                            raise err
                           }
-                        } noraise {
-                          value => value
+                          call_value_with_this(next_method, [], iterator)
                         }
                         state.env = env
                         state.pc = pc
@@ -4575,19 +4501,15 @@ fn bytecode_exec_step(
                           }
                         })
                       } else {
-                        let (done, value) = try
-                          iterator_step_value(iterator, next_method)
-                        catch {
-                          err => {
+                        let (done, value) = {
+                          errdefer {
                             for_of_stack[top_index] = (
                               Undefined,
                               Undefined,
                               is_async,
                             )
-                            raise err
                           }
-                        } noraise {
-                          pair => pair
+                          iterator_step_value(iterator, next_method)
                         }
                         if done {
                           for_of_stack[top_index] = (
@@ -6272,16 +6194,6 @@ fn bytecode_exec_step(
       state.finally_body_depth = finally_body_depth
       gen_root_replace([])
       Done(Normal(Undefined))
-    } catch {
-      err => {
-        bytecode_close_for_of_stack(for_of_stack, true)
-        pop_envs()
-        state.env = env
-        state.pc = pc
-        state.finally_body_depth = finally_body_depth
-        gen_root_replace([])
-        raise err
-      }
     }
     result
   })

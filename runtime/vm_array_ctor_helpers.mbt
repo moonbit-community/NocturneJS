@@ -39,7 +39,8 @@ fn array_from_value(this_value : Value, args : Array[Value]) -> Value raise {
       if done {
         break
       }
-      try {
+      {
+        errdefer iterator_close_on_error(iterator)
         let mapped = if mapfn is Undefined {
           value
         } else {
@@ -50,11 +51,6 @@ fn array_from_value(this_value : Value, args : Array[Value]) -> Value raise {
           )
         }
         create_data_property_or_throw(result, Int64::to_string(index), mapped)
-      } catch {
-        err => {
-          iterator_close_on_error(iterator)
-          raise err
-        }
       }
       index = index + 1L
     }

@@ -19,22 +19,16 @@ fn init_map_or_set_from_iterable(
     if done {
       break
     }
-    try {
-      if is_set {
-        let _ = call_value_with_this(adder, [item], obj)
-      } else {
-        if !is_object_like(item) {
-          let _ = throw_type_error("not an object")
-        }
-        let key = property_get(item, "0")
-        let value = property_get(item, "1")
-        let _ = call_value_with_this(adder, [key, value], obj)
+    errdefer iterator_close_on_error(iterator)
+    if is_set {
+      let _ = call_value_with_this(adder, [item], obj)
+    } else {
+      if !is_object_like(item) {
+        let _ = throw_type_error("not an object")
       }
-    } catch {
-      err => {
-        iterator_close_on_error(iterator)
-        raise err
-      }
+      let key = property_get(item, "0")
+      let value = property_get(item, "1")
+      let _ = call_value_with_this(adder, [key, value], obj)
     }
   }
 }

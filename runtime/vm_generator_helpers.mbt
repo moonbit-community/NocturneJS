@@ -148,13 +148,9 @@ fn async_generator_resolve_or_reject(
     Some(request) => {
       let handler = if is_reject { request.reject } else { request.resolve }
       let popped_index = data.queue_index - 1
-      try {
+      {
+        errdefer async_generator_clear_request(data, popped_index, request)
         let _ = call_value_with_this(handler, [result], Undefined)
-      } catch {
-        err => {
-          async_generator_clear_request(data, popped_index, request)
-          raise err
-        }
       }
       async_generator_clear_request(data, popped_index, request)
     }
