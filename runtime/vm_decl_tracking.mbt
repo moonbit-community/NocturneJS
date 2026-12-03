@@ -26,22 +26,13 @@ fn[T] with_annex_b_var_func_decls(
     stack.push(decls)
     stack
   })
-  try {
-    let result = f()
+  defer {
     annex_b_var_func_decls_ref.update(fn(stack) {
       ignore(stack.pop())
       stack
     })
-    result
-  } catch {
-    err => {
-      annex_b_var_func_decls_ref.update(fn(stack) {
-        ignore(stack.pop())
-        stack
-      })
-      raise err
-    }
   }
+  f()
 }
 
 ///|
@@ -66,22 +57,13 @@ fn[T] with_top_level_function_decls(
     stack.push(decls)
     stack
   })
-  try {
-    let result = f()
+  defer {
     top_level_func_decls_ref.update(fn(stack) {
       ignore(stack.pop())
       stack
     })
-    result
-  } catch {
-    err => {
-      top_level_func_decls_ref.update(fn(stack) {
-        ignore(stack.pop())
-        stack
-      })
-      raise err
-    }
   }
+  f()
 }
 
 ///|
@@ -93,22 +75,13 @@ fn with_top_level_function_decls_step(
     stack.push(decls)
     stack
   })
-  try {
-    let result = f()
+  defer {
     top_level_func_decls_ref.update(fn(stack) {
       ignore(stack.pop())
       stack
     })
-    result
-  } catch {
-    err => {
-      top_level_func_decls_ref.update(fn(stack) {
-        ignore(stack.pop())
-        stack
-      })
-      raise err
-    }
   }
+  f()
 }
 
 ///|

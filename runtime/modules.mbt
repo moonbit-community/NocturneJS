@@ -302,16 +302,8 @@ fn with_module_exports(
   f : () -> Value raise,
 ) -> Value raise {
   push_module_exports(exports)
-  try {
-    let result = f()
-    pop_module_exports()
-    result
-  } catch {
-    err => {
-      pop_module_exports()
-      raise err
-    }
-  }
+  defer pop_module_exports()
+  f()
 }
 
 ///|
@@ -320,16 +312,8 @@ fn with_module_exports_step(
   f : () -> GenStep raise,
 ) -> GenStep raise {
   push_module_exports(exports)
-  try {
-    let result = f()
-    pop_module_exports()
-    result
-  } catch {
-    err => {
-      pop_module_exports()
-      raise err
-    }
-  }
+  defer pop_module_exports()
+  f()
 }
 
 ///|
@@ -395,16 +379,8 @@ fn record_module_import(cache_key : String) -> Unit {
 ///|
 fn with_module_env_id(env_id : Int, f : () -> Value raise) -> Value raise {
   push_module_env_id(env_id)
-  try {
-    let result = f()
-    pop_module_env_id()
-    result
-  } catch {
-    err => {
-      pop_module_env_id()
-      raise err
-    }
-  }
+  defer pop_module_env_id()
+  f()
 }
 
 ///|
@@ -413,16 +389,8 @@ fn with_module_env_id_step(
   f : () -> GenStep raise,
 ) -> GenStep raise {
   push_module_env_id(env_id)
-  try {
-    let result = f()
-    pop_module_env_id()
-    result
-  } catch {
-    err => {
-      pop_module_env_id()
-      raise err
-    }
-  }
+  defer pop_module_env_id()
+  f()
 }
 
 ///|

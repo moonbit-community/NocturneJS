@@ -3,18 +3,12 @@ fn build_spread_list(value : Value) -> Array[Value] raise {
   let (iterator, next_method) = get_iterator_from_value(value)
   let args : Array[Value] = []
   while true {
-    try {
-      let (done, item) = iterator_step_value(iterator, next_method)
-      if done {
-        break
-      }
-      args.push(item)
-    } catch {
-      err => {
-        iterator_close_on_error(iterator)
-        raise err
-      }
+    errdefer iterator_close_on_error(iterator)
+    let (done, item) = iterator_step_value(iterator, next_method)
+    if done {
+      break
     }
+    args.push(item)
   }
   args
 }
@@ -434,62 +428,58 @@ fn call_user_function_with_this_twoargs_arrow_simple_cached(
     }
   }
   func.cached_param_env_busy = true
-  try {
-    let result = with_env_value(frame, fn() raise {
-      let mut i = 0
-      while i < func.params.length() {
-        let value = if i == 0 {
-          arg0
-        } else if i == 1 {
-          arg1
-        } else {
-          Undefined
+  errdefer {
+    try {
+      let _ = with_env_value(frame, fn() raise {
+        let mut k = 0
+        while k < func.params.length() {
+          assign_var_binding(frame, func.params[k].binding, Undefined, false)
+          k = k + 1
         }
-        assign_var_binding(frame, func.params[i].binding, value, false)
-        i = i + 1
-      }
-      let value = with_current_function(func, fn() raise {
-        try {
-          let bytecode = bytecode_compile_function_body(func)
-          match bytecode {
-            Some(code) => bytecode_exec_cached(frame, code, func.id)
-            None => {
-              let _ = throw_type_error("bytecode compile failed")
-              Undefined
-            }
-          }
-        } catch {
-          ThrowSignal(value) => raise ThrowSignal(value)
-          err => raise err
-        }
+        Undefined
       })
-      let mut j = 0
-      while j < func.params.length() {
-        assign_var_binding(frame, func.params[j].binding, Undefined, false)
-        j = j + 1
-      }
-      value
-    })
-    func.cached_param_env_busy = false
-    Some(result)
-  } catch {
-    err => {
-      try {
-        let _ = with_env_value(frame, fn() raise {
-          let mut k = 0
-          while k < func.params.length() {
-            assign_var_binding(frame, func.params[k].binding, Undefined, false)
-            k = k + 1
-          }
-          Undefined
-        })
-      } catch {
-        _ => ()
-      }
-      func.cached_param_env_busy = false
-      raise err
+    } catch {
+      _ => ()
     }
+    func.cached_param_env_busy = false
   }
+  let result = with_env_value(frame, fn() raise {
+    let mut i = 0
+    while i < func.params.length() {
+      let value = if i == 0 {
+        arg0
+      } else if i == 1 {
+        arg1
+      } else {
+        Undefined
+      }
+      assign_var_binding(frame, func.params[i].binding, value, false)
+      i = i + 1
+    }
+    let value = with_current_function(func, fn() raise {
+      try {
+        let bytecode = bytecode_compile_function_body(func)
+        match bytecode {
+          Some(code) => bytecode_exec_cached(frame, code, func.id)
+          None => {
+            let _ = throw_type_error("bytecode compile failed")
+            Undefined
+          }
+        }
+      } catch {
+        ThrowSignal(value) => raise ThrowSignal(value)
+        err => raise err
+      }
+    })
+    let mut j = 0
+    while j < func.params.length() {
+      assign_var_binding(frame, func.params[j].binding, Undefined, false)
+      j = j + 1
+    }
+    value
+  })
+  func.cached_param_env_busy = false
+  Some(result)
 }
 
 ///|
