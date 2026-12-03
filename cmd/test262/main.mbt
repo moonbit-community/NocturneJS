@@ -160,7 +160,7 @@ fn load_tests_file(path : String, out : Array[String]) -> Unit raise {
 }
 
 ///|
-fn try_read_dir(path : String) -> Array[String]? {
+fn try_read_dir(path : String) -> ArrayView[String]? {
   try {
     if @fs.is_dir(path) {
       Some(@fs.read_dir(path))
@@ -176,6 +176,7 @@ fn try_read_dir(path : String) -> Array[String]? {
 fn enumerate_tests(path : String, out : Array[String]) -> Unit {
   match try_read_dir(path) {
     Some(entries) => {
+      let entries = entries.to_owned()
       entries.sort()
       for name in entries {
         if name == "." || name == ".." {

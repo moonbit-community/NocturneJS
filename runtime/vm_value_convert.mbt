@@ -69,7 +69,7 @@ fn to_object(value : Value) -> Value raise {
 }
 
 ///|
-fn string_array_value(items : Array[String]) -> Value {
+fn string_array_value(items : ArrayView[String]) -> Value {
   let elements : Array[Value?] = []
   for item in items {
     elements.push(Some(String(item)))
