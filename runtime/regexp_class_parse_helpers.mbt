@@ -133,7 +133,7 @@ fn is_unicode_sets_double_op_char(code : Int) -> Bool {
 fn parse_class_string_disjunction(p : RegexpParser) -> ClassSet raise {
   parser_expect(p, 123)
   let strings : Array[String] = []
-  let sb = StringBuilder::new()
+  let sb = StringBuilder()
   while true {
     sb.reset()
     while true {

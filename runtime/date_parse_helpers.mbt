@@ -471,9 +471,9 @@ fn parse_iso_date(text : String) -> Double? {
   if pos == len {
     return Some(
       date_make_utc_from_fields(
-        Double::from_int(year),
-        Double::from_int(month - 1),
-        Double::from_int(day),
+        Int::to_double(year),
+        Int::to_double(month - 1),
+        Int::to_double(day),
         0.0,
         0.0,
         0.0,
@@ -492,15 +492,15 @@ fn parse_iso_date(text : String) -> Double? {
       return None
     }
     let base = date_make_utc_from_fields(
-      Double::from_int(year),
-      Double::from_int(month - 1),
-      Double::from_int(day),
-      Double::from_int(hour),
-      Double::from_int(minute),
-      Double::from_int(second),
-      Double::from_int(ms),
+      Int::to_double(year),
+      Int::to_double(month - 1),
+      Int::to_double(day),
+      Int::to_double(hour),
+      Int::to_double(minute),
+      Int::to_double(second),
+      Int::to_double(ms),
     )
-    return Some(base - Double::from_int(offset * 60000))
+    return Some(base - Int::to_double(offset * 60000))
   }
   if code != '-'.to_int() {
     return None
@@ -516,9 +516,9 @@ fn parse_iso_date(text : String) -> Double? {
   if pos == len {
     return Some(
       date_make_utc_from_fields(
-        Double::from_int(year),
-        Double::from_int(month - 1),
-        Double::from_int(day),
+        Int::to_double(year),
+        Int::to_double(month - 1),
+        Int::to_double(day),
         0.0,
         0.0,
         0.0,
@@ -537,15 +537,15 @@ fn parse_iso_date(text : String) -> Double? {
       return None
     }
     let base = date_make_utc_from_fields(
-      Double::from_int(year),
-      Double::from_int(month - 1),
-      Double::from_int(day),
-      Double::from_int(hour),
-      Double::from_int(minute),
-      Double::from_int(second),
-      Double::from_int(ms),
+      Int::to_double(year),
+      Int::to_double(month - 1),
+      Int::to_double(day),
+      Int::to_double(hour),
+      Int::to_double(minute),
+      Int::to_double(second),
+      Int::to_double(ms),
     )
-    return Some(base - Double::from_int(offset * 60000))
+    return Some(base - Int::to_double(offset * 60000))
   }
   if code2 != '-'.to_int() {
     return None
@@ -558,9 +558,9 @@ fn parse_iso_date(text : String) -> Double? {
   if pos == len {
     return Some(
       date_make_utc_from_fields(
-        Double::from_int(year),
-        Double::from_int(month - 1),
-        Double::from_int(day),
+        Int::to_double(year),
+        Int::to_double(month - 1),
+        Int::to_double(day),
         0.0,
         0.0,
         0.0,
@@ -581,15 +581,15 @@ fn parse_iso_date(text : String) -> Double? {
     return None
   }
   let base = date_make_utc_from_fields(
-    Double::from_int(year),
-    Double::from_int(month - 1),
-    Double::from_int(day),
-    Double::from_int(hour),
-    Double::from_int(minute),
-    Double::from_int(second),
-    Double::from_int(ms),
+    Int::to_double(year),
+    Int::to_double(month - 1),
+    Int::to_double(day),
+    Int::to_double(hour),
+    Int::to_double(minute),
+    Int::to_double(second),
+    Int::to_double(ms),
   )
-  Some(base - Double::from_int(offset * 60000))
+  Some(base - Int::to_double(offset * 60000))
 }
 
 ///|
@@ -810,15 +810,15 @@ fn parse_non_iso_date(text : String) -> Double? {
     return None
   }
   let base = date_make_utc_from_fields(
-    Double::from_int(year),
-    Double::from_int(month),
-    Double::from_int(day),
-    Double::from_int(hour),
-    Double::from_int(minute),
-    Double::from_int(second),
-    Double::from_int(ms),
+    Int::to_double(year),
+    Int::to_double(month),
+    Int::to_double(day),
+    Int::to_double(hour),
+    Int::to_double(minute),
+    Int::to_double(second),
+    Int::to_double(ms),
   )
-  Some(base - Double::from_int(offset * 60000))
+  Some(base - Int::to_double(offset * 60000))
 }
 
 ///|

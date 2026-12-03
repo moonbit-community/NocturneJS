@@ -75,19 +75,11 @@ fn with_static_super_context(
   let saved_super = ctor_func.super_constructor
   set_function_home_object(ctor_func, Some(Function(ctor_func)))
   set_function_super_constructor(ctor_func, static_super_ctor)
-  try with_current_function(ctor_func, f) catch {
-    err => {
-      set_function_home_object(ctor_func, saved_home)
-      set_function_super_constructor(ctor_func, saved_super)
-      raise err
-    }
-  } noraise {
-    value => {
-      set_function_home_object(ctor_func, saved_home)
-      set_function_super_constructor(ctor_func, saved_super)
-      value
-    }
+  defer {
+    set_function_home_object(ctor_func, saved_home)
+    set_function_super_constructor(ctor_func, saved_super)
   }
+  with_current_function(ctor_func, f)
 }
 
 ///|
@@ -100,12 +92,12 @@ fn with_static_super_context_step(
   let saved_super = ctor_func.super_constructor
   set_function_home_object(ctor_func, Some(Function(ctor_func)))
   set_function_super_constructor(ctor_func, static_super_ctor)
-  let step = with_current_function_step(ctor_func, f) catch {
-    err => {
+  let step = {
+    errdefer {
       set_function_home_object(ctor_func, saved_home)
       set_function_super_constructor(ctor_func, saved_super)
-      raise err
     }
+    with_current_function_step(ctor_func, f)
   }
   gen_bind_noraise(step, fn(control) {
     set_function_home_object(ctor_func, saved_home)
@@ -126,23 +118,13 @@ fn with_class_field_init_context(f : () -> Value raise) -> Value raise {
     }
     None => ()
   }
-  try f() catch {
-    err => {
-      match current {
-        Some(func) => func.in_class_field_init = saved_flag
-        None => ()
-      }
-      raise err
-    }
-  } noraise {
-    value => {
-      match current {
-        Some(func) => func.in_class_field_init = saved_flag
-        None => ()
-      }
-      value
+  defer {
+    match current {
+      Some(func) => func.in_class_field_init = saved_flag
+      None => ()
     }
   }
+  f()
 }
 
 ///|
@@ -157,14 +139,14 @@ fn with_class_field_init_context_step(f : () -> GenStep raise) -> GenStep raise 
     }
     None => ()
   }
-  let step = f() catch {
-    err => {
+  let step = {
+    errdefer {
       match current {
         Some(func) => func.in_class_field_init = saved_flag
         None => ()
       }
-      raise err
     }
+    f()
   }
   gen_bind_noraise(step, fn(control) {
     match current {
@@ -179,25 +161,16 @@ fn with_class_field_init_context_step(f : () -> GenStep raise) -> GenStep raise 
 fn eval_class_field_initializer(env : Env, expr : @engine.Expr) -> Value raise {
   let saved_new_target = env.new_target
   env.new_target = Undefined
-  try
-    with_class_field_init_context(fn() raise {
-      if bytecode_class_eval_enabled() {
-        bytecode_eval_expr(env, expr)
-      } else {
-        eval_expr(env, expr)
-      }
-    })
-  catch {
-    err => {
-      env.new_target = saved_new_target
-      raise err
-    }
-  } noraise {
-    value => {
-      env.new_target = saved_new_target
-      value
-    }
+  defer {
+    env.new_target = saved_new_target
   }
+  with_class_field_init_context(fn() raise {
+    if bytecode_class_eval_enabled() {
+      bytecode_eval_expr(env, expr)
+    } else {
+      eval_expr(env, expr)
+    }
+  })
 }
 
 ///|

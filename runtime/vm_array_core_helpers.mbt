@@ -19,7 +19,7 @@ fn typed_array_join(data : TypedArrayData, sep : String) -> String {
 fn array_like_length(value : Value) -> Int raise {
   let len64 = array_like_length_int64(value)
   let max_int = 2147483647
-  if len64 > Int64::from_int(max_int) {
+  if len64 > Int::to_int64(max_int) {
     max_int
   } else {
     Int64::to_int(len64)
@@ -102,14 +102,14 @@ fn array_species_create(obj : Value, len : Int) -> Value raise {
       proto=array_proto_value,
     )
   }
-  call_constructor(species, [Number(Double::from_int(len))])
+  call_constructor(species, [Number(Int::to_double(len))])
 }
 
 ///|
 fn array_species_create64(obj : Value, len : Int64) -> Value raise {
   let max_int = 2147483647
   if !is_array_value(obj) {
-    if len > Int64::from_int(max_int) {
+    if len > Int::to_int64(max_int) {
       return throw_range_error("invalid array length")
     }
     let array_proto_value = match current_env() {
@@ -152,7 +152,7 @@ fn array_species_create64(obj : Value, len : Int64) -> Value raise {
     }
   }
   if species is Undefined {
-    if len > Int64::from_int(max_int) {
+    if len > Int::to_int64(max_int) {
       return throw_range_error("invalid array length")
     }
     let array_proto_value = match current_env() {
@@ -210,7 +210,7 @@ fn typed_array_species_create64(
   len : Int64,
 ) -> Value raise {
   let max_int = 2147483647
-  if len > Int64::from_int(max_int) {
+  if len > Int::to_int64(max_int) {
     return throw_range_error("invalid typed array length")
   }
   let ctor = typed_array_species_constructor(obj, kind)
@@ -229,7 +229,7 @@ fn typed_array_create_from_constructor(
   len : Int64,
 ) -> Value raise {
   let max_int = 2147483647
-  if len < 0L || len > Int64::from_int(max_int) {
+  if len < 0L || len > Int::to_int64(max_int) {
     return throw_range_error("invalid typed array length")
   }
   let result = call_constructor(ctor, [Number(Int64::to_double(len))])
@@ -310,7 +310,7 @@ fn array_join_value(target : Value, sep_value : Value?) -> String raise {
   if len <= 0L {
     return ""
   }
-  let sb = StringBuilder::new()
+  let sb = StringBuilder()
   let mut i = 0L
   while i < len {
     if i > 0L {
@@ -354,7 +354,7 @@ fn array_to_locale_string_value(target : Value) -> String raise {
   if len <= 0L {
     return ""
   }
-  let sb = StringBuilder::new()
+  let sb = StringBuilder()
   let mut i = 0L
   while i < len {
     if i > 0L {

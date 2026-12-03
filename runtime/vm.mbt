@@ -27,10 +27,11 @@ pub impl Debug for Env with fn to_repr(_) {
 }
 
 ///|
+#derive(Debug)
 pub struct Vm {
   env : Env
   runtime : RuntimeState
-} derive(Debug)
+}
 
 ///|
 priv suberror ThrowSignal {
@@ -451,23 +452,12 @@ pub fn Vm::reset_runtime_state(self : Vm) -> Unit {
 ///|
 pub fn Vm::eval(self : Vm, source : String) -> Value raise {
   let prev_runtime = set_current_runtime_state(self.runtime)
-  try {
-    let script = parse_script_with_pos(source)
-    let result = eval_script(self.env, script)
-    run_pending_tasks_to_idle()
-    gc_maybe_collect_with_root(result)
-    result
-  } catch {
-    err => {
-      restore_runtime_state(prev_runtime)
-      raise err
-    }
-  } noraise {
-    value => {
-      restore_runtime_state(prev_runtime)
-      value
-    }
-  }
+  defer restore_runtime_state(prev_runtime)
+  let script = parse_script_with_pos(source)
+  let result = eval_script(self.env, script)
+  run_pending_tasks_to_idle()
+  gc_maybe_collect_with_root(result)
+  result
 }
 
 ///|
@@ -477,31 +467,20 @@ pub fn Vm::eval_with_path(
   path : String,
 ) -> Value raise {
   let prev_runtime = set_current_runtime_state(self.runtime)
-  try {
-    let script = parse_script_with_pos(source)
-    let full_path = resolve_path(path)
-    let result = if script.is_module {
-      let _ = eval_module_script(script, full_path)
-      let promise = module_evaluate(full_path)
-      let _ = await_promise_completion(promise)
-      Undefined
-    } else {
-      with_source_path(full_path, fn() raise { eval_script(self.env, script) })
-    }
-    run_pending_tasks_to_idle()
-    gc_maybe_collect_with_root(result)
-    result
-  } catch {
-    err => {
-      restore_runtime_state(prev_runtime)
-      raise err
-    }
-  } noraise {
-    value => {
-      restore_runtime_state(prev_runtime)
-      value
-    }
+  defer restore_runtime_state(prev_runtime)
+  let script = parse_script_with_pos(source)
+  let full_path = resolve_path(path)
+  let result = if script.is_module {
+    let _ = eval_module_script(script, full_path)
+    let promise = module_evaluate(full_path)
+    let _ = await_promise_completion(promise)
+    Undefined
+  } else {
+    with_source_path(full_path, fn() raise { eval_script(self.env, script) })
   }
+  run_pending_tasks_to_idle()
+  gc_maybe_collect_with_root(result)
+  result
 }
 
 ///|
@@ -513,48 +492,28 @@ pub fn Vm::eval_with_path_mode(
   force_strict : Bool,
 ) -> Value raise {
   let prev_runtime = set_current_runtime_state(self.runtime)
-  try {
-    let script = parse_script_with_pos_mode(source, force_module, force_strict)
-    validate_context_in_script(script, false, false, false)
-    let full_path = resolve_path(path)
-    let result = if script.is_module {
-      let _ = eval_module_script(script, full_path)
-      let promise = module_evaluate(full_path)
-      let _ = await_promise_completion(promise)
-      Undefined
-    } else if force_strict {
-      let old_strict = self.env.strict
-      self.env.strict = true
-      try
-        with_source_path(full_path, fn() raise { eval_script(self.env, script) })
-      catch {
-        err => {
-          self.env.strict = old_strict
-          raise err
-        }
-      } noraise {
-        value => {
-          self.env.strict = old_strict
-          value
-        }
-      }
-    } else {
-      with_source_path(full_path, fn() raise { eval_script(self.env, script) })
+  defer restore_runtime_state(prev_runtime)
+  let script = parse_script_with_pos_mode(source, force_module, force_strict)
+  validate_context_in_script(script, false, false, false)
+  let full_path = resolve_path(path)
+  let result = if script.is_module {
+    let _ = eval_module_script(script, full_path)
+    let promise = module_evaluate(full_path)
+    let _ = await_promise_completion(promise)
+    Undefined
+  } else if force_strict {
+    let old_strict = self.env.strict
+    self.env.strict = true
+    defer {
+      self.env.strict = old_strict
     }
-    run_pending_tasks_to_idle()
-    gc_maybe_collect_with_root(result)
-    result
-  } catch {
-    err => {
-      restore_runtime_state(prev_runtime)
-      raise err
-    }
-  } noraise {
-    value => {
-      restore_runtime_state(prev_runtime)
-      value
-    }
+    with_source_path(full_path, fn() raise { eval_script(self.env, script) })
+  } else {
+    with_source_path(full_path, fn() raise { eval_script(self.env, script) })
   }
+  run_pending_tasks_to_idle()
+  gc_maybe_collect_with_root(result)
+  result
 }
 
 ///|

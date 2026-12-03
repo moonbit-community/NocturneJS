@@ -1,12 +1,14 @@
 ///|
+#derive(Debug, Eq, ToJson)
 #warnings("-unused_constructor")
 pub struct TemplateParts {
   cooked : Array[String?]
   raw : Array[String]
   site_id : Int
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 #warnings("-unused_constructor")
 pub enum Expr {
   Number(Double, Bool, Int)
@@ -46,9 +48,10 @@ pub enum Expr {
   ObjectLiteral(Array[ObjectProp])
   ArrayLiteral(Array[Expr?])
   Spread(Expr)
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub enum BinaryOp {
   Add
   Sub
@@ -75,9 +78,10 @@ pub enum BinaryOp {
   LogicalAnd
   LogicalOr
   Coalesce
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub enum UnaryOp {
   Plus
   Minus
@@ -86,34 +90,39 @@ pub enum UnaryOp {
   Typeof
   Void
   Delete
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub enum UpdateOp {
   Inc
   Dec
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub enum UpdateKind {
   Prefix
   Postfix
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub enum MemberKey {
   Ident(String)
   Private(String)
   Computed(Expr)
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub enum ChainSegment {
   Member(MemberKey, Bool, Int)
   Call(Array[Expr], Bool, Int)
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub enum ObjectProp {
   KeyValue(ObjKey, Expr)
   Method(ObjKey, FunctionDef)
@@ -121,70 +130,79 @@ pub enum ObjectProp {
   Getter(ObjKey, FunctionDef)
   Setter(ObjKey, FunctionDef)
   Spread(Expr)
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub enum ObjKey {
   Ident(String)
   Private(String)
   String(String)
   Number(Double)
   Computed(Expr)
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub enum ArrayPatternElem {
   Bind(VarBinding, Expr?)
   Rest(VarBinding)
   Hole
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub enum ObjectPatternElem {
   Bind(ObjKey, VarBinding, Expr?)
   Rest(VarBinding)
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub enum VarBinding {
   Name(String)
   ArrayPattern(Array[ArrayPatternElem])
   ObjectPattern(Array[ObjectPatternElem])
   Target(Expr)
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub struct ParamBinding {
   binding : VarBinding
   is_rest : Bool
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub enum ClassMember {
   Method(ObjKey, FunctionDef, Bool)
   Getter(ObjKey, FunctionDef, Bool)
   Setter(ObjKey, FunctionDef, Bool)
   Field(ObjKey, Expr?, Bool)
   StaticBlock(Array[Stmt])
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub struct ClassDef {
   name : String?
   super_class : Expr?
   body : Array[ClassMember]
   offset : Int
   end_offset : Int
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub enum VarKind {
   Var
   Let
   ConstDecl
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub enum Stmt {
   Empty
   ExprStmt(Expr)
@@ -207,28 +225,32 @@ pub enum Stmt {
   Try(Stmt, CatchClause?, Stmt?)
   Break(String?)
   Continue(String?)
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub enum ForInit {
   None
   Var(VarKind, Array[(VarBinding, Expr?)])
   Expr(Expr)
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub enum SwitchCase {
   Case(Expr, Array[Stmt])
   Default(Array[Stmt])
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub struct CatchClause {
   name : String?
   body : Stmt
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub struct FunctionDef {
   name : String?
   params : Array[ParamBinding]
@@ -240,7 +262,7 @@ pub struct FunctionDef {
   is_arrow : Bool
   offset : Int
   end_offset : Int
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 pub fn FunctionDef::new(
@@ -270,12 +292,13 @@ pub fn FunctionDef::new(
 }
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub struct Script {
   body : Array[Stmt]
   is_strict : Bool
   is_module : Bool
   source : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 pub fn Script::empty() -> Script {

@@ -93,51 +93,47 @@ fn iterator_concat_next(this_value : Value?) -> Value raise {
     return throw_type_error("cannot invoke a running iterator")
   }
   data.running = true
-  try {
-    for ;; {
-      if data.index >= data.count {
+  errdefer {
+    data.running = false
+  }
+  for ;; {
+    if data.index >= data.count {
+      data.running = false
+      return iterator_result(Undefined, true)
+    }
+    if data.next is Undefined {
+      let (iterable, iter_method) = data.values[data.index]
+      let iter = call_value_with_this(iter_method, [], iterable)
+      if !is_object_like(iter) {
+        let _ = throw_type_error("not an object")
         data.running = false
         return iterator_result(Undefined, true)
       }
-      if data.next is Undefined {
-        let (iterable, iter_method) = data.values[data.index]
-        let iter = call_value_with_this(iter_method, [], iterable)
-        if !is_object_like(iter) {
-          let _ = throw_type_error("not an object")
-          data.running = false
-          return iterator_result(Undefined, true)
-        }
-        let next_method = property_get(iter, "next")
-        if !is_callable(next_method) {
-          let _ = throw_type_error("not a function")
-          data.running = false
-          return iterator_result(Undefined, true)
-        }
-        rc_replace_value(data.iter, iter)
-        data.iter = iter
-        rc_replace_value(data.next, next_method)
-        data.next = next_method
+      let next_method = property_get(iter, "next")
+      if !is_callable(next_method) {
+        let _ = throw_type_error("not a function")
+        data.running = false
+        return iterator_result(Undefined, true)
       }
-      let (done, value) = iterator_step_value(data.iter, data.next)
-      if done {
-        data.index = data.index + 1
-        rc_replace_value(data.iter, Undefined)
-        data.iter = Undefined
-        rc_replace_value(data.next, Undefined)
-        data.next = Undefined
-        continue
-      }
-      data.running = false
-      return iterator_result(value, false)
+      rc_replace_value(data.iter, iter)
+      data.iter = iter
+      rc_replace_value(data.next, next_method)
+      data.next = next_method
+    }
+    let (done, value) = iterator_step_value(data.iter, data.next)
+    if done {
+      data.index = data.index + 1
+      rc_replace_value(data.iter, Undefined)
+      data.iter = Undefined
+      rc_replace_value(data.next, Undefined)
+      data.next = Undefined
+      continue
     }
     data.running = false
-    iterator_result(Undefined, true)
-  } catch {
-    err => {
-      data.running = false
-      raise err
-    }
+    return iterator_result(value, false)
   }
+  data.running = false
+  iterator_result(Undefined, true)
 }
 
 ///|
@@ -147,41 +143,37 @@ fn iterator_concat_return(this_value : Value?) -> Value raise {
     return throw_type_error("cannot invoke a running iterator")
   }
   data.running = true
-  try {
-    let iter = data.iter
-    data.index = data.count
-    rc_replace_value(data.iter, Undefined)
-    data.iter = Undefined
-    rc_replace_value(data.next, Undefined)
-    data.next = Undefined
-    if iter is Undefined {
+  errdefer {
+    data.running = false
+  }
+  let iter = data.iter
+  data.index = data.count
+  rc_replace_value(data.iter, Undefined)
+  data.iter = Undefined
+  rc_replace_value(data.next, Undefined)
+  data.next = Undefined
+  if iter is Undefined {
+    data.running = false
+    return iterator_result(Undefined, true)
+  }
+  let return_method = property_get(iter, "return")
+  match return_method {
+    Undefined | Null => {
       data.running = false
-      return iterator_result(Undefined, true)
+      iterator_result(Undefined, true)
     }
-    let return_method = property_get(iter, "return")
-    match return_method {
-      Undefined | Null => {
+    _ => {
+      if !is_callable(return_method) {
         data.running = false
-        iterator_result(Undefined, true)
+        return throw_type_error("not a function")
       }
-      _ => {
-        if !is_callable(return_method) {
-          data.running = false
-          return throw_type_error("not a function")
-        }
-        let result = call_value_with_this(return_method, [], iter)
-        if !is_object_like(result) {
-          data.running = false
-          return throw_type_error("iterator must return an object")
-        }
+      let result = call_value_with_this(return_method, [], iter)
+      if !is_object_like(result) {
         data.running = false
-        result
+        return throw_type_error("iterator must return an object")
       }
-    }
-  } catch {
-    err => {
       data.running = false
-      raise err
+      result
     }
   }
 }

@@ -128,14 +128,14 @@ fn bjson_encode_ref(
   if state.use_refs {
     match state.seen.get(id) {
       Some(existing) =>
-        bjson_tag("ref", [Json::number(Double::from_int(existing))])
+        bjson_tag("ref", [Json::number(Int::to_double(existing))])
       None => {
         let new_id = state.refs.length()
         state.seen.set(id, new_id)
         state.refs.push(Json::null())
         let entry = encode_entry()
         state.refs[new_id] = entry
-        bjson_tag("ref", [Json::number(Double::from_int(new_id))])
+        bjson_tag("ref", [Json::number(Int::to_double(new_id))])
       }
     }
   } else {
@@ -167,7 +167,7 @@ fn bjson_encode_array(arr : ArrayValue, state : BjsonWriteState) -> Json raise {
         }
         i = i + 1
       }
-      bjson_tag("arr", [Json::number(Double::from_int(len)), Json::array(elems)])
+      bjson_tag("arr", [Json::number(Int::to_double(len)), Json::array(elems)])
     }
   }
 }
@@ -252,7 +252,7 @@ fn bjson_encode_object(
 fn bjson_encode_array_buffer(obj : ObjectValue, data : ArrayBufferData) -> Json {
   let bytes : Array[Json] = []
   for b in data.bytes {
-    bytes.push(Json::number(Double::from_int(Byte::to_int(b))))
+    bytes.push(Json::number(Int::to_double(Byte::to_int(b))))
   }
   let mut max_len = data.bytes.length()
   match props_get(obj.props, "maxByteLength") {
@@ -274,7 +274,7 @@ fn bjson_encode_array_buffer(obj : ObjectValue, data : ArrayBufferData) -> Json 
   }
   bjson_tag("ab", [
     Json::array(bytes),
-    Json::number(Double::from_int(max_len)),
+    Json::number(Int::to_double(max_len)),
     Json::boolean(resizable),
   ])
 }
@@ -290,8 +290,8 @@ fn bjson_encode_typed_array(
   bjson_tag("ta", [
     Json::string(kind),
     buffer_node,
-    Json::number(Double::from_int(data.byte_offset)),
-    Json::number(Double::from_int(data.length)),
+    Json::number(Int::to_double(data.byte_offset)),
+    Json::number(Int::to_double(data.length)),
   ])
 }
 

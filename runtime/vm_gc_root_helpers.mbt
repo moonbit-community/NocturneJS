@@ -88,17 +88,8 @@ fn gc_root_pop_to(depth : Int) -> Unit {
 ///|
 fn with_gc_frame(f : () -> Value raise) -> Value raise {
   let base = gc_root_depth()
-  try f() catch {
-    err => {
-      gc_root_pop_to(base)
-      raise err
-    }
-  } noraise {
-    result => {
-      gc_root_pop_to(base)
-      result
-    }
-  }
+  defer gc_root_pop_to(base)
+  f()
 }
 
 ///|

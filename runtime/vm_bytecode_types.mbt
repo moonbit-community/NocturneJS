@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson)
 #warnings("-unused_constructor")
 enum BytecodeOp {
   Nop
@@ -145,110 +146,127 @@ enum BytecodeOp {
   JmpIfNullish
   ReturnNoAwait
   Return
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 #warnings("-unused_constructor")
 enum BytecodeInstr {
   Op(BytecodeOp)
   I32(BytecodeOp, Int)
   Const(BytecodeOp, Int)
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 struct BytecodeDebug {
   filename : String?
   source_len : Int
   pc2line : Array[(Int, Int)]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 struct TaggedTemplateDef {
   callee : @engine.Expr
   parts : @engine.TemplateParts
   exprs : Array[@engine.Expr]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 struct BytecodeClassDef {
   class_def : @engine.ClassDef
   name_hint : String?
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 struct SuperMemberDef {
   key : @engine.MemberKey
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 struct SuperMemberCallDef {
   key : @engine.MemberKey
   args : Array[@engine.Expr]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 struct SuperUpdateDef {
   op : @engine.UpdateOp
   kind : @engine.UpdateKind
   key : @engine.MemberKey
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 struct SuperDeleteDef {
   key : @engine.MemberKey
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 struct AssignArrayDef {
   pattern : Array[@engine.ArrayPatternElem]
   rhs : @engine.Expr
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 struct AssignObjectDef {
   pattern : Array[@engine.ObjectPatternElem]
   rhs : @engine.Expr
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 struct AssignInvalidDef {
   lhs : @engine.Expr
   offset : Int
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 struct AssignForInDef {
   expr : @engine.Expr
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 struct YieldStarDef {
   expr : @engine.Expr
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 struct VarDeclArrayDef {
   kind : @engine.VarKind
   pattern : Array[@engine.ArrayPatternElem]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 struct VarDeclObjectDef {
   kind : @engine.VarKind
   pattern : Array[@engine.ObjectPatternElem]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 struct DeclareBindingDef {
   binding : @engine.VarBinding
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 struct BlockEnvDef {
   func_indices : Array[Int]
   lex_bindings : Array[@engine.VarBinding]
   class_names : Array[String]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 priv struct FinallyResumeEntry {
@@ -269,6 +287,7 @@ priv struct FinallyContext {
 }
 
 ///|
+#derive(Debug, ToJson)
 struct BytecodeFunction {
   code : Array[BytecodeInstr]
   cpool : Array[Value]
@@ -293,7 +312,7 @@ struct BytecodeFunction {
   var_count : Int
   stack_size : Int
   debug : BytecodeDebug
-} derive(Debug, ToJson)
+}
 
 ///|
 priv struct BytecodeBuilder {

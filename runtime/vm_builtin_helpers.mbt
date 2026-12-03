@@ -4,7 +4,7 @@ fn new_builtin_value(kind : BuiltinFunction) -> Value {
   props_set(
     props,
     "length",
-    property_data_readonly(Number(Double::from_int(builtin_length(kind)))),
+    property_data_readonly(Number(Int::to_double(builtin_length(kind)))),
   )
   props_set(props, "name", property_data_readonly(String(builtin_name(kind))))
   let realm_env = match current_env() {

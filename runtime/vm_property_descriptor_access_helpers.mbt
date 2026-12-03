@@ -29,7 +29,7 @@ fn get_own_property_descriptor(target : Value, name : String) -> Value raise {
                   if name == "length" {
                     property_descriptor_object(
                       property_data_const(
-                        Number(Double::from_int(value.length())),
+                        Number(Int::to_double(value.length())),
                       ),
                     )
                   } else {

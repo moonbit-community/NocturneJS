@@ -19,7 +19,7 @@ fn init_typed_array_ctor(
       props_set(
         builtin.props,
         "BYTES_PER_ELEMENT",
-        property_data_const(Number(Double::from_int(bytes_per_element))),
+        property_data_const(Number(Int::to_double(bytes_per_element))),
       )
       set_accessor_property(
         builtin.props,
@@ -34,7 +34,7 @@ fn init_typed_array_ctor(
   props_set(
     proto_obj.props,
     "BYTES_PER_ELEMENT",
-    property_data_const(Number(Double::from_int(bytes_per_element))),
+    property_data_const(Number(Int::to_double(bytes_per_element))),
   )
   ctor
 }

@@ -22,13 +22,13 @@ fn destructure_array_pattern(
           match binding {
             Target(expr) =>
               target_info = Some(
-                prepare_assignment_target_with_roots(env, expr) catch {
-                  err => {
+                {
+                  errdefer {
                     if !done {
                       iterator_close_on_error(iterator)
                     }
-                    raise err
                   }
+                  prepare_assignment_target_with_roots(env, expr)
                 },
               )
             _ => ()
@@ -41,55 +41,51 @@ fn destructure_array_pattern(
               element = item
             }
           }
-          try {
-            match target_info {
-              Some(info) => {
-                let _ = with_gc_frame(fn() raise {
-                  let (roots, assigner) = info
-                  for root in roots {
-                    let _ = gc_root_push(root)
-                  }
-                  match default {
-                    Some(expr) =>
-                      if element is Undefined {
-                        let value = match binding {
-                          Name(name) => eval_named_expr(env, expr, name, None)
-                          _ => eval_expr(env, expr)
-                        }
-                        element = value
-                      }
-                    None => ()
-                  }
-                  let _ = gc_root_push(element)
-                  assigner(element)
-                  Undefined
-                })
-              }
-              None => {
-                let _ = with_gc_frame(fn() raise {
-                  match default {
-                    Some(expr) =>
-                      if element is Undefined {
-                        let value = match binding {
-                          Name(name) => eval_named_expr(env, expr, name, None)
-                          _ => eval_expr(env, expr)
-                        }
-                        element = value
-                      }
-                    None => ()
-                  }
-                  let _ = gc_root_push(element)
-                  assign_binding_value(env, binding, element, assign)
-                  Undefined
-                })
-              }
+          errdefer {
+            if !done {
+              iterator_close_on_error(iterator)
             }
-          } catch {
-            err => {
-              if !done {
-                iterator_close_on_error(iterator)
-              }
-              raise err
+          }
+          match target_info {
+            Some(info) => {
+              let _ = with_gc_frame(fn() raise {
+                let (roots, assigner) = info
+                for root in roots {
+                  let _ = gc_root_push(root)
+                }
+                match default {
+                  Some(expr) =>
+                    if element is Undefined {
+                      let value = match binding {
+                        Name(name) => eval_named_expr(env, expr, name, None)
+                        _ => eval_expr(env, expr)
+                      }
+                      element = value
+                    }
+                  None => ()
+                }
+                let _ = gc_root_push(element)
+                assigner(element)
+                Undefined
+              })
+            }
+            None => {
+              let _ = with_gc_frame(fn() raise {
+                match default {
+                  Some(expr) =>
+                    if element is Undefined {
+                      let value = match binding {
+                        Name(name) => eval_named_expr(env, expr, name, None)
+                        _ => eval_expr(env, expr)
+                      }
+                      element = value
+                    }
+                  None => ()
+                }
+                let _ = gc_root_push(element)
+                assign_binding_value(env, binding, element, assign)
+                Undefined
+              })
             }
           }
         }
@@ -98,13 +94,13 @@ fn destructure_array_pattern(
           match binding {
             Target(expr) =>
               target_info = Some(
-                prepare_assignment_target_with_roots(env, expr) catch {
-                  err => {
+                {
+                  errdefer {
                     if !done {
                       iterator_close_on_error(iterator)
                     }
-                    raise err
                   }
+                  prepare_assignment_target_with_roots(env, expr)
                 },
               )
             _ => ()
@@ -120,7 +116,12 @@ fn destructure_array_pattern(
               rest_values.push(Some(item))
             }
           }
-          try {
+          {
+            errdefer {
+              if !done {
+                iterator_close_on_error(iterator)
+              }
+            }
             match target_info {
               Some(info) => {
                 let _ = with_gc_frame(fn() raise {
@@ -142,13 +143,6 @@ fn destructure_array_pattern(
                   Undefined
                 })
               }
-            }
-          } catch {
-            err => {
-              if !done {
-                iterator_close_on_error(iterator)
-              }
-              raise err
             }
           }
           done = true
@@ -268,18 +262,12 @@ fn destructure_object_pattern(
           let key_name = match key {
             Computed(expr) => {
               let base = gc_root_depth()
-              try {
-                let key_value = eval_expr(env, expr)
-                let _ = gc_root_push(key_value)
-                let name = property_key_name(key_value)
-                gc_root_pop_to(base)
-                name
-              } catch {
-                err => {
-                  gc_root_pop_to(base)
-                  raise err
-                }
-              }
+              errdefer gc_root_pop_to(base)
+              let key_value = eval_expr(env, expr)
+              let _ = gc_root_push(key_value)
+              let name = property_key_name(key_value)
+              gc_root_pop_to(base)
+              name
             }
             _ => obj_key_simple_name(key)
           }

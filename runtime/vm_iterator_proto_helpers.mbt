@@ -16,11 +16,9 @@ fn iterator_helper_create(
   match kind {
     _ if kind == iterator_helper_kind_drop || kind == iterator_helper_kind_take => {
       let limit_value = if args.is_empty() { Undefined } else { args[0] }
-      let num = to_number(limit_value) catch {
-        err => {
-          iterator_close_on_error(target)
-          raise err
-        }
+      let num = {
+        errdefer iterator_close_on_error(target)
+        to_number(limit_value)
       }
       if Double::is_nan(num) {
         iterator_close_on_error(target)
@@ -81,73 +79,48 @@ fn iterator_helper_next(this_value : Value?) -> Value raise {
     data.executing = false
     return throw_type_error("not a function")
   }
-  try {
-    match data.kind {
-      _ if data.kind == iterator_helper_kind_drop => {
-        while data.count > 0L {
-          let (done, _) = iterator_step_value(data.obj, data.next)
-          if done {
-            data.done = true
-            data.executing = false
-            return iterator_result(Undefined, true)
-          }
-          data.count = data.count - 1L
-        }
-        let (done, value) = iterator_step_value(data.obj, data.next)
-        if done {
-          data.done = true
-          data.executing = false
-          return iterator_result(Undefined, true)
-        }
-        data.executing = false
-        return iterator_result(value, false)
-      }
-      _ if data.kind == iterator_helper_kind_take => {
-        if data.count <= 0L {
-          data.done = true
-          iterator_close(data.obj)
-          data.executing = false
-          return iterator_result(Undefined, true)
-        }
-        let (done, value) = iterator_step_value(data.obj, data.next)
+  errdefer {
+    data.executing = false
+  }
+  match data.kind {
+    _ if data.kind == iterator_helper_kind_drop => {
+      while data.count > 0L {
+        let (done, _) = iterator_step_value(data.obj, data.next)
         if done {
           data.done = true
           data.executing = false
           return iterator_result(Undefined, true)
         }
         data.count = data.count - 1L
-        data.executing = false
-        return iterator_result(value, false)
       }
-      _ if data.kind == iterator_helper_kind_filter => {
-        for ;; {
-          let (done, value) = iterator_step_value(data.obj, data.next)
-          if done {
-            data.done = true
-            data.executing = false
-            return iterator_result(Undefined, true)
-          }
-          let index = data.count
-          data.count = data.count + 1L
-          let selected = call_value_with_this(
-            data.func,
-            [value, Number(Int64::to_double(index))],
-            Undefined,
-          ) catch {
-            err => {
-              iterator_close_on_error(data.obj)
-              raise err
-            }
-          }
-          if is_truthy(selected) {
-            data.executing = false
-            return iterator_result(value, false)
-          }
-        }
+      let (done, value) = iterator_step_value(data.obj, data.next)
+      if done {
+        data.done = true
         data.executing = false
-        iterator_result(Undefined, true)
+        return iterator_result(Undefined, true)
       }
-      _ if data.kind == iterator_helper_kind_map => {
+      data.executing = false
+      return iterator_result(value, false)
+    }
+    _ if data.kind == iterator_helper_kind_take => {
+      if data.count <= 0L {
+        data.done = true
+        iterator_close(data.obj)
+        data.executing = false
+        return iterator_result(Undefined, true)
+      }
+      let (done, value) = iterator_step_value(data.obj, data.next)
+      if done {
+        data.done = true
+        data.executing = false
+        return iterator_result(Undefined, true)
+      }
+      data.count = data.count - 1L
+      data.executing = false
+      return iterator_result(value, false)
+    }
+    _ if data.kind == iterator_helper_kind_filter => {
+      for ;; {
         let (done, value) = iterator_step_value(data.obj, data.next)
         if done {
           data.done = true
@@ -156,79 +129,90 @@ fn iterator_helper_next(this_value : Value?) -> Value raise {
         }
         let index = data.count
         data.count = data.count + 1L
-        let mapped = call_value_with_this(
-          data.func,
-          [value, Number(Int64::to_double(index))],
-          Undefined,
-        ) catch {
-          err => {
-            iterator_close_on_error(data.obj)
-            raise err
-          }
-        }
-        data.executing = false
-        return iterator_result(mapped, false)
-      }
-      _ if data.kind == iterator_helper_kind_flat_map => {
-        for ;; {
-          if !(data.inner is Undefined) {
-            let (done, value) = iterator_step_value(data.inner, data.inner_next) catch {
-              err => {
-                iterator_close_on_error(data.obj)
-                raise err
-              }
-            }
-            if done {
-              rc_replace_value(data.inner, Undefined)
-              data.inner = Undefined
-              rc_replace_value(data.inner_next, Undefined)
-              data.inner_next = Undefined
-              continue
-            }
-            data.executing = false
-            return iterator_result(value, false)
-          }
-          let (done, value) = iterator_step_value(data.obj, data.next)
-          if done {
-            data.done = true
-            data.executing = false
-            return iterator_result(Undefined, true)
-          }
-          let index = data.count
-          data.count = data.count + 1L
-          let mapped = call_value_with_this(
+        let selected = {
+          errdefer iterator_close_on_error(data.obj)
+          call_value_with_this(
             data.func,
             [value, Number(Int64::to_double(index))],
             Undefined,
-          ) catch {
-            err => {
-              iterator_close_on_error(data.obj)
-              raise err
-            }
-          }
-          let (inner_iter, inner_next) = get_iterator_flattenable(mapped) catch {
-            err => {
-              iterator_close_on_error(data.obj)
-              raise err
-            }
-          }
-          rc_replace_value(data.inner, inner_iter)
-          data.inner = inner_iter
-          rc_replace_value(data.inner_next, inner_next)
-          data.inner_next = inner_next
+          )
         }
-        data.executing = false
-        iterator_result(Undefined, true)
+        if is_truthy(selected) {
+          data.executing = false
+          return iterator_result(value, false)
+        }
       }
-      _ => {
-        data.executing = false
-        iterator_result(Undefined, true)
-      }
-    }
-  } catch {
-    err => {
       data.executing = false
-      raise err
+      iterator_result(Undefined, true)
+    }
+    _ if data.kind == iterator_helper_kind_map => {
+      let (done, value) = iterator_step_value(data.obj, data.next)
+      if done {
+        data.done = true
+        data.executing = false
+        return iterator_result(Undefined, true)
+      }
+      let index = data.count
+      data.count = data.count + 1L
+      let mapped = {
+        errdefer iterator_close_on_error(data.obj)
+        call_value_with_this(
+          data.func,
+          [value, Number(Int64::to_double(index))],
+          Undefined,
+        )
+      }
+      data.executing = false
+      return iterator_result(mapped, false)
+    }
+    _ if data.kind == iterator_helper_kind_flat_map => {
+      for ;; {
+        if !(data.inner is Undefined) {
+          let (done, value) = {
+            errdefer iterator_close_on_error(data.obj)
+            iterator_step_value(data.inner, data.inner_next)
+          }
+          if done {
+            rc_replace_value(data.inner, Undefined)
+            data.inner = Undefined
+            rc_replace_value(data.inner_next, Undefined)
+            data.inner_next = Undefined
+            continue
+          }
+          data.executing = false
+          return iterator_result(value, false)
+        }
+        let (done, value) = iterator_step_value(data.obj, data.next)
+        if done {
+          data.done = true
+          data.executing = false
+          return iterator_result(Undefined, true)
+        }
+        let index = data.count
+        data.count = data.count + 1L
+        let mapped = {
+          errdefer iterator_close_on_error(data.obj)
+          call_value_with_this(
+            data.func,
+            [value, Number(Int64::to_double(index))],
+            Undefined,
+          )
+        }
+        let (inner_iter, inner_next) = {
+          errdefer iterator_close_on_error(data.obj)
+          get_iterator_flattenable(mapped)
+        }
+        rc_replace_value(data.inner, inner_iter)
+        data.inner = inner_iter
+        rc_replace_value(data.inner_next, inner_next)
+        data.inner_next = inner_next
+      }
+      data.executing = false
+      iterator_result(Undefined, true)
+    }
+    _ => {
+      data.executing = false
+      iterator_result(Undefined, true)
     }
   }
 }
@@ -240,29 +224,25 @@ fn iterator_helper_return(this_value : Value?) -> Value raise {
     return throw_type_error("cannot invoke a running iterator")
   }
   data.executing = true
-  try {
-    if data.done {
-      data.executing = false
-      return iterator_result(Undefined, true)
-    }
-    data.done = true
-    let inner = data.inner
-    rc_replace_value(data.inner, Undefined)
-    data.inner = Undefined
-    rc_replace_value(data.inner_next, Undefined)
-    data.inner_next = Undefined
-    if is_object_like(inner) {
-      iterator_close(inner)
-    }
-    iterator_close(data.obj)
+  errdefer {
     data.executing = false
-    iterator_result(Undefined, true)
-  } catch {
-    err => {
-      data.executing = false
-      raise err
-    }
   }
+  if data.done {
+    data.executing = false
+    return iterator_result(Undefined, true)
+  }
+  data.done = true
+  let inner = data.inner
+  rc_replace_value(data.inner, Undefined)
+  data.inner = Undefined
+  rc_replace_value(data.inner_next, Undefined)
+  data.inner_next = Undefined
+  if is_object_like(inner) {
+    iterator_close(inner)
+  }
+  iterator_close(data.obj)
+  data.executing = false
+  iterator_result(Undefined, true)
 }
 
 ///|
@@ -298,15 +278,13 @@ fn iterator_proto_iterate(
         _ => Undefined
       }
     }
-    let result = call_value_with_this(
-      callback,
-      [value, Number(Int64::to_double(index))],
-      Undefined,
-    ) catch {
-      err => {
-        iterator_close_on_error(iter)
-        raise err
-      }
+    let result = {
+      errdefer iterator_close_on_error(iter)
+      call_value_with_this(
+        callback,
+        [value, Number(Int64::to_double(index))],
+        Undefined,
+      )
     }
     index = index + 1L
     match kind {
@@ -369,15 +347,13 @@ fn iterator_proto_reduce(
     if done {
       return accumulator
     }
-    let result = call_value_with_this(
-      reducer,
-      [accumulator, value, Number(Int64::to_double(index))],
-      Undefined,
-    ) catch {
-      err => {
-        iterator_close_on_error(iter)
-        raise err
-      }
+    let result = {
+      errdefer iterator_close_on_error(iter)
+      call_value_with_this(
+        reducer,
+        [accumulator, value, Number(Int64::to_double(index))],
+        Undefined,
+      )
     }
     accumulator = result
     index = index + 1L

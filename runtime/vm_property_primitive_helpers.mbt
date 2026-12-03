@@ -7,7 +7,7 @@ fn string_object_get(
   match obj.string_data {
     Some(value) => {
       if name == "length" {
-        return Number(Double::from_int(value.length()))
+        return Number(Int::to_double(value.length()))
       }
       match parse_array_index(name) {
         Some(index) =>

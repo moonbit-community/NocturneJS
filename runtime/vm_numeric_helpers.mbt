@@ -26,7 +26,7 @@ fn to_uint32(value : Double) -> UInt {
   if n < 0.0 {
     n = n + two32
   }
-  UInt::trunc_double(n)
+  Double::to_uint(n)
 }
 
 ///|

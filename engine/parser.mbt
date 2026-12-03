@@ -1,7 +1,8 @@
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) suberror ParseError {
   At(offset~ : Int, message~ : String)
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn[T] parse_fail(
@@ -238,18 +239,11 @@ fn[T] with_yield_context(
   let prev_ident = yield_ident_allowed()
   set_yield_expr_allowed(allow_expr)
   set_yield_ident_allowed(allow_ident)
-  try {
-    let result = f()
+  defer {
     set_yield_expr_allowed(prev_expr)
     set_yield_ident_allowed(prev_ident)
-    result
-  } catch {
-    err => {
-      set_yield_expr_allowed(prev_expr)
-      set_yield_ident_allowed(prev_ident)
-      raise err
-    }
   }
+  f()
 }
 
 ///|
@@ -262,50 +256,27 @@ fn[T] with_await_context(
   let prev_ident = await_ident_allowed_raw()
   set_await_expr_allowed(allow_expr)
   set_await_ident_allowed(allow_ident)
-  try {
-    let result = f()
+  defer {
     set_await_expr_allowed(prev_expr)
     set_await_ident_allowed(prev_ident)
-    result
-  } catch {
-    err => {
-      set_await_expr_allowed(prev_expr)
-      set_await_ident_allowed(prev_ident)
-      raise err
-    }
   }
+  f()
 }
 
 ///|
 fn[T] with_await_param_override(allow : Bool, f : () -> T raise) -> T raise {
   let prev = await_param_override()
   set_await_param_override(allow)
-  try {
-    let result = f()
-    set_await_param_override(prev)
-    result
-  } catch {
-    err => {
-      set_await_param_override(prev)
-      raise err
-    }
-  }
+  defer set_await_param_override(prev)
+  f()
 }
 
 ///|
 fn[T] with_return_context(allow_return : Bool, f : () -> T raise) -> T raise {
   let prev_return = return_allowed()
   set_return_allowed(allow_return)
-  try {
-    let result = f()
-    set_return_allowed(prev_return)
-    result
-  } catch {
-    err => {
-      set_return_allowed(prev_return)
-      raise err
-    }
-  }
+  defer set_return_allowed(prev_return)
+  f()
 }
 
 ///|
@@ -316,68 +287,36 @@ fn[T] with_module_context(is_module : Bool, f : () -> T raise) -> T raise {
   set_module_context(is_module)
   set_await_expr_allowed(is_module)
   set_await_ident_allowed(true)
-  try {
-    let result = f()
+  defer {
     set_module_context(prev_module)
     set_await_expr_allowed(prev_expr)
     set_await_ident_allowed(prev_ident)
-    result
-  } catch {
-    err => {
-      set_module_context(prev_module)
-      set_await_expr_allowed(prev_expr)
-      set_await_ident_allowed(prev_ident)
-      raise err
-    }
   }
+  f()
 }
 
 ///|
 fn[T] with_strict_context(is_strict : Bool, f : () -> T raise) -> T raise {
   let prev_strict = strict_context()
   set_strict_context(is_strict)
-  try {
-    let result = f()
-    set_strict_context(prev_strict)
-    result
-  } catch {
-    err => {
-      set_strict_context(prev_strict)
-      raise err
-    }
-  }
+  defer set_strict_context(prev_strict)
+  f()
 }
 
 ///|
 fn[T] with_source_context(chars : Array[Char], f : () -> T raise) -> T raise {
   let prev_chars = source_chars()
   set_source_chars(chars)
-  try {
-    let result = f()
-    set_source_chars(prev_chars)
-    result
-  } catch {
-    err => {
-      set_source_chars(prev_chars)
-      raise err
-    }
-  }
+  defer set_source_chars(prev_chars)
+  f()
 }
 
 ///|
 fn[T] with_in_context(allow_in : Bool, f : () -> T raise) -> T raise {
   let prev_in = in_expr_allowed()
   set_in_expr_allowed(allow_in)
-  try {
-    let result = f()
-    set_in_expr_allowed(prev_in)
-    result
-  } catch {
-    err => {
-      set_in_expr_allowed(prev_in)
-      raise err
-    }
-  }
+  defer set_in_expr_allowed(prev_in)
+  f()
 }
 
 ///|
@@ -2195,11 +2134,12 @@ fn block_is_export_wrapper(body : Array[Stmt]) -> Bool {
 }
 
 ///|
+#derive(Debug, Eq)
 enum LexDeclKind {
   NonFunc
   PlainFunc
   NonPlainFunc
-} derive(Debug, Eq)
+}
 
 ///|
 fn collect_binding_names_with_kind(
@@ -10066,18 +10006,18 @@ fn parse_number_literal(lexeme : String, offset : Int) -> Double raise {
   let lexeme = strip_numeric_separators(lexeme, offset)
   if lexeme.has_prefix("0x") || lexeme.has_prefix("0X") {
     let digits = lexeme[2:]
-    let value = @string.parse_uint64(digits, base=16)
-    return Double::convert_uint64(value)
+    let value = @string.parse_uint64(digits, radix=16)
+    return UInt64::to_double(value)
   }
   if lexeme.has_prefix("0o") || lexeme.has_prefix("0O") {
     let digits = lexeme[2:]
-    let value = @string.parse_uint64(digits, base=8)
-    return Double::convert_uint64(value)
+    let value = @string.parse_uint64(digits, radix=8)
+    return UInt64::to_double(value)
   }
   if lexeme.has_prefix("0b") || lexeme.has_prefix("0B") {
     let digits = lexeme[2:]
-    let value = @string.parse_uint64(digits, base=2)
-    return Double::convert_uint64(value)
+    let value = @string.parse_uint64(digits, radix=2)
+    return UInt64::to_double(value)
   }
   if lexeme.length() > 1 &&
     lexeme.has_prefix("0") &&
@@ -10095,8 +10035,8 @@ fn parse_number_literal(lexeme : String, offset : Int) -> Double raise {
       i = i + 1
     }
     if is_octal {
-      let value = @string.parse_uint64(lexeme[:], base=8)
-      return Double::convert_uint64(value)
+      let value = @string.parse_uint64(lexeme[:], radix=8)
+      return UInt64::to_double(value)
     }
   }
   try @string.parse_double(lexeme) catch {
@@ -10295,7 +10235,7 @@ fn strip_digits_with_separators(
   let mut any = false
   let mut prev_digit = false
   let underscore = Char::to_int('_')
-  let sb = StringBuilder::new()
+  let sb = StringBuilder()
   while index < end {
     let unit = lexeme.code_unit_at(index)
     let code = UInt16::to_int(unit)
@@ -10387,7 +10327,7 @@ fn strip_numeric_separators(lexeme : String, offset : Int) -> String raise {
     }
     i = i + 1
   }
-  let sb = StringBuilder::new()
+  let sb = StringBuilder()
   match dot_index {
     Some(dot_pos) => {
       let (int_digits, has_int) = strip_digits_with_separators(
@@ -10462,7 +10402,7 @@ fn parse_bigint_literal_key(lexeme : String, offset : Int) -> String raise {
   let (digits, _) = strip_digits_with_separators(
     lexeme, index, end, radix, offset, false,
   )
-  let view = digits.view(start_offset=0, end_offset=digits.length())
+  let view = digits[:]
   let mut value = @bigint.BigInt::from_int(0)
   let base = @bigint.BigInt::from_int(radix)
   for ch in view {

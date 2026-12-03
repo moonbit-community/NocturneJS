@@ -54,7 +54,7 @@ fn eval_unary_code(code : Int, value : Value) -> Value raise {
         BigInt(v) => BigInt(v.neg().sub(@bigint.BigInt::from_int(1)))
         Number(num) => {
           let v = to_int32(num)
-          Number(Double::from_int(Int::lnot(v)))
+          Number(Int::to_double(Int::lnot(v)))
         }
         _ => fail("unreachable")
       }
@@ -157,7 +157,7 @@ fn eval_binary_code(code : Int, left : Value, right : Value) -> Value raise {
         _ => {
           let l = to_int32(to_number(l))
           let r = shift_count(r)
-          Number(Double::from_int(l << r))
+          Number(Int::to_double(l << r))
         }
       }
     }
@@ -178,7 +178,7 @@ fn eval_binary_code(code : Int, left : Value, right : Value) -> Value raise {
         _ => {
           let l = to_int32(to_number(l))
           let r = shift_count(r)
-          Number(Double::from_int(l >> r))
+          Number(Int::to_double(l >> r))
         }
       }
     }
@@ -216,7 +216,7 @@ fn eval_binary_code(code : Int, left : Value, right : Value) -> Value raise {
         _ => {
           let l = to_int32(to_number(l))
           let r = to_int32(to_number(r))
-          Number(Double::from_int(Int::land(l, r)))
+          Number(Int::to_double(Int::land(l, r)))
         }
       }
     }
@@ -230,7 +230,7 @@ fn eval_binary_code(code : Int, left : Value, right : Value) -> Value raise {
         _ => {
           let l = to_int32(to_number(l))
           let r = to_int32(to_number(r))
-          Number(Double::from_int(Int::lxor(l, r)))
+          Number(Int::to_double(Int::lxor(l, r)))
         }
       }
     }
@@ -244,7 +244,7 @@ fn eval_binary_code(code : Int, left : Value, right : Value) -> Value raise {
         _ => {
           let l = to_int32(to_number(l))
           let r = to_int32(to_number(r))
-          Number(Double::from_int(Int::lor(l, r)))
+          Number(Int::to_double(Int::lor(l, r)))
         }
       }
     }

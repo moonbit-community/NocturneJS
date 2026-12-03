@@ -13,11 +13,12 @@ priv struct AgentLockEntry {
 }
 
 ///|
+#derive(Eq)
 enum AtomicsWaitStatus {
   Waiting
   Ok
   TimedOut
-} derive(Eq)
+}
 
 ///|
 priv struct AtomicsWaiter {
@@ -108,17 +109,8 @@ fn current_agent_id() -> Int? {
 fn with_agent_id(id : Int?, f : () -> Value raise) -> Value raise {
   let prev = current_agent_id()
   current_agent_id_ref.update(fn(_) { id })
-  try f() catch {
-    err => {
-      current_agent_id_ref.update(fn(_) { prev })
-      raise err
-    }
-  } noraise {
-    result => {
-      current_agent_id_ref.update(fn(_) { prev })
-      result
-    }
-  }
+  defer current_agent_id_ref.update(fn(_) { prev })
+  f()
 }
 
 ///|
@@ -548,7 +540,7 @@ fn atomics_resolve_message(
   let prefix = atomics_waiter_token_prefix
   let prefix_len = prefix.length()
   let len = message.length()
-  let sb = StringBuilder::new()
+  let sb = StringBuilder()
   let mut i = 0
   let zero = Char::to_int('0')
   let nine = Char::to_int('9')

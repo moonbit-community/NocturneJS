@@ -39,7 +39,8 @@ fn array_from_value(this_value : Value, args : Array[Value]) -> Value raise {
       if done {
         break
       }
-      try {
+      {
+        errdefer iterator_close_on_error(iterator)
         let mapped = if mapfn is Undefined {
           value
         } else {
@@ -50,11 +51,6 @@ fn array_from_value(this_value : Value, args : Array[Value]) -> Value raise {
           )
         }
         create_data_property_or_throw(result, Int64::to_string(index), mapped)
-      } catch {
-        err => {
-          iterator_close_on_error(iterator)
-          raise err
-        }
       }
       index = index + 1L
     }
@@ -111,7 +107,7 @@ fn array_from_value(this_value : Value, args : Array[Value]) -> Value raise {
 fn array_of_value(this_value : Value, args : Array[Value]) -> Value raise {
   let len = args.length()
   let result = if is_constructor_value(this_value) {
-    call_constructor(this_value, [Number(Double::from_int(len))])
+    call_constructor(this_value, [Number(Int::to_double(len))])
   } else {
     new_array_value([])
   }
@@ -120,6 +116,6 @@ fn array_of_value(this_value : Value, args : Array[Value]) -> Value raise {
     create_data_property_or_throw(result, Int::to_string(i), args[i])
     i = i + 1
   }
-  let _ = property_set(result, "length", Number(Double::from_int(len)), true)
+  let _ = property_set(result, "length", Number(Int::to_double(len)), true)
   result
 }

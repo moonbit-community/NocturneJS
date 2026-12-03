@@ -160,7 +160,7 @@ fn call_builtin_test262(
       } else {
         to_int32(to_number(args[0]))
       }
-      let delta = Int64::from_int(duration)
+      let delta = Int::to_int64(duration)
       let _ = agent_clock_advance(delta)
       match current_agent_id() {
         Some(agent_id) => {

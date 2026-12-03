@@ -70,7 +70,7 @@ fn regexp_get_flags_value(this_value : Value?) -> Value raise {
   if !is_object_like(target) {
     return throw_type_error("not an object")
   }
-  let flags = StringBuilder::new()
+  let flags = StringBuilder()
   let entries : Array[(String, String)] = [
     ("hasIndices", "d"),
     ("global", "g"),
@@ -101,7 +101,7 @@ fn regexp_to_string_value(this_value : Value?) -> Value raise {
   }
   let source = to_string_strict(property_get(target, "source"))
   let flags = to_string_strict(property_get(target, "flags"))
-  let sb = StringBuilder::new()
+  let sb = StringBuilder()
   sb.write_char('/')
   sb.write_string(source)
   sb.write_char('/')

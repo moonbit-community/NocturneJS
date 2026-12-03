@@ -70,13 +70,13 @@ fn date_set_field_value(
     (1970, 0, 1, 0, 0, 0, 0)
   }
   let fields : Array[Double] = [
-    Double::from_int(year),
-    Double::from_int(month),
-    Double::from_int(day),
-    Double::from_int(hour),
-    Double::from_int(min),
-    Double::from_int(sec),
-    Double::from_int(milli),
+    Int::to_double(year),
+    Int::to_double(month),
+    Int::to_double(day),
+    Int::to_double(hour),
+    Int::to_double(min),
+    Int::to_double(sec),
+    Int::to_double(milli),
   ]
   let mut res = true
   let mut i = 0

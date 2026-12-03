@@ -32,56 +32,47 @@ fn eval_script_with_strict(
   } else {
     script.is_strict || script.is_module
   }
-  try
-    with_source_value(script.source, fn() raise {
-      let top_level_func_decls = collect_top_level_function_decls(script.body)
-      let func_var_names = compute_annex_b_var_func_decls(
-        script.body,
-        env.strict,
-        HashMap([]),
-        false,
-      )
-      with_top_level_function_decls(top_level_func_decls, fn() raise {
-        with_annex_b_var_func_decls(func_var_names, fn() raise {
-          if env.parent is None && !script.is_module && !var_configurable {
-            check_global_script_decls(env, script.body, env.strict)
-          }
-          let needs_lex_decls = eval_body_has_lexical_decls(script.body)
-          if needs_lex_decls {
-            eval_predeclare_lexical_decls(env, script.body)
-          }
-          hoist_decls(env, script.body, var_configurable, eval_skip_outer_var)
-          try {
-            let bytecode = bytecode_compile_script(script)
-            match bytecode {
-              Some(func) => {
-                let value = bytecode_exec(env, func)
-                gc_maybe_collect_with_root(value)
-                value
-              }
-              None => {
-                let _ = throw_type_error("bytecode compile failed")
-                Undefined
-              }
+  defer {
+    env.strict = old_strict
+  }
+  with_source_value(script.source, fn() raise {
+    let top_level_func_decls = collect_top_level_function_decls(script.body)
+    let func_var_names = compute_annex_b_var_func_decls(
+      script.body,
+      env.strict,
+      HashMap([]),
+      false,
+    )
+    with_top_level_function_decls(top_level_func_decls, fn() raise {
+      with_annex_b_var_func_decls(func_var_names, fn() raise {
+        if env.parent is None && !script.is_module && !var_configurable {
+          check_global_script_decls(env, script.body, env.strict)
+        }
+        let needs_lex_decls = eval_body_has_lexical_decls(script.body)
+        if needs_lex_decls {
+          eval_predeclare_lexical_decls(env, script.body)
+        }
+        hoist_decls(env, script.body, var_configurable, eval_skip_outer_var)
+        try {
+          let bytecode = bytecode_compile_script(script)
+          match bytecode {
+            Some(func) => {
+              let value = bytecode_exec(env, func)
+              gc_maybe_collect_with_root(value)
+              value
             }
-          } catch {
-            ThrowSignal(value) => raise ThrowSignal(value)
-            err => raise err
+            None => {
+              let _ = throw_type_error("bytecode compile failed")
+              Undefined
+            }
           }
-        })
+        } catch {
+          ThrowSignal(value) => raise ThrowSignal(value)
+          err => raise err
+        }
       })
     })
-  catch {
-    err => {
-      env.strict = old_strict
-      raise err
-    }
-  } noraise {
-    result => {
-      env.strict = old_strict
-      result
-    }
-  }
+  })
 }
 
 ///|

@@ -10,7 +10,7 @@ fn string_get_substitution(
   let _ = string_get_substitution_len(
     matched, input, position, captures, named_captures, replacement,
   )
-  let result = StringBuilder::new()
+  let result = StringBuilder()
   let mut result_len = 0
   let len = replacement.length()
   let captures_len = captures.length()
@@ -230,7 +230,7 @@ fn string_replace_internal(
     to_string_strict(replace_value)
   }
   let len = value.length()
-  let result = StringBuilder::new()
+  let result = StringBuilder()
   let mut end_of_last_match = 0
   let mut is_first = true
   while true {
@@ -257,7 +257,7 @@ fn string_replace_internal(
     let replacement = if functional_replace {
       let res = call_value_with_this(
         replace_value,
-        [String(search_str), Number(Double::from_int(pos)), String(value)],
+        [String(search_str), Number(Int::to_double(pos)), String(value)],
         Undefined,
       )
       to_string_strict(res)
@@ -369,7 +369,7 @@ fn to_length_index(num : Double, len : Int) -> Int {
     return len
   }
   let trunc = Double::trunc(num)
-  let max = Double::from_int(len)
+  let max = Int::to_double(len)
   if trunc >= max {
     return len
   }
@@ -427,10 +427,10 @@ fn to_int64_clamp(
     Double::to_int64(Double::trunc(num))
   }
   if int_val < 0L {
-    int_val = int_val + Int64::from_int(neg_offset)
+    int_val = int_val + Int::to_int64(neg_offset)
   }
-  let min_val = Int64::from_int(min)
-  let max_val = Int64::from_int(max)
+  let min_val = Int::to_int64(min)
+  let max_val = Int::to_int64(max)
   if int_val < min_val {
     return min
   }
@@ -509,7 +509,7 @@ fn advance_string_index_int64(
   if !unicode {
     return index + 1L
   }
-  let len = Int64::from_int(value.length())
+  let len = Int::to_int64(value.length())
   if index + 1L >= len {
     return index + 1L
   }
@@ -565,7 +565,7 @@ fn string_find_invalid_codepoint(value : String) -> Int {
 fn string_to_well_formed(value : String) -> String {
   let len = value.length()
   let mut i = 0
-  let result = StringBuilder::new()
+  let result = StringBuilder()
   while i < len {
     let unit = UInt16::to_int(value.code_unit_at(i))
     if is_lead_surrogate(unit) {
@@ -597,7 +597,7 @@ fn regexp_source_escape(pattern : String) -> String {
   if pattern.is_empty() {
     return "(?:)"
   }
-  let result = StringBuilder::new()
+  let result = StringBuilder()
   let len = pattern.length()
   let mut i = 0
   let mut in_class = false
@@ -660,7 +660,7 @@ fn append_hex4(sb : StringBuilder, code : Int) -> Unit {
 
 ///|
 fn regexp_escape_string(value : String) -> String {
-  let result = StringBuilder::new()
+  let result = StringBuilder()
   let len = value.length()
   let mut i = 0
   while i < len {

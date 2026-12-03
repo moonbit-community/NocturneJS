@@ -71,7 +71,7 @@ fn number_to_string_radix(value : Double, radix : Int) -> String {
     }
   }
   let frac_str = digits_to_string(frac_digits)
-  let sb = StringBuilder::new()
+  let sb = StringBuilder()
   if sign {
     sb.write_char('-')
   }
@@ -120,7 +120,7 @@ fn number_to_fixed(value : Double, digits : Int) -> String {
     start=split_at,
     end=digits_str.length(),
   )
-  let sb = StringBuilder::new()
+  let sb = StringBuilder()
   if sign && rounded.is_zero() {
     sb.write_char('-')
   } else if sign {
@@ -174,7 +174,7 @@ fn number_to_exponential(value : Double, digits : Int) -> String {
   let mantissa_str = if digits == 0 { lead } else { "\{lead}.\{tail}" }
   let exp_sign = if exp10 < 0 { "-" } else { "+" }
   let exp_abs = Int::abs(exp10).to_string()
-  let sb = StringBuilder::new()
+  let sb = StringBuilder()
   if sign {
     sb.write_char('-')
   }
@@ -231,7 +231,7 @@ fn number_to_exponential_free(value : Double) -> String {
   let mantissa = if tail.is_empty() { lead } else { "\{lead}.\{tail}" }
   let exp_sign = if exp10 < 0 { "-" } else { "+" }
   let exp_abs = Int::abs(exp10).to_string()
-  let sb = StringBuilder::new()
+  let sb = StringBuilder()
   if sign {
     sb.write_char('-')
   }
@@ -299,7 +299,7 @@ fn number_to_precision(value : Double, precision : Int) -> String {
     let tail = digits.unsafe_substring(start=int_len, end=digits.length())
     "\{head}.\{tail}"
   }
-  let sb = StringBuilder::new()
+  let sb = StringBuilder()
   sb.write_string(sign)
   sb.write_string(result)
   sb.to_string()
@@ -336,7 +336,7 @@ fn number_to_string_base10(value : Double) -> String {
       } else {
         "\{lead}.\{trimmed_tail}"
       }
-      let sb = StringBuilder::new()
+      let sb = StringBuilder()
       if sign {
         sb.write_char('-')
       }
@@ -463,7 +463,7 @@ fn bigint_to_radix(value : @bigint.BigInt, radix : Int) -> String {
 ///|
 fn digits_to_string(digits : Array[Int]) -> String {
   let table = "0123456789abcdefghijklmnopqrstuvwxyz"
-  let sb = StringBuilder::new()
+  let sb = StringBuilder()
   for digit in digits {
     let slice = table.unsafe_substring(start=digit, end=digit + 1)
     sb.write_string(slice)

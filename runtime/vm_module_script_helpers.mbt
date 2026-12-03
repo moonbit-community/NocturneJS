@@ -33,20 +33,25 @@ fn eval_module_script(
   module_env_set(module_env)
   let mut deps : Array[String] = []
   let has_tla = module_has_top_level_await(script)
-  let result = try {
+  let result = {
+    errdefer {
+      module_record_remove(full_path)
+      module_eval_info_remove(full_path)
+      module_env_exports_remove(module_env.id)
+      module_env_export_names_remove(module_env.id)
+      module_env_remove(module_env.id)
+    }
     let _ = with_source_path(full_path, fn() raise {
       with_module_exports(exports_obj, fn() raise {
         with_module_env_id(module_env.id, fn() raise {
           predeclare_module_exports(module_env.id, exports_obj, script)
           push_module_imports()
-          try {
+          {
+            errdefer {
+              let _ = pop_module_imports()
+            }
             preload_module_imports(module_env, script)
             deps = pop_module_imports()
-          } catch {
-            err => {
-              let _ = pop_module_imports()
-              raise err
-            }
           }
           with_source_value(script.source, fn() raise {
             hoist_decls(module_env, script.body, false, false)
@@ -104,15 +109,6 @@ fn eval_module_script(
       reject: None,
     })
     exports_obj
-  } catch {
-    err => {
-      module_record_remove(full_path)
-      module_eval_info_remove(full_path)
-      module_env_exports_remove(module_env.id)
-      module_env_export_names_remove(module_env.id)
-      module_env_remove(module_env.id)
-      raise err
-    }
   }
   result
 }

@@ -26,7 +26,7 @@ fn new_file_object(fd : Int) -> Value {
       props_set(
         object.props,
         "__fd",
-        property_data_non_enum(Number(Double::from_int(fd))),
+        property_data_non_enum(Number(Int::to_double(fd))),
       )
       props_set(
         object.props,
@@ -85,6 +85,13 @@ fn new_file_object(fd : Int) -> Value {
 }
 
 ///|
+fn resolve_path_string(path : @path.Path) -> String {
+  path.resolve().to_string() catch {
+    _ => path.to_string()
+  }
+}
+
+///|
 fn resolve_path(path : String) -> String {
   if path.is_empty() {
     return path
@@ -93,10 +100,10 @@ fn resolve_path(path : String) -> String {
     Some(cwd) => {
       let target = @path.Path(path)
       if target.is_absolute() {
-        target.resolve().to_string()
+        resolve_path_string(target)
       } else {
         let base = @path.Path(cwd)
-        base.join(target).resolve().to_string()
+        resolve_path_string(base.join(target))
       }
     }
     None => path
@@ -110,12 +117,12 @@ fn resolve_path_from_source(path : String) -> String {
   }
   let target = @path.Path(path)
   if target.is_absolute() {
-    return target.resolve().to_string()
+    return resolve_path_string(target)
   }
   match current_source_path() {
     Some(source_path) => {
       let base = @path.Path(source_path).dirname()
-      base.join(target).resolve().to_string()
+      resolve_path_string(base.join(target))
     }
     None =>
       match current_function() {
@@ -123,7 +130,7 @@ fn resolve_path_from_source(path : String) -> String {
           match func.source_path {
             Some(source_path) => {
               let base = @path.Path(source_path).dirname()
-              base.join(target).resolve().to_string()
+              resolve_path_string(base.join(target))
             }
             None => resolve_path(path)
           }

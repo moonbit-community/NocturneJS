@@ -22,6 +22,7 @@ pub impl ToJson for BuiltinValue with fn to_json(self) {
 }
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub enum BuiltinFunction {
   JsonStringify
   JsonParse
@@ -625,4 +626,4 @@ pub enum BuiltinFunction {
   TypeErrorConstructor
   ReferenceErrorConstructor
   ThrowTypeError
-} derive(Debug, Eq, ToJson)
+}

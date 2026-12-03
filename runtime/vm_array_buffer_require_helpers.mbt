@@ -111,7 +111,7 @@ fn typed_array_is_valid_integer_index(
     return false
   }
   let len = typed_array_effective_length(data)
-  index < Double::from_int(len)
+  index < Int::to_double(len)
 }
 
 ///|

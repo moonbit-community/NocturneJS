@@ -41,7 +41,7 @@ fn new_worker_port_value(worker_id : Int, to_main : Bool) -> Value {
       props_set(
         port.props,
         "__worker_id",
-        property_data_non_enum(Number(Double::from_int(worker_id))),
+        property_data_non_enum(Number(Int::to_double(worker_id))),
       )
       let port_kind = if to_main { 1.0 } else { 0.0 }
       props_set(
