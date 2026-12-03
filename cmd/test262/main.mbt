@@ -136,9 +136,14 @@ fn split_key_value(line : String) -> (String, String?) {
 }
 
 ///|
-fn load_list_file(path : String, out : Array[String]) -> Unit raise {
+async fn read_config_text(path : String) -> String {
+  @utf8.decode_lossy(@fs.read_binary(path))
+}
+
+///|
+async fn load_list_file(path : String, out : Array[String]) -> Unit {
   let base = @path.Path(path).dirname().to_string()
-  let text = @fs.read_file_to_string(path)
+  let text = read_config_text(path)
   for line in text.split("\n") {
     let trimmed = line.trim().to_owned()
     if trimmed.is_empty() || trimmed.has_prefix("#") || trimmed.has_prefix(";") {
@@ -149,8 +154,8 @@ fn load_list_file(path : String, out : Array[String]) -> Unit raise {
 }
 
 ///|
-fn load_tests_file(path : String, out : Array[String]) -> Unit raise {
-  let text = @fs.read_file_to_string(path)
+async fn load_tests_file(path : String, out : Array[String]) -> Unit {
+  let text = read_config_text(path)
   for line in text.split("\n") {
     let trimmed = line.trim().to_owned()
     if trimmed.is_empty() || trimmed.has_prefix("#") || trimmed.has_prefix(";") {
@@ -161,10 +166,10 @@ fn load_tests_file(path : String, out : Array[String]) -> Unit raise {
 }
 
 ///|
-fn try_read_dir(path : String) -> ArrayView[String]? {
+async fn try_read_dir(path : String) -> Array[String]? noraise {
   try {
-    if @fs.is_dir(path) {
-      Some(@fs.read_dir(path))
+    if @fs.kind(path) is Directory {
+      Some(@fs.readdir(path, sort=true))
     } else {
       None
     }
@@ -174,15 +179,10 @@ fn try_read_dir(path : String) -> ArrayView[String]? {
 }
 
 ///|
-fn enumerate_tests(path : String, out : Array[String]) -> Unit {
+async fn enumerate_tests(path : String, out : Array[String]) -> Unit noraise {
   match try_read_dir(path) {
     Some(entries) => {
-      let entries = entries.to_owned()
-      entries.sort()
       for name in entries {
-        if name == "." || name == ".." {
-          continue
-        }
         let full = compose_path(path, name)
         match try_read_dir(full) {
           Some(_) => enumerate_tests(full, out)
@@ -198,11 +198,11 @@ fn enumerate_tests(path : String, out : Array[String]) -> Unit {
 }
 
 ///|
-fn parse_config(path : String, ignore_testdir : Bool) -> RunnerConfig raise {
+async fn parse_config(path : String, ignore_testdir : Bool) -> RunnerConfig {
   let cfg = default_config()
   let base = @path.Path(path).dirname().to_string()
   let mut section = ConfigSection::None
-  let text = @fs.read_file_to_string(path)
+  let text = read_config_text(path)
   for raw_line in text.split("\n") {
     let trimmed = raw_line.trim().to_owned()
     if trimmed.is_empty() || trimmed.has_prefix("#") || trimmed.has_prefix(";") {
@@ -736,9 +736,9 @@ fn join_harness_path(harness_dir : String, name : String) -> String {
 }
 
 ///|
-fn read_text(path : String) -> Result[String, String] {
+async fn read_text(path : String) -> Result[String, String] noraise {
   try {
-    let bytes = @fs.read_file_to_bytes(path)
+    let bytes = @fs.read_binary(path)
     Ok(@utf8.decode(bytes))
   } catch {
     err => Err(err.to_string())
@@ -759,13 +759,7 @@ fn gc_threshold_for_test(filename : String, override_threshold : Int?) -> Int? {
 }
 
 ///|
-fn finalize_engine(engine : @qjs.Engine, result : String?) -> String? {
-  engine.reset_runtime_state()
-  result
-}
-
-///|
-fn run_test_variant(
+async fn run_test_variant(
   meta : TestMeta,
   filename : String,
   source : String,
@@ -773,9 +767,10 @@ fn run_test_variant(
   force_strict : Bool,
   gc_threshold : Int?,
   gc_debug : Bool,
-) -> String? {
+) -> String? noraise {
   @runtime.reset_runtime_state()
   let engine = @qjs.Engine::new()
+  defer engine.reset_runtime_state()
   let effective_gc_threshold = gc_threshold_for_test(filename, gc_threshold)
   match effective_gc_threshold {
     Some(threshold) => engine.set_gc_threshold(threshold)
@@ -787,29 +782,18 @@ fn run_test_variant(
     let include_path = join_harness_path(harness_dir, include_name)
     let include_source = match read_text(include_path) {
       Ok(text) => text
-      Err(msg) =>
-        return finalize_engine(
-          engine,
-          Some("harness load \{include_path}: \{msg}"),
-        )
+      Err(msg) => return Some("harness load \{include_path}: \{msg}")
     }
     let include_result = engine.eval_result_with_path_mode(
       include_source, include_path, false, false,
     ) catch {
-      err =>
-        return finalize_engine(
-          engine,
-          Some("harness error \{include_path}: \{err}"),
-        )
+      err => return Some("harness error \{include_path}: \{err}")
     }
     match include_result {
       Ok(_) => ()
       Err(err_value) =>
-        return finalize_engine(
-          engine,
-          Some(
-            "harness error \{include_path}: \{engine.format_error(err_value)}",
-          ),
+        return Some(
+          "harness error \{include_path}: \{engine.format_error(err_value)}",
         )
     }
   }
@@ -819,9 +803,9 @@ fn run_test_variant(
     meta.is_module,
     force_strict,
   ) catch {
-    err => return finalize_engine(engine, Some("eval error: \{err}"))
+    err => return Some("eval error: \{err}")
   }
-  let outcome = match result {
+  match result {
     Ok(_) =>
       if meta.is_negative {
         Some("expected error")
@@ -857,11 +841,10 @@ fn run_test_variant(
         Some(engine.format_error(err_value))
       }
   }
-  finalize_engine(engine, outcome)
 }
 
 ///|
-fn run_test(
+async fn run_test(
   cfg : RunnerConfig,
   filename : String,
   exclude_dirs : Array[String],
@@ -869,7 +852,7 @@ fn run_test(
   gc_threshold : Int?,
   gc_debug : Bool,
   verbose : Bool,
-) -> TestOutcome {
+) -> TestOutcome noraise {
   if is_excluded(filename, exclude_dirs, exclude_files) {
     if verbose {
       println("EXCLUDE \{filename}")
@@ -931,7 +914,7 @@ fn run_test(
 }
 
 ///|
-fn add_tests_from_dir(dir : String, out : Array[String]) -> Unit {
+async fn add_tests_from_dir(dir : String, out : Array[String]) -> Unit noraise {
   enumerate_tests(dir, out)
 }
 
@@ -1072,7 +1055,7 @@ fn parse_nonneg_int(value : String) -> Int? {
 }
 
 ///|
-fn main {
+async fn main {
   let args = @env.args()
   let (
     config_path,

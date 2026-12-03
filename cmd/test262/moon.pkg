@@ -1,6 +1,6 @@
 import {
-  "moonbitlang/x/fs",
-  "moonbitlang/x/path",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/path",
   "moonbitlang/core/env",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/string",
@@ -9,3 +9,5 @@ import {
 }
 
 pkgtype(kind: "executable")
+
+options("allow-experimental-packages": [ "moonbitlang/core/async/fs" ])
