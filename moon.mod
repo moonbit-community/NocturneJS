@@ -3,8 +3,8 @@ name = "Lampese/nocturnejs"
 version = "0.0.1"
 
 import {
-  "moonbitlang/async@0.19.1",
-  "moonbitlang/x@0.4.49",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/x@0.5.9",
 }
 
 readme = "README.md"

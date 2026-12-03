@@ -190,6 +190,7 @@ fn json_parse_error_pos(err : @json.ParseError) -> (Int, Int) {
     InvalidChar(pos, _) => (pos.line, pos.column)
     InvalidNumber(pos, _) => (pos.line, pos.column)
     InvalidIdentEscape(pos) => (pos.line, pos.column)
+    DuplicateKey(pos, _) => (pos.line, pos.column)
     InvalidEof => (1, 0)
     DepthLimitExceeded => (1, 0)
   }
