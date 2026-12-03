@@ -170,7 +170,7 @@ fn bytecode_fast_get_prop(target : Value, name : String) -> Value? raise {
   match target {
     String(value) => {
       if name == "length" {
-        return Some(Number(Double::from_int(value.length())))
+        return Some(Number(Int::to_double(value.length())))
       }
       match parse_array_index(name) {
         Some(index) =>
@@ -952,7 +952,7 @@ fn bytecode_exec_with_state(
                             match arr.typed_array_data {
                               Some(data) => {
                                 let len = typed_array_effective_length(data)
-                                if index < Int64::from_int(len) {
+                                if index < Int::to_int64(len) {
                                   let elem_index = Int64::to_int(index)
                                   fast_value = Some(
                                     typed_array_get_index(data, elem_index),
@@ -962,7 +962,7 @@ fn bytecode_exec_with_state(
                                 }
                               }
                               None => {
-                                let elements_len = Int64::from_int(
+                                let elements_len = Int::to_int64(
                                   arr.elements.length(),
                                 )
                                 if index < elements_len {
@@ -1037,7 +1037,7 @@ fn bytecode_exec_with_state(
                             match arr.typed_array_data {
                               Some(data) => {
                                 let len = typed_array_effective_length(data)
-                                if index < Int64::from_int(len) {
+                                if index < Int::to_int64(len) {
                                   let elem_index = Int64::to_int(index)
                                   fast_value = Some(
                                     typed_array_get_index(data, elem_index),
@@ -1049,7 +1049,7 @@ fn bytecode_exec_with_state(
                               None =>
                                 if props_has_only_length(arr.props) ||
                                   !props_contains(arr.props, name) {
-                                  let elements_len = Int64::from_int(
+                                  let elements_len = Int::to_int64(
                                     arr.elements.length(),
                                   )
                                   if index < elements_len {
@@ -1181,7 +1181,7 @@ fn bytecode_exec_with_state(
                     } else {
                       let top_index = finally_stack.length() - 1
                       let code = finally_stack[top_index].code
-                      stack.push(Number(Double::from_int(code)))
+                      stack.push(Number(Int::to_double(code)))
                     }
                   PushFinallyValue =>
                     if finally_stack.is_empty() {
@@ -1252,7 +1252,7 @@ fn bytecode_exec_with_state(
                             match arr.typed_array_data {
                               Some(data) => {
                                 let max_int = 2147483647
-                                if index <= Int64::from_int(max_int) {
+                                if index <= Int::to_int64(max_int) {
                                   let elem_index = Int64::to_int(index)
                                   let _ = typed_array_set_index(
                                     data, elem_index, value,
@@ -1578,7 +1578,7 @@ fn bytecode_exec_with_state(
                       Array(arr) => {
                         rc_incref_value(value)
                         arr.elements.push(Some(value))
-                        let len = Int64::from_int(arr.elements.length())
+                        let len = Int::to_int64(arr.elements.length())
                         set_length_prop(
                           arr.props,
                           Number(Int64::to_double(len)),
@@ -1599,7 +1599,7 @@ fn bytecode_exec_with_state(
                           rc_incref_value(item)
                           arr.elements.push(Some(item))
                         }
-                        let len = Int64::from_int(arr.elements.length())
+                        let len = Int::to_int64(arr.elements.length())
                         set_length_prop(
                           arr.props,
                           Number(Int64::to_double(len)),
@@ -1829,7 +1829,7 @@ fn bytecode_exec_with_state(
                       let top_index = finally_stack.length() - 1
                       finally_stack[top_index].code = value
                     }
-                  PushI32 => stack.push(Number(Double::from_int(value)))
+                  PushI32 => stack.push(Number(Int::to_double(value)))
                   Unary => {
                     let input = bytecode_stack_pop(stack)
                     stack.push(eval_unary_code(value, input))
@@ -2010,7 +2010,7 @@ fn bytecode_exec_with_state(
                           arr.elements.push(None)
                           i = i + 1
                         }
-                        let len = Int64::from_int(arr.elements.length())
+                        let len = Int::to_int64(arr.elements.length())
                         set_length_prop(
                           arr.props,
                           Number(Int64::to_double(len)),
@@ -3697,7 +3697,7 @@ fn bytecode_exec_step(
                             match arr.typed_array_data {
                               Some(data) => {
                                 let len = typed_array_effective_length(data)
-                                if index < Int64::from_int(len) {
+                                if index < Int::to_int64(len) {
                                   let elem_index = Int64::to_int(index)
                                   fast_value = Some(
                                     typed_array_get_index(data, elem_index),
@@ -3707,7 +3707,7 @@ fn bytecode_exec_step(
                                 }
                               }
                               None => {
-                                let elements_len = Int64::from_int(
+                                let elements_len = Int::to_int64(
                                   arr.elements.length(),
                                 )
                                 if index < elements_len {
@@ -3782,7 +3782,7 @@ fn bytecode_exec_step(
                             match arr.typed_array_data {
                               Some(data) => {
                                 let len = typed_array_effective_length(data)
-                                if index < Int64::from_int(len) {
+                                if index < Int::to_int64(len) {
                                   let elem_index = Int64::to_int(index)
                                   fast_value = Some(
                                     typed_array_get_index(data, elem_index),
@@ -3794,7 +3794,7 @@ fn bytecode_exec_step(
                               None =>
                                 if props_has_only_length(arr.props) ||
                                   !props_contains(arr.props, name) {
-                                  let elements_len = Int64::from_int(
+                                  let elements_len = Int::to_int64(
                                     arr.elements.length(),
                                   )
                                   if index < elements_len {
@@ -3922,7 +3922,7 @@ fn bytecode_exec_step(
                     } else {
                       let top_index = finally_stack.length() - 1
                       let code = finally_stack[top_index].code
-                      stack.push(Number(Double::from_int(code)))
+                      stack.push(Number(Int::to_double(code)))
                     }
                   PushFinallyValue =>
                     if finally_stack.is_empty() {
@@ -3993,7 +3993,7 @@ fn bytecode_exec_step(
                             match arr.typed_array_data {
                               Some(data) => {
                                 let max_int = 2147483647
-                                if index <= Int64::from_int(max_int) {
+                                if index <= Int::to_int64(max_int) {
                                   let elem_index = Int64::to_int(index)
                                   let _ = typed_array_set_index(
                                     data, elem_index, value,
@@ -4319,7 +4319,7 @@ fn bytecode_exec_step(
                       Array(arr) => {
                         rc_incref_value(value)
                         arr.elements.push(Some(value))
-                        let len = Int64::from_int(arr.elements.length())
+                        let len = Int::to_int64(arr.elements.length())
                         set_length_prop(
                           arr.props,
                           Number(Int64::to_double(len)),
@@ -4340,7 +4340,7 @@ fn bytecode_exec_step(
                           rc_incref_value(item)
                           arr.elements.push(Some(item))
                         }
-                        let len = Int64::from_int(arr.elements.length())
+                        let len = Int::to_int64(arr.elements.length())
                         set_length_prop(
                           arr.props,
                           Number(Int64::to_double(len)),
@@ -4753,7 +4753,7 @@ fn bytecode_exec_step(
                       let top_index = finally_stack.length() - 1
                       finally_stack[top_index].code = value
                     }
-                  PushI32 => stack.push(Number(Double::from_int(value)))
+                  PushI32 => stack.push(Number(Int::to_double(value)))
                   Unary => {
                     let input = bytecode_stack_pop(stack)
                     stack.push(eval_unary_code(value, input))
@@ -4934,7 +4934,7 @@ fn bytecode_exec_step(
                           arr.elements.push(None)
                           i = i + 1
                         }
-                        let len = Int64::from_int(arr.elements.length())
+                        let len = Int::to_int64(arr.elements.length())
                         set_length_prop(
                           arr.props,
                           Number(Int64::to_double(len)),

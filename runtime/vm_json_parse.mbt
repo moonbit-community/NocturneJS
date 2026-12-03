@@ -21,7 +21,7 @@ fn normalize_ext_json(text : String) -> String {
   for ch in text {
     chars.push(ch)
   }
-  let sb = StringBuilder::new()
+  let sb = StringBuilder()
   let len = chars.length()
   let mut i = 0
   let mut in_single = false
@@ -140,7 +140,7 @@ fn normalize_ext_json(text : String) -> String {
       if j < len && is_octal_digit(chars[j]) {
         let mut value = 0L
         while j < len && is_octal_digit(chars[j]) {
-          let digit = Int64::from_int(chars[j].to_int() - '0'.to_int())
+          let digit = Int::to_int64(chars[j].to_int() - '0'.to_int())
           value = value * 8L + digit
           j = j + 1
         }
@@ -185,6 +185,8 @@ fn json_to_value(value : Json) -> Value {
 }
 
 ///|
+// The RC1 JSON API exposes error positions only through these variants.
+#warnings("-alert_visibility")
 fn json_parse_error_pos(err : @json.ParseError) -> (Int, Int) {
   match err {
     InvalidChar(pos, _) => (pos.line, pos.column)

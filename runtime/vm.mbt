@@ -27,10 +27,11 @@ pub impl Debug for Env with fn to_repr(_) {
 }
 
 ///|
+#derive(Debug)
 pub struct Vm {
   env : Env
   runtime : RuntimeState
-} derive(Debug)
+}
 
 ///|
 priv suberror ThrowSignal {

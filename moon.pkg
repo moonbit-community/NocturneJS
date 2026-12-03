@@ -1,6 +1,9 @@
 import {
   "Lampese/nocturnejs/runtime",
   "Lampese/nocturnejs/value",
+}
+
+import {
   "moonbitlang/core/debug",
   "moonbitlang/core/test",
-}
+} for "test"

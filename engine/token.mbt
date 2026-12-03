@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson)
 pub enum TokenKind {
   Number
   String
@@ -94,16 +95,17 @@ pub enum TokenKind {
   KeywordAwait
   KeywordOf
   Punct(Char)
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub struct Token {
   kind : TokenKind
   lexeme : String
   raw_lexeme : String?
   offset : Int
   line_break_before : Bool
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 pub fn Token::eof(offset : Int, line_break_before : Bool) -> Token {

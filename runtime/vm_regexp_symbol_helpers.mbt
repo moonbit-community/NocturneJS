@@ -135,7 +135,7 @@ fn regexp_symbol_replace_value(
     return String(input)
   }
   let mut next_source_position = 0
-  let output = StringBuilder::new()
+  let output = StringBuilder()
   for result in results {
     let captures_len = array_like_length(result)
     let matched = to_string_strict(property_get(result, "0"))
@@ -169,7 +169,7 @@ fn regexp_symbol_replace_value(
           None => args.push(Undefined)
         }
       }
-      args.push(Number(Double::from_int(position)))
+      args.push(Number(Int::to_double(position)))
       args.push(String(input))
       if !(named is Undefined) {
         args.push(named)
@@ -249,7 +249,7 @@ fn regexp_symbol_split_value(
     let _ = property_set(
       splitter,
       "lastIndex",
-      Number(Double::from_int(q)),
+      Number(Int::to_double(q)),
       true,
     )
     let z = regexp_exec_method(splitter, String(input))

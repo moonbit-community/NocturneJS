@@ -11,7 +11,7 @@ fn call_builtin_os(builtin : BuiltinValue, args : Array[Value]) -> Value raise {
       }
       let delay = if args.length() > 1 { to_number(args[1]) } else { 0.0 }
       let id = enqueue_timer(callback, Double::to_int64(delay))
-      Number(Double::from_int(id))
+      Number(Int::to_double(id))
     }
     OsClearTimeout => {
       if args.is_empty() {
@@ -37,7 +37,7 @@ fn call_builtin_os(builtin : BuiltinValue, args : Array[Value]) -> Value raise {
       let create = Int::land(flags, os_flag_creat) != 0
       let trunc = Int::land(flags, os_flag_trunc) != 0
       match open_file_handle(path, readable, writable, trunc, create) {
-        Some(fd) => Number(Double::from_int(fd))
+        Some(fd) => Number(Int::to_double(fd))
         None => Number(-1.0)
       }
     }
@@ -46,7 +46,7 @@ fn call_builtin_os(builtin : BuiltinValue, args : Array[Value]) -> Value raise {
         return Number(-1.0)
       }
       let fd = to_int32(to_number(args[0]))
-      Number(Double::from_int(fd_close(fd)))
+      Number(Int::to_double(fd_close(fd)))
     }
     OsRead => {
       if args.length() < 2 {
@@ -69,7 +69,7 @@ fn call_builtin_os(builtin : BuiltinValue, args : Array[Value]) -> Value raise {
       match fd_read_bytes(fd, len) {
         Some(bytes) => {
           let _ = write_bytes_to_array(buffer, offset, bytes)
-          Number(Double::from_int(bytes.length()))
+          Number(Int::to_double(bytes.length()))
         }
         None => Number(-1.0)
       }
@@ -92,7 +92,7 @@ fn call_builtin_os(builtin : BuiltinValue, args : Array[Value]) -> Value raise {
       }
       let bytes = array_bytes_from_value(buffer, offset, len)
       let wrote = fd_write_bytes(fd, bytes, 0, bytes.length())
-      Number(Double::from_int(wrote))
+      Number(Int::to_double(wrote))
     }
     OsSeek => {
       if args.length() < 2 {
@@ -114,7 +114,7 @@ fn call_builtin_os(builtin : BuiltinValue, args : Array[Value]) -> Value raise {
       }
       match offset_value {
         BigInt(_) => BigInt(@bigint.BigInt::from_int(result))
-        _ => Number(Double::from_int(result))
+        _ => Number(Int::to_double(result))
       }
     }
     OsReaddir => {
@@ -149,7 +149,7 @@ fn call_builtin_os(builtin : BuiltinValue, args : Array[Value]) -> Value raise {
           props_set(
             obj.props,
             "mode",
-            property_data(Number(Double::from_int(mode))),
+            property_data(Number(Int::to_double(mode))),
           )
           props_set(
             obj.props,
@@ -187,7 +187,7 @@ fn call_builtin_os(builtin : BuiltinValue, args : Array[Value]) -> Value raise {
           props_set(
             obj.props,
             "mode",
-            property_data(Number(Double::from_int(mode))),
+            property_data(Number(Int::to_double(mode))),
           )
           props_set(
             obj.props,
@@ -197,7 +197,7 @@ fn call_builtin_os(builtin : BuiltinValue, args : Array[Value]) -> Value raise {
         }
         _ => ()
       }
-      new_array_value([Some(stat), Some(Number(Double::from_int(err)))])
+      new_array_value([Some(stat), Some(Number(Int::to_double(err)))])
     }
     OsReadlink => {
       if args.is_empty() {
@@ -332,7 +332,7 @@ fn call_builtin_os(builtin : BuiltinValue, args : Array[Value]) -> Value raise {
         None => ()
       }
       if block {
-        return Number(Double::from_int(exit_code))
+        return Number(Int::to_double(exit_code))
       }
       let status = if argv.length() > 0 && argv[0] == "cat" {
         None
@@ -340,13 +340,13 @@ fn call_builtin_os(builtin : BuiltinValue, args : Array[Value]) -> Value raise {
         Some(exit_code << 8)
       }
       let pid = spawn_process(status)
-      Number(Double::from_int(pid))
+      Number(Int::to_double(pid))
     }
     OsPipe => {
       let (read_fd, write_fd) = pipe_handle_pair()
       new_array_value([
-        Some(Number(Double::from_int(read_fd))),
-        Some(Number(Double::from_int(write_fd))),
+        Some(Number(Int::to_double(read_fd))),
+        Some(Number(Int::to_double(write_fd))),
       ])
     }
     OsWaitpid => {
@@ -362,8 +362,8 @@ fn call_builtin_os(builtin : BuiltinValue, args : Array[Value]) -> Value raise {
           }
           set_process(pid, None)
           new_array_value([
-            Some(Number(Double::from_int(pid))),
-            Some(Number(Double::from_int(status))),
+            Some(Number(Int::to_double(pid))),
+            Some(Number(Int::to_double(status))),
           ])
         }
         None => new_array_value([Some(Number(-1.0)), Some(Number(0.0))])

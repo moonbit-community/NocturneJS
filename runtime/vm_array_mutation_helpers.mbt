@@ -82,7 +82,7 @@ fn array_splice_value(this_value : Value, args : Array[Value]) -> Value raise {
     item_count = args.length() - 2
     del_count = to_int64_clamp64(args[1], 0L, len - start, 0L)
   }
-  let item_count64 = Int64::from_int(item_count)
+  let item_count64 = Int::to_int64(item_count)
   let new_len = len + item_count64 - del_count
   if Int64::to_double(new_len) > 9007199254740991.0 {
     return throw_type_error("Array loo long")
@@ -139,7 +139,7 @@ fn array_splice_value(this_value : Value, args : Array[Value]) -> Value raise {
   while i < item_count {
     let _ = property_set(
       obj,
-      Int64::to_string(start + Int64::from_int(i)),
+      Int64::to_string(start + Int::to_int64(i)),
       args[2 + i],
       true,
     )
@@ -163,7 +163,7 @@ fn array_slice_value(this_value : Value, args : Array[Value]) -> Value raise {
   }
   let count64 = if end > start { end - start } else { 0L }
   let max_int = 2147483647
-  if count64 > Int64::from_int(max_int) {
+  if count64 > Int::to_int64(max_int) {
     return throw_range_error("invalid array length")
   }
   let count = Int64::to_int(count64)
@@ -179,7 +179,7 @@ fn array_slice_value(this_value : Value, args : Array[Value]) -> Value raise {
     k = k + 1
     n = n + 1
   }
-  let _ = property_set(result, "length", Number(Double::from_int(count)), true)
+  let _ = property_set(result, "length", Number(Int::to_double(count)), true)
   result
 }
 
@@ -233,9 +233,9 @@ fn array_unshift_value(this_value : Value, args : Array[Value]) -> Value raise {
     let _ = property_set(obj, "length", Number(Int64::to_double(len)), true)
     return Number(Int64::to_double(len))
   }
-  let item_count64 = Int64::from_int(item_count)
+  let item_count64 = Int::to_int64(item_count)
   let new_len = len + item_count64
-  let total = Int64::to_double(len) + Double::from_int(item_count)
+  let total = Int64::to_double(len) + Int::to_double(item_count)
   if total > 9007199254740991.0 {
     return throw_type_error("Array loo long")
   }
@@ -253,7 +253,7 @@ fn array_unshift_value(this_value : Value, args : Array[Value]) -> Value raise {
   }
   let mut i = 0
   while i < item_count {
-    let index = Int64::from_int(i)
+    let index = Int::to_int64(i)
     let _ = property_set(obj, Int64::to_string(index), args[i], true)
     i = i + 1
   }
@@ -270,17 +270,17 @@ fn array_push_value(this_value : Value, args : Array[Value]) -> Value raise {
     let _ = property_set(obj, "length", Number(Int64::to_double(len)), true)
     return Number(Int64::to_double(len))
   }
-  let total = Int64::to_double(len) + Double::from_int(item_count)
+  let total = Int64::to_double(len) + Int::to_double(item_count)
   if total > 9007199254740991.0 {
     return throw_type_error("Array loo long")
   }
   let mut i = 0
   while i < item_count {
-    let index = len + Int64::from_int(i)
+    let index = len + Int::to_int64(i)
     let _ = property_set(obj, Int64::to_string(index), args[i], true)
     i = i + 1
   }
-  let new_len = len + Int64::from_int(item_count)
+  let new_len = len + Int::to_int64(item_count)
   let _ = property_set(obj, "length", Number(Int64::to_double(new_len)), true)
   Number(Int64::to_double(new_len))
 }

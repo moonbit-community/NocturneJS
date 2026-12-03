@@ -11,8 +11,9 @@ import {
 // Errors
 
 // Types and methods
+#derive(@debug.Debug)
 pub struct Host {
-} derive(@debug.Debug)
+}
 pub fn Host::install(Self, @runtime.Vm) -> @runtime.Vm
 pub fn Host::new() -> Self
 

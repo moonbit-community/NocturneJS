@@ -831,7 +831,7 @@ fn add_sequence(
   seq : Array[Int],
   len : Int,
 ) -> Unit {
-  let sb = StringBuilder::new()
+  let sb = StringBuilder()
   let mut i = 0
   while i < len {
     sb.write_char(Int::unsafe_to_char(seq[i]))

@@ -31,7 +31,7 @@ fn array_iterate(
           present = true
           value = property_get(obj, key)
         } else {
-          let elements_len = Int64::from_int(arr.elements.length())
+          let elements_len = Int::to_int64(arr.elements.length())
           if k < elements_len {
             let index = Int64::to_int(k)
             match arr.elements[index] {

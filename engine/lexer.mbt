@@ -1,8 +1,9 @@
 ///|
+#derive(Debug)
 pub struct Lexer {
   source : String
   chars : Array[Char]
-} derive(Debug)
+}
 
 ///|
 pub fn Lexer::new(source : String) -> Lexer {
@@ -1387,7 +1388,7 @@ fn parse_unicode_escape(chars : Array[Char], offset : Int) -> (Int, Int)? {
     let mut value : Int64 = 0
     let mut found = false
     let mut i = offset + 3
-    let max_value = Int64::from_int(0x10ffff)
+    let max_value = Int::to_int64(0x10ffff)
     while i < len {
       let ch = chars[i]
       if ch == '}' {
@@ -1398,7 +1399,7 @@ fn parse_unicode_escape(chars : Array[Char], offset : Int) -> (Int, Int)? {
       }
       match hex_digit_value(ch) {
         Some(digit) => {
-          value = value * 16 + Int64::from_int(digit)
+          value = value * 16 + Int::to_int64(digit)
           if value > max_value {
             return None
           }
@@ -1431,7 +1432,7 @@ fn parse_unicode_escape(chars : Array[Char], offset : Int) -> (Int, Int)? {
 ///|
 fn scan_identifier(chars : Array[Char], offset : Int) -> (String, Int, Bool)? {
   let len = chars.length()
-  let sb = StringBuilder::new()
+  let sb = StringBuilder()
   let mut i = offset
   let mut first = true
   let mut used_escape = false
@@ -1750,11 +1751,11 @@ fn decode_escape_units(
         let mut value : Int64 = 0
         let mut j = offset + 3
         let mut any = false
-        let max_value = Int64::from_int(0x10ffff)
+        let max_value = Int::to_int64(0x10ffff)
         while j < length && chars[j] != '}' {
           match hex_value(chars[j]) {
             Some(digit) => {
-              value = (value << 4) | Int64::from_int(digit)
+              value = (value << 4) | Int::to_int64(digit)
               if value > max_value {
                 return None
               }
@@ -1870,7 +1871,7 @@ fn string_from_code_units_lossy(units : Array[Int]) -> String {
   if units.is_empty() {
     return ""
   }
-  let sb = StringBuilder::new(size_hint=units.length())
+  let sb = StringBuilder(capacity=units.length())
   for unit in units {
     sb.write_char(UInt16::unsafe_to_char(Int::to_uint16(unit)))
   }

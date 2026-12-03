@@ -1,7 +1,7 @@
 ///|
 fn typed_array_get_length_value(this_value : Value?) -> Value raise {
   let (_, data) = require_typed_array(this_value)
-  Number(Double::from_int(typed_array_effective_length(data)))
+  Number(Int::to_double(typed_array_effective_length(data)))
 }
 
 ///|
@@ -16,7 +16,7 @@ fn typed_array_get_byte_length_value(this_value : Value?) -> Value raise {
   if typed_array_is_oob(data) {
     Number(0.0)
   } else {
-    Number(Double::from_int(typed_array_effective_byte_length(data)))
+    Number(Int::to_double(typed_array_effective_byte_length(data)))
   }
 }
 
@@ -26,7 +26,7 @@ fn typed_array_get_byte_offset_value(this_value : Value?) -> Value raise {
   if typed_array_is_oob(data) {
     Number(0.0)
   } else {
-    Number(Double::from_int(data.byte_offset))
+    Number(Int::to_double(data.byte_offset))
   }
 }
 

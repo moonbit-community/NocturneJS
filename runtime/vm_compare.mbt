@@ -81,12 +81,13 @@ fn bigint_equal_string(value : @bigint.BigInt, text : String) -> Bool {
 }
 
 ///|
+#derive(Debug)
 enum CompareOp {
   CmpLt
   CmpLte
   CmpGt
   CmpGte
-} derive(Debug)
+}
 
 ///|
 fn compare_values(left : Value, right : Value, op : CompareOp) -> Bool raise {
@@ -135,7 +136,7 @@ fn compare_string(left : String, right : String, op : CompareOp) -> Bool {
 
 ///|
 fn string_lex_compare(left : String, right : String) -> Int {
-  left.view().lexical_compare(right.view())
+  left[:].lexical_compare(right[:])
 }
 
 ///|

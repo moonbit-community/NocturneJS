@@ -65,7 +65,7 @@ fn call_builtin_math(
       }
     MathClz32 => {
       let value = if args.is_empty() { nan() } else { to_number(args[0]) }
-      Number(Double::from_int(math_clz32_value(value)))
+      Number(Int::to_double(math_clz32_value(value)))
     }
     MathCos =>
       if args.is_empty() {
@@ -114,7 +114,7 @@ fn call_builtin_math(
     MathImul => {
       let a = if args.is_empty() { 0.0 } else { to_number(args[0]) }
       let b = if args.length() < 2 { 0.0 } else { to_number(args[1]) }
-      Number(Double::from_int(imul(a, b)))
+      Number(Int::to_double(imul(a, b)))
     }
     MathLog =>
       if args.is_empty() {

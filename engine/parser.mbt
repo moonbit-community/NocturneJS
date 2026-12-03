@@ -1,7 +1,8 @@
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) suberror ParseError {
   At(offset~ : Int, message~ : String)
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn[T] parse_fail(
@@ -2195,11 +2196,12 @@ fn block_is_export_wrapper(body : Array[Stmt]) -> Bool {
 }
 
 ///|
+#derive(Debug, Eq)
 enum LexDeclKind {
   NonFunc
   PlainFunc
   NonPlainFunc
-} derive(Debug, Eq)
+}
 
 ///|
 fn collect_binding_names_with_kind(
@@ -10066,18 +10068,18 @@ fn parse_number_literal(lexeme : String, offset : Int) -> Double raise {
   let lexeme = strip_numeric_separators(lexeme, offset)
   if lexeme.has_prefix("0x") || lexeme.has_prefix("0X") {
     let digits = lexeme[2:]
-    let value = @string.parse_uint64(digits, base=16)
-    return Double::convert_uint64(value)
+    let value = @string.parse_uint64(digits, radix=16)
+    return UInt64::to_double(value)
   }
   if lexeme.has_prefix("0o") || lexeme.has_prefix("0O") {
     let digits = lexeme[2:]
-    let value = @string.parse_uint64(digits, base=8)
-    return Double::convert_uint64(value)
+    let value = @string.parse_uint64(digits, radix=8)
+    return UInt64::to_double(value)
   }
   if lexeme.has_prefix("0b") || lexeme.has_prefix("0B") {
     let digits = lexeme[2:]
-    let value = @string.parse_uint64(digits, base=2)
-    return Double::convert_uint64(value)
+    let value = @string.parse_uint64(digits, radix=2)
+    return UInt64::to_double(value)
   }
   if lexeme.length() > 1 &&
     lexeme.has_prefix("0") &&
@@ -10095,8 +10097,8 @@ fn parse_number_literal(lexeme : String, offset : Int) -> Double raise {
       i = i + 1
     }
     if is_octal {
-      let value = @string.parse_uint64(lexeme[:], base=8)
-      return Double::convert_uint64(value)
+      let value = @string.parse_uint64(lexeme[:], radix=8)
+      return UInt64::to_double(value)
     }
   }
   try @string.parse_double(lexeme) catch {
@@ -10295,7 +10297,7 @@ fn strip_digits_with_separators(
   let mut any = false
   let mut prev_digit = false
   let underscore = Char::to_int('_')
-  let sb = StringBuilder::new()
+  let sb = StringBuilder()
   while index < end {
     let unit = lexeme.code_unit_at(index)
     let code = UInt16::to_int(unit)
@@ -10387,7 +10389,7 @@ fn strip_numeric_separators(lexeme : String, offset : Int) -> String raise {
     }
     i = i + 1
   }
-  let sb = StringBuilder::new()
+  let sb = StringBuilder()
   match dot_index {
     Some(dot_pos) => {
       let (int_digits, has_int) = strip_digits_with_separators(
@@ -10462,7 +10464,7 @@ fn parse_bigint_literal_key(lexeme : String, offset : Int) -> String raise {
   let (digits, _) = strip_digits_with_separators(
     lexeme, index, end, radix, offset, false,
   )
-  let view = digits.view(start_offset=0, end_offset=digits.length())
+  let view = digits[:]
   let mut value = @bigint.BigInt::from_int(0)
   let base = @bigint.BigInt::from_int(radix)
   for ch in view {

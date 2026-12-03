@@ -26,7 +26,7 @@ fn new_file_object(fd : Int) -> Value {
       props_set(
         object.props,
         "__fd",
-        property_data_non_enum(Number(Double::from_int(fd))),
+        property_data_non_enum(Number(Int::to_double(fd))),
       )
       props_set(
         object.props,

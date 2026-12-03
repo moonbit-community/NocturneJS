@@ -31,7 +31,7 @@ fn call_builtin_string(
         let part = property_get(raw_obj, Int64::to_string(i))
         result = result + to_string_strict(part)
         let arg_index = i + 1L
-        if arg_index < len && arg_index < Int64::from_int(args.length()) {
+        if arg_index < len && arg_index < Int::to_int64(args.length()) {
           let arg_pos = Int64::to_int(arg_index)
           result = result + to_string_strict(args[arg_pos])
         }
@@ -50,7 +50,7 @@ fn call_builtin_string(
         Number(nan())
       } else {
         let code = value.code_unit_at(index)
-        Number(Double::from_int(UInt16::to_int(code)))
+        Number(Int::to_double(UInt16::to_int(code)))
       }
     }
     StringCharAt => {
@@ -83,12 +83,12 @@ fn call_builtin_string(
             let code_point = 0x10000 +
               ((first - 0xD800) << 10) +
               (second - 0xDC00)
-            Number(Double::from_int(code_point))
+            Number(Int::to_double(code_point))
           } else {
-            Number(Double::from_int(first))
+            Number(Int::to_double(first))
           }
         } else {
-          Number(Double::from_int(first))
+          Number(Int::to_double(first))
         }
       }
     }
@@ -181,7 +181,7 @@ fn call_builtin_string(
         clamp_index(to_number(args[1]), len)
       }
       let index = string_index_of(value, search, from)
-      Number(Double::from_int(index))
+      Number(Int::to_double(index))
     }
     StringLastIndexOf => {
       let value = this_to_string_coerce(builtin.this_value)
@@ -197,7 +197,7 @@ fn call_builtin_string(
         clamp_last_index(to_number(args[1]), len)
       }
       let index = string_last_index_of(value, search, from)
-      Number(Double::from_int(index))
+      Number(Int::to_double(index))
     }
     StringSplit => {
       let this_value = match builtin.this_value {
@@ -425,7 +425,7 @@ fn call_builtin_string(
       }
       let left = string_normalize_form(value, "NFC")
       let right = string_normalize_form(other, "NFC")
-      Number(Double::from_int(string_lex_compare(left, right)))
+      Number(Int::to_double(string_lex_compare(left, right)))
     }
     StringNormalize => {
       let value = this_to_string_coerce(builtin.this_value)

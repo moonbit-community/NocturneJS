@@ -18,7 +18,7 @@ fn new_array_iterator(obj : Value, kind : Int) -> Value {
       props_set(
         iter_obj.props,
         array_iter_kind_key,
-        property_data_non_enum(Number(Double::from_int(kind))),
+        property_data_non_enum(Number(Int::to_double(kind))),
       )
     }
     _ => ()
@@ -107,7 +107,7 @@ fn array_iterator_next(this_value : Value?) -> Value raise {
     )
     return iterator_result(Undefined, true)
   }
-  let key = Number(Double::from_int(index))
+  let key = Number(Int::to_double(index))
   let key_name = Int::to_string(index)
   let mut fast_value : Value? = None
   match obj {
@@ -136,7 +136,7 @@ fn array_iterator_next(this_value : Value?) -> Value raise {
   props_set(
     iter_obj.props,
     array_iter_index_key,
-    property_data_non_enum(Number(Double::from_int(index + 1))),
+    property_data_non_enum(Number(Int::to_double(index + 1))),
   )
   iterator_result(result, false)
 }

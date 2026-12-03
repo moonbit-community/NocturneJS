@@ -13,11 +13,12 @@ priv struct AgentLockEntry {
 }
 
 ///|
+#derive(Eq)
 enum AtomicsWaitStatus {
   Waiting
   Ok
   TimedOut
-} derive(Eq)
+}
 
 ///|
 priv struct AtomicsWaiter {
@@ -548,7 +549,7 @@ fn atomics_resolve_message(
   let prefix = atomics_waiter_token_prefix
   let prefix_len = prefix.length()
   let len = message.length()
-  let sb = StringBuilder::new()
+  let sb = StringBuilder()
   let mut i = 0
   let zero = Char::to_int('0')
   let nine = Char::to_int('9')

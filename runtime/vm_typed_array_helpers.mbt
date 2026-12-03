@@ -202,10 +202,10 @@ fn new_typed_array_from_array_like_value(
   let bpe = typed_array_bytes_per_element(kind)
   let max_int = 2147483647
   let max_len = max_int / bpe
-  if len64 > Int64::from_int(max_len) {
+  if len64 > Int::to_int64(max_len) {
     return throw_range_error("invalid array buffer length")
   }
-  let length = if len64 > Int64::from_int(max_int) {
+  let length = if len64 > Int::to_int64(max_int) {
     max_int
   } else {
     Int64::to_int(len64)
@@ -412,8 +412,8 @@ fn new_typed_array_from_buffer(
     return throw_type_error("ArrayBuffer is detached")
   }
   let bpe = typed_array_bytes_per_element(kind)
-  let bpe64 = Int64::from_int(bpe)
-  let mut max_len64 = Int64::from_int(array_buffer_data_length(buf))
+  let bpe64 = Int::to_int64(bpe)
+  let mut max_len64 = Int::to_int64(array_buffer_data_length(buf))
   if offset64 > max_len64 || Int64::mod(offset64, bpe64) != 0L {
     return throw_range_error("invalid offset")
   }
@@ -442,7 +442,7 @@ fn new_typed_array_from_buffer(
         if next_buf.detached {
           return throw_type_error("ArrayBuffer is detached")
         }
-        max_len64 = Int64::from_int(array_buffer_data_length(next_buf))
+        max_len64 = Int::to_int64(array_buffer_data_length(next_buf))
         if offset64 > max_len64 {
           return throw_range_error("invalid length")
         }
@@ -454,7 +454,7 @@ fn new_typed_array_from_buffer(
       }
   }
   let max_int = 2147483647
-  if len64 > Int64::from_int(max_int) {
+  if len64 > Int::to_int64(max_int) {
     return throw_range_error("invalid array buffer length")
   }
   let offset = Int64::to_int(offset64)
@@ -573,7 +573,7 @@ fn new_typed_array_from_args(
       let bpe = typed_array_bytes_per_element(kind)
       let max_int = 2147483647
       let max_len = max_int / bpe
-      if len64 > Int64::from_int(max_len) {
+      if len64 > Int::to_int64(max_len) {
         return throw_range_error("invalid array buffer length")
       }
       let len = Int64::to_int(len64)
@@ -601,25 +601,25 @@ fn typed_array_get_index(data : TypedArrayData, index : Int) -> Value {
         match data.kind {
           Uint8 => {
             let value = Byte::to_int(buf.bytes[byte_index])
-            Number(Double::from_int(value))
+            Number(Int::to_double(value))
           }
           Int8 => {
             let raw = Byte::to_int(buf.bytes[byte_index])
             let value = if raw >= 128 { raw - 256 } else { raw }
-            Number(Double::from_int(value))
+            Number(Int::to_double(value))
           }
           Uint8Clamped => {
             let value = Byte::to_int(buf.bytes[byte_index])
-            Number(Double::from_int(value))
+            Number(Int::to_double(value))
           }
           Uint16 => {
             let value = buffer_read_u16_le(buf, byte_index)
-            Number(Double::from_int(value))
+            Number(Int::to_double(value))
           }
           Int16 => {
             let raw = buffer_read_u16_le(buf, byte_index)
             let value = if raw >= 0x8000 { raw - 0x10000 } else { raw }
-            Number(Double::from_int(value))
+            Number(Int::to_double(value))
           }
           Uint32 => {
             let value = buffer_read_u32_le(buf, byte_index)
@@ -627,7 +627,7 @@ fn typed_array_get_index(data : TypedArrayData, index : Int) -> Value {
           }
           Int32 => {
             let value = buffer_read_u32_le(buf, byte_index)
-            Number(Double::from_int(UInt::reinterpret_as_int(value)))
+            Number(Int::to_double(UInt::reinterpret_as_int(value)))
           }
           BigInt64 => {
             let bits = buffer_read_u64_le(buf, byte_index)

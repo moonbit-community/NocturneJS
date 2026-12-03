@@ -49,7 +49,7 @@ fn parse_int_string(text : String, radix_arg : Int) -> Double {
       }
     }
   }
-  let base = Double::from_int(radix)
+  let base = Int::to_double(radix)
   let mut value = 0.0
   let mut any = false
   while index < len {
@@ -58,7 +58,7 @@ fn parse_int_string(text : String, radix_arg : Int) -> Double {
     if digit < 0 || digit >= radix {
       break
     }
-    value = value * base + Double::from_int(digit)
+    value = value * base + Int::to_double(digit)
     any = true
     index = index + 1
   }
@@ -93,7 +93,7 @@ fn parse_float_string(text : String) -> Double {
   if first == Char::to_int('+') || first == Char::to_int('-') {
     index = index + 1
   }
-  let tail = view.view(start_offset=index, end_offset=len)
+  let tail = view.exact_view(start=index)
   if tail.has_prefix("Infinity") {
     if first == Char::to_int('-') {
       return 0.0 - inf()
@@ -137,7 +137,7 @@ fn parse_float_string(text : String) -> Double {
       }
     }
   }
-  let slice = view.view(start_offset=0, end_offset=end)
+  let slice = view.exact_view(end~)
   try @string.parse_double(slice) catch {
     _ => nan()
   } noraise {

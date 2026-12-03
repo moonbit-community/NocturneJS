@@ -135,7 +135,7 @@ fn string_to_number(value : String) -> Double {
     let digits = trimmed
       .unsafe_substring(start=2, end=trimmed.length())
       .to_string_view()
-    try Double::convert_uint64(@string.parse_uint64(digits, base=16)) catch {
+    try UInt64::to_double(@string.parse_uint64(digits, radix=16)) catch {
       _ => nan()
     } noraise {
       value => value
@@ -144,7 +144,7 @@ fn string_to_number(value : String) -> Double {
     let digits = trimmed
       .unsafe_substring(start=2, end=trimmed.length())
       .to_string_view()
-    try Double::convert_uint64(@string.parse_uint64(digits, base=8)) catch {
+    try UInt64::to_double(@string.parse_uint64(digits, radix=8)) catch {
       _ => nan()
     } noraise {
       value => value
@@ -153,7 +153,7 @@ fn string_to_number(value : String) -> Double {
     let digits = trimmed
       .unsafe_substring(start=2, end=trimmed.length())
       .to_string_view()
-    try Double::convert_uint64(@string.parse_uint64(digits, base=2)) catch {
+    try UInt64::to_double(@string.parse_uint64(digits, radix=2)) catch {
       _ => nan()
     } noraise {
       value => value

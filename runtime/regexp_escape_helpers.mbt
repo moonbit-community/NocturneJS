@@ -103,7 +103,7 @@ fn parse_escape_char(p : RegexpParser, allow_utf16 : Bool) -> Int? {
                         match hex_digit_value(ch) {
                           Some(digit) => {
                             let _ = parser_next(p)
-                            value = value * 16L + Int64::from_int(digit)
+                            value = value * 16L + Int::to_int64(digit)
                             found = true
                             if value > 0x10ffffL {
                               return None

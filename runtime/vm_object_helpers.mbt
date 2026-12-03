@@ -568,7 +568,7 @@ fn string_own_keys(obj : ObjectValue, include_non_enum : Bool) -> Array[String] 
       let seen : Map[Int64, Bool] = Map([])
       let len = value.length()
       for i = 0; i < len; i = i + 1 {
-        let index = Int64::from_int(i)
+        let index = Int::to_int64(i)
         seen.set(index, true)
         indices.push(index)
       }
@@ -619,7 +619,7 @@ fn array_own_keys(arr : ArrayValue, include_non_enum : Bool) -> Array[String] {
   }
   for i = 0; i < len; i = i + 1 {
     if use_typed_indices {
-      let index = Int64::from_int(i)
+      let index = Int::to_int64(i)
       seen.set(index, true)
       indices.push(index)
     } else {
@@ -627,14 +627,14 @@ fn array_own_keys(arr : ArrayValue, include_non_enum : Bool) -> Array[String] {
       match props_get(arr.props, name) {
         Some(prop) =>
           if include_non_enum || prop.enumerable {
-            let index = Int64::from_int(i)
+            let index = Int::to_int64(i)
             seen.set(index, true)
             indices.push(index)
           }
         None =>
           match arr.elements[i] {
             Some(_) => {
-              let index = Int64::from_int(i)
+              let index = Int::to_int64(i)
               seen.set(index, true)
               indices.push(index)
             }
@@ -683,13 +683,13 @@ fn arguments_own_keys(
     match props_get(args.props, name) {
       Some(prop) =>
         if include_non_enum || prop.enumerable {
-          let index = Int64::from_int(i)
+          let index = Int::to_int64(i)
           seen.set(index, true)
           indices.push(index)
         }
       None =>
         if arguments_has_index(args, i) {
-          let index = Int64::from_int(i)
+          let index = Int::to_int64(i)
           seen.set(index, true)
           indices.push(index)
         }

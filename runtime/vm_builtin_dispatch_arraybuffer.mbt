@@ -23,14 +23,14 @@ fn call_builtin_arraybuffer(
       if dataview_is_oob(data) {
         return throw_type_error("ArrayBuffer is detached or resized")
       }
-      Number(Double::from_int(dataview_effective_length(data)))
+      Number(Int::to_double(dataview_effective_length(data)))
     }
     DataViewGetByteOffset => {
       let (_, data) = require_dataview_data(builtin.this_value)
       if dataview_is_oob(data) {
         return throw_type_error("ArrayBuffer is detached or resized")
       }
-      Number(Double::from_int(data.byte_offset))
+      Number(Int::to_double(data.byte_offset))
     }
     DataViewGetInt8 => {
       let (_, data) = require_dataview_data(builtin.this_value)
@@ -158,7 +158,7 @@ fn call_builtin_arraybuffer(
       let size_value = if args.is_empty() { Number(0.0) } else { args[0] }
       let new_len64 = to_index_int64(size_value)
       let max_int = 2147483647
-      if new_len64 > Int64::from_int(max_int) {
+      if new_len64 > Int::to_int64(max_int) {
         return throw_range_error("invalid array buffer length")
       }
       let new_len = Int64::to_int(new_len64)
@@ -169,7 +169,7 @@ fn call_builtin_arraybuffer(
       let size_value = if args.is_empty() { Number(0.0) } else { args[0] }
       let new_len64 = to_index_int64(size_value)
       let max_int = 2147483647
-      if new_len64 > Int64::from_int(max_int) {
+      if new_len64 > Int::to_int64(max_int) {
         return throw_range_error("invalid array buffer length")
       }
       let new_len = Int64::to_int(new_len64)

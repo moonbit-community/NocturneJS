@@ -25,12 +25,12 @@ fn new_error_value(
             props_set(
               value.props,
               "lineNumber",
-              property_data(Number(Double::from_int(line))),
+              property_data(Number(Int::to_double(line))),
             )
             props_set(
               value.props,
               "columnNumber",
-              property_data(Number(Double::from_int(column))),
+              property_data(Number(Int::to_double(column))),
             )
             props_set(value.props, "stack", property_data(String(stack)))
           } else {
@@ -98,12 +98,12 @@ fn new_error_value_with_pos(
       props_set(
         value.props,
         "lineNumber",
-        property_data(Number(Double::from_int(line))),
+        property_data(Number(Int::to_double(line))),
       )
       props_set(
         value.props,
         "columnNumber",
-        property_data(Number(Double::from_int(column))),
+        property_data(Number(Int::to_double(column))),
       )
       let stack = "\{message}:\{line}:\{column}"
       props_set(value.props, "stack", property_data(String(stack)))
