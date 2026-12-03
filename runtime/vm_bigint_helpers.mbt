@@ -264,7 +264,7 @@ fn parse_bigint_string_inner(text : String) -> @bigint.BigInt? {
   if index >= len {
     return None
   }
-  let view = trimmed.exact_view(start=index, end=len)
+  let view = trimmed.unsafe_view(start=index, end=len)
   let (value, ok) = parse_bigint_digits(view, radix)
   if !ok {
     return None

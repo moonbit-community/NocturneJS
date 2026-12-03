@@ -93,7 +93,8 @@ fn parse_float_string(text : String) -> Double {
   if first == Char::to_int('+') || first == Char::to_int('-') {
     index = index + 1
   }
-  let tail = view.exact_view(start=index)
+  // Numeric parsing uses UTF-16 code units, including unpaired surrogates.
+  let tail = view.unsafe_view(start=index, end=len)
   if tail.has_prefix("Infinity") {
     if first == Char::to_int('-') {
       return 0.0 - inf()
@@ -137,7 +138,7 @@ fn parse_float_string(text : String) -> Double {
       }
     }
   }
-  let slice = view.exact_view(end~)
+  let slice = view.unsafe_view(start=0, end~)
   try @string.parse_double(slice) catch {
     _ => nan()
   } noraise {

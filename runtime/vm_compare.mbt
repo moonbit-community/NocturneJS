@@ -136,7 +136,9 @@ fn compare_string(left : String, right : String, op : CompareOp) -> Bool {
 
 ///|
 fn string_lex_compare(left : String, right : String) -> Int {
-  left[:].lexical_compare(right[:])
+  let left = left.unsafe_view(start=0, end=left.length())
+  let right = right.unsafe_view(start=0, end=right.length())
+  left.lexical_compare(right)
 }
 
 ///|
