@@ -56,7 +56,7 @@ fn builtin_name_typedarray(func : BuiltinFunction) -> String {
 }
 
 ///|
-fn builtin_length_typedarray(func : BuiltinFunction) -> Int {
+fn builtin_length_typedarray(func : BuiltinFunction) -> Int32 {
   match func {
     TypedArrayConstructor => 0
     TypedArrayFrom => 1

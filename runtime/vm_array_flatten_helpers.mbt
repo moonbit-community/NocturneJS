@@ -2,24 +2,24 @@
 fn flatten_into_array(
   target : Value,
   source : Value,
-  source_len : Int,
-  target_index : Int,
-  depth : Int,
+  source_len : Int32,
+  target_index : Int32,
+  depth : Int32,
   mapper_fn : Value?,
   this_arg : Value,
-) -> Int raise {
+) -> Int32 raise {
   let mut next_index = target_index
   let mut source_index = 0
   let max_safe = Double::to_int(9007199254740991.0)
   while source_index < source_len {
-    let name = Int::to_string(source_index)
+    let name = Int32::to_string(source_index)
     if has_property_value(source, name) {
       let mut element = property_get(source, name)
       match mapper_fn {
         Some(func) =>
           element = call_value_with_this(
             func,
-            [element, Number(Int::to_double(source_index)), source],
+            [element, Number(Int32::to_double(source_index)), source],
             this_arg,
           )
         None => ()
@@ -43,7 +43,7 @@ fn flatten_into_array(
         }
         create_data_property_or_throw(
           target,
-          Int::to_string(next_index),
+          Int32::to_string(next_index),
           element,
         )
         next_index = next_index + 1

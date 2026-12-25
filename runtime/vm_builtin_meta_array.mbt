@@ -49,7 +49,7 @@ fn builtin_name_array(func : BuiltinFunction) -> String {
 }
 
 ///|
-fn builtin_length_array(func : BuiltinFunction) -> Int {
+fn builtin_length_array(func : BuiltinFunction) -> Int32 {
   match func {
     ArrayToString => 0
     ArrayToLocaleString => 0

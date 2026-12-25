@@ -3,7 +3,7 @@ fn init_typed_array_ctor(
   typed_array_ctor : Value,
   proto_obj : ObjectValue,
   ctor_kind : BuiltinFunction,
-  bytes_per_element : Int,
+  bytes_per_element : Int32,
   species_key : String,
 ) -> Value {
   let ctor = new_builtin_value(ctor_kind)
@@ -19,7 +19,7 @@ fn init_typed_array_ctor(
       props_set(
         builtin.props,
         "BYTES_PER_ELEMENT",
-        property_data_const(Number(Int::to_double(bytes_per_element))),
+        property_data_const(Number(Int32::to_double(bytes_per_element))),
       )
       set_accessor_property(
         builtin.props,
@@ -34,7 +34,7 @@ fn init_typed_array_ctor(
   props_set(
     proto_obj.props,
     "BYTES_PER_ELEMENT",
-    property_data_const(Number(Int::to_double(bytes_per_element))),
+    property_data_const(Number(Int32::to_double(bytes_per_element))),
   )
   ctor
 }

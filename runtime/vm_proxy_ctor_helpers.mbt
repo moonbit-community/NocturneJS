@@ -20,7 +20,7 @@ fn new_proxy_value(target : Value, handler : Value) -> Value raise {
     regexp_data: None,
     generator_data: None,
     async_generator_data: None,
-    proxy_data: Some({ target, handler, callable, constructable }),
+    proxy_data: Some({ target, handler, callable, constructable, }),
     map_data: None,
     set_data: None,
     map_iter_data: None,

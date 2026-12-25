@@ -92,7 +92,7 @@ fn call_builtin_array(
             let _ = property_set(
               obj,
               "length",
-              Number(Int::to_double(0)),
+              Number(Int32::to_double(0)),
               true,
             )
             Undefined
@@ -360,7 +360,7 @@ fn call_builtin_array(
       if actual < 0 || actual >= len {
         Undefined
       } else {
-        property_get(obj, Int::to_string(actual))
+        property_get(obj, Int32::to_string(actual))
       }
     }
     ArrayMap => {

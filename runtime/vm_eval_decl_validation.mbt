@@ -182,8 +182,8 @@ fn eval_body_has_lexical_decls(body : Array[@engine.Stmt]) -> Bool {
 ///|
 fn collect_top_level_function_decls(
   body : Array[@engine.Stmt],
-) -> @hashmap.HashMap[Int, Bool] {
-  let out : @hashmap.HashMap[Int, Bool] = HashMap([])
+) -> @hashmap.HashMap[Int32, Bool] {
+  let out : @hashmap.HashMap[Int32, Bool] = HashMap([])
   for stmt in body {
     match stmt {
       FunctionDecl(func) => out.set(func.offset, true)

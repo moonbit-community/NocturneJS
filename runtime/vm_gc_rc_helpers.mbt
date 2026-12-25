@@ -1,15 +1,15 @@
 ///|
-fn rc_meta_register(id : Int) -> Unit {
+fn rc_meta_register(id : Int32) -> Unit {
   gc_rc_meta_ref().update(fn(table) {
     if !table.contains(id) {
-      table.set(id, { ref_count: 0 })
+      table.set(id, { ref_count: 0, })
     }
     table
   })
 }
 
 ///|
-fn rc_meta_remove(id : Int) -> Unit {
+fn rc_meta_remove(id : Int32) -> Unit {
   gc_rc_meta_ref().update(fn(table) {
     let _ = table.remove(id)
     table
@@ -17,18 +17,18 @@ fn rc_meta_remove(id : Int) -> Unit {
 }
 
 ///|
-fn rc_meta_incref(id : Int) -> Unit {
+fn rc_meta_incref(id : Int32) -> Unit {
   gc_rc_meta_ref().update(fn(table) {
     match table.get(id) {
       Some(meta) => meta.ref_count = meta.ref_count + 1
-      None => table.set(id, { ref_count: 1 })
+      None => table.set(id, { ref_count: 1, })
     }
     table
   })
 }
 
 ///|
-fn rc_meta_decref(id : Int) -> Unit {
+fn rc_meta_decref(id : Int32) -> Unit {
   gc_rc_meta_ref().update(fn(table) {
     match table.get(id) {
       Some(meta) =>
@@ -280,7 +280,7 @@ fn props_clear(props : Props) -> Unit {
 }
 
 ///|
-fn rc_truncate_optional_values(values : Array[Value?], new_len : Int) -> Unit {
+fn rc_truncate_optional_values(values : Array[Value?], new_len : Int32) -> Unit {
   let mut index = new_len
   while index < values.length() {
     rc_decref_optional_value(values[index])

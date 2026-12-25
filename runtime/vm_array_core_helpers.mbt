@@ -16,10 +16,10 @@ fn typed_array_join(data : TypedArrayData, sep : String) -> String {
 }
 
 ///|
-fn array_like_length(value : Value) -> Int raise {
+fn array_like_length(value : Value) -> Int32 raise {
   let len64 = array_like_length_int64(value)
   let max_int = 2147483647
-  if len64 > Int::to_int64(max_int) {
+  if len64 > Int32::to_int64(max_int) {
     max_int
   } else {
     Int64::to_int(len64)
@@ -47,7 +47,7 @@ fn array_like_length_int64(value : Value) -> Int64 raise {
 }
 
 ///|
-fn array_species_create(obj : Value, len : Int) -> Value raise {
+fn array_species_create(obj : Value, len : Int32) -> Value raise {
   if !is_array_value(obj) {
     let array_proto_value = match current_env() {
       Some(env) =>
@@ -102,14 +102,14 @@ fn array_species_create(obj : Value, len : Int) -> Value raise {
       proto=array_proto_value,
     )
   }
-  call_constructor(species, [Number(Int::to_double(len))])
+  call_constructor(species, [Number(Int32::to_double(len))])
 }
 
 ///|
 fn array_species_create64(obj : Value, len : Int64) -> Value raise {
   let max_int = 2147483647
   if !is_array_value(obj) {
-    if len > Int::to_int64(max_int) {
+    if len > Int32::to_int64(max_int) {
       return throw_range_error("invalid array length")
     }
     let array_proto_value = match current_env() {
@@ -152,7 +152,7 @@ fn array_species_create64(obj : Value, len : Int64) -> Value raise {
     }
   }
   if species is Undefined {
-    if len > Int::to_int64(max_int) {
+    if len > Int32::to_int64(max_int) {
       return throw_range_error("invalid array length")
     }
     let array_proto_value = match current_env() {
@@ -210,7 +210,7 @@ fn typed_array_species_create64(
   len : Int64,
 ) -> Value raise {
   let max_int = 2147483647
-  if len > Int::to_int64(max_int) {
+  if len > Int32::to_int64(max_int) {
     return throw_range_error("invalid typed array length")
   }
   let ctor = typed_array_species_constructor(obj, kind)
@@ -229,7 +229,7 @@ fn typed_array_create_from_constructor(
   len : Int64,
 ) -> Value raise {
   let max_int = 2147483647
-  if len < 0L || len > Int::to_int64(max_int) {
+  if len < 0L || len > Int32::to_int64(max_int) {
     return throw_range_error("invalid typed array length")
   }
   let result = call_constructor(ctor, [Number(Int64::to_double(len))])
@@ -270,7 +270,7 @@ fn array_join(arr : ArrayValue, sep : String) -> String {
   let parts : Array[String] = []
   let len = arr.elements.length()
   for i = 0; i < len; i = i + 1 {
-    let name = Int::to_string(i)
+    let name = Int32::to_string(i)
     let mut value_opt : Value? = None
     match props_get(arr.props, name) {
       Some(prop) => value_opt = Some(prop.value)

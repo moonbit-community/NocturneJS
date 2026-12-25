@@ -119,7 +119,7 @@ fn module_execute_sync(path : String) -> Unit raise {
 }
 
 ///|
-fn module_async_callback_data_set(id : Int, path : String) -> Unit {
+fn module_async_callback_data_set(id : Int32, path : String) -> Unit {
   module_async_callback_data_ref.update(fn(table) {
     table.set(id, path)
     table
@@ -127,7 +127,7 @@ fn module_async_callback_data_set(id : Int, path : String) -> Unit {
 }
 
 ///|
-fn module_async_callback_data_get(id : Int) -> String? {
+fn module_async_callback_data_get(id : Int32) -> String? {
   let mut value : String? = None
   module_async_callback_data_ref.update(fn(table) {
     value = table.get(id)
@@ -138,7 +138,7 @@ fn module_async_callback_data_get(id : Int) -> String? {
 
 ///|
 fn module_import_dynamic_job_data_set(
-  id : Int,
+  id : Int32,
   data : ModuleImportDynamicJobData,
 ) -> Unit {
   module_import_dynamic_job_data_ref.update(fn(table) {
@@ -153,7 +153,9 @@ fn module_import_dynamic_job_data_set(
 }
 
 ///|
-fn module_import_dynamic_job_data_take(id : Int) -> ModuleImportDynamicJobData? {
+fn module_import_dynamic_job_data_take(
+  id : Int32,
+) -> ModuleImportDynamicJobData? {
   let mut value : ModuleImportDynamicJobData? = None
   module_import_dynamic_job_data_ref.update(fn(table) {
     value = table.get(id)
@@ -361,9 +363,9 @@ fn module_async_evaluation_fulfilled(path : String) -> Unit raise {
 ///|
 fn module_inner_evaluation(
   path : String,
-  index : Int,
+  index : Int32,
   stack : Array[String],
-) -> Int raise {
+) -> Int32 raise {
   let mut info = match module_eval_info_get(path) {
     Some(value) => value
     None => return index

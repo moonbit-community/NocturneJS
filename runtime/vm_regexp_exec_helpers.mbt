@@ -68,7 +68,7 @@ fn regexp_exec_value(
   let use_last_index = exec_data.global || exec_data.sticky
   let mut last_index = if use_last_index { last_index_value } else { 0L }
   if use_last_index {
-    let len64 = Int::to_int64(len)
+    let len64 = Int32::to_int64(len)
     if last_index > len64 {
       set_regexp_last_index(obj, 0)
       return Null
@@ -110,7 +110,7 @@ fn regexp_exec_value(
           props_set(
             arr.props,
             "index",
-            property_data(Number(Int::to_double(start))),
+            property_data(Number(Int32::to_double(start))),
           )
           props_set(arr.props, "input", property_data(String(input)))
           props_set(arr.props, "groups", property_data(groups_value))
@@ -147,7 +147,7 @@ fn regexp_test_value(
   let use_last_index = exec_data.global || exec_data.sticky
   let mut last_index = if use_last_index { last_index_value } else { 0L }
   if use_last_index {
-    let len64 = Int::to_int64(len)
+    let len64 = Int32::to_int64(len)
     if last_index > len64 {
       set_regexp_last_index(obj, 0)
       return false
@@ -180,7 +180,7 @@ fn regexp_test_value(
 fn regexp_match_from(
   data : RegexpData,
   input : String,
-  start : Int,
+  start : Int32,
   sticky : Bool,
 ) -> RegexpMatch? {
   regexp_match_from_program(data.regex, input, start, sticky)
@@ -190,9 +190,9 @@ fn regexp_match_from(
 fn regexp_match_indices_from(
   data : RegexpData,
   input : String,
-  start : Int,
+  start : Int32,
   sticky : Bool,
-) -> (Int, Int, Array[CaptureSpan?])? {
+) -> (Int32, Int32, Array[CaptureSpan?])? {
   regexp_match_indices_from_program(data.regex, input, start, sticky)
 }
 
@@ -209,8 +209,8 @@ fn has_named_captures(capture_names : Array[String?]) -> Bool {
 ///|
 fn build_regexp_elements(
   input : String,
-  start : Int,
-  end : Int,
+  start : Int32,
+  end : Int32,
   captures : Array[CaptureSpan?],
 ) -> Array[Value?] {
   let values = Array::make(captures.length() + 1, None)
@@ -264,8 +264,8 @@ fn build_regexp_groups(
 
 ///|
 fn build_regexp_indices(
-  start : Int,
-  end : Int,
+  start : Int32,
+  end : Int32,
   group_indices : Array[CaptureSpan?],
   capture_names : Array[String?],
 ) -> Value {
@@ -285,8 +285,8 @@ fn build_regexp_indices(
     }
   }
   let pair : Array[Value?] = [
-    Some(Number(Int::to_double(start))),
-    Some(Number(Int::to_double(end))),
+    Some(Number(Int32::to_double(start))),
+    Some(Number(Int32::to_double(end))),
   ]
   values[0] = Some(new_array_value(pair))
   let mut i = 0
@@ -294,8 +294,8 @@ fn build_regexp_indices(
     let val = match entry {
       Some(span) =>
         new_array_value([
-          Some(Number(Int::to_double(span.start))),
-          Some(Number(Int::to_double(span.end))),
+          Some(Number(Int32::to_double(span.start))),
+          Some(Number(Int32::to_double(span.end))),
         ])
       None => Undefined
     }
@@ -331,11 +331,11 @@ fn regexp_last_index(obj : ObjectValue) -> Int64 raise {
 }
 
 ///|
-fn set_regexp_last_index(obj : ObjectValue, index : Int) -> Unit raise {
+fn set_regexp_last_index(obj : ObjectValue, index : Int32) -> Unit raise {
   let _ = property_set(
     Object(obj),
     "lastIndex",
-    Number(Int::to_double(index)),
+    Number(Int32::to_double(index)),
     true,
   )
 }

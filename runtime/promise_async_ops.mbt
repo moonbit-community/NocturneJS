@@ -109,7 +109,7 @@ fn perform_promise_then(
 ///|
 fn promise_all_remaining_add(
   remaining : PromiseAllRemaining,
-  addend : Int,
+  addend : Int32,
 ) -> Bool {
   remaining.count = remaining.count + addend
   remaining.count == 0
@@ -144,7 +144,7 @@ fn promise_species_constructor(promise : Value) -> Value raise {
 
 ///|
 fn create_promise_resolving_functions(promise : Value) -> (Value, Value) {
-  let shared = PromiseResolveShared::{ already_resolved: false }
+  let shared = PromiseResolveShared::{ already_resolved: false, }
   let resolve = new_builtin_value(PromiseResolveFunction)
   let reject = new_builtin_value(PromiseRejectFunction)
   match resolve {
@@ -173,7 +173,7 @@ fn new_promise_capability_executor() -> Value {
   let executor = new_builtin_value(PromiseCapabilityExecutor)
   match executor {
     Builtin(builtin) =>
-      promise_executor_data_set(builtin.id, { resolve: None, reject: None })
+      promise_executor_data_set(builtin.id, { resolve: None, reject: None, })
     _ => ()
   }
   executor
@@ -280,8 +280,8 @@ fn new_promise_finally_thrower(value : Value) -> Value {
 }
 
 ///|
-fn set_array_index(values : Value, index : Int, value : Value) -> Unit raise {
-  let name = Int::to_string(index)
+fn set_array_index(values : Value, index : Int32, value : Value) -> Unit raise {
+  let name = Int32::to_string(index)
   create_data_property_or_throw(values, name, value)
 }
 
@@ -308,7 +308,7 @@ fn promise_then_value(promise : Value, value : Value) -> Value raise {
 fn promise_all_value(
   this_value : Value,
   iterable : Value,
-  mode : Int,
+  mode : Int32,
 ) -> Value raise {
   if !is_object_like(this_value) {
     return throw_type_error("not an object")
@@ -343,7 +343,7 @@ fn promise_all_value(
     err => raise err
   }
   let values = new_array_value([])
-  let remaining = PromiseAllRemaining::{ count: 1 }
+  let remaining = PromiseAllRemaining::{ count: 1, }
   let mut index = 0
   try {
     while true {
@@ -387,7 +387,7 @@ fn promise_all_value(
           [item],
           this_value,
         )
-        let shared = PromiseAllElementShared::{ already_called: false }
+        let shared = PromiseAllElementShared::{ already_called: false, }
         let result_resolve = if mode == 2 { reject } else { resolve }
         let resolve_data = PromiseAllElementData::{
           shared,

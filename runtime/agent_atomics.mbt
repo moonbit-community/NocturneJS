@@ -1,14 +1,14 @@
 ///|
 priv struct Test262AgentState {
-  id : Int
+  id : Int32
   env : Env
   mut broadcast_callback : Value?
 }
 
 ///|
 priv struct AgentLockEntry {
-  buffer_id : Int
-  byte_index : Int
+  buffer_id : Int32
+  byte_index : Int32
   is_bigint : Bool
 }
 
@@ -22,9 +22,9 @@ enum AtomicsWaitStatus {
 
 ///|
 priv struct AtomicsWaiter {
-  id : Int
-  buffer_id : Int
-  byte_index : Int
+  id : Int32
+  buffer_id : Int32
+  byte_index : Int32
   status : AtomicsWaitStatus
   start_time : Int64
   deadline : Int64?
@@ -34,12 +34,12 @@ priv struct AtomicsWaiter {
 ///|
 priv struct AgentReportEntry {
   message : String
-  waiter_ids : Array[Int]
-  duration_waiter_id : Int?
+  waiter_ids : Array[Int32]
+  duration_waiter_id : Int32?
 }
 
 ///|
-let agent_table_ref : Ref[Map[Int, Test262AgentState]] = Ref(Map([]))
+let agent_table_ref : Ref[Map[Int32, Test262AgentState]] = Ref(Map([]))
 
 ///|
 let agent_report_queue_ref : Ref[Array[AgentReportEntry]] = Ref([])
@@ -48,37 +48,37 @@ let agent_report_queue_ref : Ref[Array[AgentReportEntry]] = Ref([])
 let agent_lock_queue_ref : Ref[Array[AgentLockEntry]] = Ref([])
 
 ///|
-let agent_spin_load_ref : Ref[Map[String, Int]] = Ref(Map([]))
+let agent_spin_load_ref : Ref[Map[String, Int32]] = Ref(Map([]))
 
 ///|
-let next_agent_id_ref : Ref[Int] = Ref(1)
+let next_agent_id_ref : Ref[Int32] = Ref(1)
 
 ///|
-let current_agent_id_ref : Ref[Int?] = Ref(None)
+let current_agent_id_ref : Ref[Int32?] = Ref(None)
 
 ///|
 let agent_clock_ref : Ref[Int64] = Ref(0)
 
 ///|
-let agent_local_clock_ref : Ref[Map[Int, Int64]] = Ref(Map([]))
+let agent_local_clock_ref : Ref[Map[Int32, Int64]] = Ref(Map([]))
 
 ///|
-let atomics_waiter_table_ref : Ref[Map[Int, AtomicsWaiter]] = Ref(Map([]))
+let atomics_waiter_table_ref : Ref[Map[Int32, AtomicsWaiter]] = Ref(Map([]))
 
 ///|
-let atomics_waiter_list_ref : Ref[Array[Int]] = Ref([])
+let atomics_waiter_list_ref : Ref[Array[Int32]] = Ref([])
 
 ///|
-let atomics_waiter_next_id_ref : Ref[Int] = Ref(1)
+let atomics_waiter_next_id_ref : Ref[Int32] = Ref(1)
 
 ///|
-let atomics_waiter_stack_ref : Ref[Map[Int, Array[Int]]] = Ref(Map([]))
+let atomics_waiter_stack_ref : Ref[Map[Int32, Array[Int32]]] = Ref(Map([]))
 
 ///|
-let atomics_notify_time_ref : Ref[Map[Int, Int64]] = Ref(Map([]))
+let atomics_notify_time_ref : Ref[Map[Int32, Int64]] = Ref(Map([]))
 
 ///|
-let atomics_waiter_pending_duration_ref : Ref[Map[Int, Int]] = Ref(Map([]))
+let atomics_waiter_pending_duration_ref : Ref[Map[Int32, Int32]] = Ref(Map([]))
 
 ///|
 let atomics_waiter_token_prefix = "\u{00}atomics_waiter:"
@@ -96,8 +96,8 @@ fn rc_decref_agent_state(state : Test262AgentState) -> Unit {
 }
 
 ///|
-fn current_agent_id() -> Int? {
-  let mut value : Int? = None
+fn current_agent_id() -> Int32? {
+  let mut value : Int32? = None
   current_agent_id_ref.update(fn(current) {
     value = current
     current
@@ -106,7 +106,7 @@ fn current_agent_id() -> Int? {
 }
 
 ///|
-fn with_agent_id(id : Int?, f : () -> Value raise) -> Value raise {
+fn with_agent_id(id : Int32?, f : () -> Value raise) -> Value raise {
   let prev = current_agent_id()
   current_agent_id_ref.update(fn(_) { id })
   defer current_agent_id_ref.update(fn(_) { prev })
@@ -114,8 +114,8 @@ fn with_agent_id(id : Int?, f : () -> Value raise) -> Value raise {
 }
 
 ///|
-fn next_agent_id() -> Int {
-  let mut value : Int = 0
+fn next_agent_id() -> Int32 {
+  let mut value : Int32 = 0
   next_agent_id_ref.update(fn(current) {
     value = current
     current + 1
@@ -136,7 +136,7 @@ fn agent_table_snapshot() -> Array[Test262AgentState] {
 }
 
 ///|
-fn agent_state_get(id : Int) -> Test262AgentState? {
+fn agent_state_get(id : Int32) -> Test262AgentState? {
   let mut value : Test262AgentState? = None
   agent_table_ref.update(fn(table) {
     value = table.get(id)
@@ -170,12 +170,12 @@ fn agent_table_clear() -> Unit {
 
 ///|
 fn agent_lock_enqueue(
-  buffer_id : Int,
-  byte_index : Int,
+  buffer_id : Int32,
+  byte_index : Int32,
   is_bigint : Bool,
 ) -> Unit {
   // Track agent spin-lock acquisitions for test262's single-threaded harness.
-  let entry = AgentLockEntry::{ buffer_id, byte_index, is_bigint }
+  let entry = AgentLockEntry::{ buffer_id, byte_index, is_bigint, }
   agent_lock_queue_ref.update(fn(queue) {
     queue.push(entry)
     queue
@@ -184,8 +184,8 @@ fn agent_lock_enqueue(
 
 ///|
 fn agent_lock_has_pending(
-  buffer_id : Int,
-  byte_index : Int,
+  buffer_id : Int32,
+  byte_index : Int32,
   is_bigint : Bool,
 ) -> Bool {
   let mut found = false
@@ -204,7 +204,11 @@ fn agent_lock_has_pending(
 }
 
 ///|
-fn agent_lock_pop(buffer_id : Int, byte_index : Int, is_bigint : Bool) -> Unit {
+fn agent_lock_pop(
+  buffer_id : Int32,
+  byte_index : Int32,
+  is_bigint : Bool,
+) -> Unit {
   agent_lock_queue_ref.update(fn(queue) {
     let next : Array[AgentLockEntry] = []
     let mut removed = false
@@ -223,19 +227,23 @@ fn agent_lock_pop(buffer_id : Int, byte_index : Int, is_bigint : Bool) -> Unit {
 }
 
 ///|
-fn agent_spin_key(agent_id : Int, buffer_id : Int, byte_index : Int) -> String {
-  Int::to_string(agent_id) +
+fn agent_spin_key(
+  agent_id : Int32,
+  buffer_id : Int32,
+  byte_index : Int32,
+) -> String {
+  Int32::to_string(agent_id) +
   ":" +
-  Int::to_string(buffer_id) +
+  Int32::to_string(buffer_id) +
   ":" +
-  Int::to_string(byte_index)
+  Int32::to_string(byte_index)
 }
 
 ///|
 fn agent_spin_should_release(
-  agent_id : Int,
-  buffer_id : Int,
-  byte_index : Int,
+  agent_id : Int32,
+  buffer_id : Int32,
+  byte_index : Int32,
 ) -> Bool {
   // Let agent spin loops on Atomics.load exit without real concurrency.
   let key = agent_spin_key(agent_id, buffer_id, byte_index)
@@ -257,7 +265,11 @@ fn agent_spin_should_release(
 }
 
 ///|
-fn agent_spin_clear(agent_id : Int, buffer_id : Int, byte_index : Int) -> Unit {
+fn agent_spin_clear(
+  agent_id : Int32,
+  buffer_id : Int32,
+  byte_index : Int32,
+) -> Unit {
   let key = agent_spin_key(agent_id, buffer_id, byte_index)
   agent_spin_load_ref.update(fn(table) {
     let _ = table.remove(key)
@@ -266,7 +278,7 @@ fn agent_spin_clear(agent_id : Int, buffer_id : Int, byte_index : Int) -> Unit {
 }
 
 ///|
-fn atomics_next_waiter_id() -> Int {
+fn atomics_next_waiter_id() -> Int32 {
   let mut id = 0
   atomics_waiter_next_id_ref.update(fn(current) {
     id = current
@@ -284,7 +296,7 @@ fn atomics_waiter_set(waiter : AtomicsWaiter) -> Unit {
 }
 
 ///|
-fn atomics_waiter_get(id : Int) -> AtomicsWaiter? {
+fn atomics_waiter_get(id : Int32) -> AtomicsWaiter? {
   let mut value : AtomicsWaiter? = None
   atomics_waiter_table_ref.update(fn(table) {
     value = table.get(id)
@@ -307,7 +319,7 @@ fn atomics_waiter_add(waiter : AtomicsWaiter) -> Unit {
 
 ///|
 fn atomics_waiter_update_status(
-  id : Int,
+  id : Int32,
   status : AtomicsWaitStatus,
   notify_time : Int64?,
 ) -> Unit {
@@ -360,7 +372,7 @@ fn atomics_update_waiter_timeouts(now : Int64) -> Unit {
 }
 
 ///|
-fn atomics_record_notify_time(buffer_id : Int, now : Int64) -> Unit {
+fn atomics_record_notify_time(buffer_id : Int32, now : Int64) -> Unit {
   atomics_notify_time_ref.update(fn(table) {
     table.set(buffer_id, now)
     table
@@ -368,7 +380,7 @@ fn atomics_record_notify_time(buffer_id : Int, now : Int64) -> Unit {
 }
 
 ///|
-fn atomics_agent_push_waiter(agent_id : Int, waiter_id : Int) -> Unit {
+fn atomics_agent_push_waiter(agent_id : Int32, waiter_id : Int32) -> Unit {
   atomics_waiter_stack_ref.update(fn(table) {
     let stack = match table.get(agent_id) {
       Some(existing) => existing
@@ -382,7 +394,10 @@ fn atomics_agent_push_waiter(agent_id : Int, waiter_id : Int) -> Unit {
 }
 
 ///|
-fn atomics_agent_set_pending_duration(agent_id : Int, waiter_id : Int) -> Unit {
+fn atomics_agent_set_pending_duration(
+  agent_id : Int32,
+  waiter_id : Int32,
+) -> Unit {
   atomics_waiter_pending_duration_ref.update(fn(table) {
     table.set(agent_id, waiter_id)
     table
@@ -390,8 +405,8 @@ fn atomics_agent_set_pending_duration(agent_id : Int, waiter_id : Int) -> Unit {
 }
 
 ///|
-fn atomics_agent_take_pending_duration(agent_id : Int) -> Int? {
-  let mut value : Int? = None
+fn atomics_agent_take_pending_duration(agent_id : Int32) -> Int32? {
+  let mut value : Int32? = None
   atomics_waiter_pending_duration_ref.update(fn(table) {
     value = table.get(agent_id)
     let _ = table.remove(agent_id)
@@ -401,8 +416,8 @@ fn atomics_agent_take_pending_duration(agent_id : Int) -> Int? {
 }
 
 ///|
-fn atomics_agent_last_waiter(agent_id : Int) -> Int? {
-  let mut value : Int? = None
+fn atomics_agent_last_waiter(agent_id : Int32) -> Int32? {
+  let mut value : Int32? = None
   atomics_waiter_stack_ref.update(fn(table) {
     match table.get(agent_id) {
       Some(stack) =>
@@ -417,7 +432,7 @@ fn atomics_agent_last_waiter(agent_id : Int) -> Int? {
 }
 
 ///|
-fn atomics_waiter_status_string(id : Int, now : Int64) -> String {
+fn atomics_waiter_status_string(id : Int32, now : Int64) -> String {
   atomics_update_waiter_timeouts(now)
   match atomics_waiter_get(id) {
     Some(waiter) =>
@@ -431,7 +446,7 @@ fn atomics_waiter_status_string(id : Int, now : Int64) -> String {
 }
 
 ///|
-fn atomics_waiter_duration_ms(waiter_id : Int, now : Int64) -> Int64 {
+fn atomics_waiter_duration_ms(waiter_id : Int32, now : Int64) -> Int64 {
   match atomics_waiter_get(waiter_id) {
     Some(waiter) => {
       let start = waiter.start_time
@@ -459,8 +474,8 @@ fn atomics_waiter_duration_ms(waiter_id : Int, now : Int64) -> Int64 {
 }
 
 ///|
-fn atomics_collect_waiter_ids(message : String) -> Array[Int] {
-  let ids : Array[Int] = []
+fn atomics_collect_waiter_ids(message : String) -> Array[Int32] {
+  let ids : Array[Int32] = []
   let prefix = atomics_waiter_token_prefix
   let prefix_len = prefix.length()
   let len = message.length()
@@ -474,7 +489,7 @@ fn atomics_collect_waiter_ids(message : String) -> Array[Int] {
       let mut id = 0
       let mut has_digit = false
       while j < len {
-        let code = UInt16::to_int(message.code_unit_at(j))
+        let code = UInt16::to_int(message[j])
         if code >= zero && code <= nine {
           id = id * 10 + (code - zero)
           has_digit = true
@@ -510,7 +525,7 @@ fn replace_once(text : String, from : String, to : String) -> String {
 }
 
 ///|
-fn atomics_should_report_timeout_after(waiter_id : Int) -> Bool {
+fn atomics_should_report_timeout_after(waiter_id : Int32) -> Bool {
   match atomics_waiter_get(waiter_id) {
     Some(waiter) => {
       let mut notify_time : Int64? = None
@@ -534,7 +549,7 @@ fn atomics_should_report_timeout_after(waiter_id : Int) -> Bool {
 ///|
 fn atomics_resolve_message(
   message : String,
-  waiter_ids : Array[Int],
+  waiter_ids : Array[Int32],
   now : Int64,
 ) -> String {
   let prefix = atomics_waiter_token_prefix
@@ -551,7 +566,7 @@ fn atomics_resolve_message(
       let mut id = 0
       let mut has_digit = false
       while j < len {
-        let code = UInt16::to_int(message.code_unit_at(j))
+        let code = UInt16::to_int(message[j])
         if code >= zero && code <= nine {
           id = id * 10 + (code - zero)
           has_digit = true
@@ -591,10 +606,10 @@ fn atomics_resolve_message(
 ///|
 fn agent_report_push(
   message : String,
-  waiter_ids : Array[Int],
-  duration_waiter_id : Int?,
+  waiter_ids : Array[Int32],
+  duration_waiter_id : Int32?,
 ) -> Unit {
-  let entry = AgentReportEntry::{ message, waiter_ids, duration_waiter_id }
+  let entry = AgentReportEntry::{ message, waiter_ids, duration_waiter_id, }
   agent_report_queue_ref.update(fn(queue) {
     queue.push(entry)
     queue
@@ -684,7 +699,7 @@ fn agent_clock_advance(delta_ms : Int64) -> Int64 {
 }
 
 ///|
-fn agent_local_clock_now(agent_id : Int) -> Int64 {
+fn agent_local_clock_now(agent_id : Int32) -> Int64 {
   let mut value : Int64? = None
   agent_local_clock_ref.update(fn(table) {
     value = table.get(agent_id)
@@ -704,7 +719,7 @@ fn agent_local_clock_now(agent_id : Int) -> Int64 {
 }
 
 ///|
-fn agent_local_clock_advance(agent_id : Int, delta_ms : Int64) -> Int64 {
+fn agent_local_clock_advance(agent_id : Int32, delta_ms : Int64) -> Int64 {
   let mut next_value : Int64 = 0
   agent_local_clock_ref.update(fn(table) {
     let current = match table.get(agent_id) {

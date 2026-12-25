@@ -11,7 +11,7 @@ fn builtin_name_bigint(func : BuiltinFunction) -> String {
 }
 
 ///|
-fn builtin_length_bigint(func : BuiltinFunction) -> Int {
+fn builtin_length_bigint(func : BuiltinFunction) -> Int32 {
   match func {
     BigIntConstructor => 1
     BigIntToString => 0

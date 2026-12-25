@@ -8,8 +8,8 @@ fn reverse_string_units(value : String) -> String {
   let mut i = len
   while i > 0 {
     i = i - 1
-    let code = UInt16::to_int(value.code_unit_at(i))
-    sb.write_char(Int::unsafe_to_char(code))
+    let code = UInt16::to_int(value[i])
+    sb.write_char(Int32::unsafe_to_char(code))
   }
   sb.to_string()
 }
@@ -24,13 +24,13 @@ fn reverse_input_for_flags(input : String, flags : RegexpFlags) -> String {
 }
 
 ///|
-fn reverse_capture_span(len : Int, span : CaptureSpan) -> CaptureSpan {
-  { start: len - span.end, end: len - span.start }
+fn reverse_capture_span(len : Int32, span : CaptureSpan) -> CaptureSpan {
+  { start: len - span.end, end: len - span.start, }
 }
 
 ///|
 fn reverse_captures(
-  len : Int,
+  len : Int32,
   captures : Array[CaptureSpan?],
 ) -> Array[CaptureSpan?] {
   let result : Array[CaptureSpan?] = []
@@ -57,7 +57,7 @@ fn reverse_class_set_strings(set : ClassSet, unicode : Bool) -> ClassSet {
       }
       strings.push(reversed)
     }
-    { ranges: set.ranges, strings }
+    { ranges: set.ranges, strings, }
   }
 }
 
@@ -86,7 +86,7 @@ fn reverse_regex_node(node : RegexNode, unicode : Bool) -> RegexNode {
     }
     AlternationCached(branches, clear_indices) => {
       let reversed : Array[RegexNode] = []
-      let reversed_clear : Array[Array[Int]] = []
+      let reversed_clear : Array[Array[Int32]] = []
       let mut i = 0
       while i < branches.length() {
         reversed.push(reverse_regex_node(branches[i], unicode))

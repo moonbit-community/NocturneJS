@@ -1,7 +1,7 @@
 ///|
 pub struct BuiltinValue {
   kind : BuiltinFunction
-  id : Int
+  id : Int32
   props : Props
   mut this_value : Value?
   mut proto : Value?

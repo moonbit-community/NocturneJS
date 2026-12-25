@@ -103,7 +103,7 @@ fn parse_group(p : RegexpParser) -> RegexNode raise {
 }
 
 ///|
-fn parse_modifiers(p : RegexpParser) -> Int raise {
+fn parse_modifiers(p : RegexpParser) -> Int32 raise {
   let mut mask = 0
   while true {
     match parser_peek(p) {
@@ -127,9 +127,9 @@ fn parse_modifiers(p : RegexpParser) -> Int raise {
 ///|
 fn update_modifier(
   value : Bool,
-  add_mask : Int,
-  remove_mask : Int,
-  mask : Int,
+  add_mask : Int32,
+  remove_mask : Int32,
+  mask : Int32,
 ) -> Bool {
   let mut result = value
   if (add_mask & mask) != 0 {
@@ -162,7 +162,7 @@ fn flags_with_overrides(
 }
 
 ///|
-fn parse_literal_codepoint(p : RegexpParser) -> Int raise {
+fn parse_literal_codepoint(p : RegexpParser) -> Int32 raise {
   match parser_next(p) {
     Some(code) =>
       if (p.flags.unicode || p.flags.unicode_sets) &&
@@ -391,8 +391,8 @@ fn parse_disjunction(p : RegexpParser) -> RegexNode raise {
 ///|
 fn resolve_backreferences(
   node : RegexNode,
-  name_indices : Map[String, Array[Int]],
-  capture_count : Int,
+  name_indices : Map[String, Array[Int32]],
+  capture_count : Int32,
 ) -> RegexNode raise {
   match node {
     NamedBackReference(name) =>
@@ -497,11 +497,11 @@ fn cache_alternations(node : RegexNode) -> RegexNode {
       for entry in nodes {
         cached_nodes.push(cache_alternations(entry))
       }
-      let all_indices : Array[Int] = []
+      let all_indices : Array[Int32] = []
       for entry in cached_nodes {
         collect_capture_indices_into(entry, all_indices)
       }
-      let clear_by_branch : Array[Array[Int]] = []
+      let clear_by_branch : Array[Array[Int32]] = []
       for entry in cached_nodes {
         let branch_indices = collect_capture_indices(entry)
         clear_by_branch.push(capture_indices_diff(all_indices, branch_indices))

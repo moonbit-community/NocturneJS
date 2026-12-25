@@ -75,7 +75,7 @@ fn rc_decref_gen_resume(resume_state : GenResume) -> Unit {
 ///|
 fn async_generator_clear_request(
   data : AsyncGeneratorData,
-  index : Int,
+  index : Int32,
   request : AsyncGeneratorRequest,
 ) -> Unit {
   rc_decref_gen_resume(request.resume_state)
@@ -103,7 +103,7 @@ fn async_generator_enqueue_request(
   rc_incref_value(promise)
   rc_incref_value(resolve)
   rc_incref_value(reject)
-  data.queue.push({ resume_state, promise, resolve, reject })
+  data.queue.push({ resume_state, promise, resolve, reject, })
   if !(data.state is Executing) {
     async_generator_resume_next(obj, None)
   }

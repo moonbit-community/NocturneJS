@@ -1,5 +1,5 @@
 ///|
-fn new_array_iterator(obj : Value, kind : Int) -> Value {
+fn new_array_iterator(obj : Value, kind : Int32) -> Value {
   let iterator = new_object_value_with_proto(
     value_from_object(array_iterator_proto()),
   )
@@ -18,7 +18,7 @@ fn new_array_iterator(obj : Value, kind : Int) -> Value {
       props_set(
         iter_obj.props,
         array_iter_kind_key,
-        property_data_non_enum(Number(Int::to_double(kind))),
+        property_data_non_enum(Number(Int32::to_double(kind))),
       )
     }
     _ => ()
@@ -81,7 +81,7 @@ fn array_iterator_next(this_value : Value?) -> Value raise {
   let index = to_int32(to_number(index_value))
   let kind = to_int32(to_number(kind_value))
   let obj = to_object(target)
-  let mut typed_len : Int? = None
+  let mut typed_len : Int32? = None
   match obj {
     Array(arr) =>
       match arr.typed_array_data {
@@ -107,8 +107,8 @@ fn array_iterator_next(this_value : Value?) -> Value raise {
     )
     return iterator_result(Undefined, true)
   }
-  let key = Number(Int::to_double(index))
-  let key_name = Int::to_string(index)
+  let key = Number(Int32::to_double(index))
+  let key_name = Int32::to_string(index)
   let mut fast_value : Value? = None
   match obj {
     Array(arr) =>
@@ -136,7 +136,7 @@ fn array_iterator_next(this_value : Value?) -> Value raise {
   props_set(
     iter_obj.props,
     array_iter_index_key,
-    property_data_non_enum(Number(Int::to_double(index + 1))),
+    property_data_non_enum(Number(Int32::to_double(index + 1))),
   )
   iterator_result(result, false)
 }

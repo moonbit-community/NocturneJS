@@ -15,7 +15,7 @@ fn builtin_name_global(func : BuiltinFunction) -> String {
 }
 
 ///|
-fn builtin_length_global(func : BuiltinFunction) -> Int {
+fn builtin_length_global(func : BuiltinFunction) -> Int32 {
   match func {
     ParseInt => 2
     ParseFloat => 1

@@ -81,7 +81,7 @@ fn gc_visit_env_children(
 }
 
 ///|
-fn gc_visit_promise_data(obj_id : Int, visit_value : (Value) -> Unit) -> Unit {
+fn gc_visit_promise_data(obj_id : Int32, visit_value : (Value) -> Unit) -> Unit {
   match promise_table_get(obj_id) {
     Some(data) => {
       visit_value(data.value)
@@ -102,7 +102,7 @@ fn gc_visit_promise_data(obj_id : Int, visit_value : (Value) -> Unit) -> Unit {
 
 ///|
 fn gc_visit_async_function_data(
-  obj_id : Int,
+  obj_id : Int32,
   visit_value : (Value) -> Unit,
 ) -> Unit {
   match async_function_data_get(obj_id) {

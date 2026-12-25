@@ -2,10 +2,10 @@
 let math_rand_state_ref : Ref[UInt64] = Ref(0x6a09e667f3bcc909UL)
 
 ///|
-fn imul(left : Double, right : Double) -> Int {
+fn imul(left : Double, right : Double) -> Int32 {
   let a = to_int32(left)
   let b = to_int32(right)
-  let product = Int::to_int64(a) * Int::to_int64(b)
+  let product = Int32::to_int64(a) * Int32::to_int64(b)
   let two32 = 1L << 32
   let mut n = Int64::mod(product, two32)
   if n < 0L {
@@ -181,14 +181,14 @@ fn math_sign_value(num : Double) -> Double {
 }
 
 ///|
-fn math_clz32_value(num : Double) -> Int {
-  let value = UInt::land(to_uint32(num), 0xffffffffU)
+fn math_clz32_value(num : Double) -> Int32 {
+  let value = UInt32::land(to_uint32(num), 0xffffffffU)
   if value == 0U {
     return 32
   }
   let mut count = 0
   let mut mask = 0x80000000U
-  while UInt::land(value, mask) == 0U {
+  while UInt32::land(value, mask) == 0U {
     count = count + 1
     mask = mask >> 1
   }
@@ -227,22 +227,22 @@ priv enum SumPreciseStateEnum {
 ///|
 priv struct SumPreciseState {
   mut state : SumPreciseStateEnum
-  mut counter : Int
-  mut n_limbs : Int
+  mut counter : Int32
+  mut n_limbs : Int32
   acc : Array[Int64]
 }
 
 ///|
-let sp_limb_bits : Int = 56
+let sp_limb_bits : Int32 = 56
 
 ///|
-let sp_rnd_bits : Int = sp_limb_bits - 53
+let sp_rnd_bits : Int32 = sp_limb_bits - 53
 
 ///|
-let sum_precise_acc_len : Int = 39
+let sum_precise_acc_len : Int32 = 39
 
 ///|
-let sum_precise_counter_init : Int = 250
+let sum_precise_counter_init : Int32 = 250
 
 ///|
 let sp_limb_mask_u64 : UInt64 = (1UL << sp_limb_bits) - 1UL
@@ -296,8 +296,8 @@ fn sum_precise_add(state : SumPreciseState, value : Double) -> Unit {
     }
     return
   }
-  let mut shift : Int = 0
-  let mut p : Int = 0
+  let mut shift : Int32 = 0
+  let mut p : Int32 = 0
   if e == 0 {
     if m == 0UL {
       if state.n_limbs == 0 && !sgn {
@@ -322,7 +322,7 @@ fn sum_precise_add(state : SumPreciseState, value : Double) -> Unit {
     state.acc[p] = state.acc[p] - a0_i
     state.acc[p + 1] = state.acc[p + 1] - a1_i
   }
-  state.n_limbs = Int::max(state.n_limbs, p + 2)
+  state.n_limbs = Int32::max(state.n_limbs, p + 2)
   state.counter = state.counter - 1
   if state.counter == 0 {
     state.counter = sum_precise_counter_init
@@ -403,7 +403,7 @@ fn sum_precise_get_result(state : SumPreciseState) -> Double {
   if e >= 2047 {
     return UInt64::reinterpret_as_double(sign_bit | (2047UL << 52))
   }
-  let exp_bits = Int::to_uint64(e) << 52
+  let exp_bits = Int32::to_uint64(e) << 52
   let mantissa = m & ((1UL << 52) - 1UL)
   UInt64::reinterpret_as_double(sign_bit | exp_bits | mantissa)
 }

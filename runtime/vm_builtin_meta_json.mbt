@@ -10,7 +10,7 @@ fn builtin_name_json(func : BuiltinFunction) -> String {
 }
 
 ///|
-fn builtin_length_json(func : BuiltinFunction) -> Int {
+fn builtin_length_json(func : BuiltinFunction) -> Int32 {
   match func {
     JsonStringify => 3
     JsonParse => 2

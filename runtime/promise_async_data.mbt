@@ -57,7 +57,7 @@ fn rc_decref_promise_data(data : PromiseData) -> Unit {
 }
 
 ///|
-let promise_table_ref : Ref[Map[Int, PromiseData]] = Ref(Map([]))
+let promise_table_ref : Ref[Map[Int32, PromiseData]] = Ref(Map([]))
 
 ///|
 priv struct PromiseResolveShared {
@@ -72,7 +72,7 @@ priv struct PromiseResolveFunctionData {
 }
 
 ///|
-let promise_resolve_func_data_ref : Ref[Map[Int, PromiseResolveFunctionData]] = Ref(
+let promise_resolve_func_data_ref : Ref[Map[Int32, PromiseResolveFunctionData]] = Ref(
   Map([]),
 )
 
@@ -83,13 +83,13 @@ priv struct PromiseExecutorData {
 }
 
 ///|
-let promise_executor_data_ref : Ref[Map[Int, PromiseExecutorData]] = Ref(
+let promise_executor_data_ref : Ref[Map[Int32, PromiseExecutorData]] = Ref(
   Map([]),
 )
 
 ///|
 priv struct PromiseAllRemaining {
-  mut count : Int
+  mut count : Int32
 }
 
 ///|
@@ -100,16 +100,16 @@ priv struct PromiseAllElementShared {
 ///|
 priv struct PromiseAllElementData {
   shared : PromiseAllElementShared
-  index : Int
+  index : Int32
   values : Value
   result_resolve : Value
   remaining : PromiseAllRemaining
-  mode : Int
+  mode : Int32
   is_reject : Bool
 }
 
 ///|
-let promise_all_element_data_ref : Ref[Map[Int, PromiseAllElementData]] = Ref(
+let promise_all_element_data_ref : Ref[Map[Int32, PromiseAllElementData]] = Ref(
   Map([]),
 )
 
@@ -121,7 +121,7 @@ priv struct PromiseThenFinallyData {
 }
 
 ///|
-let promise_then_finally_data_ref : Ref[Map[Int, PromiseThenFinallyData]] = Ref(
+let promise_then_finally_data_ref : Ref[Map[Int32, PromiseThenFinallyData]] = Ref(
   Map([]),
 )
 
@@ -132,7 +132,7 @@ priv struct AsyncFromSyncIteratorUnwrapData {
 
 ///|
 let async_from_sync_unwrap_data_ref : Ref[
-  Map[Int, AsyncFromSyncIteratorUnwrapData],
+  Map[Int32, AsyncFromSyncIteratorUnwrapData],
 ] = Ref(Map([]))
 
 ///|
@@ -142,7 +142,7 @@ priv struct AsyncFromSyncIteratorCloseWrapData {
 
 ///|
 let async_from_sync_close_wrap_data_ref : Ref[
-  Map[Int, AsyncFromSyncIteratorCloseWrapData],
+  Map[Int32, AsyncFromSyncIteratorCloseWrapData],
 ] = Ref(Map([]))
 
 ///|
@@ -154,7 +154,7 @@ priv struct AsyncGeneratorResolveFunctionData {
 
 ///|
 let async_generator_resolve_func_data_ref : Ref[
-  Map[Int, AsyncGeneratorResolveFunctionData],
+  Map[Int32, AsyncGeneratorResolveFunctionData],
 ] = Ref(Map([]))
 
 ///|
@@ -165,7 +165,7 @@ priv struct AsyncFunctionResolveFunctionData {
 
 ///|
 let async_function_resolve_func_data_ref : Ref[
-  Map[Int, AsyncFunctionResolveFunctionData],
+  Map[Int32, AsyncFunctionResolveFunctionData],
 ] = Ref(Map([]))
 
 ///|
@@ -175,13 +175,13 @@ priv struct AsyncFunctionData {
 }
 
 ///|
-let async_function_data_ref : Ref[Map[Int, AsyncFunctionData]] = Ref(Map([]))
+let async_function_data_ref : Ref[Map[Int32, AsyncFunctionData]] = Ref(Map([]))
 
 ///|
-let promise_finally_value_data_ref : Ref[Map[Int, Value]] = Ref(Map([]))
+let promise_finally_value_data_ref : Ref[Map[Int32, Value]] = Ref(Map([]))
 
 ///|
-fn promise_table_set(id : Int, data : PromiseData) -> Unit {
+fn promise_table_set(id : Int32, data : PromiseData) -> Unit {
   promise_table_ref.update(fn(table) {
     match table.get(id) {
       Some(old) => rc_decref_promise_data(old)
@@ -194,7 +194,7 @@ fn promise_table_set(id : Int, data : PromiseData) -> Unit {
 }
 
 ///|
-fn promise_table_remove(id : Int) -> Unit {
+fn promise_table_remove(id : Int32) -> Unit {
   promise_table_ref.update(fn(table) {
     match table.get(id) {
       Some(data) => rc_decref_promise_data(data)
@@ -216,7 +216,7 @@ fn promise_table_clear() -> Unit {
 }
 
 ///|
-fn promise_table_get(id : Int) -> PromiseData? {
+fn promise_table_get(id : Int32) -> PromiseData? {
   let mut result : PromiseData? = None
   promise_table_ref.update(fn(table) {
     result = table.get(id)
@@ -262,7 +262,7 @@ fn require_promise_data(this_value : Value?) -> PromiseData raise {
 }
 
 ///|
-fn promise_resolve_func_data_get(id : Int) -> PromiseResolveFunctionData? {
+fn promise_resolve_func_data_get(id : Int32) -> PromiseResolveFunctionData? {
   let mut value : PromiseResolveFunctionData? = None
   promise_resolve_func_data_ref.update(fn(table) {
     value = table.get(id)
@@ -273,7 +273,7 @@ fn promise_resolve_func_data_get(id : Int) -> PromiseResolveFunctionData? {
 
 ///|
 fn promise_resolve_func_data_set(
-  id : Int,
+  id : Int32,
   data : PromiseResolveFunctionData,
 ) -> Unit {
   promise_resolve_func_data_ref.update(fn(table) {
@@ -288,7 +288,7 @@ fn promise_resolve_func_data_set(
 }
 
 ///|
-fn promise_resolve_func_data_clear(id : Int) -> Unit {
+fn promise_resolve_func_data_clear(id : Int32) -> Unit {
   promise_resolve_func_data_ref.update(fn(table) {
     match table.get(id) {
       Some(data) => rc_decref_value(data.promise)
@@ -311,7 +311,7 @@ fn promise_resolve_func_data_clear_all() -> Unit {
 
 ///|
 fn async_generator_resolve_func_data_get(
-  id : Int,
+  id : Int32,
 ) -> AsyncGeneratorResolveFunctionData? {
   let mut value : AsyncGeneratorResolveFunctionData? = None
   async_generator_resolve_func_data_ref.update(fn(table) {
@@ -323,7 +323,7 @@ fn async_generator_resolve_func_data_get(
 
 ///|
 fn async_generator_resolve_func_data_set(
-  id : Int,
+  id : Int32,
   data : AsyncGeneratorResolveFunctionData,
 ) -> Unit {
   async_generator_resolve_func_data_ref.update(fn(table) {
@@ -338,7 +338,7 @@ fn async_generator_resolve_func_data_set(
 }
 
 ///|
-fn async_generator_resolve_func_data_clear(id : Int) -> Unit {
+fn async_generator_resolve_func_data_clear(id : Int32) -> Unit {
   async_generator_resolve_func_data_ref.update(fn(table) {
     match table.get(id) {
       Some(data) => rc_decref_value(data.generator)
@@ -361,7 +361,7 @@ fn async_generator_resolve_func_data_clear_all() -> Unit {
 
 ///|
 fn async_function_resolve_func_data_get(
-  id : Int,
+  id : Int32,
 ) -> AsyncFunctionResolveFunctionData? {
   let mut value : AsyncFunctionResolveFunctionData? = None
   async_function_resolve_func_data_ref.update(fn(table) {
@@ -373,7 +373,7 @@ fn async_function_resolve_func_data_get(
 
 ///|
 fn async_function_resolve_func_data_set(
-  id : Int,
+  id : Int32,
   data : AsyncFunctionResolveFunctionData,
 ) -> Unit {
   async_function_resolve_func_data_ref.update(fn(table) {
@@ -388,7 +388,7 @@ fn async_function_resolve_func_data_set(
 }
 
 ///|
-fn async_function_resolve_func_data_clear(id : Int) -> Unit {
+fn async_function_resolve_func_data_clear(id : Int32) -> Unit {
   async_function_resolve_func_data_ref.update(fn(table) {
     match table.get(id) {
       Some(data) => rc_decref_value(data.generator)
@@ -410,7 +410,7 @@ fn async_function_resolve_func_data_clear_all() -> Unit {
 }
 
 ///|
-fn async_function_data_get(id : Int) -> AsyncFunctionData? {
+fn async_function_data_get(id : Int32) -> AsyncFunctionData? {
   let mut value : AsyncFunctionData? = None
   async_function_data_ref.update(fn(table) {
     value = table.get(id)
@@ -420,7 +420,7 @@ fn async_function_data_get(id : Int) -> AsyncFunctionData? {
 }
 
 ///|
-fn async_function_data_set(id : Int, data : AsyncFunctionData) -> Unit {
+fn async_function_data_set(id : Int32, data : AsyncFunctionData) -> Unit {
   async_function_data_ref.update(fn(table) {
     match table.get(id) {
       Some(old) => {
@@ -437,7 +437,7 @@ fn async_function_data_set(id : Int, data : AsyncFunctionData) -> Unit {
 }
 
 ///|
-fn async_function_data_clear(id : Int) -> Unit {
+fn async_function_data_clear(id : Int32) -> Unit {
   async_function_data_ref.update(fn(table) {
     match table.get(id) {
       Some(data) => {
@@ -463,7 +463,7 @@ fn async_function_data_clear_all() -> Unit {
 }
 
 ///|
-fn promise_executor_data_get(id : Int) -> PromiseExecutorData? {
+fn promise_executor_data_get(id : Int32) -> PromiseExecutorData? {
   let mut value : PromiseExecutorData? = None
   promise_executor_data_ref.update(fn(table) {
     value = table.get(id)
@@ -473,7 +473,7 @@ fn promise_executor_data_get(id : Int) -> PromiseExecutorData? {
 }
 
 ///|
-fn promise_executor_data_set(id : Int, data : PromiseExecutorData) -> Unit {
+fn promise_executor_data_set(id : Int32, data : PromiseExecutorData) -> Unit {
   promise_executor_data_ref.update(fn(table) {
     match table.get(id) {
       Some(old) => {
@@ -490,7 +490,7 @@ fn promise_executor_data_set(id : Int, data : PromiseExecutorData) -> Unit {
 }
 
 ///|
-fn promise_executor_data_clear(id : Int) -> Unit {
+fn promise_executor_data_clear(id : Int32) -> Unit {
   promise_executor_data_ref.update(fn(table) {
     match table.get(id) {
       Some(data) => {
@@ -516,7 +516,7 @@ fn promise_executor_data_clear_all() -> Unit {
 }
 
 ///|
-fn promise_all_element_data_get(id : Int) -> PromiseAllElementData? {
+fn promise_all_element_data_get(id : Int32) -> PromiseAllElementData? {
   let mut value : PromiseAllElementData? = None
   promise_all_element_data_ref.update(fn(table) {
     value = table.get(id)
@@ -526,7 +526,10 @@ fn promise_all_element_data_get(id : Int) -> PromiseAllElementData? {
 }
 
 ///|
-fn promise_all_element_data_set(id : Int, data : PromiseAllElementData) -> Unit {
+fn promise_all_element_data_set(
+  id : Int32,
+  data : PromiseAllElementData,
+) -> Unit {
   promise_all_element_data_ref.update(fn(table) {
     match table.get(id) {
       Some(old) => {
@@ -543,7 +546,7 @@ fn promise_all_element_data_set(id : Int, data : PromiseAllElementData) -> Unit 
 }
 
 ///|
-fn promise_all_element_data_clear(id : Int) -> Unit {
+fn promise_all_element_data_clear(id : Int32) -> Unit {
   promise_all_element_data_ref.update(fn(table) {
     match table.get(id) {
       Some(data) => {
@@ -569,7 +572,7 @@ fn promise_all_element_data_clear_all() -> Unit {
 }
 
 ///|
-fn promise_then_finally_data_get(id : Int) -> PromiseThenFinallyData? {
+fn promise_then_finally_data_get(id : Int32) -> PromiseThenFinallyData? {
   let mut value : PromiseThenFinallyData? = None
   promise_then_finally_data_ref.update(fn(table) {
     value = table.get(id)
@@ -580,7 +583,7 @@ fn promise_then_finally_data_get(id : Int) -> PromiseThenFinallyData? {
 
 ///|
 fn promise_then_finally_data_set(
-  id : Int,
+  id : Int32,
   data : PromiseThenFinallyData,
 ) -> Unit {
   promise_then_finally_data_ref.update(fn(table) {
@@ -599,7 +602,7 @@ fn promise_then_finally_data_set(
 }
 
 ///|
-fn promise_then_finally_data_clear(id : Int) -> Unit {
+fn promise_then_finally_data_clear(id : Int32) -> Unit {
   promise_then_finally_data_ref.update(fn(table) {
     match table.get(id) {
       Some(data) => {
@@ -626,7 +629,7 @@ fn promise_then_finally_data_clear_all() -> Unit {
 
 ///|
 fn async_from_sync_unwrap_data_get(
-  id : Int,
+  id : Int32,
 ) -> AsyncFromSyncIteratorUnwrapData? {
   let mut value : AsyncFromSyncIteratorUnwrapData? = None
   async_from_sync_unwrap_data_ref.update(fn(table) {
@@ -638,7 +641,7 @@ fn async_from_sync_unwrap_data_get(
 
 ///|
 fn async_from_sync_unwrap_data_set(
-  id : Int,
+  id : Int32,
   data : AsyncFromSyncIteratorUnwrapData,
 ) -> Unit {
   async_from_sync_unwrap_data_ref.update(fn(table) {
@@ -649,7 +652,7 @@ fn async_from_sync_unwrap_data_set(
 
 ///|
 fn async_from_sync_close_wrap_data_get(
-  id : Int,
+  id : Int32,
 ) -> AsyncFromSyncIteratorCloseWrapData? {
   let mut value : AsyncFromSyncIteratorCloseWrapData? = None
   async_from_sync_close_wrap_data_ref.update(fn(table) {
@@ -661,7 +664,7 @@ fn async_from_sync_close_wrap_data_get(
 
 ///|
 fn async_from_sync_close_wrap_data_set(
-  id : Int,
+  id : Int32,
   data : AsyncFromSyncIteratorCloseWrapData,
 ) -> Unit {
   async_from_sync_close_wrap_data_ref.update(fn(table) {
@@ -676,7 +679,7 @@ fn async_from_sync_close_wrap_data_set(
 }
 
 ///|
-fn async_from_sync_close_wrap_data_clear(id : Int) -> Unit {
+fn async_from_sync_close_wrap_data_clear(id : Int32) -> Unit {
   async_from_sync_close_wrap_data_ref.update(fn(table) {
     match table.get(id) {
       Some(data) => rc_decref_value(data.sync_iter)
@@ -698,7 +701,7 @@ fn async_from_sync_close_wrap_data_clear_all() -> Unit {
 }
 
 ///|
-fn promise_finally_value_data_get(id : Int) -> Value? {
+fn promise_finally_value_data_get(id : Int32) -> Value? {
   let mut value : Value? = None
   promise_finally_value_data_ref.update(fn(table) {
     value = table.get(id)
@@ -708,7 +711,7 @@ fn promise_finally_value_data_get(id : Int) -> Value? {
 }
 
 ///|
-fn promise_finally_value_data_set(id : Int, value : Value) -> Unit {
+fn promise_finally_value_data_set(id : Int32, value : Value) -> Unit {
   promise_finally_value_data_ref.update(fn(table) {
     match table.get(id) {
       Some(old) => rc_decref_value(old)
@@ -721,7 +724,7 @@ fn promise_finally_value_data_set(id : Int, value : Value) -> Unit {
 }
 
 ///|
-fn promise_finally_value_data_clear(id : Int) -> Unit {
+fn promise_finally_value_data_clear(id : Int32) -> Unit {
   promise_finally_value_data_ref.update(fn(table) {
     match table.get(id) {
       Some(value) => rc_decref_value(value)

@@ -118,7 +118,7 @@ fn atomics_require_typed_array(
 fn atomics_get_op_data(
   target : Value,
   index_value : Value,
-) -> (TypedArrayData, Int) raise {
+) -> (TypedArrayData, Int32) raise {
   let (_, data) = atomics_require_typed_array(target, false)
   match data.buffer.array_buffer_data {
     Some(buf) =>
@@ -133,7 +133,7 @@ fn atomics_get_op_data(
   }
   let old_len = typed_array_effective_length(data)
   let index64 = to_index_int64(index_value)
-  if index64 >= Int::to_int64(old_len) {
+  if index64 >= Int32::to_int64(old_len) {
     let _ = throw_range_error("out-of-bound access")
     return (data, 0)
   }
@@ -142,7 +142,7 @@ fn atomics_get_op_data(
     return (data, 0)
   }
   let current_len = typed_array_effective_length(data)
-  if index64 >= Int::to_int64(current_len) {
+  if index64 >= Int32::to_int64(current_len) {
     let _ = throw_range_error("out-of-bound access")
     return (data, 0)
   }
@@ -154,7 +154,7 @@ fn atomics_get_wait_data(
   target : Value,
   index_value : Value,
   allow_non_shared : Bool,
-) -> (TypedArrayData, Int, Bool, Bool) raise {
+) -> (TypedArrayData, Int32, Bool, Bool) raise {
   let (_, data) = atomics_require_typed_array(target, true)
   let mut shared = false
   match data.buffer.array_buffer_data {
@@ -176,7 +176,7 @@ fn atomics_get_wait_data(
   }
   let old_len = typed_array_effective_length(data)
   let index64 = to_index_int64(index_value)
-  if index64 >= Int::to_int64(old_len) {
+  if index64 >= Int32::to_int64(old_len) {
     let _ = throw_range_error("out-of-bound access")
     return (data, 0, shared, false)
   }
@@ -186,51 +186,51 @@ fn atomics_get_wait_data(
       return (data, 0, shared, false)
     }
     let current_len = typed_array_effective_length(data)
-    if index64 >= Int::to_int64(current_len) {
+    if index64 >= Int32::to_int64(current_len) {
       let _ = throw_range_error("out-of-bound access")
       return (data, 0, shared, false)
     }
   }
   let current_len = typed_array_effective_length(data)
-  let valid_now = index64 < Int::to_int64(current_len)
+  let valid_now = index64 < Int32::to_int64(current_len)
   (data, Int64::to_int(index64), shared, valid_now)
 }
 
 ///|
-fn atomics_byte_index(data : TypedArrayData, index : Int) -> Int {
+fn atomics_byte_index(data : TypedArrayData, index : Int32) -> Int32 {
   data.byte_offset + index * data.bytes_per_element
 }
 
 ///|
-fn atomics_value_from_bits(kind : TypedArrayKind, bits : UInt) -> Value {
+fn atomics_value_from_bits(kind : TypedArrayKind, bits : UInt32) -> Value {
   match kind {
     Int8 => {
       let value = if bits >= 0x80U {
-        UInt::reinterpret_as_int(bits) - 0x100
+        UInt32::reinterpret_as_int(bits) - 0x100
       } else {
-        UInt::reinterpret_as_int(bits)
+        UInt32::reinterpret_as_int(bits)
       }
-      Number(Int::to_double(value))
+      Number(Int32::to_double(value))
     }
-    Uint8 => Number(Int::to_double(UInt::reinterpret_as_int(bits)))
+    Uint8 => Number(Int32::to_double(UInt32::reinterpret_as_int(bits)))
     Int16 => {
       let value = if bits >= 0x8000U {
-        UInt::reinterpret_as_int(bits) - 0x10000
+        UInt32::reinterpret_as_int(bits) - 0x10000
       } else {
-        UInt::reinterpret_as_int(bits)
+        UInt32::reinterpret_as_int(bits)
       }
-      Number(Int::to_double(value))
+      Number(Int32::to_double(value))
     }
-    Uint16 => Number(Int::to_double(UInt::reinterpret_as_int(bits)))
-    Int32 => Number(Int::to_double(UInt::reinterpret_as_int(bits)))
-    Uint32 => Number(UInt::to_double(bits))
-    Uint8Clamped => Number(Int::to_double(UInt::reinterpret_as_int(bits)))
-    _ => Number(UInt::to_double(bits))
+    Uint16 => Number(Int32::to_double(UInt32::reinterpret_as_int(bits)))
+    Int32 => Number(Int32::to_double(UInt32::reinterpret_as_int(bits)))
+    Uint32 => Number(UInt32::to_double(bits))
+    Uint8Clamped => Number(Int32::to_double(UInt32::reinterpret_as_int(bits)))
+    _ => Number(UInt32::to_double(bits))
   }
 }
 
 ///|
-fn atomics_mask_for_kind(kind : TypedArrayKind) -> UInt {
+fn atomics_mask_for_kind(kind : TypedArrayKind) -> UInt32 {
   match kind {
     Int8 | Uint8 => 0xffU
     Int16 | Uint16 => 0xffffU
@@ -240,15 +240,15 @@ fn atomics_mask_for_kind(kind : TypedArrayKind) -> UInt {
 }
 
 ///|
-fn atomics_read_bits(data : TypedArrayData, index : Int) -> UInt {
+fn atomics_read_bits(data : TypedArrayData, index : Int32) -> UInt32 {
   match data.buffer.array_buffer_data {
     Some(buf) => {
       let byte_index = atomics_byte_index(data, index)
       match data.kind {
         Int8 | Uint8 | Uint8Clamped =>
-          Int::reinterpret_as_uint(Byte::to_int(buf.bytes[byte_index]))
+          Int32::reinterpret_as_uint(Byte::to_int(buf.bytes[byte_index]))
         Int16 | Uint16 =>
-          Int::reinterpret_as_uint(buffer_read_u16_le(buf, byte_index))
+          Int32::reinterpret_as_uint(buffer_read_u16_le(buf, byte_index))
         Int32 | Uint32 => buffer_read_u32_le(buf, byte_index)
         _ => 0U
       }
@@ -258,20 +258,24 @@ fn atomics_read_bits(data : TypedArrayData, index : Int) -> UInt {
 }
 
 ///|
-fn atomics_write_bits(data : TypedArrayData, index : Int, bits : UInt) -> Unit {
+fn atomics_write_bits(
+  data : TypedArrayData,
+  index : Int32,
+  bits : UInt32,
+) -> Unit {
   match data.buffer.array_buffer_data {
     Some(buf) => {
       let byte_index = atomics_byte_index(data, index)
       match data.kind {
         Int8 | Uint8 | Uint8Clamped =>
-          buf.bytes[byte_index] = Int::to_byte(
-            UInt::reinterpret_as_int(bits & 0xffU),
+          buf.bytes[byte_index] = Int32::to_byte(
+            UInt32::reinterpret_as_int(bits & 0xffU),
           )
         Int16 | Uint16 =>
           buffer_write_u16_le(
             buf,
             byte_index,
-            UInt::reinterpret_as_int(bits & 0xffffU),
+            UInt32::reinterpret_as_int(bits & 0xffffU),
           )
         Int32 | Uint32 => buffer_write_u32_le(buf, byte_index, bits)
         _ => ()
@@ -408,10 +412,10 @@ fn atomics_op_value(args : Array[Value], op : AtomicsOpKind) -> Value raise {
       match op {
         Load => ()
         Add => new_bits = (old_bits + input_bits) & mask
-        And => new_bits = UInt::land(old_bits, input_bits)
-        Or => new_bits = UInt::lor(old_bits, input_bits)
+        And => new_bits = UInt32::land(old_bits, input_bits)
+        Or => new_bits = UInt32::lor(old_bits, input_bits)
         Sub => new_bits = (old_bits - input_bits) & mask
-        Xor => new_bits = UInt::lxor(old_bits, input_bits)
+        Xor => new_bits = UInt32::lxor(old_bits, input_bits)
         Exchange => new_bits = input_bits
         CompareExchange =>
           if old_bits == input_bits {
@@ -588,7 +592,7 @@ fn atomics_wait_value(args : Array[Value]) -> Value raise {
       if !infinite {
         atomics_agent_set_pending_duration(agent_id, waiter_id)
       }
-      let token = atomics_waiter_token_prefix + Int::to_string(waiter_id)
+      let token = atomics_waiter_token_prefix + Int32::to_string(waiter_id)
       String(token)
     }
     None => String("timed-out")
@@ -610,7 +614,7 @@ fn atomics_notify_value(args : Array[Value]) -> Value raise {
     Int64::to_int(count64)
   }
   if !shared || !valid_now || count <= 0 {
-    return Number(Int::to_double(0))
+    return Number(Int32::to_double(0))
   }
   let now = agent_clock_now()
   atomics_record_notify_time(data.buffer.id, now)
@@ -633,5 +637,5 @@ fn atomics_notify_value(args : Array[Value]) -> Value raise {
     }
     list
   })
-  Number(Int::to_double(woken))
+  Number(Int32::to_double(woken))
 }

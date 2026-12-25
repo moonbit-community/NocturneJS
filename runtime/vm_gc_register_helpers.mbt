@@ -1,5 +1,5 @@
 ///|
-fn value_id(value : Value) -> Int? {
+fn value_id(value : Value) -> Int32? {
   match value {
     Object(obj) => Some(obj.id)
     Function(func) => Some(func.id)
@@ -82,7 +82,7 @@ fn register_arguments_value(args : ArgumentsValue) -> ArgumentsValue {
 
 ///|
 fn gc_prepare_meta(state : GcState) -> Unit {
-  let mut rc_table : Map[Int, RcMeta] = Map([])
+  let mut rc_table : Map[Int32, RcMeta] = Map([])
   gc_rc_meta_ref().update(fn(table) {
     rc_table = table
     table
@@ -94,7 +94,7 @@ fn gc_prepare_meta(state : GcState) -> Unit {
         Some(meta) => ref_count = meta.ref_count
         None => ()
       }
-      state.meta.set(id, { ref_count, mark: false, in_tmp: false })
+      state.meta.set(id, { ref_count, mark: false, in_tmp: false, })
     })
     registry.envs.each(fn(id, _) {
       let mut ref_count = 0
@@ -102,14 +102,14 @@ fn gc_prepare_meta(state : GcState) -> Unit {
         Some(meta) => ref_count = meta.ref_count
         None => ()
       }
-      state.meta.set(id, { ref_count, mark: false, in_tmp: false })
+      state.meta.set(id, { ref_count, mark: false, in_tmp: false, })
     })
     registry
   })
 }
 
 ///|
-fn gc_meta_incref(state : GcState, id : Int) -> Unit {
+fn gc_meta_incref(state : GcState, id : Int32) -> Unit {
   match state.meta.get(id) {
     Some(meta) => meta.ref_count = meta.ref_count + 1
     None => ()
@@ -117,7 +117,7 @@ fn gc_meta_incref(state : GcState, id : Int) -> Unit {
 }
 
 ///|
-fn gc_meta_decref(state : GcState, id : Int) -> Unit {
+fn gc_meta_decref(state : GcState, id : Int32) -> Unit {
   match state.meta.get(id) {
     Some(meta) =>
       if meta.ref_count > 0 {

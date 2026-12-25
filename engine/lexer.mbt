@@ -7,7 +7,7 @@ pub struct Lexer {
 
 ///|
 pub fn Lexer::new(source : String) -> Lexer {
-  { source, chars: source.iter().to_array() }
+  { source, chars: source.iter().to_array(), }
 }
 
 ///|
@@ -33,7 +33,7 @@ fn tokenize_from(lexer : Lexer, allow_html_comments : Bool) -> Array[Token] {
   let mut line_start = true
   let mut allow_regex = true
   let template_head_stack : Array[Bool] = []
-  let template_expr_depth_stack : Array[Int] = []
+  let template_expr_depth_stack : Array[Int32] = []
   let tokens : Array[Token] = []
   while offset < length {
     let ch = chars[offset]
@@ -323,7 +323,7 @@ fn tokenize_from(lexer : Lexer, allow_html_comments : Bool) -> Array[Token] {
           } else {
             None
           }
-          tokens.push({ kind, lexeme, raw_lexeme, offset, line_break_before })
+          tokens.push({ kind, lexeme, raw_lexeme, offset, line_break_before, })
           offset = next_offset
           allow_regex = !token_ends_expression(kind)
           continue
@@ -432,9 +432,9 @@ fn tokenize_from(lexer : Lexer, allow_html_comments : Bool) -> Array[Token] {
 ///|
 fn scan_punct(
   chars : Array[Char],
-  offset : Int,
+  offset : Int32,
   line_break_before : Bool,
-) -> (Token, Int)? {
+) -> (Token, Int32)? {
   let ch = chars[offset]
   let next = chars.get(offset + 1)
   let next2 = chars.get(offset + 2)
@@ -1350,7 +1350,7 @@ fn token_ends_expression(kind : TokenKind) -> Bool {
 }
 
 ///|
-fn next_is_digit(chars : Array[Char], offset : Int) -> Bool {
+fn next_is_digit(chars : Array[Char], offset : Int32) -> Bool {
   match chars.get(offset + 1) {
     Some(next) => next.is_ascii_digit()
     None => false
@@ -1358,12 +1358,12 @@ fn next_is_digit(chars : Array[Char], offset : Int) -> Bool {
 }
 
 ///|
-fn slice_string(chars : Array[Char], start : Int, end : Int) -> String {
+fn slice_string(chars : Array[Char], start : Int32, end : Int32) -> String {
   String::from_array(chars[start:end])
 }
 
 ///|
-fn hex_digit_value(ch : Char) -> Int? {
+fn hex_digit_value(ch : Char) -> Int32? {
   if ch.is_ascii_digit() {
     Some(ch.to_int() - '0'.to_int())
   } else if ch >= 'A' && ch <= 'F' {
@@ -1376,7 +1376,7 @@ fn hex_digit_value(ch : Char) -> Int? {
 }
 
 ///|
-fn parse_unicode_escape(chars : Array[Char], offset : Int) -> (Int, Int)? {
+fn parse_unicode_escape(chars : Array[Char], offset : Int32) -> (Int32, Int32)? {
   let len = chars.length()
   if offset + 1 >= len {
     return None
@@ -1388,7 +1388,7 @@ fn parse_unicode_escape(chars : Array[Char], offset : Int) -> (Int, Int)? {
     let mut value : Int64 = 0
     let mut found = false
     let mut i = offset + 3
-    let max_value = Int::to_int64(0x10ffff)
+    let max_value = Int32::to_int64(0x10ffff)
     while i < len {
       let ch = chars[i]
       if ch == '}' {
@@ -1399,7 +1399,7 @@ fn parse_unicode_escape(chars : Array[Char], offset : Int) -> (Int, Int)? {
       }
       match hex_digit_value(ch) {
         Some(digit) => {
-          value = value * 16 + Int::to_int64(digit)
+          value = value * 16 + Int32::to_int64(digit)
           if value > max_value {
             return None
           }
@@ -1430,7 +1430,10 @@ fn parse_unicode_escape(chars : Array[Char], offset : Int) -> (Int, Int)? {
 }
 
 ///|
-fn scan_identifier(chars : Array[Char], offset : Int) -> (String, Int, Bool)? {
+fn scan_identifier(
+  chars : Array[Char],
+  offset : Int32,
+) -> (String, Int32, Bool)? {
   let len = chars.length()
   let sb = StringBuilder()
   let mut i = offset
@@ -1444,7 +1447,7 @@ fn scan_identifier(chars : Array[Char], offset : Int) -> (String, Int, Bool)? {
           if value > 0x10ffff {
             return None
           }
-          let ident_ch = Int::unsafe_to_char(value)
+          let ident_ch = Int32::unsafe_to_char(value)
           if first {
             if !is_ident_start(ident_ch) {
               return None
@@ -1482,11 +1485,11 @@ fn scan_identifier(chars : Array[Char], offset : Int) -> (String, Int, Bool)? {
 }
 
 ///|
-fn scan_string(chars : Array[Char], offset : Int) -> (String, Int, Bool)? {
+fn scan_string(chars : Array[Char], offset : Int32) -> (String, Int32, Bool)? {
   let length = chars.length()
   let quote = chars[offset]
   let mut i = offset + 1
-  let units : Array[Int] = []
+  let units : Array[Int32] = []
   let mut has_escape = false
   while i < length {
     let c = chars[i]
@@ -1518,9 +1521,9 @@ fn scan_string(chars : Array[Char], offset : Int) -> (String, Int, Bool)? {
 ///|
 fn scan_template_chunk(
   chars : Array[Char],
-  offset : Int,
+  offset : Int32,
   start_is_backtick : Bool,
-) -> (String, String, Int, Bool, Bool)? {
+) -> (String, String, Int32, Bool, Bool)? {
   let length = chars.length()
   let mut i = offset
   if start_is_backtick {
@@ -1529,8 +1532,8 @@ fn scan_template_chunk(
     }
     i = i + 1
   }
-  let units : Array[Int] = []
-  let raw_units : Array[Int] = []
+  let units : Array[Int32] = []
+  let raw_units : Array[Int32] = []
   let mut saw_line_break = false
   while i < length {
     let c = chars[i]
@@ -1615,7 +1618,7 @@ fn scan_template_chunk(
 }
 
 ///|
-fn scan_regexp(chars : Array[Char], offset : Int) -> (String, Int)? {
+fn scan_regexp(chars : Array[Char], offset : Int32) -> (String, Int32)? {
   let length = chars.length()
   let mut i = offset + 1
   let mut in_class = false
@@ -1670,7 +1673,10 @@ fn scan_regexp(chars : Array[Char], offset : Int) -> (String, Int)? {
 }
 
 ///|
-pub fn scan_regexp_from(chars : Array[Char], offset : Int) -> (String, Int)? {
+pub fn scan_regexp_from(
+  chars : Array[Char],
+  offset : Int32,
+) -> (String, Int32)? {
   scan_regexp(chars, offset)
 }
 
@@ -1682,9 +1688,9 @@ fn is_regex_flag(ch : Char) -> Bool {
 ///|
 fn decode_escape_units(
   chars : Array[Char],
-  offset : Int,
+  offset : Int32,
   allow_legacy_octal : Bool,
-) -> (Array[Int], Int)? {
+) -> (Array[Int32], Int32)? {
   let length = chars.length()
   if offset + 1 >= length {
     return None
@@ -1751,11 +1757,11 @@ fn decode_escape_units(
         let mut value : Int64 = 0
         let mut j = offset + 3
         let mut any = false
-        let max_value = Int::to_int64(0x10ffff)
+        let max_value = Int32::to_int64(0x10ffff)
         while j < length && chars[j] != '}' {
           match hex_value(chars[j]) {
             Some(digit) => {
-              value = (value << 4) | Int::to_int64(digit)
+              value = (value << 4) | Int32::to_int64(digit)
               if value > max_value {
                 return None
               }
@@ -1793,7 +1799,7 @@ fn decode_escape_units(
 ///|
 pub fn cook_template_raw(raw : String) -> String? {
   let chars = raw.iter().to_array()
-  let units : Array[Int] = []
+  let units : Array[Int32] = []
   let mut i = 0
   while i < chars.length() {
     let ch = chars[i]
@@ -1816,7 +1822,10 @@ pub fn cook_template_raw(raw : String) -> String? {
 }
 
 ///|
-fn parse_legacy_octal_escape(chars : Array[Char], start : Int) -> (Int, Int) {
+fn parse_legacy_octal_escape(
+  chars : Array[Char],
+  start : Int32,
+) -> (Int32, Int32) {
   let length = chars.length()
   let mut value = chars[start].to_int() - '0'.to_int()
   let mut i = start + 1
@@ -1832,7 +1841,7 @@ fn parse_legacy_octal_escape(chars : Array[Char], start : Int) -> (Int, Int) {
 }
 
 ///|
-fn hex_value(ch : Char) -> Int? {
+fn hex_value(ch : Char) -> Int32? {
   if ch.is_ascii_digit() {
     Some(ch.to_int() - '0'.to_int())
   } else if ch >= 'a' && ch <= 'f' {
@@ -1845,15 +1854,15 @@ fn hex_value(ch : Char) -> Int? {
 }
 
 ///|
-fn append_codepoint_units(units : Array[Int], code : Int) -> Unit {
+fn append_codepoint_units(units : Array[Int32], code : Int32) -> Unit {
   for unit in codepoint_to_units(code) {
     units.push(unit)
   }
 }
 
 ///|
-fn codepoint_to_units(code : Int) -> Array[Int] {
-  let result : Array[Int] = []
+fn codepoint_to_units(code : Int32) -> Array[Int32] {
+  let result : Array[Int32] = []
   if code <= 0xffff {
     result.push(code)
   } else if code <= 0x10ffff {
@@ -1867,19 +1876,19 @@ fn codepoint_to_units(code : Int) -> Array[Int] {
 }
 
 ///|
-fn string_from_code_units_lossy(units : Array[Int]) -> String {
+fn string_from_code_units_lossy(units : Array[Int32]) -> String {
   if units.is_empty() {
     return ""
   }
   let sb = StringBuilder(capacity=units.length())
   for unit in units {
-    sb.write_char(UInt16::unsafe_to_char(Int::to_uint16(unit)))
+    sb.write_char(UInt16::unsafe_to_char(Int32::to_uint16(unit)))
   }
   sb.to_string()
 }
 
 ///|
-fn scan_number(chars : Array[Char], offset : Int) -> (String, Int) {
+fn scan_number(chars : Array[Char], offset : Int32) -> (String, Int32) {
   let length = chars.length()
   let mut i = offset
   if chars[i] == '0' {

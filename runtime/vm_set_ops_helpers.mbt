@@ -40,7 +40,7 @@ fn get_set_record(obj : Value) -> (Int64, Value, Value) raise {
   match obj_value {
     Object(set_obj) =>
       match set_obj.set_data {
-        Some(data) => size_value = Some(Int::to_int64(set_entry_count(data)))
+        Some(data) => size_value = Some(Int32::to_int64(set_entry_count(data)))
         None => ()
       }
     _ => ()
@@ -141,7 +141,7 @@ fn set_copy_value(this_value : Value?) -> Value raise {
 fn set_is_disjoint_from(this_value : Value?, other : Value) -> Value raise {
   let (_, data) = require_set(this_value)
   let (size, has, keys) = get_set_record(other)
-  let this_size = Int::to_int64(set_entry_count(data))
+  let this_size = Int32::to_int64(set_entry_count(data))
   let mut found = false
   if this_size <= size {
     let mut index = 0
@@ -183,7 +183,7 @@ fn set_is_disjoint_from(this_value : Value?, other : Value) -> Value raise {
 fn set_is_subset_of(this_value : Value?, other : Value) -> Value raise {
   let (_, data) = require_set(this_value)
   let (size, has, _) = get_set_record(other)
-  let this_size = Int::to_int64(set_entry_count(data))
+  let this_size = Int32::to_int64(set_entry_count(data))
   if this_size > size {
     return Bool(false)
   }
@@ -209,7 +209,7 @@ fn set_is_subset_of(this_value : Value?, other : Value) -> Value raise {
 fn set_is_superset_of(this_value : Value?, other : Value) -> Value raise {
   let (_, data) = require_set(this_value)
   let (size, _, keys) = get_set_record(other)
-  let this_size = Int::to_int64(set_entry_count(data))
+  let this_size = Int32::to_int64(set_entry_count(data))
   if this_size < size {
     return Bool(false)
   }
@@ -237,7 +237,7 @@ fn set_is_superset_of(this_value : Value?, other : Value) -> Value raise {
 fn set_intersection(this_value : Value?, other : Value) -> Value raise {
   let (_, data) = require_set(this_value)
   let (size, has, keys) = get_set_record(other)
-  let this_size = Int::to_int64(set_entry_count(data))
+  let this_size = Int32::to_int64(set_entry_count(data))
   let new_value = new_set_value()
   let (_, new_data) = require_set(Some(new_value))
   if this_size > size {
@@ -273,7 +273,7 @@ fn set_intersection(this_value : Value?, other : Value) -> Value raise {
 fn set_difference(this_value : Value?, other : Value) -> Value raise {
   let (_, data) = require_set(this_value)
   let (size, has, keys) = get_set_record(other)
-  let this_size = Int::to_int64(set_entry_count(data))
+  let this_size = Int32::to_int64(set_entry_count(data))
   let new_value = set_copy_value(this_value)
   let (_, new_data) = require_set(Some(new_value))
   if this_size <= size {

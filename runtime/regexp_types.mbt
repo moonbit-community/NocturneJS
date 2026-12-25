@@ -1,7 +1,7 @@
 ///|
 priv struct Range {
-  start : Int
-  end : Int
+  start : Int32
+  end : Int32
 }
 
 ///|
@@ -28,52 +28,52 @@ priv enum RegexNode {
   Empty
   Sequence(Array[RegexNode])
   Alternation(Array[RegexNode])
-  AlternationCached(Array[RegexNode], Array[Array[Int]])
-  Literal(Int)
+  AlternationCached(Array[RegexNode], Array[Array[Int32]])
+  Literal(Int32)
   Dot
   CharClass(ClassSet)
-  Capture(Int, RegexNode)
-  BackReference(Array[Int])
+  Capture(Int32, RegexNode)
+  BackReference(Array[Int32])
   NamedBackReference(String)
-  NumericBackReference(Int)
+  NumericBackReference(Int32)
   ScopedFlags(RegexpFlags, RegexNode)
   LookAhead(RegexNode, Bool)
   LookBehind(RegexNode, Bool)
   AnchorStart
   AnchorEnd
   WordBoundary(Bool)
-  Repeat(RegexNode, Int, Int, Bool)
+  Repeat(RegexNode, Int32, Int32, Bool)
 }
 
 ///|
 struct RegexpProgram {
   root : RegexNode
-  capture_count : Int
+  capture_count : Int32
   capture_names : Array[String?]
   flags : RegexpFlags
 }
 
 ///|
 priv struct CaptureSpan {
-  start : Int
-  end : Int
+  start : Int32
+  end : Int32
 }
 
 ///|
 priv struct MatchState {
-  index : Int
+  index : Int32
   captures : Array[CaptureSpan?]
 }
 
 ///|
 priv struct RegexpMatch {
-  start : Int
-  end : Int
+  start : Int32
+  end : Int32
   indices : Array[CaptureSpan?]
 }
 
 ///|
-fn ascii_fold(code : Int) -> Int {
+fn ascii_fold(code : Int32) -> Int32 {
   if code >= 65 && code <= 90 {
     code + 32
   } else {
@@ -83,20 +83,20 @@ fn ascii_fold(code : Int) -> Int {
 
 ///|
 fn class_set_empty() -> ClassSet {
-  { ranges: [], strings: [] }
+  { ranges: [], strings: [], }
 }
 
 ///|
-fn class_set_single(code : Int) -> ClassSet {
-  { ranges: [{ start: code, end: code }], strings: [] }
+fn class_set_single(code : Int32) -> ClassSet {
+  { ranges: [{ start: code, end: code, }], strings: [], }
 }
 
 ///|
-fn class_set_range(start : Int, end : Int) -> ClassSet {
+fn class_set_range(start : Int32, end : Int32) -> ClassSet {
   if start > end {
     class_set_empty()
   } else {
-    { ranges: [{ start, end }], strings: [] }
+    { ranges: [{ start, end, }], strings: [], }
   }
 }
 
@@ -120,7 +120,7 @@ fn ranges_normalize(ranges : Array[Range]) -> Array[Range] {
     let next = sorted[i]
     if next.start <= current.end + 1 {
       if next.end > current.end {
-        current = { start: current.start, end: next.end }
+        current = { start: current.start, end: next.end, }
       }
     } else {
       result.push(current)
@@ -157,7 +157,7 @@ fn ranges_inter(a : Array[Range], b : Array[Range]) -> Array[Range] {
     let start = if ra.start > rb.start { ra.start } else { rb.start }
     let end = if ra.end < rb.end { ra.end } else { rb.end }
     if start <= end {
-      result.push({ start, end })
+      result.push({ start, end, })
     }
     if ra.end < rb.end {
       i = i + 1
@@ -184,7 +184,7 @@ fn ranges_sub(a : Array[Range], b : Array[Range]) -> Array[Range] {
     while k < bb.length() && bb[k].start <= end {
       let rb = bb[k]
       if rb.start > start {
-        result.push({ start, end: rb.start - 1 })
+        result.push({ start, end: rb.start - 1, })
       }
       if rb.end + 1 > start {
         start = rb.end + 1
@@ -195,7 +195,7 @@ fn ranges_sub(a : Array[Range], b : Array[Range]) -> Array[Range] {
       k = k + 1
     }
     if start <= end {
-      result.push({ start, end })
+      result.push({ start, end, })
     }
   }
   result
@@ -250,7 +250,7 @@ fn strings_sub(a : Array[String], b : Array[String]) -> Array[String] {
 }
 
 ///|
-fn ranges_contains(ranges : Array[Range], code : Int) -> Bool {
+fn ranges_contains(ranges : Array[Range], code : Int32) -> Bool {
   for r in ranges {
     if code >= r.start && code <= r.end {
       return true
@@ -267,7 +267,7 @@ fn strings_inter_with_ranges(
   let result : Array[String] = []
   for value in strings {
     if value.length() == 1 {
-      let code = UInt16::to_int(value.code_unit_at(0))
+      let code = UInt16::to_int(value[0])
       if ranges_contains(ranges, code) {
         result.push(value)
       }
@@ -284,7 +284,7 @@ fn strings_sub_with_ranges(
   let result : Array[String] = []
   for value in strings {
     if value.length() == 1 {
-      let code = UInt16::to_int(value.code_unit_at(0))
+      let code = UInt16::to_int(value[0])
       if !ranges_contains(ranges, code) {
         result.push(value)
       }
@@ -309,7 +309,7 @@ fn class_set_inter(a : ClassSet, b : ClassSet) -> ClassSet {
   let from_b = strings_inter_with_ranges(b.strings, a.ranges)
   let inter_strings = strings_inter(a.strings, b.strings)
   let merged = strings_union(inter_strings, strings_union(from_a, from_b))
-  { ranges: ranges_inter(a.ranges, b.ranges), strings: merged }
+  { ranges: ranges_inter(a.ranges, b.ranges), strings: merged, }
 }
 
 ///|
@@ -324,8 +324,8 @@ fn class_set_sub(a : ClassSet, b : ClassSet) -> ClassSet {
 ///|
 fn class_set_invert(set : ClassSet) -> ClassSet {
   let max_codepoint = 0x10ffff
-  let base = [Range::{ start: 0, end: max_codepoint }]
-  { ranges: ranges_sub(base, set.ranges), strings: [] }
+  let base = [Range::{ start: 0, end: max_codepoint, }]
+  { ranges: ranges_sub(base, set.ranges), strings: [], }
 }
 
 ///|
@@ -347,7 +347,7 @@ fn class_set_canonicalize(set : ClassSet, unicode : Bool) -> ClassSet {
       } else if d_end == d {
         d_end = d_end + 1
       } else {
-        result_ranges.push({ start: d_start, end: d_end - 1 })
+        result_ranges.push({ start: d_start, end: d_end - 1, })
         d_start = d
         d_end = d + 1
       }
@@ -355,7 +355,7 @@ fn class_set_canonicalize(set : ClassSet, unicode : Bool) -> ClassSet {
     }
   }
   if d_start >= 0 {
-    result_ranges.push({ start: d_start, end: d_end - 1 })
+    result_ranges.push({ start: d_start, end: d_end - 1, })
   }
   let canonical_ranges = ranges_union(result_ranges, sub_ranges)
   let result_strings : Array[String] = []
@@ -363,14 +363,14 @@ fn class_set_canonicalize(set : ClassSet, unicode : Bool) -> ClassSet {
     let sb = StringBuilder()
     for ch in value {
       let code = ch.to_int()
-      sb.write_char(Int::unsafe_to_char(unicode_canonicalize(code, unicode)))
+      sb.write_char(Int32::unsafe_to_char(unicode_canonicalize(code, unicode)))
     }
     let folded = sb.to_string()
     if !strings_contains(result_strings, folded) {
       result_strings.push(folded)
     }
   }
-  { ranges: canonical_ranges, strings: result_strings }
+  { ranges: canonical_ranges, strings: result_strings, }
 }
 
 ///|
@@ -380,7 +380,7 @@ fn class_set_sort_strings(set : ClassSet) -> ClassSet {
   } else {
     let strings = set.strings.copy()
     strings.sort_by(fn(a, b) { b.length() - a.length() })
-    { ranges: set.ranges, strings }
+    { ranges: set.ranges, strings, }
   }
 }
 
@@ -395,7 +395,7 @@ fn class_set_has_empty_string(set : ClassSet) -> Bool {
 }
 
 ///|
-fn class_set_contains_range(set : ClassSet, code : Int) -> Bool {
+fn class_set_contains_range(set : ClassSet, code : Int32) -> Bool {
   let ranges = set.ranges
   if ranges.is_empty() {
     return false

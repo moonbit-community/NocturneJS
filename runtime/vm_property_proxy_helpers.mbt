@@ -28,7 +28,7 @@ fn proxy_own_keys_values(data : ProxyData) -> Array[Value] raise {
       let result_obj = to_object(result)
       let length_value = property_get(result_obj, "length")
       let length_uint = to_uint32(to_number(length_value))
-      let length = UInt::reinterpret_as_int(length_uint)
+      let length = UInt32::reinterpret_as_int(length_uint)
       let values : Array[Value] = []
       let seen : Map[String, Bool] = Map([])
       for i = 0; i < length; i = i + 1 {

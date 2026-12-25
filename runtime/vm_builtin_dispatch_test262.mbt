@@ -58,7 +58,11 @@ fn call_builtin_test262(
       let agent_env = new_realm_env(base_env)
       let _ = install_test262_helpers(agent_env)
       let agent_id = next_agent_id()
-      agent_state_set({ id: agent_id, env: agent_env, broadcast_callback: None })
+      agent_state_set({
+        id: agent_id,
+        env: agent_env,
+        broadcast_callback: None,
+      })
       let _ = with_root_env(agent_env, fn() raise {
         with_agent_id(Some(agent_id), fn() raise {
           eval_script(agent_env, parse_script_with_pos(script))
@@ -114,7 +118,7 @@ fn call_builtin_test262(
       let pending_duration = atomics_agent_take_pending_duration(agent_id)
       let num = string_to_number(message)
       let message_is_number = !Double::is_nan(num) && !Double::is_inf(num)
-      let mut duration_waiter_id : Int? = None
+      let mut duration_waiter_id : Int32? = None
       match pending_duration {
         Some(waiter_id) =>
           if waiter_ids.is_empty() && message_is_number {
@@ -160,7 +164,7 @@ fn call_builtin_test262(
       } else {
         to_int32(to_number(args[0]))
       }
-      let delta = Int::to_int64(duration)
+      let delta = Int32::to_int64(duration)
       let _ = agent_clock_advance(delta)
       match current_agent_id() {
         Some(agent_id) => {

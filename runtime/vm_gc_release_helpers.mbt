@@ -28,13 +28,13 @@ fn gc_release_props(props : Props) -> Unit {
 ///|
 
 ///|
-fn gc_release_object_tables(obj_id : Int) -> Unit {
+fn gc_release_object_tables(obj_id : Int32) -> Unit {
   promise_table_remove(obj_id)
   async_function_data_clear(obj_id)
 }
 
 ///|
-fn gc_release_builtin_tables(builtin_id : Int) -> Unit {
+fn gc_release_builtin_tables(builtin_id : Int32) -> Unit {
   promise_resolve_func_data_clear(builtin_id)
   promise_executor_data_clear(builtin_id)
   promise_all_element_data_clear(builtin_id)
@@ -282,7 +282,7 @@ fn gc_release_all() -> Unit {
   gc_registry_ref().update(fn(registry) {
     registry.values.each(fn(_, value) { gc_release_value(value) })
     registry.envs.each(fn(_, env) { gc_release_env(env) })
-    { envs: Map([]), values: Map([]) }
+    { envs: Map([]), values: Map([]), }
   })
   gc_alloc_count_ref().update(fn(_) { 0 })
   gc_rc_meta_ref().update(fn(_) { Map([]) })

@@ -28,7 +28,7 @@ fn builtin_name_regexp(func : BuiltinFunction) -> String {
 }
 
 ///|
-fn builtin_length_regexp(func : BuiltinFunction) -> Int {
+fn builtin_length_regexp(func : BuiltinFunction) -> Int32 {
   match func {
     RegExpConstructor => 2
     RegExpExec => 1

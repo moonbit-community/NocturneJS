@@ -1,5 +1,5 @@
 ///|
-fn parse_legacy_octal_escape(p : RegexpParser) -> Int raise {
+fn parse_legacy_octal_escape(p : RegexpParser) -> Int32 raise {
   let first = match parser_peek(p) {
     Some(code) if code >= 48 && code <= 55 => code
     Some(code) => {
@@ -31,7 +31,7 @@ fn parse_legacy_octal_escape(p : RegexpParser) -> Int raise {
 }
 
 ///|
-fn is_syntax_identity_escape(code : Int) -> Bool {
+fn is_syntax_identity_escape(code : Int32) -> Bool {
   match code {
     94 | 36 | 92 | 46 | 42 | 43 | 63 | 40 | 41 | 91 | 93 | 123 | 125 | 124 =>
       true
@@ -40,17 +40,17 @@ fn is_syntax_identity_escape(code : Int) -> Bool {
 }
 
 ///|
-fn is_identity_escape_outside_unicode(code : Int) -> Bool {
+fn is_identity_escape_outside_unicode(code : Int32) -> Bool {
   is_syntax_identity_escape(code) || code == 47
 }
 
 ///|
-fn is_identity_escape_in_class_unicode(code : Int) -> Bool {
+fn is_identity_escape_in_class_unicode(code : Int32) -> Bool {
   is_identity_escape_outside_unicode(code) || code == 45
 }
 
 ///|
-fn parse_escape_char(p : RegexpParser, allow_utf16 : Bool) -> Int? {
+fn parse_escape_char(p : RegexpParser, allow_utf16 : Bool) -> Int32? {
   match parser_next(p) {
     Some(code) =>
       match code {
@@ -103,7 +103,7 @@ fn parse_escape_char(p : RegexpParser, allow_utf16 : Bool) -> Int? {
                         match hex_digit_value(ch) {
                           Some(digit) => {
                             let _ = parser_next(p)
-                            value = value * 16L + Int::to_int64(digit)
+                            value = value * 16L + Int32::to_int64(digit)
                             found = true
                             if value > 0x10ffffL {
                               return None
@@ -127,16 +127,14 @@ fn parse_escape_char(p : RegexpParser, allow_utf16 : Bool) -> Int? {
                       let pos = p.pos
                       let len = parser_len(p)
                       if pos + 5 < len {
-                        let c0 = UInt16::to_int(p.pattern.code_unit_at(pos))
-                        let c1 = UInt16::to_int(p.pattern.code_unit_at(pos + 1))
+                        let c0 = UInt16::to_int(p.pattern[pos])
+                        let c1 = UInt16::to_int(p.pattern[pos + 1])
                         if c0 == 92 && c1 == 117 { // '\u'
                           let mut low = 0
                           let mut ok = true
                           let mut i = 0
                           while i < 4 {
-                            let code = UInt16::to_int(
-                              p.pattern.code_unit_at(pos + 2 + i),
-                            )
+                            let code = UInt16::to_int(p.pattern[pos + 2 + i])
                             match hex_digit_value(code) {
                               Some(digit) => low = low * 16 + digit
                               None => {

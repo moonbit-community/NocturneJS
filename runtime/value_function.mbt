@@ -12,8 +12,8 @@ pub struct FunctionValue {
   mut source : String?
   source_root : String?
   source_path : String?
-  line_number : Int?
-  column_number : Int?
+  line_number : Int32?
+  column_number : Int32?
   local_name_binding : Bool
   params : Array[@engine.ParamBinding]
   param_inits : Array[@engine.Expr?]
@@ -22,7 +22,7 @@ pub struct FunctionValue {
   mut cached_param_env : Env?
   mut cached_param_env_busy : Bool
   mut fast_arrow_twoargs_cache : Bool?
-  id : Int
+  id : Int32
   props : Props
   mut proto : Value?
   mut home_object : Value?
@@ -110,7 +110,7 @@ priv struct AsyncGeneratorRequest {
 ///|
 struct AsyncGeneratorData {
   mut state : AsyncGeneratorState
-  mut queue_index : Int
+  mut queue_index : Int32
   queue : Array[AsyncGeneratorRequest]
 }
 
@@ -125,7 +125,7 @@ struct GeneratorData {
 
 ///|
 pub struct BoundFunctionValue {
-  id : Int
+  id : Int32
   mut target : Value
   mut bound_this : Value
   bound_args : Array[Value]

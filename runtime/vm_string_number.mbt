@@ -13,13 +13,13 @@ fn string_normalize_form(value : String, form : String) -> String raise {
 }
 
 ///|
-fn find_exponent_index(text : String, start : Int) -> Int? {
+fn find_exponent_index(text : String, start : Int32) -> Int32? {
   let len = text.length()
   let mut index = start
   let lower_e = Char::to_int('e')
   let upper_e = Char::to_int('E')
   while index < len {
-    let unit = UInt16::to_int(text.code_unit_at(index))
+    let unit = UInt16::to_int(text[index])
     if unit == lower_e || unit == upper_e {
       return Some(index)
     }
@@ -29,14 +29,18 @@ fn find_exponent_index(text : String, start : Int) -> Int? {
 }
 
 ///|
-fn scan_mantissa_digits(text : String, start : Int, end : Int) -> (Bool, Bool) {
+fn scan_mantissa_digits(
+  text : String,
+  start : Int32,
+  end : Int32,
+) -> (Bool, Bool) {
   let mut has_digit = false
   let mut has_non_zero = false
   let mut index = start
   let zero = Char::to_int('0')
   let nine = Char::to_int('9')
   while index < end {
-    let unit = UInt16::to_int(text.code_unit_at(index))
+    let unit = UInt16::to_int(text[index])
     if unit >= zero && unit <= nine {
       has_digit = true
       if unit != zero {
@@ -57,7 +61,7 @@ fn decimal_overflow_value(text : String) -> Double? {
   }
   let mut index = 0
   let mut negative = false
-  let first = UInt16::to_int(text.code_unit_at(0))
+  let first = UInt16::to_int(text[0])
   if first == Char::to_int('+') {
     index = 1
   } else if first == Char::to_int('-') {
@@ -80,7 +84,7 @@ fn decimal_overflow_value(text : String) -> Double? {
     return None
   }
   let mut exp_negative = false
-  let exp_sign = UInt16::to_int(text.code_unit_at(exp_start))
+  let exp_sign = UInt16::to_int(text[exp_start])
   if exp_sign == Char::to_int('+') || exp_sign == Char::to_int('-') {
     exp_negative = exp_sign == Char::to_int('-')
     exp_start = exp_start + 1
@@ -93,7 +97,7 @@ fn decimal_overflow_value(text : String) -> Double? {
   let zero = Char::to_int('0')
   let nine = Char::to_int('9')
   while idx < len {
-    let unit = UInt16::to_int(text.code_unit_at(idx))
+    let unit = UInt16::to_int(text[idx])
     if unit < zero || unit > nine {
       return None
     }

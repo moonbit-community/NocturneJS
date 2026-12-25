@@ -43,7 +43,7 @@ fn gen_class_eval_block(
 fn eval_class(
   env : Env,
   class_def : @engine.ClassDef,
-  name_hint? : String? = None,
+  name_hint~ : String? = None,
 ) -> Value raise {
   let class_env = Env::new(Some(env))
   match class_def.name {
@@ -573,7 +573,7 @@ fn eval_class(
 ///|
 fn gen_eval_class_static_inits(
   field_env : Env,
-  index : Int,
+  index : Int32,
   ctor_func : FunctionValue,
   static_super_ctor : Value?,
   static_inits : Array[ClassStaticInit],
@@ -699,7 +699,7 @@ fn gen_eval_class_members(
   class_env : Env,
   field_env : Env,
   members : Array[@engine.ClassMember],
-  index : Int,
+  index : Int32,
   ctor_func : FunctionValue,
   proto_obj : ObjectValue,
   static_super_ctor : Value?,
@@ -1081,7 +1081,7 @@ fn gen_eval_class_members(
 fn gen_eval_class(
   env : Env,
   class_def : @engine.ClassDef,
-  name_hint? : String? = None,
+  name_hint~ : String? = None,
 ) -> GenStep raise {
   let class_env = Env::new(Some(env))
   match class_def.name {

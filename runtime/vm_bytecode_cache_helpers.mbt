@@ -1,5 +1,5 @@
 ///|
-let bytecode_cache_ref : Ref[Map[Int, BytecodeFunction]] = Ref(Map([]))
+let bytecode_cache_ref : Ref[Map[Int32, BytecodeFunction]] = Ref(Map([]))
 
 ///|
 fn rc_incref_bytecode_function(code : BytecodeFunction) -> Unit {
@@ -12,7 +12,7 @@ fn rc_decref_bytecode_function(code : BytecodeFunction) -> Unit {
 }
 
 ///|
-fn bytecode_cache_get(id : Int) -> BytecodeFunction? {
+fn bytecode_cache_get(id : Int32) -> BytecodeFunction? {
   let mut value : BytecodeFunction? = None
   bytecode_cache_ref.update(fn(cache) {
     value = cache.get(id)
@@ -22,7 +22,7 @@ fn bytecode_cache_get(id : Int) -> BytecodeFunction? {
 }
 
 ///|
-fn bytecode_cache_set(id : Int, code : BytecodeFunction) -> Unit {
+fn bytecode_cache_set(id : Int32, code : BytecodeFunction) -> Unit {
   bytecode_cache_ref.update(fn(cache) {
     match cache.get(id) {
       Some(existing) => rc_decref_bytecode_function(existing)
@@ -35,7 +35,7 @@ fn bytecode_cache_set(id : Int, code : BytecodeFunction) -> Unit {
 }
 
 ///|
-fn bytecode_cache_remove(id : Int) -> Unit {
+fn bytecode_cache_remove(id : Int32) -> Unit {
   bytecode_cache_ref.update(fn(cache) {
     match cache.get(id) {
       Some(existing) => rc_decref_bytecode_function(existing)

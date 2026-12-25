@@ -39,8 +39,8 @@ fn validate_break_continue_in_script(script : @engine.Script) -> Unit raise {
 ///|
 fn validate_break_continue_in_stmt(
   stmt : @engine.Stmt,
-  loop_depth : Int,
-  switch_depth : Int,
+  loop_depth : Int32,
+  switch_depth : Int32,
   labels : Array[(String, Bool)],
 ) -> Unit raise {
   match stmt {

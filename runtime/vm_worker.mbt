@@ -9,7 +9,7 @@ fn new_message_event(data : Value) -> Value {
 }
 
 ///|
-fn worker_port_info(this_value : Value?) -> (Int, Bool) raise {
+fn worker_port_info(this_value : Value?) -> (Int32, Bool) raise {
   match this_value {
     Some(Object(obj)) => {
       let id_value = property_get(Object(obj), "__worker_id")
@@ -34,14 +34,14 @@ fn worker_port_info(this_value : Value?) -> (Int, Bool) raise {
 }
 
 ///|
-fn new_worker_port_value(worker_id : Int, to_main : Bool) -> Value {
+fn new_worker_port_value(worker_id : Int32, to_main : Bool) -> Value {
   let obj = new_object_value()
   match obj {
     Object(port) => {
       props_set(
         port.props,
         "__worker_id",
-        property_data_non_enum(Number(Int::to_double(worker_id))),
+        property_data_non_enum(Number(Int32::to_double(worker_id))),
       )
       let port_kind = if to_main { 1.0 } else { 0.0 }
       props_set(
@@ -95,7 +95,7 @@ fn deliver_worker_message_worker(
 
 ///|
 fn clone_worker_value(value : Value) -> Value raise {
-  let seen : Map[Int, Value] = Map([])
+  let seen : Map[Int32, Value] = Map([])
   clone_worker_value_inner(value, seen)
 }
 
@@ -103,7 +103,7 @@ fn clone_worker_value(value : Value) -> Value raise {
 fn clone_array_buffer_object(
   obj : ObjectValue,
   data : ArrayBufferData,
-  seen : Map[Int, Value],
+  seen : Map[Int32, Value],
 ) -> ObjectValue {
   match seen.get(obj.id) {
     Some(Object(existing)) => return existing
@@ -141,7 +141,7 @@ fn clone_array_buffer_object(
 ///|
 fn clone_worker_value_inner(
   value : Value,
-  seen : Map[Int, Value],
+  seen : Map[Int32, Value],
 ) -> Value raise {
   match value {
     Undefined | Null | Bool(_) | Number(_) | String(_) | BigInt(_) => value

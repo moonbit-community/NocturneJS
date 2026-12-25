@@ -55,7 +55,7 @@ fn gc_is_pending() -> Bool {
 }
 
 ///|
-fn gc_root_depth() -> Int {
+fn gc_root_depth() -> Int32 {
   let mut depth = 0
   gc_value_root_ref().update(fn(stack) {
     depth = stack.length()
@@ -65,7 +65,7 @@ fn gc_root_depth() -> Int {
 }
 
 ///|
-fn gc_root_push(value : Value) -> Int {
+fn gc_root_push(value : Value) -> Int32 {
   let mut depth = 0
   gc_value_root_ref().update(fn(stack) {
     stack.push(value)
@@ -76,7 +76,7 @@ fn gc_root_push(value : Value) -> Int {
 }
 
 ///|
-fn gc_root_pop_to(depth : Int) -> Unit {
+fn gc_root_pop_to(depth : Int32) -> Unit {
   gc_value_root_ref().update(fn(stack) {
     while stack.length() > depth {
       let _ = stack.pop()
@@ -138,6 +138,6 @@ fn gc_maybe_collect_with_root(value : Value) -> Unit {
 }
 
 ///|
-pub fn set_gc_threshold(threshold : Int) -> Unit {
+pub fn set_gc_threshold(threshold : Int32) -> Unit {
   gc_threshold_ref().update(fn(_) { threshold })
 }

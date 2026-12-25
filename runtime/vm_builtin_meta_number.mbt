@@ -17,7 +17,7 @@ fn builtin_name_number(func : BuiltinFunction) -> String {
 }
 
 ///|
-fn builtin_length_number(func : BuiltinFunction) -> Int {
+fn builtin_length_number(func : BuiltinFunction) -> Int32 {
   match func {
     NumberConstructor => 1
     NumberIsNaN => 1

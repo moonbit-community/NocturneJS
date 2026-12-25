@@ -103,11 +103,11 @@ pub struct Token {
   kind : TokenKind
   lexeme : String
   raw_lexeme : String?
-  offset : Int
+  offset : Int32
   line_break_before : Bool
 }
 
 ///|
-pub fn Token::eof(offset : Int, line_break_before : Bool) -> Token {
-  { kind: Eof, lexeme: "", raw_lexeme: None, offset, line_break_before }
+pub fn Token::eof(offset : Int32, line_break_before : Bool) -> Token {
+  { kind: Eof, lexeme: "", raw_lexeme: None, offset, line_break_before, }
 }

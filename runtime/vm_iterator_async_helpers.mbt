@@ -105,7 +105,7 @@ fn async_from_sync_iterator_close_wrap(
 fn async_from_sync_iterator_step(
   this_value : Value?,
   args : Array[Value],
-  kind : Int,
+  kind : Int32,
 ) -> Value raise {
   let (promise, resolve, reject) = new_promise_capability(Undefined)
   try {

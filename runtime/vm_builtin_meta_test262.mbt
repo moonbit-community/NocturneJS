@@ -20,7 +20,7 @@ fn builtin_name_test262(func : BuiltinFunction) -> String {
 }
 
 ///|
-fn builtin_length_test262(func : BuiltinFunction) -> Int {
+fn builtin_length_test262(func : BuiltinFunction) -> Int32 {
   match func {
     Test262DetachArrayBuffer => 1
     Test262EvalScript => 1

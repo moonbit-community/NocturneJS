@@ -17,24 +17,24 @@ fn bytecode_stack_peek(stack : Array[Value]) -> Value {
 
 ///|
 priv struct PropCacheEntry {
-  kind : Int
-  shape_id : Int
-  version : Int
-  index : Int
-  proto_id : Int
-  proto_version : Int
+  kind : Int32
+  shape_id : Int32
+  version : Int32
+  index : Int32
+  proto_id : Int32
+  proto_version : Int32
 }
 
 ///|
-const PROP_CACHE_OWN : Int = 0
+const PROP_CACHE_OWN : Int32 = 0
 
 ///|
-const PROP_CACHE_PROTO : Int = 1
+const PROP_CACHE_PROTO : Int32 = 1
 
 ///|
 fn bytecode_get_prop_cached_props(
   cache : Array[PropCacheEntry?],
-  cache_index : Int,
+  cache_index : Int32,
   props : Props,
   proto : Value?,
   name : String,
@@ -170,7 +170,7 @@ fn bytecode_fast_get_prop(target : Value, name : String) -> Value? raise {
   match target {
     String(value) => {
       if name == "length" {
-        return Some(Number(Int::to_double(value.length())))
+        return Some(Number(Int32::to_double(value.length())))
       }
       match parse_array_index(name) {
         Some(index) =>
@@ -200,7 +200,7 @@ fn bytecode_fast_get_prop(target : Value, name : String) -> Value? raise {
 ///|
 fn bytecode_get_prop_cached(
   cache : Array[PropCacheEntry?],
-  cache_index : Int,
+  cache_index : Int32,
   target : Value,
   name : String,
 ) -> Value? {
@@ -254,7 +254,7 @@ fn bytecode_get_prop_cached(
 ///|
 fn bytecode_set_prop_cached(
   cache : Array[PropCacheEntry?],
-  cache_index : Int,
+  cache_index : Int32,
   target : Value,
   name : String,
   value : Value,
@@ -750,7 +750,7 @@ fn bytecode_close_for_of_stack(
 ///|
 fn bytecode_close_for_of_stack_to_depth(
   for_of_stack : Array[(Value, Value, Bool)],
-  depth : Int,
+  depth : Int32,
   on_error : Bool,
 ) -> Unit raise {
   let mut target = depth
@@ -779,22 +779,22 @@ fn bytecode_close_for_of_stack_to_depth(
 }
 
 ///|
-type BytecodeTryEntry = (Int, Int, Int, Int, Int, Int, Int, Value)
+type BytecodeTryEntry = (Int32, Int32, Int32, Int32, Int32, Int32, Int32, Value)
 
 ///|
 priv struct BytecodeFinallyState {
-  mut code : Int
+  mut code : Int32
   mut value : Value
-  start_pc : Int
-  dispatch_pc : Int
+  start_pc : Int32
+  dispatch_pc : Int32
   mut entered : Bool
 }
 
 ///|
 fn bytecode_finally_info_for_pc(
   func : BytecodeFunction,
-  enter_pc : Int,
-) -> (Int, Int) {
+  enter_pc : Int32,
+) -> (Int32, Int32) {
   for entry in func.finally_pc_pool {
     let (enter, start, dispatch) = entry
     if enter == enter_pc {
@@ -805,7 +805,7 @@ fn bytecode_finally_info_for_pc(
 }
 
 ///|
-fn bytecode_is_finally_start(func : BytecodeFunction, target : Int) -> Bool {
+fn bytecode_is_finally_start(func : BytecodeFunction, target : Int32) -> Bool {
   for entry in func.finally_pc_pool {
     let (_, start, _) = entry
     if start == target {
@@ -818,9 +818,9 @@ fn bytecode_is_finally_start(func : BytecodeFunction, target : Int) -> Bool {
 ///|
 fn bytecode_note_finally_enter(
   finally_stack : Array[BytecodeFinallyState],
-  target_pc : Int,
-  finally_body_depth : Int,
-) -> Int {
+  target_pc : Int32,
+  finally_body_depth : Int32,
+) -> Int32 {
   let mut i = finally_stack.length()
   while i > 0 {
     i = i - 1
@@ -836,7 +836,10 @@ fn bytecode_note_finally_enter(
 }
 
 ///|
-fn bytecode_jump_target(code : Array[BytecodeInstr], target : Int) -> Int raise {
+fn bytecode_jump_target(
+  code : Array[BytecodeInstr],
+  target : Int32,
+) -> Int32 raise {
   if target < 0 || target >= code.length() {
     let _ = throw_type_error("invalid bytecode jump")
   }
@@ -894,7 +897,7 @@ fn bytecode_exec_with_state(
         }
         while pc < code.length() {
           gc_tick = gc_tick + 1
-          if Int::land(gc_tick, 1023) == 0 && gc_is_pending() {
+          if Int32::land(gc_tick, 1023) == 0 && gc_is_pending() {
             gc_maybe_collect()
           }
           let instr = code[pc]
@@ -944,7 +947,7 @@ fn bytecode_exec_with_state(
                             match arr.typed_array_data {
                               Some(data) => {
                                 let len = typed_array_effective_length(data)
-                                if index < Int::to_int64(len) {
+                                if index < Int32::to_int64(len) {
                                   let elem_index = Int64::to_int(index)
                                   fast_value = Some(
                                     typed_array_get_index(data, elem_index),
@@ -954,7 +957,7 @@ fn bytecode_exec_with_state(
                                 }
                               }
                               None => {
-                                let elements_len = Int::to_int64(
+                                let elements_len = Int32::to_int64(
                                   arr.elements.length(),
                                 )
                                 if index < elements_len {
@@ -1029,7 +1032,7 @@ fn bytecode_exec_with_state(
                             match arr.typed_array_data {
                               Some(data) => {
                                 let len = typed_array_effective_length(data)
-                                if index < Int::to_int64(len) {
+                                if index < Int32::to_int64(len) {
                                   let elem_index = Int64::to_int(index)
                                   fast_value = Some(
                                     typed_array_get_index(data, elem_index),
@@ -1041,7 +1044,7 @@ fn bytecode_exec_with_state(
                               None =>
                                 if props_has_only_length(arr.props) ||
                                   !props_contains(arr.props, name) {
-                                  let elements_len = Int::to_int64(
+                                  let elements_len = Int32::to_int64(
                                     arr.elements.length(),
                                   )
                                   if index < elements_len {
@@ -1173,7 +1176,7 @@ fn bytecode_exec_with_state(
                     } else {
                       let top_index = finally_stack.length() - 1
                       let code = finally_stack[top_index].code
-                      stack.push(Number(Int::to_double(code)))
+                      stack.push(Number(Int32::to_double(code)))
                     }
                   PushFinallyValue =>
                     if finally_stack.is_empty() {
@@ -1244,7 +1247,7 @@ fn bytecode_exec_with_state(
                             match arr.typed_array_data {
                               Some(data) => {
                                 let max_int = 2147483647
-                                if index <= Int::to_int64(max_int) {
+                                if index <= Int32::to_int64(max_int) {
                                   let elem_index = Int64::to_int(index)
                                   let _ = typed_array_set_index(
                                     data, elem_index, value,
@@ -1570,7 +1573,7 @@ fn bytecode_exec_with_state(
                       Array(arr) => {
                         rc_incref_value(value)
                         arr.elements.push(Some(value))
-                        let len = Int::to_int64(arr.elements.length())
+                        let len = Int32::to_int64(arr.elements.length())
                         set_length_prop(
                           arr.props,
                           Number(Int64::to_double(len)),
@@ -1591,7 +1594,7 @@ fn bytecode_exec_with_state(
                           rc_incref_value(item)
                           arr.elements.push(Some(item))
                         }
-                        let len = Int::to_int64(arr.elements.length())
+                        let len = Int32::to_int64(arr.elements.length())
                         set_length_prop(
                           arr.props,
                           Number(Int64::to_double(len)),
@@ -1817,7 +1820,7 @@ fn bytecode_exec_with_state(
                       let top_index = finally_stack.length() - 1
                       finally_stack[top_index].code = value
                     }
-                  PushI32 => stack.push(Number(Int::to_double(value)))
+                  PushI32 => stack.push(Number(Int32::to_double(value)))
                   Unary => {
                     let input = bytecode_stack_pop(stack)
                     stack.push(eval_unary_code(value, input))
@@ -1998,7 +2001,7 @@ fn bytecode_exec_with_state(
                           arr.elements.push(None)
                           i = i + 1
                         }
-                        let len = Int::to_int64(arr.elements.length())
+                        let len = Int32::to_int64(arr.elements.length())
                         set_length_prop(
                           arr.props,
                           Number(Int64::to_double(len)),
@@ -2381,12 +2384,7 @@ fn bytecode_exec_with_state(
                           _ => env_initialize_binding(env, name, v)
                         }
                       }
-                      destructure_array_pattern(
-                        env,
-                        def.pattern,
-                        value,
-                        assign,
-                      )
+                      destructure_array_pattern(env, def.pattern, value, assign)
                       let _ = bytecode_stack_pop(stack)
                     } else {
                       let _ = throw_type_error(
@@ -3191,15 +3189,15 @@ priv struct BytecodeExecState {
   stack : Array[Value]
   target_stack : Array[(Value) -> Unit raise]
   binding_stack : Array[BindingTarget]
-  for_in_stack : Array[(Value, Array[String], Int)]
+  for_in_stack : Array[(Value, Array[String], Int32)]
   for_of_stack : Array[(Value, Value, Bool)]
   finally_stack : Array[BytecodeFinallyState]
   try_stack : Array[BytecodeTryEntry]
   env_stack : Array[Env]
   prop_cache : Array[PropCacheEntry?]
-  mut pc : Int
+  mut pc : Int32
   mut resume_pending : Bool
-  mut finally_body_depth : Int
+  mut finally_body_depth : Int32
 }
 
 ///|
@@ -3214,14 +3212,12 @@ fn with_current_bytecode_state_value(
     stack.push(state)
     stack
   })
-  defer {
-    current_bytecode_state_ref.update(fn(stack) {
-      if !stack.is_empty() {
-        let _ = stack.pop()
-      }
-      stack
-    })
-  }
+  defer current_bytecode_state_ref.update(fn(stack) {
+    if !stack.is_empty() {
+      let _ = stack.pop()
+    }
+    stack
+  })
   f()
 }
 
@@ -3234,14 +3230,12 @@ fn with_current_bytecode_state_step(
     stack.push(state)
     stack
   })
-  defer {
-    current_bytecode_state_ref.update(fn(stack) {
-      if !stack.is_empty() {
-        let _ = stack.pop()
-      }
-      stack
-    })
-  }
+  defer current_bytecode_state_ref.update(fn(stack) {
+    if !stack.is_empty() {
+      let _ = stack.pop()
+    }
+    stack
+  })
   f()
 }
 
@@ -3333,12 +3327,12 @@ priv struct BytecodeExecCacheEntry {
 }
 
 ///|
-let bytecode_exec_cache_ref : Ref[Map[Int, BytecodeExecCacheEntry]] = Ref(
+let bytecode_exec_cache_ref : Ref[Map[Int32, BytecodeExecCacheEntry]] = Ref(
   Map([]),
 )
 
 ///|
-fn bytecode_exec_cache_remove(id : Int) -> Unit {
+fn bytecode_exec_cache_remove(id : Int32) -> Unit {
   bytecode_exec_cache_ref.update(fn(cache) {
     let _ = cache.remove(id)
     cache
@@ -3349,7 +3343,7 @@ fn bytecode_exec_cache_remove(id : Int) -> Unit {
 fn bytecode_exec_cached(
   env : Env,
   func : BytecodeFunction,
-  cache_id : Int,
+  cache_id : Int32,
 ) -> Value raise {
   let mut entry_opt : BytecodeExecCacheEntry? = None
   bytecode_exec_cache_ref.update(fn(cache) {
@@ -3379,7 +3373,7 @@ fn bytecode_exec_cached(
     }
     None => {
       let state = bytecode_exec_state_new(env, func)
-      let entry = BytecodeExecCacheEntry::{ state, busy: true }
+      let entry = BytecodeExecCacheEntry::{ state, busy: true, }
       bytecode_exec_cache_ref.update(fn(cache) {
         cache.set(cache_id, entry)
         cache
@@ -3446,8 +3440,8 @@ fn bytecode_update_gen_roots(state : BytecodeExecState) -> Unit {
 fn bytecode_async_return(
   state : BytecodeExecState,
   env : Env,
-  pc : Int,
-  finally_body_depth : Int,
+  pc : Int32,
+  finally_body_depth : Int32,
   value : Value,
 ) -> GenStep {
   state.env = env
@@ -3526,7 +3520,7 @@ fn bytecode_exec_step(
             resume_throw is Some(_) ||
             resume_return is Some(_) {
         gc_tick = gc_tick + 1
-        if Int::land(gc_tick, 1023) == 0 && gc_is_pending() {
+        if Int32::land(gc_tick, 1023) == 0 && gc_is_pending() {
           gc_maybe_collect()
         }
         match resume_return {
@@ -3627,7 +3621,7 @@ fn bytecode_exec_step(
                             match arr.typed_array_data {
                               Some(data) => {
                                 let len = typed_array_effective_length(data)
-                                if index < Int::to_int64(len) {
+                                if index < Int32::to_int64(len) {
                                   let elem_index = Int64::to_int(index)
                                   fast_value = Some(
                                     typed_array_get_index(data, elem_index),
@@ -3637,7 +3631,7 @@ fn bytecode_exec_step(
                                 }
                               }
                               None => {
-                                let elements_len = Int::to_int64(
+                                let elements_len = Int32::to_int64(
                                   arr.elements.length(),
                                 )
                                 if index < elements_len {
@@ -3712,7 +3706,7 @@ fn bytecode_exec_step(
                             match arr.typed_array_data {
                               Some(data) => {
                                 let len = typed_array_effective_length(data)
-                                if index < Int::to_int64(len) {
+                                if index < Int32::to_int64(len) {
                                   let elem_index = Int64::to_int(index)
                                   fast_value = Some(
                                     typed_array_get_index(data, elem_index),
@@ -3724,7 +3718,7 @@ fn bytecode_exec_step(
                               None =>
                                 if props_has_only_length(arr.props) ||
                                   !props_contains(arr.props, name) {
-                                  let elements_len = Int::to_int64(
+                                  let elements_len = Int32::to_int64(
                                     arr.elements.length(),
                                   )
                                   if index < elements_len {
@@ -3852,7 +3846,7 @@ fn bytecode_exec_step(
                     } else {
                       let top_index = finally_stack.length() - 1
                       let code = finally_stack[top_index].code
-                      stack.push(Number(Int::to_double(code)))
+                      stack.push(Number(Int32::to_double(code)))
                     }
                   PushFinallyValue =>
                     if finally_stack.is_empty() {
@@ -3923,7 +3917,7 @@ fn bytecode_exec_step(
                             match arr.typed_array_data {
                               Some(data) => {
                                 let max_int = 2147483647
-                                if index <= Int::to_int64(max_int) {
+                                if index <= Int32::to_int64(max_int) {
                                   let elem_index = Int64::to_int(index)
                                   let _ = typed_array_set_index(
                                     data, elem_index, value,
@@ -4249,7 +4243,7 @@ fn bytecode_exec_step(
                       Array(arr) => {
                         rc_incref_value(value)
                         arr.elements.push(Some(value))
-                        let len = Int::to_int64(arr.elements.length())
+                        let len = Int32::to_int64(arr.elements.length())
                         set_length_prop(
                           arr.props,
                           Number(Int64::to_double(len)),
@@ -4270,7 +4264,7 @@ fn bytecode_exec_step(
                           rc_incref_value(item)
                           arr.elements.push(Some(item))
                         }
-                        let len = Int::to_int64(arr.elements.length())
+                        let len = Int32::to_int64(arr.elements.length())
                         set_length_prop(
                           arr.props,
                           Number(Int64::to_double(len)),
@@ -4675,7 +4669,7 @@ fn bytecode_exec_step(
                       let top_index = finally_stack.length() - 1
                       finally_stack[top_index].code = value
                     }
-                  PushI32 => stack.push(Number(Int::to_double(value)))
+                  PushI32 => stack.push(Number(Int32::to_double(value)))
                   Unary => {
                     let input = bytecode_stack_pop(stack)
                     stack.push(eval_unary_code(value, input))
@@ -4856,7 +4850,7 @@ fn bytecode_exec_step(
                           arr.elements.push(None)
                           i = i + 1
                         }
-                        let len = Int::to_int64(arr.elements.length())
+                        let len = Int32::to_int64(arr.elements.length())
                         set_length_prop(
                           arr.props,
                           Number(Int64::to_double(len)),

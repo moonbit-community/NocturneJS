@@ -153,7 +153,7 @@ fn regexp_symbol_replace_value(
     captures.push(Some(matched))
     let mut i = 1
     while i < captures_len {
-      let cap = property_get(result, Int::to_string(i))
+      let cap = property_get(result, Int32::to_string(i))
       match cap {
         Undefined => captures.push(None)
         _ => captures.push(Some(to_string_strict(cap)))
@@ -169,7 +169,7 @@ fn regexp_symbol_replace_value(
           None => args.push(Undefined)
         }
       }
-      args.push(Number(Int::to_double(position)))
+      args.push(Number(Int32::to_double(position)))
       args.push(String(input))
       if !(named is Undefined) {
         args.push(named)
@@ -231,7 +231,7 @@ fn regexp_symbol_split_value(
     return new_array_value(results)
   }
   let size = input.length()
-  let mut lengthA : UInt = 0U
+  let mut lengthA : UInt32 = 0U
   if size == 0 {
     let z = regexp_exec_method(splitter, String(input))
     match z {
@@ -249,7 +249,7 @@ fn regexp_symbol_split_value(
     let _ = property_set(
       splitter,
       "lastIndex",
-      Number(Int::to_double(q)),
+      Number(Int32::to_double(q)),
       true,
     )
     let z = regexp_exec_method(splitter, String(input))
@@ -274,7 +274,7 @@ fn regexp_symbol_split_value(
           let captures_len = array_like_length(z)
           let mut i = 1
           while i < captures_len {
-            let cap = property_get(z, Int::to_string(i))
+            let cap = property_get(z, Int32::to_string(i))
             results.push(Some(cap))
             lengthA = lengthA + 1U
             if lengthA == lim {

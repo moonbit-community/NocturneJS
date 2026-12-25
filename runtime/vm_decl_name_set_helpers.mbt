@@ -70,7 +70,7 @@ fn collect_global_lex_names_in_stmt(
 ///|
 fn collect_annex_b_var_func_names_in_stmt(
   stmt : @engine.Stmt,
-  out : @hashmap.HashMap[Int, Bool],
+  out : @hashmap.HashMap[Int32, Bool],
   outer_lex : @hashmap.HashMap[String, Bool],
   local_lex : @hashmap.HashMap[String, Bool],
   blocked : @hashmap.HashMap[String, Bool],
@@ -236,11 +236,11 @@ fn compute_annex_b_var_func_decls(
   is_strict : Bool,
   param_names : @hashmap.HashMap[String, Bool],
   has_arguments_binding : Bool,
-) -> @hashmap.HashMap[Int, Bool] {
+) -> @hashmap.HashMap[Int32, Bool] {
   if is_strict {
     return HashMap([])
   }
-  let out : @hashmap.HashMap[Int, Bool] = HashMap([])
+  let out : @hashmap.HashMap[Int32, Bool] = HashMap([])
   let blocked : @hashmap.HashMap[String, Bool] = clone_name_set(param_names)
   let outer_lex : @hashmap.HashMap[String, Bool] = HashMap([])
   let local_lex : @hashmap.HashMap[String, Bool] = HashMap([])

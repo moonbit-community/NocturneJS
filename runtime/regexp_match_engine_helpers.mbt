@@ -1,6 +1,6 @@
 ///|
 fn match_backreference(
-  indices : Array[Int],
+  indices : Array[Int32],
   input : String,
   state : MatchState,
   flags : RegexpFlags,
@@ -23,7 +23,7 @@ fn match_backreference(
     Some(span) => {
       let text = input.unsafe_substring(start=span.start, end=span.end)
       match match_string_at(input, state.index, text, flags) {
-        Some(next_index) => [{ index: next_index, captures: state.captures }]
+        Some(next_index) => [{ index: next_index, captures: state.captures, }]
         None => []
       }
     }
@@ -59,7 +59,7 @@ fn match_lookbehind(
   } else if positive {
     let next = matches[0]
     let restored = reverse_captures(len, next.captures)
-    [{ index: state.index, captures: restored }]
+    [{ index: state.index, captures: restored, }]
   } else {
     []
   }
@@ -94,7 +94,7 @@ fn match_node_with_policy(
     }
     Alternation(branches) => {
       let results : Array[MatchState] = []
-      let all_indices : Array[Int] = []
+      let all_indices : Array[Int32] = []
       for branch in branches {
         collect_capture_indices_into(branch, all_indices)
       }
@@ -117,7 +117,7 @@ fn match_node_with_policy(
           let a = canonicalize_codepoint(value, flags)
           let b = canonicalize_codepoint(code, flags)
           if a == b {
-            [{ index: next_index, captures: state.captures }]
+            [{ index: next_index, captures: state.captures, }]
           } else {
             []
           }
@@ -129,7 +129,7 @@ fn match_node_with_policy(
         read_codepoint(input, state.index, flags.unicode || flags.unicode_sets) {
         Some((value, next_index)) =>
           if flags.dot_all || !is_line_terminator(value) {
-            [{ index: next_index, captures: state.captures }]
+            [{ index: next_index, captures: state.captures, }]
           } else {
             []
           }
@@ -146,7 +146,7 @@ fn match_node_with_policy(
           Some((codepoint, next_index)) => {
             let check = canonicalize_codepoint(codepoint, flags)
             if class_set_contains_range(set, check) {
-              [{ index: next_index, captures: state.captures }]
+              [{ index: next_index, captures: state.captures, }]
             } else {
               []
             }
@@ -156,7 +156,7 @@ fn match_node_with_policy(
       } else {
         let results : Array[MatchState] = []
         for next_index in match_class_set(set, input, state.index, flags) {
-          results.push({ index: next_index, captures: state.captures })
+          results.push({ index: next_index, captures: state.captures, })
         }
         results
       }
@@ -169,9 +169,9 @@ fn match_node_with_policy(
         ) {
         let captures = clone_captures(next.captures)
         if !(capture_first && captures[index] is Some(_)) {
-          captures[index] = Some({ start, end: next.index })
+          captures[index] = Some({ start, end: next.index, })
         }
-        results.push({ index: next.index, captures })
+        results.push({ index: next.index, captures, })
       }
       results
     }
@@ -189,7 +189,7 @@ fn match_node_with_policy(
           []
         } else {
           let first = matches[0]
-          [{ index: state.index, captures: first.captures }]
+          [{ index: state.index, captures: first.captures, }]
         }
       } else if matches.is_empty() {
         [state]
@@ -253,7 +253,7 @@ fn match_node_with_policy(
 ///|
 fn match_sequence_iter(
   nodes : Array[RegexNode],
-  start : Int,
+  start : Int32,
   input : String,
   state : MatchState,
   flags : RegexpFlags,
@@ -313,7 +313,7 @@ fn match_node_with_policy_iter(
       false
     }
     Alternation(branches) => {
-      let all_indices : Array[Int] = []
+      let all_indices : Array[Int32] = []
       for branch in branches {
         collect_capture_indices_into(branch, all_indices)
       }
@@ -341,7 +341,7 @@ fn match_node_with_policy_iter(
           let a = canonicalize_codepoint(value, flags)
           let b = canonicalize_codepoint(code, flags)
           if a == b {
-            emit({ index: next_index, captures: state.captures })
+            emit({ index: next_index, captures: state.captures, })
           } else {
             false
           }
@@ -353,7 +353,7 @@ fn match_node_with_policy_iter(
         read_codepoint(input, state.index, flags.unicode || flags.unicode_sets) {
         Some((value, next_index)) =>
           if flags.dot_all || !is_line_terminator(value) {
-            emit({ index: next_index, captures: state.captures })
+            emit({ index: next_index, captures: state.captures, })
           } else {
             false
           }
@@ -370,7 +370,7 @@ fn match_node_with_policy_iter(
           Some((codepoint, next_index)) => {
             let check = canonicalize_codepoint(codepoint, flags)
             if class_set_contains_range(set, check) {
-              emit({ index: next_index, captures: state.captures })
+              emit({ index: next_index, captures: state.captures, })
             } else {
               false
             }
@@ -381,7 +381,7 @@ fn match_node_with_policy_iter(
         for text in set.strings {
           match match_string_at(input, state.index, text, flags) {
             Some(next_index) =>
-              if emit({ index: next_index, captures: state.captures }) {
+              if emit({ index: next_index, captures: state.captures, }) {
                 return true
               }
             None => ()
@@ -396,7 +396,7 @@ fn match_node_with_policy_iter(
           Some((codepoint, next_index)) => {
             let check = canonicalize_codepoint(codepoint, flags)
             if class_set_contains_range(set, check) {
-              return emit({ index: next_index, captures: state.captures })
+              return emit({ index: next_index, captures: state.captures, })
             }
             false
           }
@@ -410,9 +410,9 @@ fn match_node_with_policy_iter(
       ) {
         let captures = clone_captures(next.captures)
         if !(capture_first && captures[index] is Some(_)) {
-          captures[index] = Some({ start, end: next.index })
+          captures[index] = Some({ start, end: next.index, })
         }
-        emit({ index: next.index, captures })
+        emit({ index: next.index, captures, })
       })
     }
     BackReference(indices) => {
@@ -444,7 +444,7 @@ fn match_node_with_policy_iter(
       )
       match (positive, first) {
         (true, Some(next)) =>
-          emit({ index: state.index, captures: next.captures })
+          emit({ index: state.index, captures: next.captures, })
         (true, None) => false
         (false, Some(_)) => false
         (false, None) => emit(state)
@@ -525,8 +525,8 @@ fn match_repeat_iter(
   input : String,
   state : MatchState,
   flags : RegexpFlags,
-  min : Int,
-  max : Int,
+  min : Int32,
+  max : Int32,
   greedy : Bool,
   capture_first : Bool,
   clear_on_zero : Bool,
@@ -687,7 +687,7 @@ fn match_repeat_iter(
 ///|
 fn match_sequence_first_at(
   nodes : Array[RegexNode],
-  start : Int,
+  start : Int32,
   input : String,
   state : MatchState,
   flags : RegexpFlags,
@@ -747,11 +747,11 @@ fn match_sequence_first_at(
 ///|
 fn match_repeat_first(
   inner : RegexNode,
-  min : Int,
-  max : Int,
+  min : Int32,
+  max : Int32,
   greedy : Bool,
   nodes : Array[RegexNode],
-  next_index : Int,
+  next_index : Int32,
   input : String,
   state : MatchState,
   flags : RegexpFlags,
@@ -813,16 +813,16 @@ fn match_repeat_first(
   }
   fn repeat_step(
     inner : RegexNode,
-    min : Int,
-    max : Int,
+    min : Int32,
+    max : Int32,
     greedy : Bool,
     nodes : Array[RegexNode],
-    next_index : Int,
+    next_index : Int32,
     input : String,
     state : MatchState,
     flags : RegexpFlags,
     capture_first : Bool,
-    count : Int,
+    count : Int32,
   ) -> MatchState? {
     let iter_state = repeat_iteration_state(state, inner_indices)
     if greedy {
@@ -968,7 +968,11 @@ fn is_simple_repeat_node(node : RegexNode) -> Bool {
 }
 
 ///|
-fn anchor_end_matches(input : String, index : Int, flags : RegexpFlags) -> Bool {
+fn anchor_end_matches(
+  input : String,
+  index : Int32,
+  flags : RegexpFlags,
+) -> Bool {
   let len = input.length()
   if index == len {
     return true
@@ -986,8 +990,8 @@ fn anchor_end_matches(input : String, index : Int, flags : RegexpFlags) -> Bool 
 ///|
 fn match_repeat_first_simple_anchor_end(
   inner : RegexNode,
-  min : Int,
-  max : Int,
+  min : Int32,
+  max : Int32,
   greedy : Bool,
   input : String,
   state : MatchState,
@@ -1012,17 +1016,17 @@ fn match_repeat_first_simple_anchor_end(
                 return None
               }
               while index < len {
-                let unit = input.code_unit_at(index)
+                let unit = input[index]
                 if unit > ascii_limit {
                   return None
                 }
                 index = index + 1
               }
-              return Some({ index: len, captures: state.captures })
+              return Some({ index: len, captures: state.captures, })
             } else {
               let mut count = 0
               while index < len {
-                let unit = input.code_unit_at(index)
+                let unit = input[index]
                 if unit > ascii_limit {
                   return None
                 }
@@ -1033,7 +1037,7 @@ fn match_repeat_first_simple_anchor_end(
                 }
               }
               if count >= min {
-                return Some({ index: len, captures: state.captures })
+                return Some({ index: len, captures: state.captures, })
               }
               return None
             }
@@ -1050,22 +1054,22 @@ fn match_repeat_first_simple_anchor_end(
                 return None
               }
               while index < len {
-                let unit = input.code_unit_at(index)
+                let unit = input[index]
                 if unit <= ascii_limit {
                   return None
                 }
                 index = index + 1
               }
-              return Some({ index: len, captures: state.captures })
+              return Some({ index: len, captures: state.captures, })
             } else {
               let mut count = 0
               while index < len {
-                let unit = input.code_unit_at(index)
+                let unit = input[index]
                 if unit <= ascii_limit {
                   return None
                 }
                 if unicode && unit.is_leading_surrogate() && index + 1 < len {
-                  let next = input.code_unit_at(index + 1)
+                  let next = input[index + 1]
                   if next.is_trailing_surrogate() {
                     index = index + 2
                     count = count + 1
@@ -1082,7 +1086,7 @@ fn match_repeat_first_simple_anchor_end(
                 }
               }
               if count >= min {
-                return Some({ index: len, captures: state.captures })
+                return Some({ index: len, captures: state.captures, })
               }
               return None
             }
@@ -1099,7 +1103,7 @@ fn match_repeat_first_simple_anchor_end(
   }
   let mut current = state.index
   let mut count = 0
-  let mut last_candidate : Int? = None
+  let mut last_candidate : Int32? = None
   if min == 0 && anchor_end_matches(input, current, flags) {
     if !greedy {
       return Some(state)
@@ -1116,7 +1120,7 @@ fn match_repeat_first_simple_anchor_end(
         count = count + 1
         if count >= min && anchor_end_matches(input, current, flags) {
           if !greedy {
-            return Some({ index: current, captures: state.captures })
+            return Some({ index: current, captures: state.captures, })
           }
           last_candidate = Some(current)
         }
@@ -1126,7 +1130,7 @@ fn match_repeat_first_simple_anchor_end(
   }
   if greedy {
     match last_candidate {
-      Some(index) => Some({ index, captures: state.captures })
+      Some(index) => Some({ index, captures: state.captures, })
       None => None
     }
   } else {
@@ -1137,11 +1141,11 @@ fn match_repeat_first_simple_anchor_end(
 ///|
 fn match_repeat_first_simple(
   inner : RegexNode,
-  min : Int,
-  max : Int,
+  min : Int32,
+  max : Int32,
   greedy : Bool,
   nodes : Array[RegexNode],
-  next_index : Int,
+  next_index : Int32,
   input : String,
   state : MatchState,
   flags : RegexpFlags,
@@ -1156,7 +1160,7 @@ fn match_repeat_first_simple(
       _ => ()
     }
   }
-  let positions : Array[Int] = [state.index]
+  let positions : Array[Int32] = [state.index]
   let mut count = 0
   let mut current = state.index
   while max == -1 || count < max {
@@ -1183,7 +1187,7 @@ fn match_repeat_first_simple(
         break
       }
       let idx = positions[i]
-      let next_state = MatchState::{ index: idx, captures: state.captures }
+      let next_state = MatchState::{ index: idx, captures: state.captures, }
       match
         match_sequence_first_at(
           nodes, next_index, input, next_state, flags, capture_first,
@@ -1200,7 +1204,7 @@ fn match_repeat_first_simple(
     let mut i = min
     while i <= total {
       let idx = positions[i]
-      let next_state = MatchState::{ index: idx, captures: state.captures }
+      let next_state = MatchState::{ index: idx, captures: state.captures, }
       match
         match_sequence_first_at(
           nodes, next_index, input, next_state, flags, capture_first,
@@ -1259,9 +1263,9 @@ fn match_sequence(
 fn match_simple_repeat_next(
   inner : RegexNode,
   input : String,
-  index : Int,
+  index : Int32,
   flags : RegexpFlags,
-) -> Int? {
+) -> Int32? {
   match inner {
     Literal(code) =>
       match read_codepoint(input, index, flags.unicode || flags.unicode_sets) {
@@ -1300,7 +1304,7 @@ fn match_simple_repeat_next(
                 return None
               }
               let ascii_limit : UInt16 = 0x7f
-              let unit = input.code_unit_at(index)
+              let unit = input[index]
               return if unit <= ascii_limit { Some(index + 1) } else { None }
             }
             if r.start == 0x80 && r.end == 0x10ffff {
@@ -1309,13 +1313,13 @@ fn match_simple_repeat_next(
                 return None
               }
               let ascii_limit : UInt16 = 0x7f
-              let unit = input.code_unit_at(index)
+              let unit = input[index]
               if unit <= ascii_limit {
                 return None
               }
               if flags.unicode || flags.unicode_sets {
                 if unit.is_leading_surrogate() && index + 1 < len {
-                  let next = input.code_unit_at(index + 1)
+                  let next = input[index + 1]
                   if next.is_trailing_surrogate() {
                     return Some(index + 2)
                   }
@@ -1348,8 +1352,8 @@ fn match_repeat_simple(
   input : String,
   state : MatchState,
   flags : RegexpFlags,
-  min : Int,
-  max : Int,
+  min : Int32,
+  max : Int32,
   greedy : Bool,
   capture_first : Bool,
   clear_on_zero : Bool,
@@ -1374,7 +1378,7 @@ fn match_repeat_simple(
       } else {
         state
       }
-      let positions : Array[Int] = [state.index]
+      let positions : Array[Int32] = [state.index]
       let mut count = 0
       let mut current = state.index
       while max == -1 || count < max {
@@ -1403,9 +1407,9 @@ fn match_repeat_simple(
           }
           let idx = positions[i]
           if i == 0 {
-            results.push({ index: idx, captures: zero_state.captures })
+            results.push({ index: idx, captures: zero_state.captures, })
           } else {
-            results.push({ index: idx, captures: state.captures })
+            results.push({ index: idx, captures: state.captures, })
           }
           if i == min {
             break
@@ -1417,9 +1421,9 @@ fn match_repeat_simple(
         while i <= total {
           let idx = positions[i]
           if i == 0 {
-            results.push({ index: idx, captures: zero_state.captures })
+            results.push({ index: idx, captures: zero_state.captures, })
           } else {
-            results.push({ index: idx, captures: state.captures })
+            results.push({ index: idx, captures: state.captures, })
           }
           i = i + 1
         }
@@ -1435,8 +1439,8 @@ fn match_repeat_string_set(
   input : String,
   state : MatchState,
   flags : RegexpFlags,
-  min : Int,
-  max : Int,
+  min : Int32,
+  max : Int32,
   greedy : Bool,
   clear_on_zero : Bool,
 ) -> Array[MatchState]? {
@@ -1461,16 +1465,16 @@ fn match_repeat_string_set(
   }
   let input_len = input.length()
   let max_count = if max == -1 || max > input_len { input_len } else { max }
-  let positions_by_count : Array[Array[Int]] = [[state.index]]
-  let next_cache : Map[Int, Array[Int]] = Map([])
+  let positions_by_count : Array[Array[Int32]] = [[state.index]]
+  let next_cache : Map[Int32, Array[Int32]] = Map([])
   let mut count = 0
   while count < max_count {
     let current = positions_by_count[count]
     if current.is_empty() {
       break
     }
-    let next_positions : Array[Int] = []
-    let seen : Map[Int, Bool] = Map([])
+    let next_positions : Array[Int32] = []
+    let seen : Map[Int32, Bool] = Map([])
     for pos in current {
       let nexts = match next_cache.get(pos) {
         Some(value) => value
@@ -1507,9 +1511,9 @@ fn match_repeat_string_set(
       let positions = positions_by_count[i]
       for idx in positions {
         if i == 0 {
-          results.push({ index: idx, captures: zero_state.captures })
+          results.push({ index: idx, captures: zero_state.captures, })
         } else {
-          results.push({ index: idx, captures: state.captures })
+          results.push({ index: idx, captures: state.captures, })
         }
       }
       if i == min {
@@ -1523,9 +1527,9 @@ fn match_repeat_string_set(
       let positions = positions_by_count[i]
       for idx in positions {
         if i == 0 {
-          results.push({ index: idx, captures: zero_state.captures })
+          results.push({ index: idx, captures: zero_state.captures, })
         } else {
-          results.push({ index: idx, captures: state.captures })
+          results.push({ index: idx, captures: state.captures, })
         }
       }
       i = i + 1
@@ -1537,7 +1541,7 @@ fn match_repeat_string_set(
 ///|
 fn repeat_iteration_state(
   state : MatchState,
-  inner_indices : Array[Int],
+  inner_indices : Array[Int32],
 ) -> MatchState {
   if inner_indices.is_empty() {
     state
@@ -1552,8 +1556,8 @@ fn match_repeat(
   input : String,
   state : MatchState,
   flags : RegexpFlags,
-  min : Int,
-  max : Int,
+  min : Int32,
+  max : Int32,
   greedy : Bool,
   capture_first : Bool,
   clear_on_zero : Bool,
@@ -1683,7 +1687,7 @@ fn match_repeat(
 fn regexp_match_from_program(
   program : RegexpProgram,
   input : String,
-  start : Int,
+  start : Int32,
   sticky : Bool,
 ) -> RegexpMatch? {
   let len = input.length()
@@ -1727,9 +1731,9 @@ fn regexp_match_from_program(
 fn regexp_match_indices_from_program(
   program : RegexpProgram,
   input : String,
-  start : Int,
+  start : Int32,
   sticky : Bool,
-) -> (Int, Int, Array[CaptureSpan?])? {
+) -> (Int32, Int32, Array[CaptureSpan?])? {
   let len = input.length()
   if start > len {
     return None

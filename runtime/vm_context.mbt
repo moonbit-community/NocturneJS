@@ -8,7 +8,7 @@ let env_stack_ref : Ref[Array[Env]] = Ref([])
 let source_stack_ref : Ref[Array[String]] = Ref([])
 
 ///|
-let expr_pos_stack_ref : Ref[Array[Int]] = Ref([])
+let expr_pos_stack_ref : Ref[Array[Int32]] = Ref([])
 
 ///|
 let source_path_stack_ref : Ref[Array[String]] = Ref([])
@@ -20,7 +20,7 @@ let current_function_stack_ref : Ref[Array[FunctionValue]] = Ref([])
 let current_generator_data_ref : Ref[GeneratorData?] = Ref(None)
 
 ///|
-let max_call_depth : Int = 1000
+let max_call_depth : Int32 = 1000
 
 ///|
 let yield_star_raw_ref : Ref[Bool] = Ref(false)
@@ -44,12 +44,10 @@ fn root_env() -> Env? {
 fn with_root_env(env : Env, f : () -> Value raise) -> Value raise {
   let prev = root_env()
   set_root_env(env)
-  defer {
-    match prev {
-      Some(prev_env) => set_root_env(prev_env)
-      None => ()
-    }
-  }
+  defer (match prev {
+    Some(prev_env) => set_root_env(prev_env)
+    None => ()
+  })
   f()
 }
 
@@ -269,7 +267,7 @@ fn take_yield_star_raw() -> Bool {
 ///|
 
 ///|
-fn push_expr_pos(offset : Int) -> Unit {
+fn push_expr_pos(offset : Int32) -> Unit {
   expr_pos_stack_ref.update(fn(current) {
     current.push(offset)
     current
@@ -287,8 +285,8 @@ fn pop_expr_pos() -> Unit {
 }
 
 ///|
-fn expr_pos_stack() -> Array[Int] {
-  let mut value : Array[Int] = []
+fn expr_pos_stack() -> Array[Int32] {
+  let mut value : Array[Int32] = []
   expr_pos_stack_ref.update(fn(current) {
     value = current
     current
@@ -297,7 +295,7 @@ fn expr_pos_stack() -> Array[Int] {
 }
 
 ///|
-fn with_expr_pos(offset : Int, f : () -> Value raise) -> Value raise {
+fn with_expr_pos(offset : Int32, f : () -> Value raise) -> Value raise {
   push_expr_pos(offset)
   defer pop_expr_pos()
   f()
@@ -386,12 +384,10 @@ fn with_current_function(
     current.push(func)
     current
   })
-  defer {
-    current_function_stack_ref.update(fn(current) {
-      let _ = current.pop()
-      current
-    })
-  }
+  defer current_function_stack_ref.update(fn(current) {
+    let _ = current.pop()
+    current
+  })
   f()
 }
 
@@ -412,12 +408,10 @@ fn with_current_function_step(
     current.push(func)
     current
   })
-  defer {
-    current_function_stack_ref.update(fn(current) {
-      let _ = current.pop()
-      current
-    })
-  }
+  defer current_function_stack_ref.update(fn(current) {
+    let _ = current.pop()
+    current
+  })
   f()
 }
 
@@ -436,7 +430,7 @@ fn with_current_generator_data_step(
 }
 
 ///|
-fn gen_root_depth() -> Int {
+fn gen_root_depth() -> Int32 {
   let mut depth = 0
   current_generator_data_ref.update(fn(current) {
     match current {
@@ -465,7 +459,7 @@ fn gen_root_snapshot() -> Array[Value] {
 }
 
 ///|
-fn gen_root_push(value : Value) -> Int {
+fn gen_root_push(value : Value) -> Int32 {
   let mut depth = 0
   current_generator_data_ref.update(fn(current) {
     match current {
@@ -482,7 +476,7 @@ fn gen_root_push(value : Value) -> Int {
 }
 
 ///|
-fn gen_root_pop_to(depth : Int) -> Unit {
+fn gen_root_pop_to(depth : Int32) -> Unit {
   current_generator_data_ref.update(fn(current) {
     match current {
       Some(data) =>
@@ -516,7 +510,7 @@ fn gen_root_replace(values : Array[Value]) -> Unit {
 }
 
 ///|
-fn gen_wrap_step_with_root(base : Int, step : GenStep) -> GenStep {
+fn gen_wrap_step_with_root(base : Int32, step : GenStep) -> GenStep {
   match step {
     Yield(value, next_step) =>
       Yield(value, fn(resume_state) raise {

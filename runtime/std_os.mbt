@@ -8,7 +8,7 @@ priv enum FdKind {
 ///|
 priv struct FileState {
   buffer : Array[Byte]
-  mut pos : Int
+  mut pos : Int32
   mut closed : Bool
   path : String?
   readable : Bool
@@ -18,7 +18,7 @@ priv struct FileState {
 ///|
 priv struct PipeState {
   buffer : Array[Byte]
-  mut read_pos : Int
+  mut read_pos : Int32
   mut closed_write : Bool
 }
 
@@ -31,14 +31,14 @@ priv struct FdHandle {
 
 ///|
 priv struct ProcessInfo {
-  mut status : Int?
+  mut status : Int32?
 }
 
 ///|
-let fd_table_ref : Ref[Map[Int, FdHandle]] = Ref({})
+let fd_table_ref : Ref[Map[Int32, FdHandle]] = Ref({})
 
 ///|
-let next_fd_ref : Ref[Int] = Ref(3)
+let next_fd_ref : Ref[Int32] = Ref(3)
 
 ///|
 let symlink_table_ref : Ref[Map[String, String]] = Ref({})
@@ -47,49 +47,49 @@ let symlink_table_ref : Ref[Map[String, String]] = Ref({})
 let mtime_table_ref : Ref[Map[String, Int64]] = Ref({})
 
 ///|
-let process_table_ref : Ref[Map[Int, ProcessInfo]] = Ref({})
+let process_table_ref : Ref[Map[Int32, ProcessInfo]] = Ref({})
 
 ///|
-let next_pid_ref : Ref[Int] = Ref(1)
+let next_pid_ref : Ref[Int32] = Ref(1)
 
 ///|
-let os_flag_rdonly : Int = 0
+let os_flag_rdonly : Int32 = 0
 
 ///|
-let os_flag_wronly : Int = 1
+let os_flag_wronly : Int32 = 1
 
 ///|
-let os_flag_rdwr : Int = 2
+let os_flag_rdwr : Int32 = 2
 
 ///|
-let os_flag_creat : Int = 64
+let os_flag_creat : Int32 = 64
 
 ///|
-let os_flag_trunc : Int = 512
+let os_flag_trunc : Int32 = 512
 
 ///|
-let os_mode_ifmt : Int = 61440
+let os_mode_ifmt : Int32 = 61440
 
 ///|
-let os_mode_ifreg : Int = 32768
+let os_mode_ifreg : Int32 = 32768
 
 ///|
-let os_mode_iflnk : Int = 40960
+let os_mode_iflnk : Int32 = 40960
 
 ///|
-let os_sigterm : Int = 15
+let os_sigterm : Int32 = 15
 
 ///|
-let seek_set : Int = 0
+let seek_set : Int32 = 0
 
 ///|
-let seek_cur : Int = 1
+let seek_cur : Int32 = 1
 
 ///|
-let seek_end : Int = 2
+let seek_end : Int32 = 2
 
 ///|
-fn alloc_fd(handle : FdHandle) -> Int {
+fn alloc_fd(handle : FdHandle) -> Int32 {
   let mut fd = 0
   next_fd_ref.update(fn(current) {
     fd = current
@@ -103,7 +103,7 @@ fn alloc_fd(handle : FdHandle) -> Int {
 }
 
 ///|
-fn get_fd_handle(fd : Int) -> FdHandle? {
+fn get_fd_handle(fd : Int32) -> FdHandle? {
   let mut handle : FdHandle? = None
   fd_table_ref.update(fn(table) {
     handle = table.get(fd)
@@ -113,7 +113,7 @@ fn get_fd_handle(fd : Int) -> FdHandle? {
 }
 
 ///|
-fn set_fd_handle(fd : Int, handle : FdHandle?) -> Unit {
+fn set_fd_handle(fd : Int32, handle : FdHandle?) -> Unit {
   fd_table_ref.update(fn(table) {
     match handle {
       Some(value) => table.set(fd, value)
@@ -143,7 +143,7 @@ fn open_file_handle(
   writable : Bool,
   truncate : Bool,
   create : Bool,
-) -> Int? {
+) -> Int32? {
   if !create && !@fs.path_exists(path) {
     return None
   }
@@ -164,11 +164,11 @@ fn open_file_handle(
     readable,
     writable,
   }
-  Some(alloc_fd({ kind: File, file: Some(file), pipe: None }))
+  Some(alloc_fd({ kind: File, file: Some(file), pipe: None, }))
 }
 
 ///|
-fn tmp_file_handle() -> Int {
+fn tmp_file_handle() -> Int32 {
   let file = FileState::{
     buffer: [],
     pos: 0,
@@ -177,19 +177,19 @@ fn tmp_file_handle() -> Int {
     readable: true,
     writable: true,
   }
-  alloc_fd({ kind: File, file: Some(file), pipe: None })
+  alloc_fd({ kind: File, file: Some(file), pipe: None, })
 }
 
 ///|
-fn pipe_handle_pair() -> (Int, Int) {
-  let state = PipeState::{ buffer: [], read_pos: 0, closed_write: false }
-  let read_fd = alloc_fd({ kind: PipeRead, file: None, pipe: Some(state) })
-  let write_fd = alloc_fd({ kind: PipeWrite, file: None, pipe: Some(state) })
+fn pipe_handle_pair() -> (Int32, Int32) {
+  let state = PipeState::{ buffer: [], read_pos: 0, closed_write: false, }
+  let read_fd = alloc_fd({ kind: PipeRead, file: None, pipe: Some(state), })
+  let write_fd = alloc_fd({ kind: PipeWrite, file: None, pipe: Some(state), })
   (read_fd, write_fd)
 }
 
 ///|
-fn file_read_bytes(file : FileState, len : Int) -> Array[Byte] {
+fn file_read_bytes(file : FileState, len : Int32) -> Array[Byte] {
   if !file.readable || file.closed {
     return []
   }
@@ -197,7 +197,7 @@ fn file_read_bytes(file : FileState, len : Int) -> Array[Byte] {
   if available <= 0 {
     return []
   }
-  let count = Int::min(len, available)
+  let count = Int32::min(len, available)
   let out : Array[Byte] = []
   let mut i = 0
   while i < count {
@@ -209,7 +209,7 @@ fn file_read_bytes(file : FileState, len : Int) -> Array[Byte] {
 }
 
 ///|
-fn ensure_buffer_length(buffer : Array[Byte], len : Int) -> Unit {
+fn ensure_buffer_length(buffer : Array[Byte], len : Int32) -> Unit {
   while buffer.length() < len {
     buffer.push(0)
   }
@@ -219,9 +219,9 @@ fn ensure_buffer_length(buffer : Array[Byte], len : Int) -> Unit {
 fn file_write_bytes(
   file : FileState,
   bytes : Array[Byte],
-  offset : Int,
-  len : Int,
-) -> Int {
+  offset : Int32,
+  len : Int32,
+) -> Int32 {
   if !file.writable || file.closed {
     return -1
   }
@@ -240,7 +240,7 @@ fn file_write_bytes(
 }
 
 ///|
-fn file_seek(file : FileState, offset : Int, whence : Int) -> Int {
+fn file_seek(file : FileState, offset : Int32, whence : Int32) -> Int32 {
   let mut pos = file.pos
   if whence == seek_set {
     pos = offset
@@ -283,12 +283,12 @@ fn file_read_line(file : FileState) -> String? {
 }
 
 ///|
-fn pipe_read_bytes(pipe : PipeState, len : Int) -> Array[Byte] {
+fn pipe_read_bytes(pipe : PipeState, len : Int32) -> Array[Byte] {
   let available = pipe.buffer.length() - pipe.read_pos
   if available <= 0 {
     return []
   }
-  let count = Int::min(len, available)
+  let count = Int32::min(len, available)
   let out : Array[Byte] = []
   let mut i = 0
   while i < count {
@@ -303,9 +303,9 @@ fn pipe_read_bytes(pipe : PipeState, len : Int) -> Array[Byte] {
 fn pipe_write_bytes(
   pipe : PipeState,
   bytes : Array[Byte],
-  offset : Int,
-  len : Int,
-) -> Int {
+  offset : Int32,
+  len : Int32,
+) -> Int32 {
   if pipe.closed_write {
     return -1
   }
@@ -345,7 +345,7 @@ fn pipe_read_line(pipe : PipeState) -> String? {
 }
 
 ///|
-fn fd_read_bytes(fd : Int, len : Int) -> Array[Byte]? {
+fn fd_read_bytes(fd : Int32, len : Int32) -> Array[Byte]? {
   match get_fd_handle(fd) {
     Some(handle) =>
       match handle.kind {
@@ -367,11 +367,11 @@ fn fd_read_bytes(fd : Int, len : Int) -> Array[Byte]? {
 
 ///|
 fn fd_write_bytes(
-  fd : Int,
+  fd : Int32,
   bytes : Array[Byte],
-  offset : Int,
-  len : Int,
-) -> Int {
+  offset : Int32,
+  len : Int32,
+) -> Int32 {
   match get_fd_handle(fd) {
     Some(handle) =>
       match handle.kind {
@@ -392,7 +392,7 @@ fn fd_write_bytes(
 }
 
 ///|
-fn fd_seek(fd : Int, offset : Int, whence : Int) -> Int? {
+fn fd_seek(fd : Int32, offset : Int32, whence : Int32) -> Int32? {
   match get_fd_handle(fd) {
     Some(handle) =>
       match handle.kind {
@@ -408,7 +408,7 @@ fn fd_seek(fd : Int, offset : Int, whence : Int) -> Int? {
 }
 
 ///|
-fn fd_tell(fd : Int) -> Int? {
+fn fd_tell(fd : Int32) -> Int32? {
   match get_fd_handle(fd) {
     Some(handle) =>
       match handle.kind {
@@ -429,7 +429,7 @@ fn fd_tell(fd : Int) -> Int? {
 }
 
 ///|
-fn fd_read_line(fd : Int) -> String? {
+fn fd_read_line(fd : Int32) -> String? {
   match get_fd_handle(fd) {
     Some(handle) =>
       match handle.kind {
@@ -450,7 +450,7 @@ fn fd_read_line(fd : Int) -> String? {
 }
 
 ///|
-fn fd_eof(fd : Int) -> Bool? {
+fn fd_eof(fd : Int32) -> Bool? {
   match get_fd_handle(fd) {
     Some(handle) =>
       match handle.kind {
@@ -472,7 +472,7 @@ fn fd_eof(fd : Int) -> Bool? {
 }
 
 ///|
-fn fd_close(fd : Int) -> Int {
+fn fd_close(fd : Int32) -> Int32 {
   match get_fd_handle(fd) {
     Some(handle) => {
       match handle.kind {
@@ -563,7 +563,7 @@ fn get_mtime(path : String) -> Int64? {
 }
 
 ///|
-fn alloc_pid(proc : ProcessInfo) -> Int {
+fn alloc_pid(proc : ProcessInfo) -> Int32 {
   let mut pid = 0
   next_pid_ref.update(fn(current) {
     pid = current
@@ -577,7 +577,7 @@ fn alloc_pid(proc : ProcessInfo) -> Int {
 }
 
 ///|
-fn get_process(pid : Int) -> ProcessInfo? {
+fn get_process(pid : Int32) -> ProcessInfo? {
   let mut proc : ProcessInfo? = None
   process_table_ref.update(fn(table) {
     proc = table.get(pid)
@@ -587,7 +587,7 @@ fn get_process(pid : Int) -> ProcessInfo? {
 }
 
 ///|
-fn set_process(pid : Int, proc : ProcessInfo?) -> Unit {
+fn set_process(pid : Int32, proc : ProcessInfo?) -> Unit {
   process_table_ref.update(fn(table) {
     match proc {
       Some(value) => table.set(pid, value)
@@ -598,7 +598,7 @@ fn set_process(pid : Int, proc : ProcessInfo?) -> Unit {
 }
 
 ///|
-fn spawn_process(status : Int?) -> Int {
+fn spawn_process(status : Int32?) -> Int32 {
   let proc = ProcessInfo::{ status, }
   alloc_pid(proc)
 }

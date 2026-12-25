@@ -20,21 +20,23 @@ let generator_function_ctor_ref : Ref[ObjectValue?] = Ref(None)
 let async_generator_function_ctor_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let generator_proto_env_ref : Ref[Map[Int, ObjectValue]] = Ref(Map([]))
+let generator_proto_env_ref : Ref[Map[Int32, ObjectValue]] = Ref(Map([]))
 
 ///|
-let async_generator_proto_env_ref : Ref[Map[Int, ObjectValue]] = Ref(Map([]))
+let async_generator_proto_env_ref : Ref[Map[Int32, ObjectValue]] = Ref(Map([]))
 
 ///|
-let generator_function_ctor_env_ref : Ref[Map[Int, BuiltinValue]] = Ref(Map([]))
-
-///|
-let async_generator_function_ctor_env_ref : Ref[Map[Int, BuiltinValue]] = Ref(
+let generator_function_ctor_env_ref : Ref[Map[Int32, BuiltinValue]] = Ref(
   Map([]),
 )
 
 ///|
-let async_function_ctor_env_ref : Ref[Map[Int, BuiltinValue]] = Ref(Map([]))
+let async_generator_function_ctor_env_ref : Ref[Map[Int32, BuiltinValue]] = Ref(
+  Map([]),
+)
+
+///|
+let async_function_ctor_env_ref : Ref[Map[Int32, BuiltinValue]] = Ref(Map([]))
 
 ///|
 fn generator_proto_env_clear() -> Unit {

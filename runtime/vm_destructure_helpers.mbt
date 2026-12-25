@@ -23,11 +23,7 @@ fn destructure_array_pattern(
             Target(expr) =>
               target_info = Some(
                 {
-                  errdefer {
-                    if !done {
-                      iterator_close_on_error(iterator)
-                    }
-                  }
+                  errdefer (if !done { iterator_close_on_error(iterator) })
                   prepare_assignment_target_with_roots(env, expr)
                 },
               )
@@ -41,11 +37,7 @@ fn destructure_array_pattern(
               element = item
             }
           }
-          errdefer {
-            if !done {
-              iterator_close_on_error(iterator)
-            }
-          }
+          errdefer (if !done { iterator_close_on_error(iterator) })
           match target_info {
             Some(info) => {
               let _ = with_gc_frame(fn() raise {
@@ -95,11 +87,7 @@ fn destructure_array_pattern(
             Target(expr) =>
               target_info = Some(
                 {
-                  errdefer {
-                    if !done {
-                      iterator_close_on_error(iterator)
-                    }
-                  }
+                  errdefer (if !done { iterator_close_on_error(iterator) })
                   prepare_assignment_target_with_roots(env, expr)
                 },
               )
@@ -117,11 +105,7 @@ fn destructure_array_pattern(
             }
           }
           {
-            errdefer {
-              if !done {
-                iterator_close_on_error(iterator)
-              }
-            }
+            errdefer (if !done { iterator_close_on_error(iterator) })
             match target_info {
               Some(info) => {
                 let _ = with_gc_frame(fn() raise {

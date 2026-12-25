@@ -1,5 +1,5 @@
 ///|
-fn require_file_fd(this_value : Value?) -> Int raise {
+fn require_file_fd(this_value : Value?) -> Int32 raise {
   match this_value {
     Some(Object(obj)) => {
       let fd_value = property_get(Object(obj), "__fd")
@@ -19,14 +19,14 @@ fn require_file_fd(this_value : Value?) -> Int raise {
 }
 
 ///|
-fn new_file_object(fd : Int) -> Value {
+fn new_file_object(fd : Int32) -> Value {
   let obj = new_object_value()
   match obj {
     Object(object) => {
       props_set(
         object.props,
         "__fd",
-        property_data_non_enum(Number(Int::to_double(fd))),
+        property_data_non_enum(Number(Int32::to_double(fd))),
       )
       props_set(
         object.props,
@@ -206,7 +206,7 @@ fn std_popen(command : String, mode : String) -> Value {
 }
 
 ///|
-fn std_fdopen(fd : Int, _mode : String) -> Value {
+fn std_fdopen(fd : Int32, _mode : String) -> Value {
   match get_fd_handle(fd) {
     Some(_) => new_file_object(fd)
     None => Null

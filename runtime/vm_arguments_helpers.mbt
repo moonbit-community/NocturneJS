@@ -34,7 +34,7 @@ fn arguments_set(
 ///|
 fn arguments_set_index(
   args : ArgumentsValue,
-  index : Int,
+  index : Int32,
   value : Value,
 ) -> Bool raise {
   if index < 0 {
@@ -51,6 +51,6 @@ fn arguments_set_index(
     args.elements[index] = Some(value)
     true
   } else {
-    set_property_in(args.props, Int::to_string(index), value, Arguments(args))
+    set_property_in(args.props, Int32::to_string(index), value, Arguments(args))
   }
 }

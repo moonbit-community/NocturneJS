@@ -8,7 +8,7 @@ struct ProxyData {
 
 ///|
 pub struct ObjectValue {
-  id : Int
+  id : Int32
   props : Props
   mut proto : Value?
   string_data : String?

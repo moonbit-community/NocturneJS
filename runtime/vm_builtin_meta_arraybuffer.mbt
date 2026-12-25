@@ -48,7 +48,7 @@ fn builtin_name_arraybuffer(func : BuiltinFunction) -> String {
 }
 
 ///|
-fn builtin_length_arraybuffer(func : BuiltinFunction) -> Int {
+fn builtin_length_arraybuffer(func : BuiltinFunction) -> Int32 {
   match func {
     ArrayBufferIsView => 1
     ArrayBufferByteLength => 0

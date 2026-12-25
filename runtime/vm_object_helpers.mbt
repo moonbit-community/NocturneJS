@@ -86,22 +86,22 @@ fn object_keys(target : Value) -> Value raise {
 }
 
 ///|
-const OBJECT_KEYS_KIND_KEYS : Int = 0
+const OBJECT_KEYS_KIND_KEYS : Int32 = 0
 
 ///|
-const OBJECT_KEYS_KIND_VALUES : Int = 1
+const OBJECT_KEYS_KIND_VALUES : Int32 = 1
 
 ///|
-const OBJECT_KEYS_KIND_ENTRIES : Int = 2
+const OBJECT_KEYS_KIND_ENTRIES : Int32 = 2
 
 ///|
-fn object_key_values(target : Value, kind : Int) -> Value raise {
+fn object_key_values(target : Value, kind : Int32) -> Value raise {
   let entries : Array[Value?] = []
   fn push_entry(
     entries : Array[Value?],
     name : String,
     value : Value,
-    kind : Int,
+    kind : Int32,
   ) -> Unit {
     match kind {
       OBJECT_KEYS_KIND_KEYS => entries.push(Some(String(name)))
@@ -388,7 +388,7 @@ fn map_group_by(iterable : Value, callback : Value) -> Value raise {
     return Undefined
   }
   let (iterator, next_method) = get_iterator_from_value(iterable)
-  let mut data = MapData::{ entries: [] }
+  let mut data = MapData::{ entries: [], }
   let proto = match current_env() {
     Some(env) =>
       match value_from_object(map_proto_for_env(env)) {
@@ -552,7 +552,7 @@ fn string_own_keys(obj : ObjectValue, include_non_enum : Bool) -> Array[String] 
       let seen : Map[Int64, Bool] = Map([])
       let len = value.length()
       for i = 0; i < len; i = i + 1 {
-        let index = Int::to_int64(i)
+        let index = Int32::to_int64(i)
         seen.set(index, true)
         indices.push(index)
       }
@@ -603,22 +603,22 @@ fn array_own_keys(arr : ArrayValue, include_non_enum : Bool) -> Array[String] {
   }
   for i = 0; i < len; i = i + 1 {
     if use_typed_indices {
-      let index = Int::to_int64(i)
+      let index = Int32::to_int64(i)
       seen.set(index, true)
       indices.push(index)
     } else {
-      let name = Int::to_string(i)
+      let name = Int32::to_string(i)
       match props_get(arr.props, name) {
         Some(prop) =>
           if include_non_enum || prop.enumerable {
-            let index = Int::to_int64(i)
+            let index = Int32::to_int64(i)
             seen.set(index, true)
             indices.push(index)
           }
         None =>
           match arr.elements[i] {
             Some(_) => {
-              let index = Int::to_int64(i)
+              let index = Int32::to_int64(i)
               seen.set(index, true)
               indices.push(index)
             }
@@ -663,17 +663,17 @@ fn arguments_own_keys(
   let seen : Map[Int64, Bool] = Map([])
   let len = args.elements.length()
   for i = 0; i < len; i = i + 1 {
-    let name = Int::to_string(i)
+    let name = Int32::to_string(i)
     match props_get(args.props, name) {
       Some(prop) =>
         if include_non_enum || prop.enumerable {
-          let index = Int::to_int64(i)
+          let index = Int32::to_int64(i)
           seen.set(index, true)
           indices.push(index)
         }
       None =>
         if arguments_has_index(args, i) {
-          let index = Int::to_int64(i)
+          let index = Int32::to_int64(i)
           seen.set(index, true)
           indices.push(index)
         }

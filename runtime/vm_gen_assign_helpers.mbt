@@ -146,7 +146,7 @@ fn gen_destructure_array_pattern_iter(
   pattern : Array[@engine.ArrayPatternElem],
   iterator : Value,
   next_method : Value,
-  index : Int,
+  index : Int32,
   done : Bool,
   assign : (String, Value) -> Unit raise,
   k : () -> GenStep raise,
@@ -447,7 +447,7 @@ fn gen_destructure_object_pattern(
   pattern : Array[@engine.ObjectPatternElem],
   obj : Value,
   bound : Array[String],
-  index : Int,
+  index : Int32,
   assign : (String, Value) -> Unit raise,
   k : () -> GenStep raise,
 ) -> GenStep raise {
@@ -465,7 +465,7 @@ fn gen_destructure_object_pattern_inner(
   pattern : Array[@engine.ObjectPatternElem],
   obj : Value,
   bound : Array[String],
-  index : Int,
+  index : Int32,
   assign : (String, Value) -> Unit raise,
   k : () -> GenStep raise,
 ) -> GenStep raise {

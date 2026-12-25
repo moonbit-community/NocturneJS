@@ -31,14 +31,16 @@ fn date_is_valid(ms : Double) -> Bool {
 }
 
 ///|
-fn date_day_of_week(ms : Double) -> Int {
+fn date_day_of_week(ms : Double) -> Int32 {
   let d = Double::to_int64(Double::trunc(ms))
   let days = floor_div(d, 86400000)
   Int64::to_int(math_mod(days + 4, 7))
 }
 
 ///|
-fn date_fields_or_none(ms : Double) -> (Int, Int, Int, Int, Int, Int, Int)? {
+fn date_fields_or_none(
+  ms : Double,
+) -> (Int32, Int32, Int32, Int32, Int32, Int32, Int32)? {
   if !date_is_valid(ms) {
     None
   } else {
@@ -50,8 +52,8 @@ fn date_fields_or_none(ms : Double) -> (Int, Int, Int, Int, Int, Int, Int)? {
 fn date_set_field_value(
   obj : ObjectValue,
   args : Array[Value],
-  first_field : Int,
-  end_field : Int,
+  first_field : Int32,
+  end_field : Int32,
   force : Bool,
 ) -> Double raise {
   let current = match obj.date_data {
@@ -70,13 +72,13 @@ fn date_set_field_value(
     (1970, 0, 1, 0, 0, 0, 0)
   }
   let fields : Array[Double] = [
-    Int::to_double(year),
-    Int::to_double(month),
-    Int::to_double(day),
-    Int::to_double(hour),
-    Int::to_double(min),
-    Int::to_double(sec),
-    Int::to_double(milli),
+    Int32::to_double(year),
+    Int32::to_double(month),
+    Int32::to_double(day),
+    Int32::to_double(hour),
+    Int32::to_double(min),
+    Int32::to_double(sec),
+    Int32::to_double(milli),
   ]
   let mut res = true
   let mut i = 0

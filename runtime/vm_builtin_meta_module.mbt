@@ -15,7 +15,7 @@ fn builtin_name_module(func : BuiltinFunction) -> String {
 }
 
 ///|
-fn builtin_length_module(func : BuiltinFunction) -> Int {
+fn builtin_length_module(func : BuiltinFunction) -> Int32 {
   match func {
     ModuleImport => 1
     ModuleImportDynamic => 1

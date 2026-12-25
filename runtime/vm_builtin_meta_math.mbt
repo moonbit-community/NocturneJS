@@ -43,7 +43,7 @@ fn builtin_name_math(func : BuiltinFunction) -> String {
 }
 
 ///|
-fn builtin_length_math(func : BuiltinFunction) -> Int {
+fn builtin_length_math(func : BuiltinFunction) -> Int32 {
   match func {
     MathAbs => 1
     MathAcos => 1

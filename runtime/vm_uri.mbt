@@ -1,5 +1,5 @@
 ///|
-fn hex_digit_upper(value : Int) -> Int {
+fn hex_digit_upper(value : Int32) -> Int32 {
   if value < 10 {
     48 + value
   } else {
@@ -8,7 +8,7 @@ fn hex_digit_upper(value : Int) -> Int {
 }
 
 ///|
-fn init_uri_hex_table() -> Array[Int] {
+fn init_uri_hex_table() -> Array[Int32] {
   let table = Array::make(256, -1)
   let mut i = 0
   while i < 10 {
@@ -25,10 +25,10 @@ fn init_uri_hex_table() -> Array[Int] {
 }
 
 ///|
-let uri_hex_table : Array[Int] = init_uri_hex_table()
+let uri_hex_table : Array[Int32] = init_uri_hex_table()
 
 ///|
-fn uri_hex_value(code : Int) -> Int? {
+fn uri_hex_value(code : Int32) -> Int32? {
   if code < 0 || code >= 256 {
     None
   } else {
@@ -42,7 +42,7 @@ fn uri_hex_value(code : Int) -> Int? {
 }
 
 ///|
-fn uri_encode_hex(units : Array[Int], byte : Int) -> Unit {
+fn uri_encode_hex(units : Array[Int32], byte : Int32) -> Unit {
   let percent = Char::to_int('%')
   units.push(percent)
   units.push(hex_digit_upper((byte >> 4) & 0x0f))
@@ -50,7 +50,7 @@ fn uri_encode_hex(units : Array[Int], byte : Int) -> Unit {
 }
 
 ///|
-fn uri_escape_hex(units : Array[Int], code : Int) -> Unit {
+fn uri_escape_hex(units : Array[Int32], code : Int32) -> Unit {
   let percent = Char::to_int('%')
   units.push(percent)
   if code >= 256 {
@@ -63,7 +63,7 @@ fn uri_escape_hex(units : Array[Int], code : Int) -> Unit {
 }
 
 ///|
-fn is_uri_reserved(code : Int) -> Bool {
+fn is_uri_reserved(code : Int32) -> Bool {
   if code < 0 || code >= 0x100 {
     return false
   }
@@ -81,7 +81,7 @@ fn is_uri_reserved(code : Int) -> Bool {
 }
 
 ///|
-fn is_uri_unescaped(code : Int, is_component : Bool) -> Bool {
+fn is_uri_unescaped(code : Int32, is_component : Bool) -> Bool {
   if code < 0 || code >= 0x100 {
     return false
   }
@@ -108,7 +108,7 @@ fn is_uri_unescaped(code : Int, is_component : Bool) -> Bool {
 }
 
 ///|
-fn is_unescaped(code : Int) -> Bool {
+fn is_unescaped(code : Int32) -> Bool {
   if code < 0 || code >= 0x100 {
     return false
   }
@@ -130,12 +130,12 @@ fn is_unescaped(code : Int) -> Bool {
 }
 
 ///|
-fn is_surrogate_code_point(code : Int) -> Bool {
+fn is_surrogate_code_point(code : Int32) -> Bool {
   code >= 0xD800 && code <= 0xDFFF
 }
 
 ///|
-fn append_code_point_units(units : Array[Int], code_point : Int) -> Unit {
+fn append_code_point_units(units : Array[Int32], code_point : Int32) -> Unit {
   if code_point <= 0xffff {
     units.push(code_point)
   } else {
@@ -148,16 +148,16 @@ fn append_code_point_units(units : Array[Int], code_point : Int) -> Unit {
 }
 
 ///|
-fn push_code_unit_bytes(bytes : Array[Byte], unit : Int) -> Unit {
+fn push_code_unit_bytes(bytes : Array[Byte], unit : Int32) -> Unit {
   let value = unit & 0xffff
-  let low = Int::to_byte(value & 0xff)
-  let high = Int::to_byte((value >> 8) & 0xff)
+  let low = Int32::to_byte(value & 0xff)
+  let high = Int32::to_byte((value >> 8) & 0xff)
   bytes.push(low)
   bytes.push(high)
 }
 
 ///|
-fn append_code_point_bytes(bytes : Array[Byte], code_point : Int) -> Unit {
+fn append_code_point_bytes(bytes : Array[Byte], code_point : Int32) -> Unit {
   if code_point <= 0xffff {
     push_code_unit_bytes(bytes, code_point)
   } else {
@@ -170,10 +170,10 @@ fn append_code_point_bytes(bytes : Array[Byte], code_point : Int) -> Unit {
 }
 
 ///|
-fn uri_hex_decode(text : String, index : Int) -> Int raise {
+fn uri_hex_decode(text : String, index : Int32) -> Int32 raise {
   let len = text.length()
   let percent = Char::to_int('%')
-  if index >= len || UInt16::to_int(text.code_unit_at(index)) != percent {
+  if index >= len || UInt16::to_int(text[index]) != percent {
     let _ = throw_uri_error("expecting %")
     return 0
   }
@@ -181,8 +181,8 @@ fn uri_hex_decode(text : String, index : Int) -> Int raise {
     let _ = throw_uri_error("expecting hex digit")
     return 0
   }
-  let hi = UInt16::to_int(text.code_unit_at(index + 1))
-  let lo = UInt16::to_int(text.code_unit_at(index + 2))
+  let hi = UInt16::to_int(text[index + 1])
+  let lo = UInt16::to_int(text[index + 2])
   let high = if hi >= 0 && hi < 256 { uri_hex_table[hi] } else { -1 }
   if high < 0 {
     let _ = throw_uri_error("expecting hex digit")
@@ -197,12 +197,12 @@ fn uri_hex_decode(text : String, index : Int) -> Int raise {
 }
 
 ///|
-fn uri_hex_digit_at(text : String, index : Int) -> Int? {
+fn uri_hex_digit_at(text : String, index : Int32) -> Int32? {
   let len = text.length()
   if index < 0 || index >= len {
     return None
   }
-  let unit = UInt16::to_int(text.code_unit_at(index))
+  let unit = UInt16::to_int(text[index])
   if unit < 0 || unit >= 256 {
     return None
   }
@@ -220,10 +220,10 @@ fn uri_decode_fast_4byte_component(text : String) -> String? {
     return None
   }
   let percent = Char::to_int('%')
-  if UInt16::to_int(text.code_unit_at(0)) != percent ||
-    UInt16::to_int(text.code_unit_at(3)) != percent ||
-    UInt16::to_int(text.code_unit_at(6)) != percent ||
-    UInt16::to_int(text.code_unit_at(9)) != percent {
+  if UInt16::to_int(text[0]) != percent ||
+    UInt16::to_int(text[3]) != percent ||
+    UInt16::to_int(text[6]) != percent ||
+    UInt16::to_int(text[9]) != percent {
     return None
   }
   let h0 = uri_hex_digit_at(text, 1)
@@ -270,11 +270,11 @@ fn uri_decode_fast_4byte_component(text : String) -> String? {
       let cp = code - 0x10000
       let high = 0xD800 + (cp >> 10)
       let low = 0xDC00 + (cp & 0x3FF)
-      let bytes : Array[Byte] = Array::make(4, Int::to_byte(0))
-      bytes[0] = Int::to_byte(high & 0xff)
-      bytes[1] = Int::to_byte((high >> 8) & 0xff)
-      bytes[2] = Int::to_byte(low & 0xff)
-      bytes[3] = Int::to_byte((low >> 8) & 0xff)
+      let bytes : Array[Byte] = Array::make(4, Int32::to_byte(0))
+      bytes[0] = Int32::to_byte(high & 0xff)
+      bytes[1] = Int32::to_byte((high >> 8) & 0xff)
+      bytes[2] = Int32::to_byte(low & 0xff)
+      bytes[3] = Int32::to_byte((low >> 8) & 0xff)
       let data = Bytes::from_array(bytes)
       Some(data.to_unchecked_string())
     }
@@ -295,7 +295,7 @@ fn uri_decode(text : String, is_component : Bool) -> String raise {
   let bytes : Array[Byte] = []
   let percent = Char::to_int('%')
   while index < len {
-    let unit = UInt16::to_int(text.code_unit_at(index))
+    let unit = UInt16::to_int(text[index])
     if unit != percent {
       push_code_unit_bytes(bytes, unit)
       index = index + 1
@@ -306,14 +306,8 @@ fn uri_decode(text : String, is_component : Bool) -> String raise {
     if byte < 0x80 {
       if !is_component && is_uri_reserved(byte) {
         push_code_unit_bytes(bytes, percent)
-        push_code_unit_bytes(
-          bytes,
-          UInt16::to_int(text.code_unit_at(index - 2)),
-        )
-        push_code_unit_bytes(
-          bytes,
-          UInt16::to_int(text.code_unit_at(index - 1)),
-        )
+        push_code_unit_bytes(bytes, UInt16::to_int(text[index - 2]))
+        push_code_unit_bytes(bytes, UInt16::to_int(text[index - 1]))
       } else {
         push_code_unit_bytes(bytes, byte)
       }
@@ -364,9 +358,9 @@ fn uri_decode(text : String, is_component : Bool) -> String raise {
 fn uri_encode(text : String, is_component : Bool) -> String raise {
   let len = text.length()
   let mut index = 0
-  let units : Array[Int] = []
+  let units : Array[Int32] = []
   while index < len {
-    let unit = UInt16::to_int(text.code_unit_at(index))
+    let unit = UInt16::to_int(text[index])
     if is_uri_unescaped(unit, is_component) {
       units.push(unit)
       index = index + 1
@@ -382,7 +376,7 @@ fn uri_encode(text : String, is_component : Bool) -> String raise {
         let _ = throw_uri_error("expecting surrogate pair")
         return ""
       }
-      let next = UInt16::to_int(text.code_unit_at(index + 1))
+      let next = UInt16::to_int(text[index + 1])
       if !is_trail_surrogate(next) {
         let _ = throw_uri_error("expecting surrogate pair")
         return ""
@@ -414,10 +408,10 @@ fn uri_encode(text : String, is_component : Bool) -> String raise {
 ///|
 fn uri_escape(text : String) -> String {
   let len = text.length()
-  let units : Array[Int] = []
+  let units : Array[Int32] = []
   let mut index = 0
   while index < len {
-    let unit = UInt16::to_int(text.code_unit_at(index))
+    let unit = UInt16::to_int(text[index])
     if is_unescaped(unit) {
       units.push(unit)
     } else {
@@ -429,7 +423,7 @@ fn uri_escape(text : String) -> String {
 }
 
 ///|
-fn parse_hex_digits(text : String, start : Int, count : Int) -> Int? {
+fn parse_hex_digits(text : String, start : Int32, count : Int32) -> Int32? {
   if count <= 0 {
     return Some(0)
   }
@@ -441,7 +435,7 @@ fn parse_hex_digits(text : String, start : Int, count : Int) -> Int? {
   let mut index = start
   let end = start + count
   while index < end {
-    let unit = UInt16::to_int(text.code_unit_at(index))
+    let unit = UInt16::to_int(text[index])
     match uri_hex_value(unit) {
       Some(digit) => value = (value << 4) | digit
       None => return None
@@ -454,15 +448,14 @@ fn parse_hex_digits(text : String, start : Int, count : Int) -> Int? {
 ///|
 fn uri_unescape(text : String) -> String {
   let len = text.length()
-  let units : Array[Int] = []
+  let units : Array[Int32] = []
   let mut index = 0
   let percent = Char::to_int('%')
   let letter_u = Char::to_int('u')
   while index < len {
-    let mut unit = UInt16::to_int(text.code_unit_at(index))
+    let mut unit = UInt16::to_int(text[index])
     if unit == percent {
-      if index + 6 <= len &&
-        UInt16::to_int(text.code_unit_at(index + 1)) == letter_u {
+      if index + 6 <= len && UInt16::to_int(text[index + 1]) == letter_u {
         match parse_hex_digits(text, index + 2, 4) {
           Some(value) => {
             unit = value

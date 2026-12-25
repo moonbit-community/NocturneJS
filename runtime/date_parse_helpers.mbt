@@ -1,12 +1,12 @@
 ///|
-fn parse_digits(text : String, start : Int, count : Int) -> Int? {
+fn parse_digits(text : String, start : Int32, count : Int32) -> Int32? {
   if start < 0 || start + count > text.length() {
     return None
   }
   let mut value = 0
   let mut i = 0
   while i < count {
-    let code = UInt16::to_int(text.code_unit_at(start + i))
+    let code = UInt16::to_int(text[start + i])
     if !is_digit_code(code) {
       return None
     }
@@ -19,10 +19,10 @@ fn parse_digits(text : String, start : Int, count : Int) -> Int? {
 ///|
 fn parse_var_digits(
   text : String,
-  start : Int,
-  min_digits : Int,
-  max_digits : Int,
-) -> (Int, Int)? {
+  start : Int32,
+  min_digits : Int32,
+  max_digits : Int32,
+) -> (Int32, Int32)? {
   if start < 0 || start >= text.length() {
     return None
   }
@@ -31,7 +31,7 @@ fn parse_var_digits(
   let mut count = 0
   let len = text.length()
   while i < len && count < max_digits {
-    let code = UInt16::to_int(text.code_unit_at(i))
+    let code = UInt16::to_int(text[i])
     if !is_digit_code(code) {
       break
     }
@@ -46,7 +46,7 @@ fn parse_var_digits(
 }
 
 ///|
-fn ascii_upper(code : Int) -> Int {
+fn ascii_upper(code : Int32) -> Int32 {
   if code >= 'a'.to_int() && code <= 'z'.to_int() {
     code - 32
   } else {
@@ -57,16 +57,16 @@ fn ascii_upper(code : Int) -> Int {
 ///|
 fn string_get_digits(
   text : String,
-  start : Int,
-  min_digits : Int,
-  max_digits : Int,
-) -> (Int, Int, Int)? {
+  start : Int32,
+  min_digits : Int32,
+  max_digits : Int32,
+) -> (Int32, Int32, Int32)? {
   let mut value = 0
   let mut p = start
   let mut count = 0
   let len = text.length()
   while p < len {
-    let code = UInt16::to_int(text.code_unit_at(p))
+    let code = UInt16::to_int(text[p])
     if !is_digit_code(code) {
       break
     }
@@ -87,11 +87,11 @@ fn string_get_digits(
 }
 
 ///|
-fn string_contains_char(list : String, code : Int) -> Bool {
+fn string_contains_char(list : String, code : Int32) -> Bool {
   let mut i = 0
   let len = list.length()
   while i < len {
-    if UInt16::to_int(list.code_unit_at(i)) == code {
+    if UInt16::to_int(list[i]) == code {
       return true
     }
     i = i + 1
@@ -100,11 +100,11 @@ fn string_contains_char(list : String, code : Int) -> Bool {
 }
 
 ///|
-fn string_skip_until(text : String, start : Int, stoplist : String) -> Int {
+fn string_skip_until(text : String, start : Int32, stoplist : String) -> Int32 {
   let mut p = start
   let len = text.length()
   while p < len {
-    let code = UInt16::to_int(text.code_unit_at(p))
+    let code = UInt16::to_int(text[p])
     if string_contains_char(stoplist, code) {
       break
     }
@@ -114,21 +114,21 @@ fn string_skip_until(text : String, start : Int, stoplist : String) -> Int {
 }
 
 ///|
-fn string_skip_spaces(text : String, start : Int) -> Int {
+fn string_skip_spaces(text : String, start : Int32) -> Int32 {
   let mut p = start
   let len = text.length()
-  while p < len && UInt16::to_int(text.code_unit_at(p)) == ' '.to_int() {
+  while p < len && UInt16::to_int(text[p]) == ' '.to_int() {
     p = p + 1
   }
   p
 }
 
 ///|
-fn string_skip_separators(text : String, start : Int) -> Int {
+fn string_skip_separators(text : String, start : Int32) -> Int32 {
   let mut p = start
   let len = text.length()
   while p < len {
-    let code = UInt16::to_int(text.code_unit_at(p))
+    let code = UInt16::to_int(text[p])
     if code != '-'.to_int() &&
       code != '/'.to_int() &&
       code != '.'.to_int() &&
@@ -141,7 +141,7 @@ fn string_skip_separators(text : String, start : Int) -> Int {
 }
 
 ///|
-fn string_match(text : String, start : Int, pattern : String) -> Int? {
+fn string_match(text : String, start : Int32, pattern : String) -> Int32? {
   let mut p = start
   let mut i = 0
   let len = text.length()
@@ -150,8 +150,8 @@ fn string_match(text : String, start : Int, pattern : String) -> Int? {
     return None
   }
   while i < pat_len {
-    let code = UInt16::to_int(text.code_unit_at(p))
-    let pat_code = UInt16::to_int(pattern.code_unit_at(i))
+    let code = UInt16::to_int(text[p])
+    let pat_code = UInt16::to_int(pattern[i])
     if ascii_upper(code) != ascii_upper(pat_code) {
       return None
     }
@@ -162,7 +162,7 @@ fn string_match(text : String, start : Int, pattern : String) -> Int? {
 }
 
 ///|
-fn string_get_month(text : String, start : Int) -> (Int, Int)? {
+fn string_get_month(text : String, start : Int32) -> (Int32, Int32)? {
   if start + 3 > text.length() {
     return None
   }
@@ -174,8 +174,8 @@ fn string_get_month(text : String, start : Int) -> (Int, Int)? {
 }
 
 ///|
-fn string_get_tzabbr(text : String, start : Int) -> (Int, Int)? {
-  let items : Array[(String, Int)] = [
+fn string_get_tzabbr(text : String, start : Int32) -> (Int32, Int32)? {
+  let items : Array[(String, Int32)] = [
     ("GMT", 0),
     ("UTC", 0),
     ("UT", 0),
@@ -208,7 +208,7 @@ fn string_get_tzabbr(text : String, start : Int) -> (Int, Int)? {
 }
 
 ///|
-fn adjust_year_for_parse(value : Int) -> Int {
+fn adjust_year_for_parse(value : Int32) -> Int32 {
   if value < 100 {
     if value < 50 {
       value + 2000
@@ -221,12 +221,12 @@ fn adjust_year_for_parse(value : Int) -> Int {
 }
 
 ///|
-fn parse_fraction_ms(frac : String) -> Int {
+fn parse_fraction_ms(frac : String) -> Int32 {
   let mut value = 0
   let mut i = 0
   while i < 3 {
     let digit = if i < frac.length() {
-      let code = UInt16::to_int(frac.code_unit_at(i))
+      let code = UInt16::to_int(frac[i])
       if is_digit_code(code) {
         code - 48
       } else {
@@ -242,12 +242,12 @@ fn parse_fraction_ms(frac : String) -> Int {
 }
 
 ///|
-fn string_get_milliseconds(text : String, start : Int) -> (Int, Int) {
+fn string_get_milliseconds(text : String, start : Int32) -> (Int32, Int32) {
   let len = text.length()
   if start >= len {
     return (0, start)
   }
-  let code = UInt16::to_int(text.code_unit_at(start))
+  let code = UInt16::to_int(text[start])
   if code != '.'.to_int() && code != ','.to_int() {
     return (0, start)
   }
@@ -256,7 +256,7 @@ fn string_get_milliseconds(text : String, start : Int) -> (Int, Int) {
   let mut mul = 100
   let mut count = 0
   while p < len && count < 9 {
-    let digit_code = UInt16::to_int(text.code_unit_at(p))
+    let digit_code = UInt16::to_int(text[p])
     if !is_digit_code(digit_code) {
       break
     }
@@ -274,7 +274,7 @@ fn string_get_milliseconds(text : String, start : Int) -> (Int, Int) {
 }
 
 ///|
-fn parse_time_token(token : String) -> (Int, Int, Int, Int)? {
+fn parse_time_token(token : String) -> (Int32, Int32, Int32, Int32)? {
   let len = token.length()
   if len < 5 {
     return None
@@ -283,7 +283,7 @@ fn parse_time_token(token : String) -> (Int, Int, Int, Int)? {
     Some(value) => value
     None => return None
   }
-  let colon = UInt16::to_int(token.code_unit_at(2))
+  let colon = UInt16::to_int(token[2])
   if colon != ':'.to_int() {
     return None
   }
@@ -294,7 +294,7 @@ fn parse_time_token(token : String) -> (Int, Int, Int, Int)? {
   let mut pos = 5
   let mut second = 0
   let mut ms = 0
-  if pos < len && UInt16::to_int(token.code_unit_at(pos)) == ':'.to_int() {
+  if pos < len && UInt16::to_int(token[pos]) == ':'.to_int() {
     let sec = match parse_digits(token, pos + 1, 2) {
       Some(value) => value
       None => return None
@@ -302,11 +302,11 @@ fn parse_time_token(token : String) -> (Int, Int, Int, Int)? {
     second = sec
     pos = pos + 3
   }
-  if pos < len && UInt16::to_int(token.code_unit_at(pos)) == '.'.to_int() {
+  if pos < len && UInt16::to_int(token[pos]) == '.'.to_int() {
     let start = pos + 1
     let mut end = start
     while end < len {
-      let code = UInt16::to_int(token.code_unit_at(end))
+      let code = UInt16::to_int(token[end])
       if !is_digit_code(code) {
         break
       }
@@ -326,7 +326,7 @@ fn parse_time_token(token : String) -> (Int, Int, Int, Int)? {
 }
 
 ///|
-fn parse_tz_offset(text : String, pos : Int) -> (Int, Int)? {
+fn parse_tz_offset(text : String, pos : Int32) -> (Int32, Int32)? {
   if pos + 1 >= text.length() {
     return None
   }
@@ -336,7 +336,7 @@ fn parse_tz_offset(text : String, pos : Int) -> (Int, Int)? {
   }
   let mut p = pos + 2
   let mut minute = 0
-  if p < text.length() && UInt16::to_int(text.code_unit_at(p)) == ':'.to_int() {
+  if p < text.length() && UInt16::to_int(text[p]) == ':'.to_int() {
     minute = match parse_digits(text, p + 1, 2) {
       Some(value) => value
       None => return None
@@ -356,11 +356,11 @@ fn parse_tz_offset(text : String, pos : Int) -> (Int, Int)? {
 }
 
 ///|
-fn parse_tz_offset_non_strict(text : String, pos : Int) -> (Int, Int)? {
+fn parse_tz_offset_non_strict(text : String, pos : Int32) -> (Int32, Int32)? {
   if pos >= text.length() {
     return None
   }
-  let sign_code = UInt16::to_int(text.code_unit_at(pos))
+  let sign_code = UInt16::to_int(text[pos])
   if sign_code != '+'.to_int() &&
     sign_code != '-'.to_int() &&
     sign_code != 'Z'.to_int() {
@@ -377,7 +377,7 @@ fn parse_tz_offset_non_strict(text : String, pos : Int) -> (Int, Int)? {
   let mut p = next_pos
   let mut hour = raw_val
   let mut minute = 0
-  if p < text.length() && UInt16::to_int(text.code_unit_at(p)) == ':'.to_int() {
+  if p < text.length() && UInt16::to_int(text[p]) == ':'.to_int() {
     let (min_val, next_p) = match parse_var_digits(text, p + 1, 2, 2) {
       Some(value) => value
       None => return None
@@ -397,13 +397,13 @@ fn parse_tz_offset_non_strict(text : String, pos : Int) -> (Int, Int)? {
 ///|
 fn parse_iso_time_and_zone(
   text : String,
-  start : Int,
-) -> (Int, Int, Int, Int, Int, Int)? {
+  start : Int32,
+) -> (Int32, Int32, Int32, Int32, Int32, Int32)? {
   let len = text.length()
   let mut tz_pos = len
   let mut i = start
   while i < len {
-    let code = UInt16::to_int(text.code_unit_at(i))
+    let code = UInt16::to_int(text[i])
     if code == 'Z'.to_int() || code == '+'.to_int() || code == '-'.to_int() {
       tz_pos = i
       break
@@ -418,7 +418,7 @@ fn parse_iso_time_and_zone(
   let mut offset = 0
   let mut end_pos = tz_pos
   if tz_pos < len {
-    let code = UInt16::to_int(text.code_unit_at(tz_pos))
+    let code = UInt16::to_int(text[tz_pos])
     if code == 'Z'.to_int() {
       offset = 0
       end_pos = tz_pos + 1
@@ -443,7 +443,7 @@ fn parse_iso_date(text : String) -> Double? {
   }
   let mut pos = 0
   let mut year = 0
-  let first = UInt16::to_int(text.code_unit_at(0))
+  let first = UInt16::to_int(text[0])
   if first == '+'.to_int() || first == '-'.to_int() {
     if len < 7 {
       return None
@@ -471,9 +471,9 @@ fn parse_iso_date(text : String) -> Double? {
   if pos == len {
     return Some(
       date_make_utc_from_fields(
-        Int::to_double(year),
-        Int::to_double(month - 1),
-        Int::to_double(day),
+        Int32::to_double(year),
+        Int32::to_double(month - 1),
+        Int32::to_double(day),
         0.0,
         0.0,
         0.0,
@@ -481,7 +481,7 @@ fn parse_iso_date(text : String) -> Double? {
       ),
     )
   }
-  let code = UInt16::to_int(text.code_unit_at(pos))
+  let code = UInt16::to_int(text[pos])
   if code == 'T'.to_int() {
     let (hour, minute, second, ms, offset, end_pos) = match
       parse_iso_time_and_zone(text, pos + 1) {
@@ -492,15 +492,15 @@ fn parse_iso_date(text : String) -> Double? {
       return None
     }
     let base = date_make_utc_from_fields(
-      Int::to_double(year),
-      Int::to_double(month - 1),
-      Int::to_double(day),
-      Int::to_double(hour),
-      Int::to_double(minute),
-      Int::to_double(second),
-      Int::to_double(ms),
+      Int32::to_double(year),
+      Int32::to_double(month - 1),
+      Int32::to_double(day),
+      Int32::to_double(hour),
+      Int32::to_double(minute),
+      Int32::to_double(second),
+      Int32::to_double(ms),
     )
-    return Some(base - Int::to_double(offset * 60000))
+    return Some(base - Int32::to_double(offset * 60000))
   }
   if code != '-'.to_int() {
     return None
@@ -516,9 +516,9 @@ fn parse_iso_date(text : String) -> Double? {
   if pos == len {
     return Some(
       date_make_utc_from_fields(
-        Int::to_double(year),
-        Int::to_double(month - 1),
-        Int::to_double(day),
+        Int32::to_double(year),
+        Int32::to_double(month - 1),
+        Int32::to_double(day),
         0.0,
         0.0,
         0.0,
@@ -526,7 +526,7 @@ fn parse_iso_date(text : String) -> Double? {
       ),
     )
   }
-  let code2 = UInt16::to_int(text.code_unit_at(pos))
+  let code2 = UInt16::to_int(text[pos])
   if code2 == 'T'.to_int() {
     let (hour, minute, second, ms, offset, end_pos) = match
       parse_iso_time_and_zone(text, pos + 1) {
@@ -537,15 +537,15 @@ fn parse_iso_date(text : String) -> Double? {
       return None
     }
     let base = date_make_utc_from_fields(
-      Int::to_double(year),
-      Int::to_double(month - 1),
-      Int::to_double(day),
-      Int::to_double(hour),
-      Int::to_double(minute),
-      Int::to_double(second),
-      Int::to_double(ms),
+      Int32::to_double(year),
+      Int32::to_double(month - 1),
+      Int32::to_double(day),
+      Int32::to_double(hour),
+      Int32::to_double(minute),
+      Int32::to_double(second),
+      Int32::to_double(ms),
     )
-    return Some(base - Int::to_double(offset * 60000))
+    return Some(base - Int32::to_double(offset * 60000))
   }
   if code2 != '-'.to_int() {
     return None
@@ -558,9 +558,9 @@ fn parse_iso_date(text : String) -> Double? {
   if pos == len {
     return Some(
       date_make_utc_from_fields(
-        Int::to_double(year),
-        Int::to_double(month - 1),
-        Int::to_double(day),
+        Int32::to_double(year),
+        Int32::to_double(month - 1),
+        Int32::to_double(day),
         0.0,
         0.0,
         0.0,
@@ -568,7 +568,7 @@ fn parse_iso_date(text : String) -> Double? {
       ),
     )
   }
-  let code3 = UInt16::to_int(text.code_unit_at(pos))
+  let code3 = UInt16::to_int(text[pos])
   if code3 != 'T'.to_int() {
     return None
   }
@@ -581,15 +581,15 @@ fn parse_iso_date(text : String) -> Double? {
     return None
   }
   let base = date_make_utc_from_fields(
-    Int::to_double(year),
-    Int::to_double(month - 1),
-    Int::to_double(day),
-    Int::to_double(hour),
-    Int::to_double(minute),
-    Int::to_double(second),
-    Int::to_double(ms),
+    Int32::to_double(year),
+    Int32::to_double(month - 1),
+    Int32::to_double(day),
+    Int32::to_double(hour),
+    Int32::to_double(minute),
+    Int32::to_double(second),
+    Int32::to_double(ms),
   )
-  Some(base - Int::to_double(offset * 60000))
+  Some(base - Int32::to_double(offset * 60000))
 }
 
 ///|
@@ -610,14 +610,14 @@ fn parse_non_iso_date(text : String) -> Double? {
   let mut has_mon = false
   let mut has_time = false
   let mut num_index = 0
-  let nums : Array[Int] = [0, 0, 0]
+  let nums : Array[Int32] = [0, 0, 0]
   let mut p = 0
   while true {
     p = string_skip_spaces(text, p)
     if p >= len {
       break
     }
-    let code = UInt16::to_int(text.code_unit_at(p))
+    let code = UInt16::to_int(text[p])
     if code == '+'.to_int() || code == '-'.to_int() {
       let mut parsed_tz = false
       if has_time {
@@ -651,8 +651,7 @@ fn parse_non_iso_date(text : String) -> Double? {
       match string_get_digits(text, p, 1, 0) {
         Some(value) => {
           let (val, next_pos, digits) = value
-          if next_pos < len &&
-            UInt16::to_int(text.code_unit_at(next_pos)) == ':'.to_int() {
+          if next_pos < len && UInt16::to_int(text[next_pos]) == ':'.to_int() {
             hour = val
             p = next_pos + 1
             let (min_val, min_pos, _) = match string_get_digits(text, p, 1, 2) {
@@ -661,7 +660,7 @@ fn parse_non_iso_date(text : String) -> Double? {
             }
             minute = min_val
             p = min_pos
-            if p < len && UInt16::to_int(text.code_unit_at(p)) == ':'.to_int() {
+            if p < len && UInt16::to_int(text[p]) == ':'.to_int() {
               let (sec_val, sec_pos, _) = match
                 string_get_digits(text, p + 1, 1, 2) {
                 Some(v) => v
@@ -674,7 +673,7 @@ fn parse_non_iso_date(text : String) -> Double? {
             }
             has_time = true
             if p < len {
-              let tz_code = UInt16::to_int(text.code_unit_at(p))
+              let tz_code = UInt16::to_int(text[p])
               if tz_code == '+'.to_int() || tz_code == '-'.to_int() {
                 match parse_tz_offset_non_strict(text, p) {
                   Some(value) => {
@@ -746,7 +745,7 @@ fn parse_non_iso_date(text : String) -> Double? {
               if code == '('.to_int() {
                 let mut level = 0
                 while p < len {
-                  let c = UInt16::to_int(text.code_unit_at(p))
+                  let c = UInt16::to_int(text[p])
                   p = p + 1
                   if c == '('.to_int() {
                     level = level + 1
@@ -810,19 +809,19 @@ fn parse_non_iso_date(text : String) -> Double? {
     return None
   }
   let base = date_make_utc_from_fields(
-    Int::to_double(year),
-    Int::to_double(month),
-    Int::to_double(day),
-    Int::to_double(hour),
-    Int::to_double(minute),
-    Int::to_double(second),
-    Int::to_double(ms),
+    Int32::to_double(year),
+    Int32::to_double(month),
+    Int32::to_double(day),
+    Int32::to_double(hour),
+    Int32::to_double(minute),
+    Int32::to_double(second),
+    Int32::to_double(ms),
   )
-  Some(base - Int::to_double(offset * 60000))
+  Some(base - Int32::to_double(offset * 60000))
 }
 
 ///|
-fn month_from_name(token : String) -> Int? {
+fn month_from_name(token : String) -> Int32? {
   let lower = token.to_lower()
   let short = if lower.length() >= 3 {
     lower.unsafe_substring(start=0, end=3)

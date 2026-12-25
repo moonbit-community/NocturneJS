@@ -24,7 +24,7 @@ fn new_module_binding_value(module_value : Value, name : String) -> Value raise 
 }
 
 ///|
-fn module_binding_info(value : Value) -> (Value, String, Int)? {
+fn module_binding_info(value : Value) -> (Value, String, Int32)? {
   match value {
     Object(obj) =>
       match
@@ -46,7 +46,7 @@ fn module_binding_info(value : Value) -> (Value, String, Int)? {
 ///|
 fn module_binding_deref(value : Value) -> Value raise {
   let mut current = value
-  let seen : Map[Int, Bool] = Map([])
+  let seen : Map[Int32, Bool] = Map([])
   while true {
     match module_binding_info(current) {
       Some((target, name, binding_id)) => {

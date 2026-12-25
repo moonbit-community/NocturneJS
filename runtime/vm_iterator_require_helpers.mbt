@@ -8,14 +8,14 @@ fn require_iterator_wrap(
         Some(data) => (obj, data)
         None => {
           let _ = throw_type_error("not an iterator")
-          (obj, { wrapped_iter: Undefined, wrapped_next: Undefined })
+          (obj, { wrapped_iter: Undefined, wrapped_next: Undefined, })
         }
       }
     _ => {
       let _ = throw_type_error("not an iterator")
       (
         new_object_struct(None),
-        { wrapped_iter: Undefined, wrapped_next: Undefined },
+        { wrapped_iter: Undefined, wrapped_next: Undefined, },
       )
     }
   }

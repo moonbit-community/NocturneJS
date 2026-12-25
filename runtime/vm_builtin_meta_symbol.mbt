@@ -13,7 +13,7 @@ fn builtin_name_symbol(func : BuiltinFunction) -> String {
 }
 
 ///|
-fn builtin_length_symbol(func : BuiltinFunction) -> Int {
+fn builtin_length_symbol(func : BuiltinFunction) -> Int32 {
   match func {
     SymbolConstructor => 0
     SymbolFor => 1

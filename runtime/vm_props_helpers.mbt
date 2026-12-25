@@ -8,9 +8,9 @@ priv struct ShapeEntry {
 
 ///|
 priv struct Shape {
-  id : Int
+  id : Int32
   entries : Array[ShapeEntry]
-  entry_map : Map[String, Int]
+  entry_map : Map[String, Int32]
   transitions : Map[String, ShapeTransitions]
 }
 
@@ -42,11 +42,11 @@ priv enum PropsRepr {
 ///|
 struct Props {
   mut repr : PropsRepr
-  mut version : Int
+  mut version : Int32
 }
 
 ///|
-const PROPS_DICT_THRESHOLD : Int = 256
+const PROPS_DICT_THRESHOLD : Int32 = 256
 
 ///|
 fn clone_shape_entries(entries : Array[ShapeEntry]) -> Array[ShapeEntry] {
@@ -65,7 +65,7 @@ fn shape_new(entries : Array[ShapeEntry]) -> Shape {
     map.set(entry.name, index)
     index = index + 1
   }
-  { id: alloc_id(), entries, entry_map: map, transitions: Map([]) }
+  { id: alloc_id(), entries, entry_map: map, transitions: Map([]), }
 }
 
 ///|
@@ -108,7 +108,7 @@ fn prop_attr_bits(
   writable : Bool,
   enumerable : Bool,
   configurable : Bool,
-) -> Int {
+) -> Int32 {
   let mut bits = 0
   if writable {
     bits = bits + 1
@@ -157,7 +157,7 @@ fn shape_transition_add(
     Some(next) => next
     None => {
       let entries = clone_shape_entries(shape.entries)
-      entries.push({ name, writable, enumerable, configurable })
+      entries.push({ name, writable, enumerable, configurable, })
       let next = shape_new(entries)
       transitions.add[bits] = Some(next)
       next
@@ -182,7 +182,7 @@ fn shape_transition_update(
       match shape.entry_map.get(name) {
         Some(index) =>
           if index >= 0 && index < entries.length() {
-            entries[index] = { name, writable, enumerable, configurable }
+            entries[index] = { name, writable, enumerable, configurable, }
           }
         None => ()
       }
@@ -259,7 +259,7 @@ fn property_from_entry_slot(entry : ShapeEntry, slot : PropSlot) -> Property {
 
 ///|
 fn props_new() -> Props {
-  { repr: Shape(empty_shape(), []), version: 0 }
+  { repr: Shape(empty_shape(), []), version: 0, }
 }
 
 ///|
@@ -375,7 +375,11 @@ fn props_iter(props : Props, f : (String, Property) -> Unit) -> Unit {
 }
 
 ///|
-fn props_set_data_slot_value(props : Props, index : Int, value : Value) -> Bool {
+fn props_set_data_slot_value(
+  props : Props,
+  index : Int32,
+  value : Value,
+) -> Bool {
   match props.repr {
     Shape(shape, slots) =>
       if index >= 0 && index < slots.length() {
@@ -453,7 +457,7 @@ fn props_convert_to_dict(props : Props) -> Unit {
         order.push(entry.name)
         index = index + 1
       }
-      props.repr = Dict({ map, order })
+      props.repr = Dict({ map, order, })
     }
   }
 }

@@ -98,7 +98,7 @@ fn split_words(value : String) -> Array[String] {
   let mut start = -1
   let mut i = 0
   while i < len {
-    let unit = UInt16::to_int(value.code_unit_at(i))
+    let unit = UInt16::to_int(value[i])
     let is_sep = unit == Char::to_int(' ') ||
       unit == Char::to_int('\t') ||
       unit == Char::to_int('\r') ||
@@ -181,7 +181,7 @@ async fn try_read_dir(path : String) -> Array[String]? noraise {
 ///|
 async fn enumerate_tests(path : String, out : Array[String]) -> Unit noraise {
   match try_read_dir(path) {
-    Some(entries) => {
+    Some(entries) =>
       for name in entries {
         let full = compose_path(path, name)
         match try_read_dir(full) {
@@ -192,7 +192,6 @@ async fn enumerate_tests(path : String, out : Array[String]) -> Unit noraise {
             }
         }
       }
-    }
     None => ()
   }
 }
@@ -340,10 +339,10 @@ fn extract_desc(buf : String, style : Char) -> String? {
   let style_unit = Char::to_int(style)
   let mut i = 0
   while i + 3 < len {
-    let u0 = UInt16::to_int(buf.code_unit_at(i))
-    let u1 = UInt16::to_int(buf.code_unit_at(i + 1))
-    let u2 = UInt16::to_int(buf.code_unit_at(i + 2))
-    let u3 = UInt16::to_int(buf.code_unit_at(i + 3))
+    let u0 = UInt16::to_int(buf[i])
+    let u1 = UInt16::to_int(buf[i + 1])
+    let u2 = UInt16::to_int(buf[i + 2])
+    let u3 = UInt16::to_int(buf[i + 3])
     if u0 == Char::to_int('/') &&
       u1 == Char::to_int('*') &&
       u2 == style_unit &&
@@ -351,8 +350,8 @@ fn extract_desc(buf : String, style : Char) -> String? {
       let start = i + 3
       let mut j = start
       while j + 1 < len {
-        let a = UInt16::to_int(buf.code_unit_at(j))
-        let b = UInt16::to_int(buf.code_unit_at(j + 1))
+        let a = UInt16::to_int(buf[j])
+        let b = UInt16::to_int(buf[j + 1])
         if a == Char::to_int('*') && b == Char::to_int('/') {
           return Some(buf.unsafe_substring(start~, end=j))
         }
@@ -366,7 +365,7 @@ fn extract_desc(buf : String, style : Char) -> String? {
 }
 
 ///|
-fn find_tag(desc : String, tag : String) -> Int? {
+fn find_tag(desc : String, tag : String) -> Int32? {
   match desc.find(tag) {
     Some(idx) => Some(idx + tag.length())
     None => None
@@ -374,7 +373,7 @@ fn find_tag(desc : String, tag : String) -> Int? {
 }
 
 ///|
-fn find_tag_from(desc : String, start : Int, tag : String) -> Int? {
+fn find_tag_from(desc : String, start : Int32, tag : String) -> Int32? {
   if start < 0 || start >= desc.length() {
     return None
   }
@@ -386,7 +385,11 @@ fn find_tag_from(desc : String, start : Int, tag : String) -> Int? {
 }
 
 ///|
-fn get_option(desc : String, start : Int, state : Int) -> (String?, Int, Int) {
+fn get_option(
+  desc : String,
+  start : Int32,
+  state : Int32,
+) -> (String?, Int32, Int32) {
   if start < 0 {
     return (None, -1, state)
   }
@@ -394,7 +397,7 @@ fn get_option(desc : String, start : Int, state : Int) -> (String?, Int, Int) {
   let mut i = start
   let mut st = state
   while i < len {
-    let unit = UInt16::to_int(desc.code_unit_at(i))
+    let unit = UInt16::to_int(desc[i])
     if unit == Char::to_int('[') {
       st = st + 1
       i = i + 1
@@ -422,7 +425,7 @@ fn get_option(desc : String, start : Int, state : Int) -> (String?, Int, Int) {
         continue
       }
       let next_is_space = if i + 1 < len {
-        let next = UInt16::to_int(desc.code_unit_at(i + 1))
+        let next = UInt16::to_int(desc[i + 1])
         next == Char::to_int(' ')
       } else {
         false
@@ -436,7 +439,7 @@ fn get_option(desc : String, start : Int, state : Int) -> (String?, Int, Int) {
     let start_i = i
     i = i + 1
     while i < len {
-      let u2 = UInt16::to_int(desc.code_unit_at(i))
+      let u2 = UInt16::to_int(desc[i])
       if u2 == Char::to_int(' ') ||
         u2 == Char::to_int('\t') ||
         u2 == Char::to_int('\r') ||
@@ -454,11 +457,11 @@ fn get_option(desc : String, start : Int, state : Int) -> (String?, Int, Int) {
 }
 
 ///|
-fn parse_tag_value(desc : String, start : Int) -> String? {
+fn parse_tag_value(desc : String, start : Int32) -> String? {
   let len = desc.length()
   let mut i = start
   while i < len {
-    let unit = UInt16::to_int(desc.code_unit_at(i))
+    let unit = UInt16::to_int(desc[i])
     if unit != Char::to_int(' ') &&
       unit != Char::to_int('\t') &&
       unit != Char::to_int('\r') &&
@@ -472,7 +475,7 @@ fn parse_tag_value(desc : String, start : Int) -> String? {
   }
   let start_i = i
   while i < len {
-    let unit = UInt16::to_int(desc.code_unit_at(i))
+    let unit = UInt16::to_int(desc[i])
     if unit == Char::to_int(' ') ||
       unit == Char::to_int('\t') ||
       unit == Char::to_int('\r') ||
@@ -746,7 +749,10 @@ async fn read_text(path : String) -> Result[String, String] noraise {
 }
 
 ///|
-fn gc_threshold_for_test(filename : String, override_threshold : Int?) -> Int? {
+fn gc_threshold_for_test(
+  filename : String,
+  override_threshold : Int32?,
+) -> Int32? {
   match override_threshold {
     Some(value) => Some(value)
     None =>
@@ -765,7 +771,7 @@ async fn run_test_variant(
   source : String,
   harness_dir : String,
   force_strict : Bool,
-  gc_threshold : Int?,
+  gc_threshold : Int32?,
   gc_debug : Bool,
 ) -> String? noraise {
   @runtime.reset_runtime_state()
@@ -849,7 +855,7 @@ async fn run_test(
   filename : String,
   exclude_dirs : Array[String],
   exclude_files : Map[String, Bool],
-  gc_threshold : Int?,
+  gc_threshold : Int32?,
   gc_debug : Bool,
   verbose : Bool,
 ) -> TestOutcome noraise {
@@ -933,9 +939,9 @@ fn parse_args(
   Array[String],
   Array[String],
   Bool,
-  Int,
-  Int,
-  Int?,
+  Int32,
+  Int32,
+  Int32?,
   Bool,
   Bool,
   Bool,
@@ -948,7 +954,7 @@ fn parse_args(
   let mut ignore_testdir = false
   let mut start_index = 0
   let mut count_limit = -1
-  let mut gc_threshold : Int? = None
+  let mut gc_threshold : Int32? = None
   let mut gc_debug = false
   let mut list_tests = false
   let mut print_count = false
@@ -1025,7 +1031,7 @@ fn parse_args(
 }
 
 ///|
-fn parse_int_value(value : String) -> Int? {
+fn parse_int_value(value : String) -> Int32? {
   try @string.parse_int(value, radix=10) catch {
     _ => None
   } noraise {
@@ -1046,7 +1052,7 @@ fn parse_bool_value(value : String) -> Bool? {
 }
 
 ///|
-fn parse_nonneg_int(value : String) -> Int? {
+fn parse_nonneg_int(value : String) -> Int32? {
   try @string.parse_int(value, radix=10) catch {
     _ => None
   } noraise {
@@ -1132,7 +1138,7 @@ async fn main {
     return
   }
   if print_count {
-    println(Int::to_string(run_tests.length()))
+    println(Int32::to_string(run_tests.length()))
     return
   }
   let (exclude_dirs, exclude_files) = build_exclude_sets(cfg.excludes)

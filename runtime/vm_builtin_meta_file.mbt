@@ -16,7 +16,7 @@ fn builtin_name_file(func : BuiltinFunction) -> String {
 }
 
 ///|
-fn builtin_length_file(func : BuiltinFunction) -> Int {
+fn builtin_length_file(func : BuiltinFunction) -> Int32 {
   match func {
     FilePuts => 1
     FilePutByte => 1

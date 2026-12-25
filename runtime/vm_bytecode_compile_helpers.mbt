@@ -206,7 +206,7 @@ fn bytecode_emit_expr(builder : BytecodeBuilder, expr : @engine.Expr) -> Bool {
     if !bytecode_emit_optional_chain_base(builder, base) {
       return false
     }
-    let nullish_jumps : Array[Int] = []
+    let nullish_jumps : Array[Int32] = []
     for segment in segments {
       match segment {
         Member(key, optional, _) => {
@@ -313,7 +313,7 @@ fn bytecode_emit_expr(builder : BytecodeBuilder, expr : @engine.Expr) -> Bool {
     }
     bytecode_emit(builder, Op(PushUndefined))
     bytecode_emit(builder, Op(Swap))
-    let nullish_jumps : Array[Int] = []
+    let nullish_jumps : Array[Int32] = []
     let last_index = segments.length() - 1
     for index, segment in segments {
       let is_last = index == last_index
@@ -2245,10 +2245,19 @@ fn bytecode_emit_var_decl(
 }
 
 ///|
-type LoopForOfEntry = (Int, Bool, Bool, Int)
+type LoopForOfEntry = (Int32, Bool, Bool, Int32)
 
 ///|
-type LabelEntry = (String, Bool, Int, Bool, Int, Int, Array[Int], Array[Int])
+type LabelEntry = (
+  String,
+  Bool,
+  Int32,
+  Bool,
+  Int32,
+  Int32,
+  Array[Int32],
+  Array[Int32],
+)
 
 ///|
 fn label_targets_for_of(stmt : @engine.Stmt) -> Bool {
@@ -2261,7 +2270,7 @@ fn label_targets_for_of(stmt : @engine.Stmt) -> Bool {
 }
 
 ///|
-fn bytecode_for_of_depth_get(depth_ref : Ref[Int]) -> Int {
+fn bytecode_for_of_depth_get(depth_ref : Ref[Int32]) -> Int32 {
   let mut value = 0
   depth_ref.update(fn(current) {
     value = current
@@ -2271,19 +2280,19 @@ fn bytecode_for_of_depth_get(depth_ref : Ref[Int]) -> Int {
 }
 
 ///|
-fn bytecode_for_of_depth_set(depth_ref : Ref[Int], value : Int) -> Unit {
+fn bytecode_for_of_depth_set(depth_ref : Ref[Int32], value : Int32) -> Unit {
   depth_ref.update(fn(_) { value })
 }
 
 ///|
-fn bytecode_emit_for_of_close(builder : BytecodeBuilder, count : Int) -> Unit {
+fn bytecode_emit_for_of_close(builder : BytecodeBuilder, count : Int32) -> Unit {
   if count > 0 {
     bytecode_emit(builder, I32(ForOfClose, count))
   }
 }
 
 ///|
-fn bytecode_emit_enter_try(builder : BytecodeBuilder) -> Int {
+fn bytecode_emit_enter_try(builder : BytecodeBuilder) -> Int32 {
   builder.try_stack_depth = builder.try_stack_depth + 1
   bytecode_emit_jump(builder, EnterTry)
 }
@@ -2297,7 +2306,10 @@ fn bytecode_emit_leave_try(builder : BytecodeBuilder) -> Unit {
 }
 
 ///|
-fn bytecode_try_body_push(builder : BytecodeBuilder, base_depth : Int) -> Unit {
+fn bytecode_try_body_push(
+  builder : BytecodeBuilder,
+  base_depth : Int32,
+) -> Unit {
   builder.try_body_base_depths.push(base_depth)
 }
 
@@ -2309,7 +2321,7 @@ fn bytecode_try_body_pop(builder : BytecodeBuilder) -> Unit {
 ///|
 fn bytecode_emit_leave_try_to_base(
   builder : BytecodeBuilder,
-  base_depth : Int,
+  base_depth : Int32,
 ) -> Unit {
   let saved_depth = builder.try_stack_depth
   let mut depth = builder.try_stack_depth
@@ -2321,7 +2333,7 @@ fn bytecode_emit_leave_try_to_base(
 }
 
 ///|
-fn bytecode_emit_pop_env(builder : BytecodeBuilder, count : Int) -> Unit {
+fn bytecode_emit_pop_env(builder : BytecodeBuilder, count : Int32) -> Unit {
   if count > 0 {
     bytecode_emit(builder, I32(PopEnv, count))
   }
@@ -2350,12 +2362,12 @@ fn bytecode_finally_pop(builder : BytecodeBuilder) -> FinallyContext? {
 ///|
 fn bytecode_finally_add_resume_at(
   builder : BytecodeBuilder,
-  index : Int,
-  targets : Array[Int],
-  close_for_of : Int,
-  pop_env : Int,
+  index : Int32,
+  targets : Array[Int32],
+  close_for_of : Int32,
+  pop_env : Int32,
   restore_value : Bool,
-) -> Int {
+) -> Int32 {
   let code = builder.finally_stack[index].next_code
   builder.finally_stack[index].next_code = code + 1
   builder.finally_stack[index].resume_entries.push({
@@ -2371,7 +2383,7 @@ fn bytecode_finally_add_resume_at(
 ///|
 fn bytecode_finally_emit_jump(
   builder : BytecodeBuilder,
-  code : Int,
+  code : Int32,
   store_value : Bool,
 ) -> Unit {
   let top_index = builder.finally_stack.length() - 1
@@ -2381,8 +2393,8 @@ fn bytecode_finally_emit_jump(
 ///|
 fn bytecode_finally_emit_jump_at(
   builder : BytecodeBuilder,
-  index : Int,
-  code : Int,
+  index : Int32,
+  code : Int32,
   store_value : Bool,
 ) -> Unit {
   if store_value {
@@ -2396,8 +2408,8 @@ fn bytecode_finally_emit_jump_at(
 ///|
 fn bytecode_finally_emit_dispatch_jump_at(
   builder : BytecodeBuilder,
-  index : Int,
-  code : Int,
+  index : Int32,
+  code : Int32,
   store_value : Bool,
 ) -> Unit {
   if store_value {
@@ -2412,7 +2424,7 @@ fn bytecode_finally_emit_dispatch_jump_at(
 fn bytecode_finally_patch_jumps(
   builder : BytecodeBuilder,
   ctx : FinallyContext,
-  target : Int,
+  target : Int32,
 ) -> Unit {
   for idx in ctx.jump_indices {
     bytecode_patch_jump(builder, idx, target)
@@ -2423,7 +2435,7 @@ fn bytecode_finally_patch_jumps(
 fn bytecode_finally_patch_dispatch_jumps(
   builder : BytecodeBuilder,
   ctx : FinallyContext,
-  target : Int,
+  target : Int32,
 ) -> Unit {
   for idx in ctx.dispatch_jump_indices {
     bytecode_patch_jump(builder, idx, target)
@@ -2470,7 +2482,7 @@ fn bytecode_finally_emit_dispatch(
   bytecode_emit(builder, I32(Binary, strict_eq_code))
   let return_no_await_jump = bytecode_emit_jump(builder, JmpIfTrue)
   bytecode_emit(builder, Op(Pop))
-  let resume_jumps : Array[(Int, FinallyResumeEntry)] = []
+  let resume_jumps : Array[(Int32, FinallyResumeEntry)] = []
   let mut i = 0
   while i < ctx.resume_entries.length() {
     let entry = ctx.resume_entries[i]
@@ -2537,13 +2549,13 @@ fn bytecode_finally_emit_dispatch(
 ///|
 fn bytecode_emit_try_body(
   builder : BytecodeBuilder,
-  loop_breaks : Array[Array[Int]],
-  loop_continues : Array[Array[Int]],
+  loop_breaks : Array[Array[Int32]],
+  loop_continues : Array[Array[Int32]],
   label_stack : Array[LabelEntry],
   try_body : @engine.Stmt,
   result_needed : Bool,
   loop_for_of_depths : Array[LoopForOfEntry],
-  for_of_depth_ref : Ref[Int],
+  for_of_depth_ref : Ref[Int32],
 ) -> Bool {
   let try_updates = stmt_updates_completion(try_body)
   match try_body {
@@ -2577,15 +2589,15 @@ fn bytecode_emit_try_body(
 ///|
 fn bytecode_emit_try_catch_inner(
   builder : BytecodeBuilder,
-  loop_breaks : Array[Array[Int]],
-  loop_continues : Array[Array[Int]],
+  loop_breaks : Array[Array[Int32]],
+  loop_continues : Array[Array[Int32]],
   label_stack : Array[LabelEntry],
   try_body : @engine.Stmt,
   catch_clause : @engine.CatchClause,
   result_needed : Bool,
   loop_for_of_depths : Array[LoopForOfEntry],
-  for_of_depth_ref : Ref[Int],
-  try_body_base_depth_override : Int?,
+  for_of_depth_ref : Ref[Int32],
+  try_body_base_depth_override : Int32?,
 ) -> Bool {
   let catch_updates = stmt_updates_completion(catch_clause.body)
   let base_depth = match try_body_base_depth_override {
@@ -2617,7 +2629,7 @@ fn bytecode_emit_try_catch_inner(
     Some(name) => lex_bindings.push(@engine.var_binding_name(name))
     None => ()
   }
-  let def = BlockEnvDef::{ func_indices: [], lex_bindings, class_names: [] }
+  let def = BlockEnvDef::{ func_indices: [], lex_bindings, class_names: [], }
   let env_idx = bytecode_add_block_env(builder, def)
   bytecode_emit(builder, Const(EnterBlockEnv, env_idx))
   builder.block_env_depth = builder.block_env_depth + 1
@@ -2712,15 +2724,15 @@ fn bytecode_emit_try_catch_inner(
 ///|
 fn bytecode_emit_try_finally(
   builder : BytecodeBuilder,
-  loop_breaks : Array[Array[Int]],
-  loop_continues : Array[Array[Int]],
+  loop_breaks : Array[Array[Int32]],
+  loop_continues : Array[Array[Int32]],
   label_stack : Array[LabelEntry],
   try_body : @engine.Stmt,
   catch_clause_opt : @engine.CatchClause?,
   finally_body : @engine.Stmt,
   result_needed : Bool,
   loop_for_of_depths : Array[LoopForOfEntry],
-  for_of_depth_ref : Ref[Int],
+  for_of_depth_ref : Ref[Int32],
 ) -> Bool {
   bytecode_finally_push(builder, result_needed)
   let enter_pc = bytecode_current_pc(builder)
@@ -2833,10 +2845,10 @@ fn bytecode_continue_for_of_entry(
 ///|
 fn bytecode_loop_push(
   loop_for_of_depths : Array[LoopForOfEntry],
-  for_of_depth_ref : Ref[Int],
+  for_of_depth_ref : Ref[Int32],
   is_for_of : Bool,
   is_loop : Bool,
-  block_env_depth : Int,
+  block_env_depth : Int32,
 ) -> Unit {
   let entry_depth = bytecode_for_of_depth_get(for_of_depth_ref)
   loop_for_of_depths.push((entry_depth, is_for_of, is_loop, block_env_depth))
@@ -2848,7 +2860,7 @@ fn bytecode_loop_push(
 ///|
 fn bytecode_loop_pop(
   loop_for_of_depths : Array[LoopForOfEntry],
-  for_of_depth_ref : Ref[Int],
+  for_of_depth_ref : Ref[Int32],
 ) -> Unit {
   match loop_for_of_depths.pop() {
     Some((entry_depth, is_for_of, _, _)) =>
@@ -2863,7 +2875,7 @@ fn bytecode_loop_pop(
 fn bytecode_find_label(
   label_stack : Array[LabelEntry],
   name : String,
-) -> (Bool, Int, Bool, Int, Int, Array[Int], Array[Int], Int)? {
+) -> (Bool, Int32, Bool, Int32, Int32, Array[Int32], Array[Int32], Int32)? {
   let mut i = label_stack.length()
   while i > 0 {
     i = i - 1
@@ -2892,8 +2904,8 @@ fn bytecode_find_label(
 ///|
 fn bytecode_label_update_continue_env(
   label_stack : Array[LabelEntry],
-  index : Int,
-  continue_env_depth : Int,
+  index : Int32,
+  continue_env_depth : Int32,
 ) -> Unit {
   if index < 0 || index >= label_stack.length() {
     return
@@ -2918,14 +2930,14 @@ fn bytecode_label_update_continue_env(
 fn bytecode_collect_block_env(
   builder : BytecodeBuilder,
   stmts : Array[@engine.Stmt],
-) -> Int {
-  let func_indices : Array[Int] = []
+) -> Int32 {
+  let func_indices : Array[Int32] = []
   let lex_bindings : Array[@engine.VarBinding] = []
   let class_names : Array[String] = []
   fn collect_funcs(
     builder : BytecodeBuilder,
     stmt : @engine.Stmt,
-    func_indices : Array[Int],
+    func_indices : Array[Int32],
   ) -> Unit {
     match stmt {
       FunctionDecl(func) => {
@@ -2954,7 +2966,7 @@ fn bytecode_collect_block_env(
       _ => ()
     }
   }
-  let def = BlockEnvDef::{ func_indices, lex_bindings, class_names }
+  let def = BlockEnvDef::{ func_indices, lex_bindings, class_names, }
   bytecode_add_block_env(builder, def)
 }
 
@@ -2979,13 +2991,13 @@ fn bytecode_for_init_binding_names(init : @engine.ForInit) -> Array[String] {
 ///|
 fn bytecode_emit_block(
   builder : BytecodeBuilder,
-  loop_breaks : Array[Array[Int]],
-  loop_continues : Array[Array[Int]],
+  loop_breaks : Array[Array[Int32]],
+  loop_continues : Array[Array[Int32]],
   label_stack : Array[LabelEntry],
   stmts : Array[@engine.Stmt],
   result_needed : Bool,
   loop_for_of_depths : Array[LoopForOfEntry],
-  for_of_depth_ref : Ref[Int],
+  for_of_depth_ref : Ref[Int32],
 ) -> Bool {
   let mut needs_lex_env = block_needs_lex_env(stmts, false)
   if block_is_export_wrapper(stmts) {
@@ -3052,13 +3064,13 @@ fn bytecode_emit_block(
 ///|
 fn bytecode_emit_stmt_with_lex_env(
   builder : BytecodeBuilder,
-  loop_breaks : Array[Array[Int]],
-  loop_continues : Array[Array[Int]],
+  loop_breaks : Array[Array[Int32]],
+  loop_continues : Array[Array[Int32]],
   label_stack : Array[LabelEntry],
   stmt : @engine.Stmt,
   result_needed : Bool,
   loop_for_of_depths : Array[LoopForOfEntry],
-  for_of_depth_ref : Ref[Int],
+  for_of_depth_ref : Ref[Int32],
 ) -> Bool {
   if stmt_needs_lex_env(stmt, false) {
     match stmt {
@@ -3094,13 +3106,13 @@ fn bytecode_emit_stmt_with_lex_env(
 ///|
 fn bytecode_emit_stmt(
   builder : BytecodeBuilder,
-  loop_breaks : Array[Array[Int]],
-  loop_continues : Array[Array[Int]],
+  loop_breaks : Array[Array[Int32]],
+  loop_continues : Array[Array[Int32]],
   label_stack : Array[LabelEntry],
   stmt : @engine.Stmt,
   result_needed : Bool,
   loop_for_of_depths : Array[LoopForOfEntry],
-  for_of_depth_ref : Ref[Int],
+  for_of_depth_ref : Ref[Int32],
 ) -> Bool {
   match stmt {
     Empty =>
@@ -3306,7 +3318,7 @@ fn bytecode_emit_stmt(
         false,
         builder.block_env_depth,
       )
-      let case_body_jumps : Array[Int] = []
+      let case_body_jumps : Array[Int32] = []
       let mut default_index = -1
       let strict_eq_code = 17
       for clause in cases {
@@ -4356,7 +4368,7 @@ fn bytecode_emit_stmt(
                 breaks,
                 _,
                 label_index,
-              )
+              ),
             ) => {
               let current_depth = bytecode_for_of_depth_get(for_of_depth_ref)
               let mut close_count = current_depth - label_depth
@@ -4483,7 +4495,7 @@ fn bytecode_emit_stmt(
                 _,
                 continues,
                 label_index,
-              )
+              ),
             ) =>
               if is_iteration {
                 let current_depth = bytecode_for_of_depth_get(for_of_depth_ref)
@@ -4612,8 +4624,8 @@ fn bytecode_emit_stmt(
       let is_iteration = label_targets_iteration(body)
       let label_is_for_of = label_targets_for_of(body)
       let label_depth = bytecode_for_of_depth_get(for_of_depth_ref)
-      let label_breaks : Array[Int] = []
-      let label_continues : Array[Int] = []
+      let label_breaks : Array[Int32] = []
+      let label_continues : Array[Int32] = []
       label_stack.push(
         (
           name,
@@ -5764,10 +5776,10 @@ fn bytecode_compile_script(script : @engine.Script) -> BytecodeFunction? {
   }
   let stmts = script.body
   let builder = bytecode_builder_new()
-  let loop_breaks : Array[Array[Int]] = []
-  let loop_continues : Array[Array[Int]] = []
+  let loop_breaks : Array[Array[Int32]] = []
+  let loop_continues : Array[Array[Int32]] = []
   let loop_for_of_depths : Array[LoopForOfEntry] = []
-  let for_of_depth_ref : Ref[Int] = Ref(0)
+  let for_of_depth_ref : Ref[Int32] = Ref(0)
   let label_stack : Array[LabelEntry] = []
   let mut last_completion_index = -1
   let mut scan = 0
@@ -5820,10 +5832,10 @@ fn bytecode_compile_function_body(func : FunctionValue) -> BytecodeFunction? {
   builder.allow_return = true
   builder.allow_yield = func.is_generator
   builder.allow_await = func.is_async
-  let loop_breaks : Array[Array[Int]] = []
-  let loop_continues : Array[Array[Int]] = []
+  let loop_breaks : Array[Array[Int32]] = []
+  let loop_continues : Array[Array[Int32]] = []
   let loop_for_of_depths : Array[LoopForOfEntry] = []
-  let for_of_depth_ref : Ref[Int] = Ref(0)
+  let for_of_depth_ref : Ref[Int32] = Ref(0)
   let label_stack : Array[LabelEntry] = []
   let mut i = 0
   while i < func.body.length() {
@@ -5894,10 +5906,10 @@ fn bytecode_compile_block(
   builder.allow_return = false
   builder.allow_yield = allow_yield
   builder.allow_await = allow_await
-  let loop_breaks : Array[Array[Int]] = []
-  let loop_continues : Array[Array[Int]] = []
+  let loop_breaks : Array[Array[Int32]] = []
+  let loop_continues : Array[Array[Int32]] = []
   let loop_for_of_depths : Array[LoopForOfEntry] = []
-  let for_of_depth_ref : Ref[Int] = Ref(0)
+  let for_of_depth_ref : Ref[Int32] = Ref(0)
   let label_stack : Array[LabelEntry] = []
   let mut i = 0
   while i < stmts.length() {

@@ -2,7 +2,7 @@
 fn new_error_value(
   proto : ObjectValue?,
   message : String,
-  set_message? : Bool = true,
+  set_message~ : Bool = true,
 ) -> Value {
   let obj = new_object_value_with_proto(value_from_object(proto))
   match obj {
@@ -25,12 +25,12 @@ fn new_error_value(
             props_set(
               value.props,
               "lineNumber",
-              property_data(Number(Int::to_double(line))),
+              property_data(Number(Int32::to_double(line))),
             )
             props_set(
               value.props,
               "columnNumber",
-              property_data(Number(Int::to_double(column))),
+              property_data(Number(Int32::to_double(column))),
             )
             props_set(value.props, "stack", property_data(String(stack)))
           } else {
@@ -87,8 +87,8 @@ fn error_proto_from_target(
 fn new_error_value_with_pos(
   proto : ObjectValue?,
   message : String,
-  line : Int,
-  column : Int,
+  line : Int32,
+  column : Int32,
 ) -> Value {
   let obj = new_object_value_with_proto(value_from_object(proto))
   match obj {
@@ -98,12 +98,12 @@ fn new_error_value_with_pos(
       props_set(
         value.props,
         "lineNumber",
-        property_data(Number(Int::to_double(line))),
+        property_data(Number(Int32::to_double(line))),
       )
       props_set(
         value.props,
         "columnNumber",
-        property_data(Number(Int::to_double(column))),
+        property_data(Number(Int32::to_double(column))),
       )
       let stack = "\{message}:\{line}:\{column}"
       props_set(value.props, "stack", property_data(String(stack)))
@@ -122,16 +122,16 @@ priv struct ErrorMessageInfo {
 ///|
 fn error_message_from_args(
   args : Array[Value],
-  index? : Int = 0,
+  index~ : Int32 = 0,
 ) -> ErrorMessageInfo raise {
   if index >= args.length() {
-    return { message: "", has_message: false }
+    return { message: "", has_message: false, }
   }
   let value = args[index]
   if value is Undefined {
-    return { message: "", has_message: false }
+    return { message: "", has_message: false, }
   }
-  { message: to_string_strict(value), has_message: true }
+  { message: to_string_strict(value), has_message: true, }
 }
 
 ///|

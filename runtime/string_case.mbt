@@ -10,24 +10,24 @@ let cased_ranges : Array[Range] = match unicode_prop_set("Cased") {
 }
 
 ///|
-fn unicode_is_case_ignorable(code : Int) -> Bool {
+fn unicode_is_case_ignorable(code : Int32) -> Bool {
   ranges_contains(case_ignorable_ranges, code)
 }
 
 ///|
-fn unicode_is_cased(code : Int) -> Bool {
+fn unicode_is_cased(code : Int32) -> Bool {
   ranges_contains(cased_ranges, code)
 }
 
 ///|
-fn string_prev_codepoint(value : String, index : Int) -> (Int, Int) {
+fn string_prev_codepoint(value : String, index : Int32) -> (Int32, Int32) {
   if index <= 0 {
     return (0, 0)
   }
   let mut idx = index - 1
-  let mut c = UInt16::to_int(value.code_unit_at(idx))
+  let mut c = UInt16::to_int(value[idx])
   if is_trail_surrogate(c) && idx > 0 {
-    let c1 = UInt16::to_int(value.code_unit_at(idx - 1))
+    let c1 = UInt16::to_int(value[idx - 1])
     if is_lead_surrogate(c1) {
       let high = c1 - 0xD800
       let low = c - 0xDC00
@@ -39,7 +39,7 @@ fn string_prev_codepoint(value : String, index : Int) -> (Int, Int) {
 }
 
 ///|
-fn test_final_sigma(value : String, sigma_pos : Int) -> Bool {
+fn test_final_sigma(value : String, sigma_pos : Int32) -> Bool {
   let mut k = sigma_pos
   let mut c1 = 0
   while true {
@@ -76,7 +76,7 @@ fn string_case_convert(value : String, to_lower : Bool) -> String {
   if value.length() == 0 {
     return value
   }
-  let units : Array[Int] = []
+  let units : Array[Int32] = []
   let mut index = 0
   while index < value.length() {
     match read_codepoint(value, index, true) {
