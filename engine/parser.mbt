@@ -1,13 +1,13 @@
 ///|
 #derive(Debug, Eq, ToJson)
 pub(all) suberror ParseError {
-  At(offset~ : Int, message~ : String)
+  At(offset~ : Int32, message~ : String)
 }
 
 ///|
 fn[T] parse_fail(
   tokens : Array[Token],
-  index : Int,
+  index : Int32,
   message : String,
 ) -> T raise {
   let len = tokens.length()
@@ -17,7 +17,7 @@ fn[T] parse_fail(
 }
 
 ///|
-fn[T] parse_fail_offset(offset : Int, message : String) -> T raise {
+fn[T] parse_fail_offset(offset : Int32, message : String) -> T raise {
   raise ParseError::At(offset~, message~)
 }
 
@@ -49,13 +49,13 @@ let in_expr_allowed_ref : Ref[Bool] = Ref(true)
 let strict_context_ref : Ref[Bool] = Ref(false)
 
 ///|
-let template_site_id_ref : Ref[Int] = Ref(1)
+let template_site_id_ref : Ref[Int32] = Ref(1)
 
 ///|
 let source_chars_ref : Ref[Array[Char]] = Ref([])
 
 ///|
-fn next_template_site_id() -> Int {
+fn next_template_site_id() -> Int32 {
   let mut value = 0
   let _ = template_site_id_ref.update(fn(current) {
     value = current
@@ -320,7 +320,7 @@ fn[T] with_in_context(allow_in : Bool, f : () -> T raise) -> T raise {
 }
 
 ///|
-fn token_end_offset(tokens : Array[Token], index : Int) -> Int {
+fn token_end_offset(tokens : Array[Token], index : Int32) -> Int32 {
   let tok = peek(tokens, index)
   tok.offset + tok.lexeme.length()
 }
@@ -377,11 +377,11 @@ pub fn contains_module_syntax(source : String) -> Bool {
 ///|
 fn parse_script_with_mode(
   tokens : Array[Token],
-  index : Int,
+  index : Int32,
   source : String,
   force_module : Bool,
   force_strict : Bool,
-) -> (Script, Int) raise {
+) -> (Script, Int32) raise {
   parse_script_with_mode_private(
     tokens,
     index,
@@ -395,8 +395,8 @@ fn parse_script_with_mode(
 ///|
 fn private_name_map_from_list(
   private_names : Array[String],
-) -> Map[String, (Bool, Int)] {
-  let names : Map[String, (Bool, Int)] = Map([])
+) -> Map[String, (Bool, Int32)] {
+  let names : Map[String, (Bool, Int32)] = Map([])
   for name in private_names {
     names.set(name, (false, 0))
   }
@@ -406,12 +406,12 @@ fn private_name_map_from_list(
 ///|
 fn parse_script_with_mode_private(
   tokens : Array[Token],
-  index : Int,
+  index : Int32,
   source : String,
   force_module : Bool,
   force_strict : Bool,
-  private_names : Map[String, (Bool, Int)]?,
-) -> (Script, Int) raise {
+  private_names : Map[String, (Bool, Int32)]?,
+) -> (Script, Int32) raise {
   let is_module = force_module
   let chars = source.iter().to_array()
   with_source_context(chars, fn() raise {
@@ -483,7 +483,7 @@ fn parse_script_with_mode_private(
 }
 
 ///|
-fn find_import_meta_in_stmts(stmts : Array[Stmt]) -> Int? {
+fn find_import_meta_in_stmts(stmts : Array[Stmt]) -> Int32? {
   for stmt in stmts {
     match find_import_meta_in_stmt(stmt) {
       Some(offset) => return Some(offset)
@@ -508,7 +508,7 @@ let private_kind_setter = 8
 ///|
 fn validate_private_names_in_stmts(
   stmts : Array[Stmt],
-  names : Map[String, (Bool, Int)]?,
+  names : Map[String, (Bool, Int32)]?,
 ) -> Unit raise {
   for stmt in stmts {
     validate_private_names_in_stmt(stmt, names)
@@ -518,7 +518,7 @@ fn validate_private_names_in_stmts(
 ///|
 fn validate_private_names_in_stmt(
   stmt : Stmt,
-  names : Map[String, (Bool, Int)]?,
+  names : Map[String, (Bool, Int32)]?,
 ) -> Unit raise {
   match stmt {
     Empty => ()
@@ -607,7 +607,7 @@ fn validate_private_names_in_stmt(
 ///|
 fn validate_private_names_in_for_init(
   init : ForInit,
-  names : Map[String, (Bool, Int)]?,
+  names : Map[String, (Bool, Int32)]?,
 ) -> Unit raise {
   match init {
     None => ()
@@ -624,7 +624,7 @@ fn validate_private_names_in_for_init(
 ///|
 fn validate_private_names_in_binding(
   binding : VarBinding,
-  names : Map[String, (Bool, Int)]?,
+  names : Map[String, (Bool, Int32)]?,
 ) -> Unit raise {
   match binding {
     Name(_) => ()
@@ -639,7 +639,7 @@ fn validate_private_names_in_binding(
 ///|
 fn validate_private_names_in_array_pattern(
   pattern : Array[ArrayPatternElem],
-  names : Map[String, (Bool, Int)]?,
+  names : Map[String, (Bool, Int32)]?,
 ) -> Unit raise {
   for elem in pattern {
     match elem {
@@ -656,7 +656,7 @@ fn validate_private_names_in_array_pattern(
 ///|
 fn validate_private_names_in_object_pattern(
   pattern : Array[ObjectPatternElem],
-  names : Map[String, (Bool, Int)]?,
+  names : Map[String, (Bool, Int32)]?,
 ) -> Unit raise {
   for elem in pattern {
     match elem {
@@ -673,7 +673,7 @@ fn validate_private_names_in_object_pattern(
 ///|
 fn validate_private_names_in_expr_opt(
   expr_opt : Expr?,
-  names : Map[String, (Bool, Int)]?,
+  names : Map[String, (Bool, Int32)]?,
 ) -> Unit raise {
   match expr_opt {
     Some(expr) => validate_private_names_in_expr(expr, names)
@@ -684,7 +684,7 @@ fn validate_private_names_in_expr_opt(
 ///|
 fn validate_private_names_in_expr_list(
   exprs : Array[Expr],
-  names : Map[String, (Bool, Int)]?,
+  names : Map[String, (Bool, Int32)]?,
 ) -> Unit raise {
   for expr in exprs {
     validate_private_names_in_expr(expr, names)
@@ -694,7 +694,7 @@ fn validate_private_names_in_expr_list(
 ///|
 fn validate_private_names_in_expr(
   expr : Expr,
-  names : Map[String, (Bool, Int)]?,
+  names : Map[String, (Bool, Int32)]?,
 ) -> Unit raise {
   match expr {
     TemplateLiteral(_, exprs) =>
@@ -788,8 +788,8 @@ fn validate_private_names_in_expr(
 ///|
 fn validate_private_names_in_member_key(
   key : MemberKey,
-  offset : Int,
-  names : Map[String, (Bool, Int)]?,
+  offset : Int32,
+  names : Map[String, (Bool, Int32)]?,
 ) -> Unit raise {
   match key {
     Ident(_) => ()
@@ -801,7 +801,7 @@ fn validate_private_names_in_member_key(
 ///|
 fn validate_private_names_in_chain_segments(
   segments : Array[ChainSegment],
-  names : Map[String, (Bool, Int)]?,
+  names : Map[String, (Bool, Int32)]?,
 ) -> Unit raise {
   for segment in segments {
     match segment {
@@ -815,7 +815,7 @@ fn validate_private_names_in_chain_segments(
 ///|
 fn validate_private_names_in_object_props(
   props : Array[ObjectProp],
-  names : Map[String, (Bool, Int)]?,
+  names : Map[String, (Bool, Int32)]?,
 ) -> Unit raise {
   for prop in props {
     match prop {
@@ -844,7 +844,7 @@ fn validate_private_names_in_object_props(
 ///|
 fn validate_private_names_in_obj_key(
   key : ObjKey,
-  names : Map[String, (Bool, Int)]?,
+  names : Map[String, (Bool, Int32)]?,
 ) -> Unit raise {
   match key {
     Computed(expr) => validate_private_names_in_expr(expr, names)
@@ -855,7 +855,7 @@ fn validate_private_names_in_obj_key(
 ///|
 fn validate_private_names_in_function(
   func : FunctionDef,
-  names : Map[String, (Bool, Int)]?,
+  names : Map[String, (Bool, Int32)]?,
 ) -> Unit raise {
   for expr in func.param_inits {
     validate_private_names_in_expr_opt(expr, names)
@@ -865,10 +865,10 @@ fn validate_private_names_in_function(
 
 ///|
 fn merge_private_names(
-  outer_names : Map[String, (Bool, Int)]?,
-  current_names : Map[String, (Bool, Int)],
-) -> Map[String, (Bool, Int)] {
-  let merged : Map[String, (Bool, Int)] = Map([])
+  outer_names : Map[String, (Bool, Int32)]?,
+  current_names : Map[String, (Bool, Int32)],
+) -> Map[String, (Bool, Int32)] {
+  let merged : Map[String, (Bool, Int32)] = Map([])
   match outer_names {
     Some(names) =>
       for name, value in names {
@@ -885,7 +885,7 @@ fn merge_private_names(
 ///|
 fn validate_private_names_in_class(
   class_def : ClassDef,
-  outer_names : Map[String, (Bool, Int)]?,
+  outer_names : Map[String, (Bool, Int32)]?,
 ) -> Unit raise {
   let private_names = collect_private_names(class_def)
   let available_names = merge_private_names(outer_names, private_names)
@@ -920,8 +920,8 @@ fn validate_private_names_in_class(
 ///|
 fn collect_private_names(
   class_def : ClassDef,
-) -> Map[String, (Bool, Int)] raise {
-  let names : Map[String, (Bool, Int)] = Map([])
+) -> Map[String, (Bool, Int32)] raise {
+  let names : Map[String, (Bool, Int32)] = Map([])
   for class_member in class_def.body {
     match class_member {
       Method(Private(name), _, is_static) =>
@@ -964,16 +964,16 @@ fn collect_private_names(
 
 ///|
 fn register_private_name(
-  names : Map[String, (Bool, Int)],
+  names : Map[String, (Bool, Int32)],
   name : String,
   is_static : Bool,
-  kind : Int,
-  offset : Int,
+  kind : Int32,
+  offset : Int32,
 ) -> Unit raise {
-  let has_field = Int::land(kind, private_kind_field) != 0
-  let has_method = Int::land(kind, private_kind_method) != 0
-  let has_getter = Int::land(kind, private_kind_getter) != 0
-  let has_setter = Int::land(kind, private_kind_setter) != 0
+  let has_field = Int32::land(kind, private_kind_field) != 0
+  let has_method = Int32::land(kind, private_kind_method) != 0
+  let has_getter = Int32::land(kind, private_kind_getter) != 0
+  let has_setter = Int32::land(kind, private_kind_setter) != 0
   match names.get(name) {
     Some((existing_static, flags)) => {
       if existing_static != is_static {
@@ -982,13 +982,13 @@ fn register_private_name(
       let conflict = if has_field || has_method {
         flags != 0
       } else if has_getter {
-        Int::land(
+        Int32::land(
           flags,
           private_kind_field | private_kind_method | private_kind_getter,
         ) !=
         0
       } else if has_setter {
-        Int::land(
+        Int32::land(
           flags,
           private_kind_field | private_kind_method | private_kind_setter,
         ) !=
@@ -999,7 +999,7 @@ fn register_private_name(
       if conflict {
         parse_fail_offset(offset, "private class field is already defined")
       }
-      names.set(name, (existing_static, Int::lor(flags, kind)))
+      names.set(name, (existing_static, Int32::lor(flags, kind)))
     }
     None => names.set(name, (is_static, kind))
   }
@@ -1008,8 +1008,8 @@ fn register_private_name(
 ///|
 fn validate_private_name_ref(
   name : String,
-  offset : Int,
-  names : Map[String, (Bool, Int)]?,
+  offset : Int32,
+  names : Map[String, (Bool, Int32)]?,
 ) -> Unit raise {
   match names {
     Some(map) =>
@@ -1025,7 +1025,7 @@ fn validate_private_name_ref(
 fn validate_strict_binding_names(
   binding : VarBinding,
   is_strict : Bool,
-  offset : Int,
+  offset : Int32,
 ) -> Unit raise {
   if !is_strict {
     return
@@ -2467,7 +2467,7 @@ fn collect_annex_b_var_func_names_in_stmt(
 }
 
 ///|
-fn find_import_meta_in_stmt(stmt : Stmt) -> Int? {
+fn find_import_meta_in_stmt(stmt : Stmt) -> Int32? {
   match stmt {
     Empty => None
     ExprStmt(expr) => find_import_meta_in_expr(expr)
@@ -2618,7 +2618,7 @@ fn find_import_meta_in_stmt(stmt : Stmt) -> Int? {
 }
 
 ///|
-fn find_import_meta_in_for_init(init : ForInit) -> Int? {
+fn find_import_meta_in_for_init(init : ForInit) -> Int32? {
   match init {
     None => None
     Expr(expr) => find_import_meta_in_expr(expr)
@@ -2640,7 +2640,7 @@ fn find_import_meta_in_for_init(init : ForInit) -> Int? {
 }
 
 ///|
-fn find_import_meta_in_binding(binding : VarBinding) -> Int? {
+fn find_import_meta_in_binding(binding : VarBinding) -> Int32? {
   match binding {
     Name(_) => None
     ArrayPattern(pattern) => find_import_meta_in_array_pattern(pattern)
@@ -2650,7 +2650,9 @@ fn find_import_meta_in_binding(binding : VarBinding) -> Int? {
 }
 
 ///|
-fn find_import_meta_in_array_pattern(pattern : Array[ArrayPatternElem]) -> Int? {
+fn find_import_meta_in_array_pattern(
+  pattern : Array[ArrayPatternElem],
+) -> Int32? {
   for elem in pattern {
     match elem {
       Bind(binding, init) => {
@@ -2677,7 +2679,7 @@ fn find_import_meta_in_array_pattern(pattern : Array[ArrayPatternElem]) -> Int? 
 ///|
 fn find_import_meta_in_object_pattern(
   pattern : Array[ObjectPatternElem],
-) -> Int? {
+) -> Int32? {
   for elem in pattern {
     match elem {
       Bind(_, binding, init) => {
@@ -2701,7 +2703,7 @@ fn find_import_meta_in_object_pattern(
 }
 
 ///|
-fn find_import_meta_in_expr_opt(expr_opt : Expr?) -> Int? {
+fn find_import_meta_in_expr_opt(expr_opt : Expr?) -> Int32? {
   match expr_opt {
     Some(expr) => find_import_meta_in_expr(expr)
     None => None
@@ -2918,7 +2920,7 @@ fn object_props_contains_private_in(props : Array[ObjectProp]) -> Bool {
 }
 
 ///|
-fn find_import_meta_in_expr(expr : Expr) -> Int? {
+fn find_import_meta_in_expr(expr : Expr) -> Int32? {
   match expr {
     ImportMeta(offset) => Some(offset)
     TemplateLiteral(_, exprs) => find_import_meta_in_expr_list(exprs)
@@ -3029,7 +3031,7 @@ fn find_import_meta_in_expr(expr : Expr) -> Int? {
 }
 
 ///|
-fn find_import_meta_in_expr_list(exprs : Array[Expr]) -> Int? {
+fn find_import_meta_in_expr_list(exprs : Array[Expr]) -> Int32? {
   for expr in exprs {
     match find_import_meta_in_expr(expr) {
       Some(offset) => return Some(offset)
@@ -3040,7 +3042,7 @@ fn find_import_meta_in_expr_list(exprs : Array[Expr]) -> Int? {
 }
 
 ///|
-fn find_import_meta_in_member_key(key : MemberKey) -> Int? {
+fn find_import_meta_in_member_key(key : MemberKey) -> Int32? {
   match key {
     Ident(_) => None
     Private(_) => None
@@ -3049,7 +3051,7 @@ fn find_import_meta_in_member_key(key : MemberKey) -> Int? {
 }
 
 ///|
-fn find_import_meta_in_chain_segments(segments : Array[ChainSegment]) -> Int? {
+fn find_import_meta_in_chain_segments(segments : Array[ChainSegment]) -> Int32? {
   for segment in segments {
     match segment {
       Member(key, _, _) =>
@@ -3068,7 +3070,7 @@ fn find_import_meta_in_chain_segments(segments : Array[ChainSegment]) -> Int? {
 }
 
 ///|
-fn find_import_meta_in_object_props(props : Array[ObjectProp]) -> Int? {
+fn find_import_meta_in_object_props(props : Array[ObjectProp]) -> Int32? {
   for prop in props {
     match prop {
       KeyValue(_, value) =>
@@ -3103,7 +3105,7 @@ fn find_import_meta_in_object_props(props : Array[ObjectProp]) -> Int? {
 }
 
 ///|
-fn find_import_meta_in_function(func : FunctionDef) -> Int? {
+fn find_import_meta_in_function(func : FunctionDef) -> Int32? {
   for init in func.param_inits {
     match find_import_meta_in_expr_opt(init) {
       Some(offset) => return Some(offset)
@@ -3114,7 +3116,7 @@ fn find_import_meta_in_function(func : FunctionDef) -> Int? {
 }
 
 ///|
-fn find_import_meta_in_class(class_def : ClassDef) -> Int? {
+fn find_import_meta_in_class(class_def : ClassDef) -> Int32? {
   match class_def.super_class {
     Some(expr) =>
       match find_import_meta_in_expr(expr) {
@@ -3248,7 +3250,7 @@ fn string_literal_has_legacy_escape(raw : String) -> Bool {
 ///|
 fn is_unescaped_ident(
   tokens : Array[Token],
-  index : Int,
+  index : Int32,
   name : String,
 ) -> Bool {
   if !match_kind(tokens, index, Ident) {
@@ -3281,7 +3283,7 @@ fn has_module_syntax(tokens : Array[Token]) -> Bool {
 }
 
 ///|
-fn is_let_decl(tokens : Array[Token], index : Int, allow_decl : Bool) -> Bool {
+fn is_let_decl(tokens : Array[Token], index : Int32, allow_decl : Bool) -> Bool {
   if !match_kind(tokens, index, KeywordLet) {
     return false
   }
@@ -3317,10 +3319,10 @@ fn is_let_decl(tokens : Array[Token], index : Int, allow_decl : Bool) -> Bool {
 ///|
 fn parse_statement(
   tokens : Array[Token],
-  index : Int,
+  index : Int32,
   allow_decl : Bool,
   allow_module_decl : Bool,
-) -> (Stmt, Int) raise {
+) -> (Stmt, Int32) raise {
   let tok = peek(tokens, index)
   if !allow_decl {
     match tok.kind {
@@ -3614,7 +3616,7 @@ fn parse_statement(
 fn import_call_expr(
   specifier : String,
   attributes : Expr?,
-  offset : Int,
+  offset : Int32,
 ) -> Expr {
   let callee = Expr::Ident("__import", offset)
   let args : Array[Expr] = [String(specifier, false, false)]
@@ -3630,7 +3632,7 @@ fn import_binding_call_expr(
   specifier : String,
   name : String,
   attributes : Expr?,
-  offset : Int,
+  offset : Int32,
 ) -> Expr {
   let callee = Expr::Ident("__import_binding", offset)
   let args : Array[Expr] = [
@@ -3649,7 +3651,7 @@ fn export_call_expr(
   name : String,
   value : Expr,
   binding_name : String?,
-  offset : Int,
+  offset : Int32,
 ) -> Expr {
   let callee = Expr::Ident("__export", offset)
   let args = match binding_name {
@@ -3664,7 +3666,7 @@ fn export_call_expr(
 fn export_star_call_expr(
   specifier : String,
   attributes : Expr?,
-  offset : Int,
+  offset : Int32,
 ) -> Expr {
   let callee = Expr::Ident("__export_star", offset)
   let args : Array[Expr] = [String(specifier, false, false)]
@@ -3676,7 +3678,10 @@ fn export_star_call_expr(
 }
 
 ///|
-fn parse_with_clause(tokens : Array[Token], index : Int) -> (Expr?, Int) raise {
+fn parse_with_clause(
+  tokens : Array[Token],
+  index : Int32,
+) -> (Expr?, Int32) raise {
   if !match_kind(tokens, index, KeywordWith) &&
     !is_unescaped_ident(tokens, index, "with") {
     return (None, index)
@@ -3746,7 +3751,7 @@ fn parse_with_clause(tokens : Array[Token], index : Int) -> (Expr?, Int) raise {
 }
 
 ///|
-fn parse_import(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
+fn parse_import(tokens : Array[Token], index : Int32) -> (Stmt, Int32) raise {
   let import_offset = peek(tokens, index).offset
   let mut i = index + 1
   if match_kind(tokens, i, String) {
@@ -3953,7 +3958,7 @@ fn parse_import(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
 }
 
 ///|
-fn parse_export(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
+fn parse_export(tokens : Array[Token], index : Int32) -> (Stmt, Int32) raise {
   let export_offset = peek(tokens, index).offset
   let tok = peek(tokens, index + 1)
   match tok.kind {
@@ -4364,7 +4369,10 @@ fn parse_export(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
 }
 
 ///|
-fn parse_expression(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
+fn parse_expression(
+  tokens : Array[Token],
+  index : Int32,
+) -> (Expr, Int32) raise {
   let (expr0, i0) = parse_assignment(tokens, index)
   if !match_punct(tokens, i0, ',') {
     return (expr0, i0)
@@ -4380,7 +4388,10 @@ fn parse_expression(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
 }
 
 ///|
-fn parse_assignment(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
+fn parse_assignment(
+  tokens : Array[Token],
+  index : Int32,
+) -> (Expr, Int32) raise {
   if match_kind(tokens, index, KeywordYield) {
     if yield_expr_allowed() {
       return parse_yield(tokens, index)
@@ -4540,7 +4551,7 @@ fn parse_assignment(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
 ///|
 fn expr_to_binding_with_default(
   expr : Expr,
-  offset : Int,
+  offset : Int32,
 ) -> (VarBinding, Expr?) raise {
   match expr {
     Assign(name, rhs, _, _) => (Name(name), Some(rhs))
@@ -4554,7 +4565,7 @@ fn expr_to_binding_with_default(
 }
 
 ///|
-fn expr_to_binding(expr : Expr, offset : Int) -> VarBinding raise {
+fn expr_to_binding(expr : Expr, offset : Int32) -> VarBinding raise {
   match expr {
     Ident(name, _) => Name(name)
     Member(_, _, _) => Target(expr)
@@ -4569,7 +4580,7 @@ fn expr_to_binding(expr : Expr, offset : Int) -> VarBinding raise {
 ///|
 fn expr_to_array_pattern(
   elements : Array[Expr?],
-  offset : Int,
+  offset : Int32,
 ) -> Array[ArrayPatternElem] raise {
   let bindings : Array[ArrayPatternElem] = []
   let mut saw_rest = false
@@ -4596,7 +4607,7 @@ fn expr_to_array_pattern(
 ///|
 fn expr_to_object_pattern(
   props : Array[ObjectProp],
-  offset : Int,
+  offset : Int32,
 ) -> Array[ObjectPatternElem] raise {
   let bindings : Array[ObjectPatternElem] = []
   let mut saw_rest = false
@@ -4622,7 +4633,7 @@ fn expr_to_object_pattern(
 }
 
 ///|
-fn parse_yield(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
+fn parse_yield(tokens : Array[Token], index : Int32) -> (Expr, Int32) raise {
   let mut i = index + 1
   let next_tok = peek(tokens, i)
   if next_tok.line_break_before {
@@ -4654,7 +4665,7 @@ fn parse_yield(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
 }
 
 ///|
-fn parse_arrow(tokens : Array[Token], index : Int) -> (Expr, Int)? raise {
+fn parse_arrow(tokens : Array[Token], index : Int32) -> (Expr, Int32)? raise {
   let tok = peek(tokens, index)
   let allow_await_param = await_ident_allowed() || await_param_override()
   let is_param_ident = (
@@ -4672,7 +4683,7 @@ fn parse_arrow(tokens : Array[Token], index : Int) -> (Expr, Int)? raise {
       parse_binding_identifier(tokens, index, false, true, true)
     })
     let params : Array[ParamBinding] = [
-      { binding: Name(param_name), is_rest: false },
+      { binding: Name(param_name), is_rest: false, },
     ]
     let param_inits : Array[Expr?] = [None]
     let outer_strict = strict_context()
@@ -4750,7 +4761,7 @@ fn parse_arrow(tokens : Array[Token], index : Int) -> (Expr, Int)? raise {
       true,
     )
     let params : Array[ParamBinding] = [
-      { binding: Name(param_name), is_rest: false },
+      { binding: Name(param_name), is_rest: false, },
     ]
     let param_inits : Array[Expr?] = [None]
     let outer_strict = strict_context()
@@ -4933,8 +4944,8 @@ fn parse_arrow(tokens : Array[Token], index : Int) -> (Expr, Int)? raise {
 ///|
 fn parse_arrow_body(
   tokens : Array[Token],
-  index : Int,
-) -> (Array[Stmt], Int) raise {
+  index : Int32,
+) -> (Array[Stmt], Int32) raise {
   if match_punct(tokens, index, '{') {
     let (stmt, next_i) = with_return_context(true, fn() raise {
       parse_block(tokens, index)
@@ -4953,7 +4964,10 @@ fn parse_arrow_body(
 }
 
 ///|
-fn parse_conditional(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
+fn parse_conditional(
+  tokens : Array[Token],
+  index : Int32,
+) -> (Expr, Int32) raise {
   let (test_expr, i) = parse_coalesce(tokens, index)
   if match_punct(tokens, i, '?') {
     let (conseq, next_i) = with_in_context(true, fn() raise {
@@ -4979,7 +4993,7 @@ fn expr_is_mixed_logical(expr : Expr) -> Bool {
 }
 
 ///|
-fn parse_coalesce(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
+fn parse_coalesce(tokens : Array[Token], index : Int32) -> (Expr, Int32) raise {
   let (lhs0, i0) = parse_logical_or(tokens, index)
   let mut lhs = lhs0
   let mut i = i0
@@ -4999,7 +5013,10 @@ fn parse_coalesce(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
 }
 
 ///|
-fn parse_logical_or(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
+fn parse_logical_or(
+  tokens : Array[Token],
+  index : Int32,
+) -> (Expr, Int32) raise {
   let (lhs0, i0) = parse_logical_and(tokens, index)
   let mut lhs = lhs0
   let mut i = i0
@@ -5013,7 +5030,10 @@ fn parse_logical_or(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
 }
 
 ///|
-fn parse_logical_and(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
+fn parse_logical_and(
+  tokens : Array[Token],
+  index : Int32,
+) -> (Expr, Int32) raise {
   let (lhs0, i0) = parse_bitwise_or(tokens, index)
   let mut lhs = lhs0
   let mut i = i0
@@ -5027,7 +5047,10 @@ fn parse_logical_and(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
 }
 
 ///|
-fn parse_bitwise_or(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
+fn parse_bitwise_or(
+  tokens : Array[Token],
+  index : Int32,
+) -> (Expr, Int32) raise {
   let (lhs0, i0) = parse_bitwise_xor(tokens, index)
   let mut lhs = lhs0
   let mut i = i0
@@ -5041,7 +5064,10 @@ fn parse_bitwise_or(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
 }
 
 ///|
-fn parse_bitwise_xor(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
+fn parse_bitwise_xor(
+  tokens : Array[Token],
+  index : Int32,
+) -> (Expr, Int32) raise {
   let (lhs0, i0) = parse_bitwise_and(tokens, index)
   let mut lhs = lhs0
   let mut i = i0
@@ -5055,7 +5081,10 @@ fn parse_bitwise_xor(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
 }
 
 ///|
-fn parse_bitwise_and(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
+fn parse_bitwise_and(
+  tokens : Array[Token],
+  index : Int32,
+) -> (Expr, Int32) raise {
   let (lhs0, i0) = parse_equality(tokens, index)
   let mut lhs = lhs0
   let mut i = i0
@@ -5069,7 +5098,7 @@ fn parse_bitwise_and(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
 }
 
 ///|
-fn parse_equality(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
+fn parse_equality(tokens : Array[Token], index : Int32) -> (Expr, Int32) raise {
   let (lhs0, i0) = parse_relational(tokens, index)
   let mut lhs = lhs0
   let mut i = i0
@@ -5103,7 +5132,10 @@ fn parse_equality(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
 }
 
 ///|
-fn parse_relational(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
+fn parse_relational(
+  tokens : Array[Token],
+  index : Int32,
+) -> (Expr, Int32) raise {
   let allow_in = in_expr_allowed()
   if allow_in &&
     match_kind(tokens, index, PrivateName) &&
@@ -5158,7 +5190,7 @@ fn parse_relational(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
 }
 
 ///|
-fn parse_shift(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
+fn parse_shift(tokens : Array[Token], index : Int32) -> (Expr, Int32) raise {
   let (lhs0, i0) = parse_additive(tokens, index)
   let mut lhs = lhs0
   let mut i = i0
@@ -5187,7 +5219,7 @@ fn parse_shift(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
 }
 
 ///|
-fn parse_additive(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
+fn parse_additive(tokens : Array[Token], index : Int32) -> (Expr, Int32) raise {
   let (lhs0, i0) = parse_multiplicative(tokens, index)
   let mut lhs = lhs0
   let mut i = i0
@@ -5213,8 +5245,8 @@ fn parse_additive(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
 ///|
 fn parse_multiplicative(
   tokens : Array[Token],
-  index : Int,
-) -> (Expr, Int) raise {
+  index : Int32,
+) -> (Expr, Int32) raise {
   let (lhs0, i0) = parse_power(tokens, index)
   let mut lhs = lhs0
   let mut i = i0
@@ -5243,7 +5275,7 @@ fn parse_multiplicative(
 }
 
 ///|
-fn parse_power(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
+fn parse_power(tokens : Array[Token], index : Int32) -> (Expr, Int32) raise {
   let (lhs, i) = parse_unary(tokens, index)
   if match_kind(tokens, i, Pow) {
     if is_unary_expr(lhs) {
@@ -5259,7 +5291,7 @@ fn parse_power(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
 }
 
 ///|
-fn parse_unary(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
+fn parse_unary(tokens : Array[Token], index : Int32) -> (Expr, Int32) raise {
   let tok = peek(tokens, index)
   match tok.kind {
     Inc => {
@@ -5321,7 +5353,7 @@ fn parse_unary(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
 }
 
 ///|
-fn parse_postfix(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
+fn parse_postfix(tokens : Array[Token], index : Int32) -> (Expr, Int32) raise {
   let (expr0, i0) = parse_primary(tokens, index)
   let mut expr = expr0
   let mut i = i0
@@ -5511,8 +5543,8 @@ fn parse_postfix(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
 ///|
 fn parse_template_literal(
   tokens : Array[Token],
-  index : Int,
-) -> (TemplateParts, Array[Expr], Int) raise {
+  index : Int32,
+) -> (TemplateParts, Array[Expr], Int32) raise {
   let tok = peek(tokens, index)
   let site_id = next_template_site_id()
   fn raw_from_token(tok : Token) -> String {
@@ -5528,7 +5560,7 @@ fn parse_template_literal(
       let parts : Array[String?] = [cook_template_raw(raw)]
       let raw_parts : Array[String] = [raw]
       let exprs : Array[Expr] = []
-      ({ cooked: parts, raw: raw_parts, site_id }, exprs, index + 1)
+      ({ cooked: parts, raw: raw_parts, site_id, }, exprs, index + 1)
     }
     TemplateHead => {
       let raw = raw_from_token(tok)
@@ -5556,12 +5588,12 @@ fn parse_template_literal(
             let raw = raw_from_token(next_tok)
             parts.push(cook_template_raw(raw))
             raw_parts.push(raw)
-            return ({ cooked: parts, raw: raw_parts, site_id }, exprs, i + 1)
+            return ({ cooked: parts, raw: raw_parts, site_id, }, exprs, i + 1)
           }
           _ => parse_fail(tokens, i, "expected template literal")
         }
       }
-      ({ cooked: parts, raw: raw_parts, site_id }, exprs, i)
+      ({ cooked: parts, raw: raw_parts, site_id, }, exprs, i)
     }
     _ => parse_fail(tokens, index, "expected template literal")
   }
@@ -5726,7 +5758,10 @@ fn binding_identifier_kind(tok : Token) -> TokenKind {
 }
 
 ///|
-fn rescan_regexp_literal(tokens : Array[Token], index : Int) -> (String, Int)? {
+fn rescan_regexp_literal(
+  tokens : Array[Token],
+  index : Int32,
+) -> (String, Int32)? {
   let chars = source_chars()
   if chars.is_empty() {
     return None
@@ -5736,7 +5771,7 @@ fn rescan_regexp_literal(tokens : Array[Token], index : Int) -> (String, Int)? {
 }
 
 ///|
-fn parse_member(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
+fn parse_member(tokens : Array[Token], index : Int32) -> (Expr, Int32) raise {
   let (expr0, i0) = parse_primary(tokens, index)
   let mut expr = expr0
   let mut i = i0
@@ -5775,7 +5810,7 @@ fn parse_member(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
 }
 
 ///|
-fn parse_new(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
+fn parse_new(tokens : Array[Token], index : Int32) -> (Expr, Int32) raise {
   let (callee0, next_i) = parse_member(tokens, index + 1)
   let mut callee = callee0
   let mut i = next_i
@@ -5794,7 +5829,7 @@ fn parse_new(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
 }
 
 ///|
-fn parse_primary(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
+fn parse_primary(tokens : Array[Token], index : Int32) -> (Expr, Int32) raise {
   let tok = peek(tokens, index)
   match tok.kind {
     Number =>
@@ -5983,7 +6018,7 @@ fn parse_primary(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
 }
 
 ///|
-fn is_arrow_param_list(tokens : Array[Token], index : Int) -> Bool {
+fn is_arrow_param_list(tokens : Array[Token], index : Int32) -> Bool {
   if !match_punct(tokens, index, '(') {
     return false
   }
@@ -6022,9 +6057,9 @@ fn split_regexp_lexeme(lexeme : String) -> (String, String) {
 ///|
 fn advance_index_to_offset(
   tokens : Array[Token],
-  index : Int,
-  offset : Int,
-) -> Int {
+  index : Int32,
+  offset : Int32,
+) -> Int32 {
   let mut i = index
   while i < tokens.length() && peek(tokens, i).offset < offset {
     i = i + 1
@@ -6035,8 +6070,8 @@ fn advance_index_to_offset(
 ///|
 fn parse_arguments(
   tokens : Array[Token],
-  index : Int,
-) -> (Array[Expr], Int) raise {
+  index : Int32,
+) -> (Array[Expr], Int32) raise {
   if !match_punct(tokens, index, '(') {
     parse_fail(tokens, index, "expected '('")
   }
@@ -6070,7 +6105,10 @@ fn parse_arguments(
 }
 
 ///|
-fn parse_import_call(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
+fn parse_import_call(
+  tokens : Array[Token],
+  index : Int32,
+) -> (Expr, Int32) raise {
   if !match_punct(tokens, index + 1, '(') {
     parse_fail(tokens, index + 1, "expected '('")
   }
@@ -6120,9 +6158,9 @@ fn parse_import_call(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
 ///|
 fn parse_var_decl_with_mode(
   tokens : Array[Token],
-  index : Int,
+  index : Int32,
   allow_const_without_init : Bool,
-) -> (Stmt, Int) raise {
+) -> (Stmt, Int32) raise {
   let kind = match peek(tokens, index).kind {
     KeywordVar => VarKind::Var
     KeywordLet => Let
@@ -6162,12 +6200,12 @@ fn parse_var_decl_with_mode(
 }
 
 ///|
-fn parse_var_decl(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
+fn parse_var_decl(tokens : Array[Token], index : Int32) -> (Stmt, Int32) raise {
   parse_var_decl_with_mode(tokens, index, false)
 }
 
 ///|
-fn parse_block(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
+fn parse_block(tokens : Array[Token], index : Int32) -> (Stmt, Int32) raise {
   if !match_punct(tokens, index, '{') {
     parse_fail(tokens, index, "expected '{'")
   }
@@ -6198,7 +6236,7 @@ fn parse_block(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
 }
 
 ///|
-fn parse_return(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
+fn parse_return(tokens : Array[Token], index : Int32) -> (Stmt, Int32) raise {
   if !return_allowed() {
     parse_fail(tokens, index, "illegal return statement")
   }
@@ -6221,7 +6259,7 @@ fn parse_return(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
 }
 
 ///|
-fn parse_if(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
+fn parse_if(tokens : Array[Token], index : Int32) -> (Stmt, Int32) raise {
   let mut i = index + 1
   if !match_punct(tokens, i, '(') {
     parse_fail(tokens, i, "expected '('")
@@ -6258,7 +6296,7 @@ fn parse_if(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
 }
 
 ///|
-fn parse_while(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
+fn parse_while(tokens : Array[Token], index : Int32) -> (Stmt, Int32) raise {
   let mut i = index + 1
   if !match_punct(tokens, i, '(') {
     parse_fail(tokens, i, "expected '('")
@@ -6298,7 +6336,7 @@ fn is_call_assignment_target(expr : Expr) -> Bool {
 ///|
 fn check_for_decl_duplicates(
   tokens : Array[Token],
-  index : Int,
+  index : Int32,
   decls : Array[(VarBinding, Expr?)],
 ) -> Unit raise {
   let names : Array[String] = []
@@ -6316,7 +6354,7 @@ fn check_for_decl_duplicates(
 }
 
 ///|
-fn parse_with(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
+fn parse_with(tokens : Array[Token], index : Int32) -> (Stmt, Int32) raise {
   let mut i = index + 1
   if !match_punct(tokens, i, '(') {
     parse_fail(tokens, i, "expected '('")
@@ -6335,7 +6373,7 @@ fn parse_with(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
 }
 
 ///|
-fn binding_to_assign_expr(binding : VarBinding, offset : Int) -> Expr {
+fn binding_to_assign_expr(binding : VarBinding, offset : Int32) -> Expr {
   match binding {
     Name(name) => Ident(name, offset)
     ArrayPattern(pattern) => AssignArray(pattern, Null)
@@ -6345,7 +6383,7 @@ fn binding_to_assign_expr(binding : VarBinding, offset : Int) -> Expr {
 }
 
 ///|
-fn parse_for(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
+fn parse_for(tokens : Array[Token], index : Int32) -> (Stmt, Int32) raise {
   let mut i = index + 1
   let mut is_await = false
   if match_kind(tokens, i, KeywordAwait) {
@@ -6688,7 +6726,7 @@ fn parse_for(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
 }
 
 ///|
-fn parse_do_while(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
+fn parse_do_while(tokens : Array[Token], index : Int32) -> (Stmt, Int32) raise {
   let (body, next_i) = parse_statement(tokens, index + 1, false, false)
   if stmt_is_function_decl(body) {
     parse_fail(tokens, index, "labelled function declaration not allowed")
@@ -6714,7 +6752,7 @@ fn parse_do_while(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
 }
 
 ///|
-fn parse_switch(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
+fn parse_switch(tokens : Array[Token], index : Int32) -> (Stmt, Int32) raise {
   let mut i = index + 1
   if !match_punct(tokens, i, '(') {
     parse_fail(tokens, i, "expected '('")
@@ -6768,7 +6806,7 @@ fn parse_switch(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
 }
 
 ///|
-fn parse_throw(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
+fn parse_throw(tokens : Array[Token], index : Int32) -> (Stmt, Int32) raise {
   let mut i = index + 1
   if i < tokens.length() {
     let next_tok = peek(tokens, i)
@@ -6785,7 +6823,7 @@ fn parse_throw(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
 }
 
 ///|
-fn parse_try(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
+fn parse_try(tokens : Array[Token], index : Int32) -> (Stmt, Int32) raise {
   let (try_body, next_i) = parse_block(tokens, index + 1)
   let mut i = next_i
   let mut catch_clause : CatchClause? = None
@@ -6847,7 +6885,7 @@ fn parse_try(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
           Name(name_value) => name = Some(name_value)
           Target(_) => parse_fail(tokens, i, "expected identifier")
           _ => {
-            let temp_name = "__catch" + Int::to_string(binding_offset)
+            let temp_name = "__catch" + Int32::to_string(binding_offset)
             name = Some(temp_name)
             let init_expr = Expr::Ident(temp_name, binding_offset)
             let decl = Stmt::VarDecl(Let, [(value, Some(init_expr))])
@@ -6865,7 +6903,7 @@ fn parse_try(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
         }
       None => ()
     }
-    catch_clause = Some({ name, body })
+    catch_clause = Some({ name, body, })
     i = next_i2
   }
   let mut finally_body : Stmt? = None
@@ -6883,8 +6921,8 @@ fn parse_try(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
 ///|
 fn parse_case_body(
   tokens : Array[Token],
-  index : Int,
-) -> (Array[Stmt], Int) raise {
+  index : Int32,
+) -> (Array[Stmt], Int32) raise {
   let stmts : Array[Stmt] = []
   let mut i = index
   while !is_eof(tokens, i) &&
@@ -6901,8 +6939,8 @@ fn parse_case_body(
 ///|
 fn parse_computed_obj_key(
   tokens : Array[Token],
-  index : Int,
-) -> (ObjKey, Int) raise {
+  index : Int32,
+) -> (ObjKey, Int32) raise {
   if !match_punct(tokens, index, '[') {
     parse_fail(tokens, index, "expected '['")
   }
@@ -6918,8 +6956,8 @@ fn parse_computed_obj_key(
 ///|
 fn parse_object_literal(
   tokens : Array[Token],
-  index : Int,
-) -> (Expr, Int) raise {
+  index : Int32,
+) -> (Expr, Int32) raise {
   let mut i = index + 1
   let props : Array[ObjectProp] = []
   let mut has_proto = false
@@ -7306,11 +7344,11 @@ fn is_binding_identifier_token(
 ///|
 fn parse_binding_identifier(
   tokens : Array[Token],
-  index : Int,
+  index : Int32,
   allow_let : Bool,
   allow_yield : Bool,
   allow_await : Bool,
-) -> (String, Int) raise {
+) -> (String, Int32) raise {
   let tok = peek(tokens, index)
   let kind = binding_identifier_kind(tok)
   let allow_yield_here = allow_yield && yield_ident_allowed()
@@ -7327,12 +7365,12 @@ fn parse_binding_identifier(
 ///|
 fn parse_array_pattern(
   tokens : Array[Token],
-  index : Int,
+  index : Int32,
   allow_let : Bool,
   allow_yield : Bool,
   allow_await : Bool,
   allow_assignment_target : Bool,
-) -> (Array[ArrayPatternElem], Int) raise {
+) -> (Array[ArrayPatternElem], Int32) raise {
   if !match_punct(tokens, index, '[') {
     parse_fail(tokens, index, "expected '['")
   }
@@ -7403,12 +7441,12 @@ fn parse_array_pattern(
 ///|
 fn parse_object_pattern(
   tokens : Array[Token],
-  index : Int,
+  index : Int32,
   allow_let : Bool,
   allow_yield : Bool,
   allow_await : Bool,
   allow_assignment_target : Bool,
-) -> (Array[ObjectPatternElem], Int) raise {
+) -> (Array[ObjectPatternElem], Int32) raise {
   if !match_punct(tokens, index, '{') {
     parse_fail(tokens, index, "expected '{'")
   }
@@ -7528,11 +7566,11 @@ fn parse_object_pattern(
 ///|
 fn parse_var_binding(
   tokens : Array[Token],
-  index : Int,
+  index : Int32,
   allow_let : Bool,
   allow_yield : Bool,
   allow_await : Bool,
-) -> (VarBinding, Int) raise {
+) -> (VarBinding, Int32) raise {
   let tok = peek(tokens, index)
   let kind = binding_identifier_kind(tok)
   let allow_yield_here = allow_yield && yield_ident_allowed()
@@ -7566,11 +7604,11 @@ fn parse_var_binding(
 ///|
 fn parse_assignment_binding(
   tokens : Array[Token],
-  index : Int,
+  index : Int32,
   allow_let : Bool,
   allow_yield : Bool,
   allow_await : Bool,
-) -> (VarBinding, Int) raise {
+) -> (VarBinding, Int32) raise {
   let tok = peek(tokens, index)
   match tok.kind {
     Punct('[') =>
@@ -7654,10 +7692,10 @@ fn parse_assignment_binding(
 ///|
 fn find_matching_punct(
   tokens : Array[Token],
-  index : Int,
+  index : Int32,
   open : Char,
   close : Char,
-) -> Int? {
+) -> Int32? {
   let mut depth = 0
   let mut i = index
   while i < tokens.length() {
@@ -7677,11 +7715,11 @@ fn find_matching_punct(
 ///|
 fn parse_accessor(
   tokens : Array[Token],
-  index : Int,
+  index : Int32,
   name : String?,
   is_getter : Bool,
-  offset : Int,
-) -> (FunctionDef, Int) raise {
+  offset : Int32,
+) -> (FunctionDef, Int32) raise {
   let (params, param_inits, next_i) = with_await_context(false, true, fn() raise {
     with_yield_context(false, true, fn() raise {
       parse_parameters(tokens, index, true, true, false)
@@ -7756,10 +7794,10 @@ fn parse_accessor(
 ///|
 fn parse_param_binding(
   tokens : Array[Token],
-  index : Int,
+  index : Int32,
   allow_yield : Bool,
   allow_await : Bool,
-) -> (VarBinding, Int) raise {
+) -> (VarBinding, Int32) raise {
   let tok = peek(tokens, index)
   match tok.kind {
     Punct('[') => {
@@ -7787,11 +7825,11 @@ fn parse_param_binding(
 ///|
 fn parse_parameters(
   tokens : Array[Token],
-  index : Int,
+  index : Int32,
   allow_yield : Bool,
   allow_await : Bool,
   allow_await_override_in_init : Bool,
-) -> (Array[ParamBinding], Array[Expr?], Int) raise {
+) -> (Array[ParamBinding], Array[Expr?], Int32) raise {
   if !match_punct(tokens, index, '(') {
     parse_fail(tokens, index, "expected '('")
   }
@@ -7814,7 +7852,7 @@ fn parse_parameters(
         if match_punct(tokens, next_i, '=') {
           parse_fail(tokens, next_i, "rest element cannot have initializer")
         }
-        params.push({ binding, is_rest: true })
+        params.push({ binding, is_rest: true, })
         param_inits.push(None)
         i = next_i
         saw_rest = true
@@ -7835,7 +7873,7 @@ fn parse_parameters(
           init = Some(expr)
           i = after_init
         }
-        params.push({ binding, is_rest: false })
+        params.push({ binding, is_rest: false, })
         param_inits.push(init)
       }
       if match_punct(tokens, i, ',') {
@@ -9224,7 +9262,7 @@ fn stmt_is_labelled_function(stmt : Stmt) -> Bool {
 ///|
 fn check_function_params(
   tokens : Array[Token],
-  index : Int,
+  index : Int32,
   name : String?,
   params : Array[ParamBinding],
   param_inits : Array[Expr?],
@@ -9293,7 +9331,7 @@ fn check_function_params(
 ///|
 fn check_param_lexical_conflicts(
   tokens : Array[Token],
-  index : Int,
+  index : Int32,
   params : Array[ParamBinding],
   body : Array[Stmt],
 ) -> Unit raise {
@@ -9322,13 +9360,13 @@ fn check_param_lexical_conflicts(
 ///|
 fn parse_method_body(
   tokens : Array[Token],
-  index : Int,
+  index : Int32,
   name : String?,
   is_generator : Bool,
   is_async : Bool,
   force_strict : Bool,
-  offset : Int,
-) -> (FunctionDef, Int) raise {
+  offset : Int32,
+) -> (FunctionDef, Int32) raise {
   let (params, param_inits, next_i) = with_await_context(false, !is_async, fn() raise {
     with_yield_context(false, !is_generator, fn() raise {
       parse_parameters(tokens, index, !is_generator, !is_async, false)
@@ -9399,8 +9437,8 @@ fn parse_method_body(
 ///|
 fn parse_left_hand_side_expr(
   tokens : Array[Token],
-  index : Int,
-) -> (Expr, Int) raise {
+  index : Int32,
+) -> (Expr, Int32) raise {
   let (expr, next_i) = parse_postfix(tokens, index)
   match expr {
     Update(_, _, Postfix, _) =>
@@ -9413,9 +9451,9 @@ fn parse_left_hand_side_expr(
 ///|
 fn parse_class(
   tokens : Array[Token],
-  index : Int,
+  index : Int32,
   require_name : Bool,
-) -> (ClassDef, Int) raise {
+) -> (ClassDef, Int32) raise {
   let offset = peek(tokens, index).offset
   let mut i = index + 1
   let mut name : String? = None
@@ -9760,11 +9798,14 @@ fn parse_class(
     }
   })
   let end_offset = if i > 0 { token_end_offset(tokens, i) } else { offset }
-  ({ name, super_class, body: members, offset, end_offset }, i + 1)
+  ({ name, super_class, body: members, offset, end_offset, }, i + 1)
 }
 
 ///|
-fn parse_array_literal(tokens : Array[Token], index : Int) -> (Expr, Int) raise {
+fn parse_array_literal(
+  tokens : Array[Token],
+  index : Int32,
+) -> (Expr, Int32) raise {
   let mut i = index + 1
   let elems : Array[Expr?] = []
   if !match_punct(tokens, i, ']') {
@@ -9803,7 +9844,7 @@ fn parse_array_literal(tokens : Array[Token], index : Int) -> (Expr, Int) raise 
 }
 
 ///|
-fn parse_break(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
+fn parse_break(tokens : Array[Token], index : Int32) -> (Stmt, Int32) raise {
   let mut i = index + 1
   if match_punct(tokens, i, ';') {
     return (Break(None), i + 1)
@@ -9830,7 +9871,7 @@ fn parse_break(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
 }
 
 ///|
-fn parse_continue(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
+fn parse_continue(tokens : Array[Token], index : Int32) -> (Stmt, Int32) raise {
   let mut i = index + 1
   if match_punct(tokens, i, ';') {
     return (Continue(None), i + 1)
@@ -9859,11 +9900,11 @@ fn parse_continue(tokens : Array[Token], index : Int) -> (Stmt, Int) raise {
 ///|
 fn parse_function(
   tokens : Array[Token],
-  index : Int,
+  index : Int32,
   require_name : Bool,
   is_async : Bool,
   is_expr : Bool,
-) -> (FunctionDef, Int) raise {
+) -> (FunctionDef, Int32) raise {
   let offset = peek(tokens, index).offset
   let mut i = index + 1
   let mut is_generator = false
@@ -9986,7 +10027,7 @@ fn parse_function(
 }
 
 ///|
-fn with_function_offset(func : FunctionDef, offset : Int) -> FunctionDef {
+fn with_function_offset(func : FunctionDef, offset : Int32) -> FunctionDef {
   {
     name: func.name,
     params: func.params,
@@ -10002,7 +10043,7 @@ fn with_function_offset(func : FunctionDef, offset : Int) -> FunctionDef {
 }
 
 ///|
-fn parse_number_literal(lexeme : String, offset : Int) -> Double raise {
+fn parse_number_literal(lexeme : String, offset : Int32) -> Double raise {
   let lexeme = strip_numeric_separators(lexeme, offset)
   if lexeme.has_prefix("0x") || lexeme.has_prefix("0X") {
     let digits = lexeme[2:]
@@ -10027,7 +10068,7 @@ fn parse_number_literal(lexeme : String, offset : Int) -> Double raise {
     let mut is_octal = true
     let mut i = 1
     while i < lexeme.length() {
-      let unit = UInt16::to_int(lexeme.code_unit_at(i))
+      let unit = UInt16::to_int(lexeme[i])
       if unit < Char::to_int('0') || unit > Char::to_int('7') {
         is_octal = false
         break
@@ -10051,13 +10092,13 @@ fn parse_number_literal(lexeme : String, offset : Int) -> Double raise {
 }
 
 ///|
-fn is_legacy_decimal_literal(lexeme : String, offset : Int) -> Bool raise {
+fn is_legacy_decimal_literal(lexeme : String, offset : Int32) -> Bool raise {
   let lexeme = strip_numeric_separators(lexeme, offset)
   if lexeme.length() < 2 {
     return false
   }
   let zero = Char::to_int('0')
-  let first = UInt16::to_int(lexeme.code_unit_at(0))
+  let first = UInt16::to_int(lexeme[0])
   if first != zero {
     return false
   }
@@ -10075,7 +10116,7 @@ fn is_legacy_decimal_literal(lexeme : String, offset : Int) -> Bool raise {
   let dot = Char::to_int('.')
   let lower_e = Char::to_int('e')
   let upper_e = Char::to_int('E')
-  let second = UInt16::to_int(lexeme.code_unit_at(1))
+  let second = UInt16::to_int(lexeme[1])
   if second == dot || second == lower_e || second == upper_e {
     return false
   }
@@ -10084,7 +10125,7 @@ fn is_legacy_decimal_literal(lexeme : String, offset : Int) -> Bool raise {
 }
 
 ///|
-fn bigint_has_leading_zero(lexeme : String, offset : Int) -> Bool raise {
+fn bigint_has_leading_zero(lexeme : String, offset : Int32) -> Bool raise {
   if !lexeme.has_suffix("n") {
     return false
   }
@@ -10106,7 +10147,7 @@ fn bigint_has_leading_zero(lexeme : String, offset : Int) -> Bool raise {
     return false
   }
   let zero = Char::to_int('0')
-  let first = UInt16::to_int(stripped.code_unit_at(0))
+  let first = UInt16::to_int(stripped[0])
   first == zero
 }
 
@@ -10116,13 +10157,13 @@ fn inf() -> Double {
 }
 
 ///|
-fn find_exponent_index(lexeme : String, start : Int) -> Int? {
+fn find_exponent_index(lexeme : String, start : Int32) -> Int32? {
   let len = lexeme.length()
   let mut index = start
   let lower_e = Char::to_int('e')
   let upper_e = Char::to_int('E')
   while index < len {
-    let unit = UInt16::to_int(lexeme.code_unit_at(index))
+    let unit = UInt16::to_int(lexeme[index])
     if unit == lower_e || unit == upper_e {
       return Some(index)
     }
@@ -10134,8 +10175,8 @@ fn find_exponent_index(lexeme : String, start : Int) -> Int? {
 ///|
 fn scan_mantissa_digits(
   lexeme : String,
-  start : Int,
-  end : Int,
+  start : Int32,
+  end : Int32,
 ) -> (Bool, Bool) {
   let mut has_digit = false
   let mut has_non_zero = false
@@ -10143,7 +10184,7 @@ fn scan_mantissa_digits(
   let zero = Char::to_int('0')
   let nine = Char::to_int('9')
   while index < end {
-    let unit = UInt16::to_int(lexeme.code_unit_at(index))
+    let unit = UInt16::to_int(lexeme[index])
     if unit >= zero && unit <= nine {
       has_digit = true
       if unit != zero {
@@ -10178,7 +10219,7 @@ fn decimal_overflow_literal(lexeme : String) -> Double? {
     return None
   }
   let mut exp_negative = false
-  let exp_sign = UInt16::to_int(lexeme.code_unit_at(exp_start))
+  let exp_sign = UInt16::to_int(lexeme[exp_start])
   if exp_sign == Char::to_int('+') || exp_sign == Char::to_int('-') {
     exp_negative = exp_sign == Char::to_int('-')
     exp_start = exp_start + 1
@@ -10191,7 +10232,7 @@ fn decimal_overflow_literal(lexeme : String) -> Double? {
   let zero = Char::to_int('0')
   let nine = Char::to_int('9')
   while idx < len {
-    let unit = UInt16::to_int(lexeme.code_unit_at(idx))
+    let unit = UInt16::to_int(lexeme[idx])
     if unit < zero || unit > nine {
       return None
     }
@@ -10209,7 +10250,7 @@ fn decimal_overflow_literal(lexeme : String) -> Double? {
 }
 
 ///|
-fn digit_value(code : Int) -> Int {
+fn digit_value(code : Int32) -> Int32 {
   if code >= Char::to_int('0') && code <= Char::to_int('9') {
     return code - Char::to_int('0')
   }
@@ -10225,10 +10266,10 @@ fn digit_value(code : Int) -> Int {
 ///|
 fn strip_digits_with_separators(
   lexeme : String,
-  start : Int,
-  end : Int,
-  radix : Int,
-  offset : Int,
+  start : Int32,
+  end : Int32,
+  radix : Int32,
+  offset : Int32,
   allow_empty : Bool,
 ) -> (String, Bool) raise {
   let mut index = start
@@ -10237,13 +10278,13 @@ fn strip_digits_with_separators(
   let underscore = Char::to_int('_')
   let sb = StringBuilder()
   while index < end {
-    let unit = lexeme.code_unit_at(index)
+    let unit = lexeme[index]
     let code = UInt16::to_int(unit)
     if code == underscore {
       if !prev_digit || index + 1 >= end {
         parse_fail_offset(offset, "invalid number")
       }
-      let next_unit = lexeme.code_unit_at(index + 1)
+      let next_unit = lexeme[index + 1]
       let next_digit = digit_value(UInt16::to_int(next_unit))
       if next_digit < 0 || next_digit >= radix {
         parse_fail_offset(offset, "invalid number")
@@ -10274,7 +10315,7 @@ fn strip_digits_with_separators(
 }
 
 ///|
-fn strip_numeric_separators(lexeme : String, offset : Int) -> String raise {
+fn strip_numeric_separators(lexeme : String, offset : Int32) -> String raise {
   let len = lexeme.length()
   if len == 0 {
     parse_fail_offset(offset, "invalid number")
@@ -10316,11 +10357,11 @@ fn strip_numeric_separators(lexeme : String, offset : Int) -> String raise {
     Some(index) => index
     None => len
   }
-  let mut dot_index : Int? = None
+  let mut dot_index : Int32? = None
   let dot = Char::to_int('.')
   let mut i = 0
   while i < mantissa_end {
-    let unit = UInt16::to_int(lexeme.code_unit_at(i))
+    let unit = UInt16::to_int(lexeme[i])
     if unit == dot {
       dot_index = Some(i)
       break
@@ -10357,14 +10398,14 @@ fn strip_numeric_separators(lexeme : String, offset : Int) -> String raise {
   }
   match exp_index {
     Some(exp_pos) => {
-      sb.write_char(UInt16::unsafe_to_char(lexeme.code_unit_at(exp_pos)))
+      sb.write_char(UInt16::unsafe_to_char(lexeme[exp_pos]))
       let mut exp_start = exp_pos + 1
       if exp_start >= len {
         parse_fail_offset(offset, "invalid number")
       }
-      let sign = UInt16::to_int(lexeme.code_unit_at(exp_start))
+      let sign = UInt16::to_int(lexeme[exp_start])
       if sign == Char::to_int('+') || sign == Char::to_int('-') {
-        sb.write_char(UInt16::unsafe_to_char(lexeme.code_unit_at(exp_start)))
+        sb.write_char(UInt16::unsafe_to_char(lexeme[exp_start]))
         exp_start = exp_start + 1
       }
       let (exp_digits, _) = strip_digits_with_separators(
@@ -10378,7 +10419,7 @@ fn strip_numeric_separators(lexeme : String, offset : Int) -> String raise {
 }
 
 ///|
-fn parse_bigint_literal_key(lexeme : String, offset : Int) -> String raise {
+fn parse_bigint_literal_key(lexeme : String, offset : Int32) -> String raise {
   let len = lexeme.length()
   if len < 2 || !lexeme.has_suffix("n") {
     parse_fail_offset(offset, "invalid bigint literal")
@@ -10416,7 +10457,7 @@ fn parse_bigint_literal_key(lexeme : String, offset : Int) -> String raise {
 }
 
 ///|
-fn parse_numeric_obj_key(lexeme : String, offset : Int) -> ObjKey raise {
+fn parse_numeric_obj_key(lexeme : String, offset : Int32) -> ObjKey raise {
   if lexeme.has_suffix("n") {
     String(parse_bigint_literal_key(lexeme, offset))
   } else {
@@ -10515,7 +10556,7 @@ fn chain_segments_have_private(segments : Array[ChainSegment]) -> Bool {
 }
 
 ///|
-fn can_insert_semicolon(tokens : Array[Token], index : Int) -> Bool {
+fn can_insert_semicolon(tokens : Array[Token], index : Int32) -> Bool {
   if is_eof(tokens, index) || match_punct(tokens, index, '}') {
     return true
   }
@@ -10523,14 +10564,14 @@ fn can_insert_semicolon(tokens : Array[Token], index : Int) -> Bool {
 }
 
 ///|
-fn ensure_asi(tokens : Array[Token], index : Int) -> Unit raise {
+fn ensure_asi(tokens : Array[Token], index : Int32) -> Unit raise {
   if !can_insert_semicolon(tokens, index) {
     parse_fail(tokens, index, "expected ';'")
   }
 }
 
 ///|
-fn peek(tokens : Array[Token], index : Int) -> Token {
+fn peek(tokens : Array[Token], index : Int32) -> Token {
   match tokens.get(index) {
     Some(tok) => tok
     None => Token::eof(index, false)
@@ -10538,7 +10579,7 @@ fn peek(tokens : Array[Token], index : Int) -> Token {
 }
 
 ///|
-fn match_punct(tokens : Array[Token], index : Int, ch : Char) -> Bool {
+fn match_punct(tokens : Array[Token], index : Int32, ch : Char) -> Bool {
   match peek(tokens, index).kind {
     Punct(c) => c == ch
     _ => false
@@ -10546,12 +10587,12 @@ fn match_punct(tokens : Array[Token], index : Int, ch : Char) -> Bool {
 }
 
 ///|
-fn match_kind(tokens : Array[Token], index : Int, kind : TokenKind) -> Bool {
+fn match_kind(tokens : Array[Token], index : Int32, kind : TokenKind) -> Bool {
   peek(tokens, index).kind == kind
 }
 
 ///|
-fn is_eof(tokens : Array[Token], index : Int) -> Bool {
+fn is_eof(tokens : Array[Token], index : Int32) -> Bool {
   match tokens.get(index) {
     Some(tok) => tok.kind == Eof
     None => true

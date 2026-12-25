@@ -1,6 +1,6 @@
 ///|
 fn iterator_helper_create(
-  kind : Int,
+  kind : Int32,
   this_value : Value?,
   args : Array[Value],
 ) -> Value raise {
@@ -247,7 +247,7 @@ fn iterator_helper_return(this_value : Value?) -> Value raise {
 
 ///|
 fn iterator_proto_iterate(
-  kind : Int,
+  kind : Int32,
   this_value : Value?,
   args : Array[Value],
 ) -> Value raise {

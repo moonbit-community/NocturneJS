@@ -1,5 +1,5 @@
 ///|
-fn map_find_index(entries : Array[(Value, Value)?], key : Value) -> Int? {
+fn map_find_index(entries : Array[(Value, Value)?], key : Value) -> Int32? {
   let mut index = 0
   for entry in entries {
     match entry {
@@ -12,7 +12,7 @@ fn map_find_index(entries : Array[(Value, Value)?], key : Value) -> Int? {
 }
 
 ///|
-fn set_find_index(entries : Array[Value?], key : Value) -> Int? {
+fn set_find_index(entries : Array[Value?], key : Value) -> Int32? {
   let mut index = 0
   for entry in entries {
     match entry {
@@ -126,7 +126,7 @@ fn map_get_or_insert(
 }
 
 ///|
-fn map_entry_count(data : MapData) -> Int {
+fn map_entry_count(data : MapData) -> Int32 {
   let mut count = 0
   for entry in data.entries {
     match entry {
@@ -175,7 +175,7 @@ fn set_delete_value(data : SetData, value : Value) -> Bool {
 }
 
 ///|
-fn set_entry_count(data : SetData) -> Int {
+fn set_entry_count(data : SetData) -> Int32 {
   let mut count = 0
   for entry in data.entries {
     match entry {

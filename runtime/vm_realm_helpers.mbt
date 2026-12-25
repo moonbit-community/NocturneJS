@@ -488,8 +488,8 @@ fn builtin_proto_for_env(
 fn fixup_realm_value(
   value : Value,
   env : Env,
-  seen_objects : Map[Int, Bool],
-  seen_builtins : Map[Int, Bool],
+  seen_objects : Map[Int32, Bool],
+  seen_builtins : Map[Int32, Bool],
 ) -> Unit {
   match value {
     Builtin(builtin) => {
@@ -667,8 +667,8 @@ fn fixup_realm_value(
 
 ///|
 fn fixup_realm_builtins(env : Env) -> Unit {
-  let seen_objects : Map[Int, Bool] = Map([])
-  let seen_builtins : Map[Int, Bool] = Map([])
+  let seen_objects : Map[Int32, Bool] = Map([])
+  let seen_builtins : Map[Int32, Bool] = Map([])
   match global_object_value(env) {
     Undefined => ()
     value => fixup_realm_value(value, env, seen_objects, seen_builtins)

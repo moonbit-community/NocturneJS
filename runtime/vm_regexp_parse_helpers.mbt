@@ -236,7 +236,7 @@ fn regexp_compile_value(
 fn regexp_from_args(
   args : Array[Value],
   force_new : Bool,
-  new_target? : Value = Undefined,
+  new_target~ : Value = Undefined,
 ) -> Value raise {
   let pattern_value = if args.is_empty() { Undefined } else { args[0] }
   let flags_value = if args.length() > 1 { args[1] } else { Undefined }

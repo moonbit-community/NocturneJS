@@ -1,14 +1,14 @@
 ///|
 priv struct RegexpParser {
   pattern : String
-  mut pos : Int
+  mut pos : Int32
   flags : RegexpFlags
-  mut group_name_scope : Int
-  mut capture_count : Int
+  mut group_name_scope : Int32
+  mut capture_count : Int32
   capture_names : Array[String?]
-  name_scopes : Map[String, Int]
-  name_indices : Map[String, Array[Int]]
-  total_capture_count : Int
+  name_scopes : Map[String, Int32]
+  name_indices : Map[String, Array[Int32]]
+  total_capture_count : Int32
   has_named_capture_hint : Bool
 }
 
@@ -30,21 +30,21 @@ fn parser_new(pattern : String, flags : RegexpFlags) -> RegexpParser {
 }
 
 ///|
-fn parser_len(p : RegexpParser) -> Int {
+fn parser_len(p : RegexpParser) -> Int32 {
   p.pattern.length()
 }
 
 ///|
-fn parser_peek(p : RegexpParser) -> Int? {
+fn parser_peek(p : RegexpParser) -> Int32? {
   if p.pos >= parser_len(p) {
     None
   } else {
-    Some(UInt16::to_int(p.pattern.code_unit_at(p.pos)))
+    Some(UInt16::to_int(p.pattern[p.pos]))
   }
 }
 
 ///|
-fn parser_next(p : RegexpParser) -> Int? {
+fn parser_next(p : RegexpParser) -> Int32? {
   match parser_peek(p) {
     Some(code) => {
       p.pos = p.pos + 1
@@ -55,7 +55,7 @@ fn parser_next(p : RegexpParser) -> Int? {
 }
 
 ///|
-fn parser_match(p : RegexpParser, code : Int) -> Bool {
+fn parser_match(p : RegexpParser, code : Int32) -> Bool {
   match parser_peek(p) {
     Some(value) =>
       if value == code {
@@ -69,20 +69,20 @@ fn parser_match(p : RegexpParser, code : Int) -> Bool {
 }
 
 ///|
-fn parser_expect(p : RegexpParser, code : Int) -> Unit raise {
+fn parser_expect(p : RegexpParser, code : Int32) -> Unit raise {
   if !parser_match(p, code) {
     fail("regexp parse error")
   }
 }
 
 ///|
-fn scan_capture_info(pattern : String) -> (Int, Bool) {
+fn scan_capture_info(pattern : String) -> (Int32, Bool) {
   let mut count = 0
   let mut has_named = false
   let len = pattern.length()
   let mut i = 0
   while i < len {
-    let code = UInt16::to_int(pattern.code_unit_at(i))
+    let code = UInt16::to_int(pattern[i])
     if code == 92 { // '\'
       i = i + 2
       continue
@@ -90,7 +90,7 @@ fn scan_capture_info(pattern : String) -> (Int, Bool) {
     if code == 91 { // '['
       i = i + 1
       while i < len {
-        let inner = UInt16::to_int(pattern.code_unit_at(i))
+        let inner = UInt16::to_int(pattern[i])
         if inner == 92 { // '\'
           i = i + 2
           continue
@@ -104,10 +104,10 @@ fn scan_capture_info(pattern : String) -> (Int, Bool) {
       continue
     }
     if code == 40 { // '('
-      if i + 1 < len && UInt16::to_int(pattern.code_unit_at(i + 1)) == 63 { // '?'
-        if i + 2 < len && UInt16::to_int(pattern.code_unit_at(i + 2)) == 60 { // '<'
+      if i + 1 < len && UInt16::to_int(pattern[i + 1]) == 63 { // '?'
+        if i + 2 < len && UInt16::to_int(pattern[i + 2]) == 60 { // '<'
           if i + 3 < len {
-            let next = UInt16::to_int(pattern.code_unit_at(i + 3))
+            let next = UInt16::to_int(pattern[i + 3])
             if next != 61 && next != 33 { // '=' or '!'
               count = count + 1
               has_named = true

@@ -1,11 +1,11 @@
 ///|
-fn to_uint16_from_double(num : Double) -> Int {
-  let masked = UInt::reinterpret_as_int(to_uint32(num)) & 0xffff
+fn to_uint16_from_double(num : Double) -> Int32 {
+  let masked = UInt32::reinterpret_as_int(to_uint32(num)) & 0xffff
   masked
 }
 
 ///|
-fn string_index_of(value : String, search : String, from : Int) -> Int {
+fn string_index_of(value : String, search : String, from : Int32) -> Int32 {
   let len = value.length()
   let search_len = search.length()
   if search_len == 0 {
@@ -27,7 +27,7 @@ fn string_index_of(value : String, search : String, from : Int) -> Int {
 }
 
 ///|
-fn string_last_index_of(value : String, search : String, from : Int) -> Int {
+fn string_last_index_of(value : String, search : String, from : Int32) -> Int32 {
   let len = value.length()
   let search_len = search.length()
   if search_len == 0 {
@@ -57,10 +57,10 @@ fn string_last_index_of(value : String, search : String, from : Int) -> Int {
 fn string_split_value(
   value : String,
   args : Array[Value],
-  limit : UInt,
+  limit : UInt32,
 ) -> Value raise {
   let result : Array[Value?] = []
-  let mut count : UInt = 0U
+  let mut count : UInt32 = 0U
   if args.is_empty() || args[0] is Undefined {
     if limit == 0U {
       return new_array_value([])
@@ -122,7 +122,7 @@ fn string_split_value(
 }
 
 ///|
-fn add_string_length(base : Int, extra : Int) -> Int raise {
+fn add_string_length(base : Int32, extra : Int32) -> Int32 raise {
   if extra < 0 || base > js_string_len_max - extra {
     let _ = throw_range_error("invalid string length")
   }
@@ -130,7 +130,11 @@ fn add_string_length(base : Int, extra : Int) -> Int raise {
 }
 
 ///|
-fn string_pad_start(value : String, target_len : Int, fill : String) -> String {
+fn string_pad_start(
+  value : String,
+  target_len : Int32,
+  fill : String,
+) -> String {
   let len = value.length()
   if target_len <= len || fill.is_empty() {
     return value
@@ -150,7 +154,7 @@ fn string_pad_start(value : String, target_len : Int, fill : String) -> String {
 }
 
 ///|
-fn string_pad_end(value : String, target_len : Int, fill : String) -> String {
+fn string_pad_end(value : String, target_len : Int32, fill : String) -> String {
   let len = value.length()
   if target_len <= len || fill.is_empty() {
     return value

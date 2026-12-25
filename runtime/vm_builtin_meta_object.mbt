@@ -58,7 +58,7 @@ fn builtin_name_object(func : BuiltinFunction) -> String {
 }
 
 ///|
-fn builtin_length_object(func : BuiltinFunction) -> Int {
+fn builtin_length_object(func : BuiltinFunction) -> Int32 {
   match func {
     ObjectConstructor => 1
     ProxyConstructor => 2

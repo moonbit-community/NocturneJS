@@ -38,7 +38,7 @@ fn module_eval_with_context_step(
   source_path : String,
   source_value : String,
   exports_obj : ObjectValue,
-  env_id : Int,
+  env_id : Int32,
   f : () -> GenStep raise,
 ) -> GenStep raise {
   with_source_path_step(source_path, fn() raise {
@@ -56,7 +56,7 @@ fn module_eval_wrap_next_step(
   source_path : String,
   source_value : String,
   exports_obj : ObjectValue,
-  env_id : Int,
+  env_id : Int32,
 ) -> (GenResume) -> GenStep raise {
   fn(resume_) raise {
     let step = module_eval_with_context_step(
@@ -76,7 +76,7 @@ fn module_eval_wrap_step(
   source_path : String,
   source_value : String,
   exports_obj : ObjectValue,
-  env_id : Int,
+  env_id : Int32,
 ) -> GenStep {
   match step {
     Yield(value, next_step) =>
@@ -217,7 +217,7 @@ fn module_async_eval(
   rc_incref_env(env)
   rc_incref_value(Function(func_value))
   let (promise, resolve, reject) = new_promise_capability(Undefined)
-  async_function_data_set(obj.id, { resolve, reject })
+  async_function_data_set(obj.id, { resolve, reject, })
   async_function_resume(obj, Next(Undefined))
   promise
 }

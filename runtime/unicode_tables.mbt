@@ -1,1223 +1,1223 @@
 ///|
 #warnings("-unused_value")
 // Auto-generated from quickjs/libunicode-table.h; do not edit by hand.
-const UNICODE_GC_Cn : Int = 0
+const UNICODE_GC_Cn : Int32 = 0
 
 ///|
 #warnings("-unused_value")
-const UNICODE_GC_Lu : Int = 1
+const UNICODE_GC_Lu : Int32 = 1
 
 ///|
 #warnings("-unused_value")
-const UNICODE_GC_Ll : Int = 2
+const UNICODE_GC_Ll : Int32 = 2
 
 ///|
 #warnings("-unused_value")
-const UNICODE_GC_Lt : Int = 3
+const UNICODE_GC_Lt : Int32 = 3
 
 ///|
 #warnings("-unused_value")
-const UNICODE_GC_Lm : Int = 4
+const UNICODE_GC_Lm : Int32 = 4
 
 ///|
 #warnings("-unused_value")
-const UNICODE_GC_Lo : Int = 5
+const UNICODE_GC_Lo : Int32 = 5
 
 ///|
 #warnings("-unused_value")
-const UNICODE_GC_Mn : Int = 6
+const UNICODE_GC_Mn : Int32 = 6
 
 ///|
 #warnings("-unused_value")
-const UNICODE_GC_Mc : Int = 7
+const UNICODE_GC_Mc : Int32 = 7
 
 ///|
 #warnings("-unused_value")
-const UNICODE_GC_Me : Int = 8
+const UNICODE_GC_Me : Int32 = 8
 
 ///|
 #warnings("-unused_value")
-const UNICODE_GC_Nd : Int = 9
+const UNICODE_GC_Nd : Int32 = 9
 
 ///|
 #warnings("-unused_value")
-const UNICODE_GC_Nl : Int = 10
+const UNICODE_GC_Nl : Int32 = 10
 
 ///|
 #warnings("-unused_value")
-const UNICODE_GC_No : Int = 11
+const UNICODE_GC_No : Int32 = 11
 
 ///|
 #warnings("-unused_value")
-const UNICODE_GC_Sm : Int = 12
+const UNICODE_GC_Sm : Int32 = 12
 
 ///|
 #warnings("-unused_value")
-const UNICODE_GC_Sc : Int = 13
+const UNICODE_GC_Sc : Int32 = 13
 
 ///|
 #warnings("-unused_value")
-const UNICODE_GC_Sk : Int = 14
+const UNICODE_GC_Sk : Int32 = 14
 
 ///|
 #warnings("-unused_value")
-const UNICODE_GC_So : Int = 15
+const UNICODE_GC_So : Int32 = 15
 
 ///|
 #warnings("-unused_value")
-const UNICODE_GC_Pc : Int = 16
+const UNICODE_GC_Pc : Int32 = 16
 
 ///|
 #warnings("-unused_value")
-const UNICODE_GC_Pd : Int = 17
+const UNICODE_GC_Pd : Int32 = 17
 
 ///|
 #warnings("-unused_value")
-const UNICODE_GC_Ps : Int = 18
+const UNICODE_GC_Ps : Int32 = 18
 
 ///|
 #warnings("-unused_value")
-const UNICODE_GC_Pe : Int = 19
+const UNICODE_GC_Pe : Int32 = 19
 
 ///|
 #warnings("-unused_value")
-const UNICODE_GC_Pi : Int = 20
+const UNICODE_GC_Pi : Int32 = 20
 
 ///|
 #warnings("-unused_value")
-const UNICODE_GC_Pf : Int = 21
+const UNICODE_GC_Pf : Int32 = 21
 
 ///|
 #warnings("-unused_value")
-const UNICODE_GC_Po : Int = 22
+const UNICODE_GC_Po : Int32 = 22
 
 ///|
 #warnings("-unused_value")
-const UNICODE_GC_Zs : Int = 23
+const UNICODE_GC_Zs : Int32 = 23
 
 ///|
 #warnings("-unused_value")
-const UNICODE_GC_Zl : Int = 24
+const UNICODE_GC_Zl : Int32 = 24
 
 ///|
 #warnings("-unused_value")
-const UNICODE_GC_Zp : Int = 25
+const UNICODE_GC_Zp : Int32 = 25
 
 ///|
 #warnings("-unused_value")
-const UNICODE_GC_Cc : Int = 26
+const UNICODE_GC_Cc : Int32 = 26
 
 ///|
 #warnings("-unused_value")
-const UNICODE_GC_Cf : Int = 27
+const UNICODE_GC_Cf : Int32 = 27
 
 ///|
 #warnings("-unused_value")
-const UNICODE_GC_Cs : Int = 28
+const UNICODE_GC_Cs : Int32 = 28
 
 ///|
 #warnings("-unused_value")
-const UNICODE_GC_Co : Int = 29
+const UNICODE_GC_Co : Int32 = 29
 
 ///|
 #warnings("-unused_value")
-const UNICODE_GC_LC : Int = 30
+const UNICODE_GC_LC : Int32 = 30
 
 ///|
 #warnings("-unused_value")
-const UNICODE_GC_L : Int = 31
+const UNICODE_GC_L : Int32 = 31
 
 ///|
 #warnings("-unused_value")
-const UNICODE_GC_M : Int = 32
+const UNICODE_GC_M : Int32 = 32
 
 ///|
 #warnings("-unused_value")
-const UNICODE_GC_N : Int = 33
+const UNICODE_GC_N : Int32 = 33
 
 ///|
 #warnings("-unused_value")
-const UNICODE_GC_S : Int = 34
+const UNICODE_GC_S : Int32 = 34
 
 ///|
 #warnings("-unused_value")
-const UNICODE_GC_P : Int = 35
+const UNICODE_GC_P : Int32 = 35
 
 ///|
 #warnings("-unused_value")
-const UNICODE_GC_Z : Int = 36
+const UNICODE_GC_Z : Int32 = 36
 
 ///|
 #warnings("-unused_value")
-const UNICODE_GC_C : Int = 37
+const UNICODE_GC_C : Int32 = 37
 
 ///|
 #warnings("-unused_value")
-const UNICODE_GC_COUNT : Int = 38
+const UNICODE_GC_COUNT : Int32 = 38
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Unknown : Int = 0
+const UNICODE_SCRIPT_Unknown : Int32 = 0
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Adlam : Int = 1
+const UNICODE_SCRIPT_Adlam : Int32 = 1
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Ahom : Int = 2
+const UNICODE_SCRIPT_Ahom : Int32 = 2
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Anatolian_Hieroglyphs : Int = 3
+const UNICODE_SCRIPT_Anatolian_Hieroglyphs : Int32 = 3
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Arabic : Int = 4
+const UNICODE_SCRIPT_Arabic : Int32 = 4
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Armenian : Int = 5
+const UNICODE_SCRIPT_Armenian : Int32 = 5
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Avestan : Int = 6
+const UNICODE_SCRIPT_Avestan : Int32 = 6
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Balinese : Int = 7
+const UNICODE_SCRIPT_Balinese : Int32 = 7
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Bamum : Int = 8
+const UNICODE_SCRIPT_Bamum : Int32 = 8
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Bassa_Vah : Int = 9
+const UNICODE_SCRIPT_Bassa_Vah : Int32 = 9
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Batak : Int = 10
+const UNICODE_SCRIPT_Batak : Int32 = 10
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Beria_Erfe : Int = 11
+const UNICODE_SCRIPT_Beria_Erfe : Int32 = 11
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Bengali : Int = 12
+const UNICODE_SCRIPT_Bengali : Int32 = 12
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Bhaiksuki : Int = 13
+const UNICODE_SCRIPT_Bhaiksuki : Int32 = 13
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Bopomofo : Int = 14
+const UNICODE_SCRIPT_Bopomofo : Int32 = 14
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Brahmi : Int = 15
+const UNICODE_SCRIPT_Brahmi : Int32 = 15
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Braille : Int = 16
+const UNICODE_SCRIPT_Braille : Int32 = 16
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Buginese : Int = 17
+const UNICODE_SCRIPT_Buginese : Int32 = 17
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Buhid : Int = 18
+const UNICODE_SCRIPT_Buhid : Int32 = 18
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Canadian_Aboriginal : Int = 19
+const UNICODE_SCRIPT_Canadian_Aboriginal : Int32 = 19
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Carian : Int = 20
+const UNICODE_SCRIPT_Carian : Int32 = 20
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Caucasian_Albanian : Int = 21
+const UNICODE_SCRIPT_Caucasian_Albanian : Int32 = 21
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Chakma : Int = 22
+const UNICODE_SCRIPT_Chakma : Int32 = 22
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Cham : Int = 23
+const UNICODE_SCRIPT_Cham : Int32 = 23
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Cherokee : Int = 24
+const UNICODE_SCRIPT_Cherokee : Int32 = 24
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Chorasmian : Int = 25
+const UNICODE_SCRIPT_Chorasmian : Int32 = 25
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Common : Int = 26
+const UNICODE_SCRIPT_Common : Int32 = 26
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Coptic : Int = 27
+const UNICODE_SCRIPT_Coptic : Int32 = 27
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Cuneiform : Int = 28
+const UNICODE_SCRIPT_Cuneiform : Int32 = 28
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Cypriot : Int = 29
+const UNICODE_SCRIPT_Cypriot : Int32 = 29
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Cyrillic : Int = 30
+const UNICODE_SCRIPT_Cyrillic : Int32 = 30
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Cypro_Minoan : Int = 31
+const UNICODE_SCRIPT_Cypro_Minoan : Int32 = 31
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Deseret : Int = 32
+const UNICODE_SCRIPT_Deseret : Int32 = 32
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Devanagari : Int = 33
+const UNICODE_SCRIPT_Devanagari : Int32 = 33
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Dives_Akuru : Int = 34
+const UNICODE_SCRIPT_Dives_Akuru : Int32 = 34
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Dogra : Int = 35
+const UNICODE_SCRIPT_Dogra : Int32 = 35
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Duployan : Int = 36
+const UNICODE_SCRIPT_Duployan : Int32 = 36
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Egyptian_Hieroglyphs : Int = 37
+const UNICODE_SCRIPT_Egyptian_Hieroglyphs : Int32 = 37
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Elbasan : Int = 38
+const UNICODE_SCRIPT_Elbasan : Int32 = 38
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Elymaic : Int = 39
+const UNICODE_SCRIPT_Elymaic : Int32 = 39
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Ethiopic : Int = 40
+const UNICODE_SCRIPT_Ethiopic : Int32 = 40
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Garay : Int = 41
+const UNICODE_SCRIPT_Garay : Int32 = 41
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Georgian : Int = 42
+const UNICODE_SCRIPT_Georgian : Int32 = 42
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Glagolitic : Int = 43
+const UNICODE_SCRIPT_Glagolitic : Int32 = 43
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Gothic : Int = 44
+const UNICODE_SCRIPT_Gothic : Int32 = 44
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Grantha : Int = 45
+const UNICODE_SCRIPT_Grantha : Int32 = 45
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Greek : Int = 46
+const UNICODE_SCRIPT_Greek : Int32 = 46
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Gujarati : Int = 47
+const UNICODE_SCRIPT_Gujarati : Int32 = 47
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Gunjala_Gondi : Int = 48
+const UNICODE_SCRIPT_Gunjala_Gondi : Int32 = 48
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Gurmukhi : Int = 49
+const UNICODE_SCRIPT_Gurmukhi : Int32 = 49
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Gurung_Khema : Int = 50
+const UNICODE_SCRIPT_Gurung_Khema : Int32 = 50
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Han : Int = 51
+const UNICODE_SCRIPT_Han : Int32 = 51
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Hangul : Int = 52
+const UNICODE_SCRIPT_Hangul : Int32 = 52
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Hanifi_Rohingya : Int = 53
+const UNICODE_SCRIPT_Hanifi_Rohingya : Int32 = 53
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Hanunoo : Int = 54
+const UNICODE_SCRIPT_Hanunoo : Int32 = 54
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Hatran : Int = 55
+const UNICODE_SCRIPT_Hatran : Int32 = 55
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Hebrew : Int = 56
+const UNICODE_SCRIPT_Hebrew : Int32 = 56
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Hiragana : Int = 57
+const UNICODE_SCRIPT_Hiragana : Int32 = 57
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Imperial_Aramaic : Int = 58
+const UNICODE_SCRIPT_Imperial_Aramaic : Int32 = 58
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Inherited : Int = 59
+const UNICODE_SCRIPT_Inherited : Int32 = 59
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Inscriptional_Pahlavi : Int = 60
+const UNICODE_SCRIPT_Inscriptional_Pahlavi : Int32 = 60
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Inscriptional_Parthian : Int = 61
+const UNICODE_SCRIPT_Inscriptional_Parthian : Int32 = 61
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Javanese : Int = 62
+const UNICODE_SCRIPT_Javanese : Int32 = 62
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Kaithi : Int = 63
+const UNICODE_SCRIPT_Kaithi : Int32 = 63
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Kannada : Int = 64
+const UNICODE_SCRIPT_Kannada : Int32 = 64
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Katakana : Int = 65
+const UNICODE_SCRIPT_Katakana : Int32 = 65
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Katakana_Or_Hiragana : Int = 66
+const UNICODE_SCRIPT_Katakana_Or_Hiragana : Int32 = 66
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Kawi : Int = 67
+const UNICODE_SCRIPT_Kawi : Int32 = 67
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Kayah_Li : Int = 68
+const UNICODE_SCRIPT_Kayah_Li : Int32 = 68
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Kharoshthi : Int = 69
+const UNICODE_SCRIPT_Kharoshthi : Int32 = 69
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Khmer : Int = 70
+const UNICODE_SCRIPT_Khmer : Int32 = 70
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Khojki : Int = 71
+const UNICODE_SCRIPT_Khojki : Int32 = 71
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Khitan_Small_Script : Int = 72
+const UNICODE_SCRIPT_Khitan_Small_Script : Int32 = 72
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Khudawadi : Int = 73
+const UNICODE_SCRIPT_Khudawadi : Int32 = 73
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Kirat_Rai : Int = 74
+const UNICODE_SCRIPT_Kirat_Rai : Int32 = 74
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Lao : Int = 75
+const UNICODE_SCRIPT_Lao : Int32 = 75
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Latin : Int = 76
+const UNICODE_SCRIPT_Latin : Int32 = 76
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Lepcha : Int = 77
+const UNICODE_SCRIPT_Lepcha : Int32 = 77
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Limbu : Int = 78
+const UNICODE_SCRIPT_Limbu : Int32 = 78
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Linear_A : Int = 79
+const UNICODE_SCRIPT_Linear_A : Int32 = 79
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Linear_B : Int = 80
+const UNICODE_SCRIPT_Linear_B : Int32 = 80
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Lisu : Int = 81
+const UNICODE_SCRIPT_Lisu : Int32 = 81
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Lycian : Int = 82
+const UNICODE_SCRIPT_Lycian : Int32 = 82
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Lydian : Int = 83
+const UNICODE_SCRIPT_Lydian : Int32 = 83
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Makasar : Int = 84
+const UNICODE_SCRIPT_Makasar : Int32 = 84
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Mahajani : Int = 85
+const UNICODE_SCRIPT_Mahajani : Int32 = 85
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Malayalam : Int = 86
+const UNICODE_SCRIPT_Malayalam : Int32 = 86
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Mandaic : Int = 87
+const UNICODE_SCRIPT_Mandaic : Int32 = 87
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Manichaean : Int = 88
+const UNICODE_SCRIPT_Manichaean : Int32 = 88
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Marchen : Int = 89
+const UNICODE_SCRIPT_Marchen : Int32 = 89
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Masaram_Gondi : Int = 90
+const UNICODE_SCRIPT_Masaram_Gondi : Int32 = 90
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Medefaidrin : Int = 91
+const UNICODE_SCRIPT_Medefaidrin : Int32 = 91
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Meetei_Mayek : Int = 92
+const UNICODE_SCRIPT_Meetei_Mayek : Int32 = 92
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Mende_Kikakui : Int = 93
+const UNICODE_SCRIPT_Mende_Kikakui : Int32 = 93
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Meroitic_Cursive : Int = 94
+const UNICODE_SCRIPT_Meroitic_Cursive : Int32 = 94
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Meroitic_Hieroglyphs : Int = 95
+const UNICODE_SCRIPT_Meroitic_Hieroglyphs : Int32 = 95
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Miao : Int = 96
+const UNICODE_SCRIPT_Miao : Int32 = 96
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Modi : Int = 97
+const UNICODE_SCRIPT_Modi : Int32 = 97
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Mongolian : Int = 98
+const UNICODE_SCRIPT_Mongolian : Int32 = 98
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Mro : Int = 99
+const UNICODE_SCRIPT_Mro : Int32 = 99
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Multani : Int = 100
+const UNICODE_SCRIPT_Multani : Int32 = 100
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Myanmar : Int = 101
+const UNICODE_SCRIPT_Myanmar : Int32 = 101
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Nabataean : Int = 102
+const UNICODE_SCRIPT_Nabataean : Int32 = 102
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Nag_Mundari : Int = 103
+const UNICODE_SCRIPT_Nag_Mundari : Int32 = 103
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Nandinagari : Int = 104
+const UNICODE_SCRIPT_Nandinagari : Int32 = 104
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_New_Tai_Lue : Int = 105
+const UNICODE_SCRIPT_New_Tai_Lue : Int32 = 105
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Newa : Int = 106
+const UNICODE_SCRIPT_Newa : Int32 = 106
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Nko : Int = 107
+const UNICODE_SCRIPT_Nko : Int32 = 107
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Nushu : Int = 108
+const UNICODE_SCRIPT_Nushu : Int32 = 108
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Nyiakeng_Puachue_Hmong : Int = 109
+const UNICODE_SCRIPT_Nyiakeng_Puachue_Hmong : Int32 = 109
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Ogham : Int = 110
+const UNICODE_SCRIPT_Ogham : Int32 = 110
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Ol_Chiki : Int = 111
+const UNICODE_SCRIPT_Ol_Chiki : Int32 = 111
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Ol_Onal : Int = 112
+const UNICODE_SCRIPT_Ol_Onal : Int32 = 112
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Old_Hungarian : Int = 113
+const UNICODE_SCRIPT_Old_Hungarian : Int32 = 113
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Old_Italic : Int = 114
+const UNICODE_SCRIPT_Old_Italic : Int32 = 114
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Old_North_Arabian : Int = 115
+const UNICODE_SCRIPT_Old_North_Arabian : Int32 = 115
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Old_Permic : Int = 116
+const UNICODE_SCRIPT_Old_Permic : Int32 = 116
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Old_Persian : Int = 117
+const UNICODE_SCRIPT_Old_Persian : Int32 = 117
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Old_Sogdian : Int = 118
+const UNICODE_SCRIPT_Old_Sogdian : Int32 = 118
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Old_South_Arabian : Int = 119
+const UNICODE_SCRIPT_Old_South_Arabian : Int32 = 119
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Old_Turkic : Int = 120
+const UNICODE_SCRIPT_Old_Turkic : Int32 = 120
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Old_Uyghur : Int = 121
+const UNICODE_SCRIPT_Old_Uyghur : Int32 = 121
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Oriya : Int = 122
+const UNICODE_SCRIPT_Oriya : Int32 = 122
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Osage : Int = 123
+const UNICODE_SCRIPT_Osage : Int32 = 123
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Osmanya : Int = 124
+const UNICODE_SCRIPT_Osmanya : Int32 = 124
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Pahawh_Hmong : Int = 125
+const UNICODE_SCRIPT_Pahawh_Hmong : Int32 = 125
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Palmyrene : Int = 126
+const UNICODE_SCRIPT_Palmyrene : Int32 = 126
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Pau_Cin_Hau : Int = 127
+const UNICODE_SCRIPT_Pau_Cin_Hau : Int32 = 127
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Phags_Pa : Int = 128
+const UNICODE_SCRIPT_Phags_Pa : Int32 = 128
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Phoenician : Int = 129
+const UNICODE_SCRIPT_Phoenician : Int32 = 129
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Psalter_Pahlavi : Int = 130
+const UNICODE_SCRIPT_Psalter_Pahlavi : Int32 = 130
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Rejang : Int = 131
+const UNICODE_SCRIPT_Rejang : Int32 = 131
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Runic : Int = 132
+const UNICODE_SCRIPT_Runic : Int32 = 132
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Samaritan : Int = 133
+const UNICODE_SCRIPT_Samaritan : Int32 = 133
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Saurashtra : Int = 134
+const UNICODE_SCRIPT_Saurashtra : Int32 = 134
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Sharada : Int = 135
+const UNICODE_SCRIPT_Sharada : Int32 = 135
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Shavian : Int = 136
+const UNICODE_SCRIPT_Shavian : Int32 = 136
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Siddham : Int = 137
+const UNICODE_SCRIPT_Siddham : Int32 = 137
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Sidetic : Int = 138
+const UNICODE_SCRIPT_Sidetic : Int32 = 138
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_SignWriting : Int = 139
+const UNICODE_SCRIPT_SignWriting : Int32 = 139
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Sinhala : Int = 140
+const UNICODE_SCRIPT_Sinhala : Int32 = 140
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Sogdian : Int = 141
+const UNICODE_SCRIPT_Sogdian : Int32 = 141
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Sora_Sompeng : Int = 142
+const UNICODE_SCRIPT_Sora_Sompeng : Int32 = 142
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Soyombo : Int = 143
+const UNICODE_SCRIPT_Soyombo : Int32 = 143
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Sundanese : Int = 144
+const UNICODE_SCRIPT_Sundanese : Int32 = 144
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Sunuwar : Int = 145
+const UNICODE_SCRIPT_Sunuwar : Int32 = 145
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Syloti_Nagri : Int = 146
+const UNICODE_SCRIPT_Syloti_Nagri : Int32 = 146
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Syriac : Int = 147
+const UNICODE_SCRIPT_Syriac : Int32 = 147
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Tagalog : Int = 148
+const UNICODE_SCRIPT_Tagalog : Int32 = 148
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Tagbanwa : Int = 149
+const UNICODE_SCRIPT_Tagbanwa : Int32 = 149
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Tai_Le : Int = 150
+const UNICODE_SCRIPT_Tai_Le : Int32 = 150
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Tai_Tham : Int = 151
+const UNICODE_SCRIPT_Tai_Tham : Int32 = 151
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Tai_Viet : Int = 152
+const UNICODE_SCRIPT_Tai_Viet : Int32 = 152
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Tai_Yo : Int = 153
+const UNICODE_SCRIPT_Tai_Yo : Int32 = 153
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Takri : Int = 154
+const UNICODE_SCRIPT_Takri : Int32 = 154
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Tamil : Int = 155
+const UNICODE_SCRIPT_Tamil : Int32 = 155
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Tangut : Int = 156
+const UNICODE_SCRIPT_Tangut : Int32 = 156
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Telugu : Int = 157
+const UNICODE_SCRIPT_Telugu : Int32 = 157
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Thaana : Int = 158
+const UNICODE_SCRIPT_Thaana : Int32 = 158
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Thai : Int = 159
+const UNICODE_SCRIPT_Thai : Int32 = 159
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Tibetan : Int = 160
+const UNICODE_SCRIPT_Tibetan : Int32 = 160
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Tifinagh : Int = 161
+const UNICODE_SCRIPT_Tifinagh : Int32 = 161
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Tirhuta : Int = 162
+const UNICODE_SCRIPT_Tirhuta : Int32 = 162
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Tangsa : Int = 163
+const UNICODE_SCRIPT_Tangsa : Int32 = 163
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Todhri : Int = 164
+const UNICODE_SCRIPT_Todhri : Int32 = 164
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Tolong_Siki : Int = 165
+const UNICODE_SCRIPT_Tolong_Siki : Int32 = 165
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Toto : Int = 166
+const UNICODE_SCRIPT_Toto : Int32 = 166
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Tulu_Tigalari : Int = 167
+const UNICODE_SCRIPT_Tulu_Tigalari : Int32 = 167
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Ugaritic : Int = 168
+const UNICODE_SCRIPT_Ugaritic : Int32 = 168
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Vai : Int = 169
+const UNICODE_SCRIPT_Vai : Int32 = 169
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Vithkuqi : Int = 170
+const UNICODE_SCRIPT_Vithkuqi : Int32 = 170
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Wancho : Int = 171
+const UNICODE_SCRIPT_Wancho : Int32 = 171
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Warang_Citi : Int = 172
+const UNICODE_SCRIPT_Warang_Citi : Int32 = 172
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Yezidi : Int = 173
+const UNICODE_SCRIPT_Yezidi : Int32 = 173
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Yi : Int = 174
+const UNICODE_SCRIPT_Yi : Int32 = 174
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_Zanabazar_Square : Int = 175
+const UNICODE_SCRIPT_Zanabazar_Square : Int32 = 175
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SCRIPT_COUNT : Int = 176
+const UNICODE_SCRIPT_COUNT : Int32 = 176
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Hyphen : Int = 0
+const UNICODE_PROP_Hyphen : Int32 = 0
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Other_Math : Int = 1
+const UNICODE_PROP_Other_Math : Int32 = 1
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Other_Alphabetic : Int = 2
+const UNICODE_PROP_Other_Alphabetic : Int32 = 2
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Other_Lowercase : Int = 3
+const UNICODE_PROP_Other_Lowercase : Int32 = 3
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Other_Uppercase : Int = 4
+const UNICODE_PROP_Other_Uppercase : Int32 = 4
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Other_Grapheme_Extend : Int = 5
+const UNICODE_PROP_Other_Grapheme_Extend : Int32 = 5
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Other_Default_Ignorable_Code_Point : Int = 6
+const UNICODE_PROP_Other_Default_Ignorable_Code_Point : Int32 = 6
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Other_ID_Start : Int = 7
+const UNICODE_PROP_Other_ID_Start : Int32 = 7
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Other_ID_Continue : Int = 8
+const UNICODE_PROP_Other_ID_Continue : Int32 = 8
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Prepended_Concatenation_Mark : Int = 9
+const UNICODE_PROP_Prepended_Concatenation_Mark : Int32 = 9
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_ID_Continue1 : Int = 10
+const UNICODE_PROP_ID_Continue1 : Int32 = 10
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_XID_Start1 : Int = 11
+const UNICODE_PROP_XID_Start1 : Int32 = 11
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_XID_Continue1 : Int = 12
+const UNICODE_PROP_XID_Continue1 : Int32 = 12
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Changes_When_Titlecased1 : Int = 13
+const UNICODE_PROP_Changes_When_Titlecased1 : Int32 = 13
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Changes_When_Casefolded1 : Int = 14
+const UNICODE_PROP_Changes_When_Casefolded1 : Int32 = 14
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Changes_When_NFKC_Casefolded1 : Int = 15
+const UNICODE_PROP_Changes_When_NFKC_Casefolded1 : Int32 = 15
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Basic_Emoji1 : Int = 16
+const UNICODE_PROP_Basic_Emoji1 : Int32 = 16
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Basic_Emoji2 : Int = 17
+const UNICODE_PROP_Basic_Emoji2 : Int32 = 17
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_RGI_Emoji_Modifier_Sequence : Int = 18
+const UNICODE_PROP_RGI_Emoji_Modifier_Sequence : Int32 = 18
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_RGI_Emoji_Flag_Sequence : Int = 19
+const UNICODE_PROP_RGI_Emoji_Flag_Sequence : Int32 = 19
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Emoji_Keycap_Sequence : Int = 20
+const UNICODE_PROP_Emoji_Keycap_Sequence : Int32 = 20
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_ASCII_Hex_Digit : Int = 21
+const UNICODE_PROP_ASCII_Hex_Digit : Int32 = 21
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Bidi_Control : Int = 22
+const UNICODE_PROP_Bidi_Control : Int32 = 22
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Dash : Int = 23
+const UNICODE_PROP_Dash : Int32 = 23
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Deprecated : Int = 24
+const UNICODE_PROP_Deprecated : Int32 = 24
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Diacritic : Int = 25
+const UNICODE_PROP_Diacritic : Int32 = 25
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Extender : Int = 26
+const UNICODE_PROP_Extender : Int32 = 26
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Hex_Digit : Int = 27
+const UNICODE_PROP_Hex_Digit : Int32 = 27
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_IDS_Unary_Operator : Int = 28
+const UNICODE_PROP_IDS_Unary_Operator : Int32 = 28
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_IDS_Binary_Operator : Int = 29
+const UNICODE_PROP_IDS_Binary_Operator : Int32 = 29
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_IDS_Trinary_Operator : Int = 30
+const UNICODE_PROP_IDS_Trinary_Operator : Int32 = 30
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Ideographic : Int = 31
+const UNICODE_PROP_Ideographic : Int32 = 31
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Join_Control : Int = 32
+const UNICODE_PROP_Join_Control : Int32 = 32
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Logical_Order_Exception : Int = 33
+const UNICODE_PROP_Logical_Order_Exception : Int32 = 33
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Modifier_Combining_Mark : Int = 34
+const UNICODE_PROP_Modifier_Combining_Mark : Int32 = 34
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Noncharacter_Code_Point : Int = 35
+const UNICODE_PROP_Noncharacter_Code_Point : Int32 = 35
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Pattern_Syntax : Int = 36
+const UNICODE_PROP_Pattern_Syntax : Int32 = 36
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Pattern_White_Space : Int = 37
+const UNICODE_PROP_Pattern_White_Space : Int32 = 37
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Quotation_Mark : Int = 38
+const UNICODE_PROP_Quotation_Mark : Int32 = 38
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Radical : Int = 39
+const UNICODE_PROP_Radical : Int32 = 39
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Regional_Indicator : Int = 40
+const UNICODE_PROP_Regional_Indicator : Int32 = 40
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Sentence_Terminal : Int = 41
+const UNICODE_PROP_Sentence_Terminal : Int32 = 41
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Soft_Dotted : Int = 42
+const UNICODE_PROP_Soft_Dotted : Int32 = 42
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Terminal_Punctuation : Int = 43
+const UNICODE_PROP_Terminal_Punctuation : Int32 = 43
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Unified_Ideograph : Int = 44
+const UNICODE_PROP_Unified_Ideograph : Int32 = 44
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Variation_Selector : Int = 45
+const UNICODE_PROP_Variation_Selector : Int32 = 45
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_White_Space : Int = 46
+const UNICODE_PROP_White_Space : Int32 = 46
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Bidi_Mirrored : Int = 47
+const UNICODE_PROP_Bidi_Mirrored : Int32 = 47
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Emoji : Int = 48
+const UNICODE_PROP_Emoji : Int32 = 48
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Emoji_Component : Int = 49
+const UNICODE_PROP_Emoji_Component : Int32 = 49
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Emoji_Modifier : Int = 50
+const UNICODE_PROP_Emoji_Modifier : Int32 = 50
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Emoji_Modifier_Base : Int = 51
+const UNICODE_PROP_Emoji_Modifier_Base : Int32 = 51
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Emoji_Presentation : Int = 52
+const UNICODE_PROP_Emoji_Presentation : Int32 = 52
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Extended_Pictographic : Int = 53
+const UNICODE_PROP_Extended_Pictographic : Int32 = 53
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Default_Ignorable_Code_Point : Int = 54
+const UNICODE_PROP_Default_Ignorable_Code_Point : Int32 = 54
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_ID_Start : Int = 55
+const UNICODE_PROP_ID_Start : Int32 = 55
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Case_Ignorable : Int = 56
+const UNICODE_PROP_Case_Ignorable : Int32 = 56
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_ASCII : Int = 57
+const UNICODE_PROP_ASCII : Int32 = 57
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Alphabetic : Int = 58
+const UNICODE_PROP_Alphabetic : Int32 = 58
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Any : Int = 59
+const UNICODE_PROP_Any : Int32 = 59
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Assigned : Int = 60
+const UNICODE_PROP_Assigned : Int32 = 60
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Cased : Int = 61
+const UNICODE_PROP_Cased : Int32 = 61
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Changes_When_Casefolded : Int = 62
+const UNICODE_PROP_Changes_When_Casefolded : Int32 = 62
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Changes_When_Casemapped : Int = 63
+const UNICODE_PROP_Changes_When_Casemapped : Int32 = 63
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Changes_When_Lowercased : Int = 64
+const UNICODE_PROP_Changes_When_Lowercased : Int32 = 64
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Changes_When_NFKC_Casefolded : Int = 65
+const UNICODE_PROP_Changes_When_NFKC_Casefolded : Int32 = 65
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Changes_When_Titlecased : Int = 66
+const UNICODE_PROP_Changes_When_Titlecased : Int32 = 66
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Changes_When_Uppercased : Int = 67
+const UNICODE_PROP_Changes_When_Uppercased : Int32 = 67
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Grapheme_Base : Int = 68
+const UNICODE_PROP_Grapheme_Base : Int32 = 68
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Grapheme_Extend : Int = 69
+const UNICODE_PROP_Grapheme_Extend : Int32 = 69
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_ID_Continue : Int = 70
+const UNICODE_PROP_ID_Continue : Int32 = 70
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_ID_Compat_Math_Start : Int = 71
+const UNICODE_PROP_ID_Compat_Math_Start : Int32 = 71
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_ID_Compat_Math_Continue : Int = 72
+const UNICODE_PROP_ID_Compat_Math_Continue : Int32 = 72
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_InCB : Int = 73
+const UNICODE_PROP_InCB : Int32 = 73
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Lowercase : Int = 74
+const UNICODE_PROP_Lowercase : Int32 = 74
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Math : Int = 75
+const UNICODE_PROP_Math : Int32 = 75
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Uppercase : Int = 76
+const UNICODE_PROP_Uppercase : Int32 = 76
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_XID_Continue : Int = 77
+const UNICODE_PROP_XID_Continue : Int32 = 77
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_XID_Start : Int = 78
+const UNICODE_PROP_XID_Start : Int32 = 78
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_Cased1 : Int = 79
+const UNICODE_PROP_Cased1 : Int32 = 79
 
 ///|
 #warnings("-unused_value")
-const UNICODE_PROP_COUNT : Int = 80
+const UNICODE_PROP_COUNT : Int32 = 80
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SEQUENCE_PROP_Basic_Emoji : Int = 0
+const UNICODE_SEQUENCE_PROP_Basic_Emoji : Int32 = 0
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SEQUENCE_PROP_Emoji_Keycap_Sequence : Int = 1
+const UNICODE_SEQUENCE_PROP_Emoji_Keycap_Sequence : Int32 = 1
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SEQUENCE_PROP_RGI_Emoji_Modifier_Sequence : Int = 2
+const UNICODE_SEQUENCE_PROP_RGI_Emoji_Modifier_Sequence : Int32 = 2
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SEQUENCE_PROP_RGI_Emoji_Flag_Sequence : Int = 3
+const UNICODE_SEQUENCE_PROP_RGI_Emoji_Flag_Sequence : Int32 = 3
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SEQUENCE_PROP_RGI_Emoji_Tag_Sequence : Int = 4
+const UNICODE_SEQUENCE_PROP_RGI_Emoji_Tag_Sequence : Int32 = 4
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SEQUENCE_PROP_RGI_Emoji_ZWJ_Sequence : Int = 5
+const UNICODE_SEQUENCE_PROP_RGI_Emoji_ZWJ_Sequence : Int32 = 5
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SEQUENCE_PROP_RGI_Emoji : Int = 6
+const UNICODE_SEQUENCE_PROP_RGI_Emoji : Int32 = 6
 
 ///|
 #warnings("-unused_value")
-const UNICODE_SEQUENCE_PROP_COUNT : Int = 7
+const UNICODE_SEQUENCE_PROP_COUNT : Int32 = 7
 
 ///|
 #warnings("-unused_value")
@@ -2060,7 +2060,7 @@ let unicode_rgi_emoji_zwj_sequence : Bytes = [
 
 ///|
 #warnings("-unused_value")
-let case_conv_table1 : Array[UInt] = [
+let case_conv_table1 : Array[UInt32] = [
   0x00209a30U, 0x00309a00U, 0x005a8173U, 0x00601730U, 0x006c0730U, 0x006f81b3U, 0x00701700U,
   0x007c0700U, 0x007f8100U, 0x00803040U, 0x009801c3U, 0x00988190U, 0x00990640U, 0x009c9040U,
   0x00a481b4U, 0x00a52e40U, 0x00bc0130U, 0x00bc8640U, 0x00bf8170U, 0x00c00100U, 0x00c08130U,
@@ -2151,7 +2151,7 @@ let case_conv_table2 : Bytes = [
 
 ///|
 #warnings("-unused_value")
-let case_conv_ext : Array[Int] = [
+let case_conv_ext : Array[Int32] = [
   0x0399, 0x0308, 0x0301, 0x03a5, 0x0313, 0x0300, 0x0342, 0x0391, 0x0397, 0x03a9,
   0x0046, 0x0049, 0x004c, 0x0053, 0x0069, 0x0307, 0x02bc, 0x004e, 0x004a, 0x030c,
   0x0535, 0x0552, 0x0048, 0x0331, 0x0054, 0x0057, 0x030a, 0x0059, 0x0041, 0x02be,

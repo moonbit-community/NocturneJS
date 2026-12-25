@@ -28,7 +28,7 @@ fn builtin_name_os(func : BuiltinFunction) -> String {
 }
 
 ///|
-fn builtin_length_os(func : BuiltinFunction) -> Int {
+fn builtin_length_os(func : BuiltinFunction) -> Int32 {
   match func {
     OsSetTimeout => 2
     OsClearTimeout => 1

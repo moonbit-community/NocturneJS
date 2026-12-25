@@ -24,13 +24,13 @@ priv struct ModuleRecord {
 ///|
 priv struct ModuleEvalInfo {
   script : @engine.Script
-  env_id : Int
+  env_id : Int32
   deps : Array[String]
   has_tla : Bool
   mut status : ModuleEvalStatus
-  mut dfs_index : Int
-  mut dfs_ancestor_index : Int
-  mut pending_async_deps : Int
+  mut dfs_index : Int32
+  mut dfs_ancestor_index : Int32
+  mut pending_async_deps : Int32
   async_parents : Array[String]
   mut async_timestamp : Int64
   mut async_evaluation : Bool
@@ -50,7 +50,7 @@ priv struct ModuleExportInfo {
 
 ///|
 priv struct ModuleResolveExportResult {
-  status : Int
+  status : Int32
   path : String?
   local_name : String?
 }
@@ -153,42 +153,42 @@ let module_eval_info_ref : Ref[Map[String, ModuleEvalInfo]] = Ref(Map([]))
 let module_async_eval_timestamp_ref : Ref[Int64] = Ref(1)
 
 ///|
-let module_async_callback_data_ref : Ref[Map[Int, String]] = Ref(Map([]))
+let module_async_callback_data_ref : Ref[Map[Int32, String]] = Ref(Map([]))
 
 ///|
 let module_import_dynamic_job_data_ref : Ref[
-  Map[Int, ModuleImportDynamicJobData],
+  Map[Int32, ModuleImportDynamicJobData],
 ] = Ref(Map([]))
 
 ///|
-let module_builtin_namespace_ref : Ref[Map[Int, Map[String, ObjectValue]]] = Ref(
+let module_builtin_namespace_ref : Ref[Map[Int32, Map[String, ObjectValue]]] = Ref(
   Map([]),
 )
 
 ///|
-let module_env_stack_ref : Ref[Array[Int]] = Ref([])
+let module_env_stack_ref : Ref[Array[Int32]] = Ref([])
 
 ///|
 let module_import_stack_ref : Ref[Array[Array[String]]] = Ref([])
 
 ///|
-let module_env_exports_ref : Ref[Map[Int, ObjectValue]] = Ref(Map([]))
+let module_env_exports_ref : Ref[Map[Int32, ObjectValue]] = Ref(Map([]))
 
 ///|
-let module_env_exports_by_obj_ref : Ref[Map[Int, Int]] = Ref(Map([]))
+let module_env_exports_by_obj_ref : Ref[Map[Int32, Int32]] = Ref(Map([]))
 
 ///|
-let module_env_export_names_ref : Ref[Map[Int, Map[String, Array[String]]]] = Ref(
+let module_env_export_names_ref : Ref[Map[Int32, Map[String, Array[String]]]] = Ref(
   Map([]),
 )
 
 ///|
-let module_env_export_uninitialized_ref : Ref[Map[Int, Map[String, Bool]]] = Ref(
+let module_env_export_uninitialized_ref : Ref[Map[Int32, Map[String, Bool]]] = Ref(
   Map([]),
 )
 
 ///|
-let module_env_ref : Ref[Map[Int, Env]] = Ref(Map([]))
+let module_env_ref : Ref[Map[Int32, Env]] = Ref(Map([]))
 
 ///|
 fn module_table_clear() -> Unit {
@@ -317,7 +317,7 @@ fn with_module_exports_step(
 }
 
 ///|
-fn push_module_env_id(id : Int) -> Unit {
+fn push_module_env_id(id : Int32) -> Unit {
   module_env_stack_ref.update(fn(current) {
     current.push(id)
     current
@@ -335,8 +335,8 @@ fn pop_module_env_id() -> Unit {
 }
 
 ///|
-fn current_module_env_id() -> Int? {
-  let mut value : Int? = None
+fn current_module_env_id() -> Int32? {
+  let mut value : Int32? = None
   module_env_stack_ref.update(fn(current) {
     if !current.is_empty() {
       value = Some(current[current.length() - 1])
@@ -377,7 +377,7 @@ fn record_module_import(cache_key : String) -> Unit {
 }
 
 ///|
-fn with_module_env_id(env_id : Int, f : () -> Value raise) -> Value raise {
+fn with_module_env_id(env_id : Int32, f : () -> Value raise) -> Value raise {
   push_module_env_id(env_id)
   defer pop_module_env_id()
   f()
@@ -385,7 +385,7 @@ fn with_module_env_id(env_id : Int, f : () -> Value raise) -> Value raise {
 
 ///|
 fn with_module_env_id_step(
-  env_id : Int,
+  env_id : Int32,
   f : () -> GenStep raise,
 ) -> GenStep raise {
   push_module_env_id(env_id)
@@ -394,7 +394,7 @@ fn with_module_env_id_step(
 }
 
 ///|
-fn module_env_exports_set(env_id : Int, exports : ObjectValue) -> Unit {
+fn module_env_exports_set(env_id : Int32, exports : ObjectValue) -> Unit {
   module_env_exports_ref.update(fn(table) {
     match table.get(env_id) {
       Some(existing) => rc_replace_value(Object(existing), Object(exports))
@@ -410,8 +410,8 @@ fn module_env_exports_set(env_id : Int, exports : ObjectValue) -> Unit {
 }
 
 ///|
-fn module_env_exports_remove(env_id : Int) -> Unit {
-  let mut exports_id : Int? = None
+fn module_env_exports_remove(env_id : Int32) -> Unit {
+  let mut exports_id : Int32? = None
   module_env_exports_ref.update(fn(table) {
     match table.get(env_id) {
       Some(exports) => {
@@ -433,7 +433,7 @@ fn module_env_exports_remove(env_id : Int) -> Unit {
 }
 
 ///|
-fn module_env_exports_get(env_id : Int) -> ObjectValue? {
+fn module_env_exports_get(env_id : Int32) -> ObjectValue? {
   let mut value : ObjectValue? = None
   module_env_exports_ref.update(fn(table) {
     value = table.get(env_id)
@@ -443,8 +443,8 @@ fn module_env_exports_get(env_id : Int) -> ObjectValue? {
 }
 
 ///|
-fn module_env_id_for_exports_obj(exports : ObjectValue) -> Int? {
-  let mut value : Int? = None
+fn module_env_id_for_exports_obj(exports : ObjectValue) -> Int32? {
+  let mut value : Int32? = None
   module_env_exports_by_obj_ref.update(fn(table) {
     value = table.get(exports.id)
     table
@@ -465,7 +465,7 @@ fn module_env_set(env : Env) -> Unit {
 }
 
 ///|
-fn module_env_get(env_id : Int) -> Env? {
+fn module_env_get(env_id : Int32) -> Env? {
   let mut value : Env? = None
   module_env_ref.update(fn(table) {
     value = table.get(env_id)
@@ -475,7 +475,7 @@ fn module_env_get(env_id : Int) -> Env? {
 }
 
 ///|
-fn module_env_remove(env_id : Int) -> Unit {
+fn module_env_remove(env_id : Int32) -> Unit {
   module_env_ref.update(fn(table) {
     match table.get(env_id) {
       Some(existing) => rc_decref_env(existing)
@@ -500,7 +500,7 @@ fn sync_module_env(env : Env) -> Unit {
 
 ///|
 fn module_env_export_names_add(
-  env_id : Int,
+  env_id : Int32,
   binding : String,
   export_name : String,
 ) -> Unit {
@@ -524,7 +524,7 @@ fn module_env_export_names_add(
 
 ///|
 fn module_env_export_uninitialized_add(
-  env_id : Int,
+  env_id : Int32,
   export_name : String,
 ) -> Unit {
   module_env_export_uninitialized_ref.update(fn(table) {
@@ -540,7 +540,7 @@ fn module_env_export_uninitialized_add(
 
 ///|
 fn module_env_export_uninitialized_has(
-  env_id : Int,
+  env_id : Int32,
   export_name : String,
 ) -> Bool {
   let mut result = false
@@ -556,7 +556,7 @@ fn module_env_export_uninitialized_has(
 
 ///|
 fn module_env_export_uninitialized_remove(
-  env_id : Int,
+  env_id : Int32,
   export_name : String,
 ) -> Unit {
   module_env_export_uninitialized_ref.update(fn(table) {
@@ -577,7 +577,7 @@ fn module_env_export_uninitialized_remove(
 
 ///|
 fn module_env_export_names_get(
-  env_id : Int,
+  env_id : Int32,
   binding : String,
 ) -> Array[String]? {
   let mut result : Array[String]? = None
@@ -593,7 +593,7 @@ fn module_env_export_names_get(
 
 ///|
 fn module_env_export_binding_for_name(
-  env_id : Int,
+  env_id : Int32,
   export_name : String,
 ) -> String? {
   let mut result : String? = None
@@ -614,7 +614,7 @@ fn module_env_export_binding_for_name(
 }
 
 ///|
-fn module_env_export_names_all(env_id : Int) -> Map[String, Array[String]]? {
+fn module_env_export_names_all(env_id : Int32) -> Map[String, Array[String]]? {
   let mut result : Map[String, Array[String]]? = None
   module_env_export_names_ref.update(fn(table) {
     result = table.get(env_id)
@@ -624,7 +624,7 @@ fn module_env_export_names_all(env_id : Int) -> Map[String, Array[String]]? {
 }
 
 ///|
-fn module_env_export_names_remove(env_id : Int) -> Unit {
+fn module_env_export_names_remove(env_id : Int32) -> Unit {
   module_env_export_names_ref.update(fn(table) {
     table.remove(env_id)
     table
@@ -793,7 +793,7 @@ fn module_record_remove(path : String) -> Unit {
 }
 
 ///|
-fn module_builtin_namespace_get(env_id : Int, name : String) -> ObjectValue? {
+fn module_builtin_namespace_get(env_id : Int32, name : String) -> ObjectValue? {
   let mut value : ObjectValue? = None
   module_builtin_namespace_ref.update(fn(table) {
     match table.get(env_id) {
@@ -807,7 +807,7 @@ fn module_builtin_namespace_get(env_id : Int, name : String) -> ObjectValue? {
 
 ///|
 fn module_builtin_namespace_set(
-  env_id : Int,
+  env_id : Int32,
   name : String,
   value : ObjectValue,
 ) -> Unit {

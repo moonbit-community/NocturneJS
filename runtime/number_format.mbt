@@ -12,7 +12,7 @@ fn number_min_value() -> Double {
 fn trim_trailing_zeros(digits : String) -> String {
   let mut end = digits.length()
   while end > 0 {
-    let unit = UInt16::to_int(digits.code_unit_at(end - 1))
+    let unit = UInt16::to_int(digits[end - 1])
     if unit != Char::to_int('0') {
       break
     }
@@ -28,7 +28,7 @@ fn trim_trailing_zeros(digits : String) -> String {
 }
 
 ///|
-fn number_to_string_radix(value : Double, radix : Int) -> String {
+fn number_to_string_radix(value : Double, radix : Int32) -> String {
   if Double::is_nan(value) {
     return "NaN"
   }
@@ -53,7 +53,7 @@ fn number_to_string_radix(value : Double, radix : Int) -> String {
   }
   let base = @bigint.BigInt::from_int(radix)
   let max_digits = max_fraction_digits(radix)
-  let frac_digits : Array[Int] = []
+  let frac_digits : Array[Int32] = []
   while !rem.is_zero() && frac_digits.length() < max_digits {
     rem = rem.mul(base)
     let digit_big = rem.div(den)
@@ -82,7 +82,7 @@ fn number_to_string_radix(value : Double, radix : Int) -> String {
 }
 
 ///|
-fn number_to_fixed(value : Double, digits : Int) -> String {
+fn number_to_fixed(value : Double, digits : Int32) -> String {
   if Double::is_nan(value) {
     return "NaN"
   }
@@ -133,7 +133,7 @@ fn number_to_fixed(value : Double, digits : Int) -> String {
 }
 
 ///|
-fn number_to_exponential(value : Double, digits : Int) -> String {
+fn number_to_exponential(value : Double, digits : Int32) -> String {
   if Double::is_nan(value) {
     return "NaN"
   }
@@ -173,7 +173,7 @@ fn number_to_exponential(value : Double, digits : Int) -> String {
   let tail = sig_str.unsafe_substring(start=1, end=sig_str.length())
   let mantissa_str = if digits == 0 { lead } else { "\{lead}.\{tail}" }
   let exp_sign = if exp10 < 0 { "-" } else { "+" }
-  let exp_abs = Int::abs(exp10).to_string()
+  let exp_abs = Int32::abs(exp10).to_string()
   let sb = StringBuilder()
   if sign {
     sb.write_char('-')
@@ -216,7 +216,7 @@ fn number_to_exponential_free(value : Double) -> String {
   } else {
     let mut idx = 0
     while idx < frac_part.length() {
-      let unit = UInt16::to_int(frac_part.code_unit_at(idx))
+      let unit = UInt16::to_int(frac_part[idx])
       if unit != Char::to_int('0') {
         break
       }
@@ -230,7 +230,7 @@ fn number_to_exponential_free(value : Double) -> String {
   let tail = digits.unsafe_substring(start=1, end=digits.length())
   let mantissa = if tail.is_empty() { lead } else { "\{lead}.\{tail}" }
   let exp_sign = if exp10 < 0 { "-" } else { "+" }
-  let exp_abs = Int::abs(exp10).to_string()
+  let exp_abs = Int32::abs(exp10).to_string()
   let sb = StringBuilder()
   if sign {
     sb.write_char('-')
@@ -243,7 +243,7 @@ fn number_to_exponential_free(value : Double) -> String {
 }
 
 ///|
-fn number_to_precision(value : Double, precision : Int) -> String {
+fn number_to_precision(value : Double, precision : Int32) -> String {
   if Double::is_nan(value) {
     return "NaN"
   }
@@ -342,7 +342,7 @@ fn number_to_string_base10(value : Double) -> String {
       }
       sb.write_string(mantissa_str)
       sb.write_string("e+")
-      sb.write_string(Int::to_string(exp10))
+      sb.write_string(Int32::to_string(exp10))
       return sb.to_string()
     }
     return if sign { "-" + digits } else { digits }
@@ -388,9 +388,9 @@ fn shortest_integer_string(
 }
 
 ///|
-fn double_to_parts(value : Double) -> (@bigint.BigInt, Int) {
+fn double_to_parts(value : Double) -> (@bigint.BigInt, Int32) {
   let bits = Double::reinterpret_as_uint64(value)
-  let exp_bits = UInt::reinterpret_as_int(UInt64::to_uint(bits >> 52)) & 0x7ff
+  let exp_bits = UInt32::reinterpret_as_int(UInt64::to_uint(bits >> 52)) & 0x7ff
   let frac_mask = (1UL << 52) - 1UL
   let frac = bits & frac_mask
   if exp_bits == 0 {
@@ -408,7 +408,7 @@ fn double_to_parts(value : Double) -> (@bigint.BigInt, Int) {
 ///|
 fn parts_to_fraction(
   mantissa : @bigint.BigInt,
-  exp2 : Int,
+  exp2 : Int32,
 ) -> (@bigint.BigInt, @bigint.BigInt) {
   if exp2 >= 0 {
     let num = mantissa << exp2
@@ -420,7 +420,7 @@ fn parts_to_fraction(
 }
 
 ///|
-fn pow10_bigint(exp : Int) -> @bigint.BigInt {
+fn pow10_bigint(exp : Int32) -> @bigint.BigInt {
   if exp <= 0 {
     return @bigint.BigInt::from_int(1)
   }
@@ -431,7 +431,7 @@ fn pow10_bigint(exp : Int) -> @bigint.BigInt {
 }
 
 ///|
-fn max_fraction_digits(radix : Int) -> Int {
+fn max_fraction_digits(radix : Int32) -> Int32 {
   let base = @bigint.BigInt::from_int(radix)
   let limit = @bigint.BigInt::from_uint64(1UL << 53)
   let mut acc = @bigint.BigInt::from_int(1)
@@ -444,13 +444,13 @@ fn max_fraction_digits(radix : Int) -> Int {
 }
 
 ///|
-fn bigint_to_radix(value : @bigint.BigInt, radix : Int) -> String {
+fn bigint_to_radix(value : @bigint.BigInt, radix : Int32) -> String {
   if value.is_zero() {
     return "0"
   }
   let base = @bigint.BigInt::from_int(radix)
   let mut current = value
-  let digits : Array[Int] = []
+  let digits : Array[Int32] = []
   while !current.is_zero() {
     let q = current.div(base)
     let r = current.mod(base)
@@ -461,7 +461,7 @@ fn bigint_to_radix(value : @bigint.BigInt, radix : Int) -> String {
 }
 
 ///|
-fn digits_to_string(digits : Array[Int]) -> String {
+fn digits_to_string(digits : Array[Int32]) -> String {
   let table = "0123456789abcdefghijklmnopqrstuvwxyz"
   let sb = StringBuilder()
   for digit in digits {
@@ -472,7 +472,7 @@ fn digits_to_string(digits : Array[Int]) -> String {
 }
 
 ///|
-fn increment_digits(digits : Array[Int], radix : Int) -> Bool {
+fn increment_digits(digits : Array[Int32], radix : Int32) -> Bool {
   if digits.is_empty() {
     return true
   }
@@ -512,7 +512,7 @@ fn div_round_half_up(
 }
 
 ///|
-fn decimal_exponent(num : @bigint.BigInt, den : @bigint.BigInt) -> Int {
+fn decimal_exponent(num : @bigint.BigInt, den : @bigint.BigInt) -> Int32 {
   let int_part = num.div(den)
   if !int_part.is_zero() {
     return int_part.to_string().length() - 1

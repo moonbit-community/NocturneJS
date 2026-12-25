@@ -19,7 +19,7 @@ fn builtin_name_atomics(func : BuiltinFunction) -> String {
 }
 
 ///|
-fn builtin_length_atomics(func : BuiltinFunction) -> Int {
+fn builtin_length_atomics(func : BuiltinFunction) -> Int32 {
   match func {
     AtomicsAdd => 3
     AtomicsAnd => 3

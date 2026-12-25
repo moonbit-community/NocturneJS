@@ -98,7 +98,7 @@ fn bigint_as_n(
   let bits64 = to_index_int64(bits_value)
   let value = to_bigint(bigint_value)
   let max_int = 2147483647
-  if bits64 > Int::to_int64(max_int) {
+  if bits64 > Int32::to_int64(max_int) {
     let _ = throw_range_error("invalid bit length")
     return BigInt(@bigint.BigInt::from_int(0))
   }
@@ -121,7 +121,7 @@ fn bigint_as_n(
 }
 
 ///|
-fn bigint_to_string_radix(value : @bigint.BigInt, radix : Int) -> String {
+fn bigint_to_string_radix(value : @bigint.BigInt, radix : Int32) -> String {
   if value.is_zero() {
     return "0"
   }
@@ -138,9 +138,9 @@ fn bigint_to_string_radix(value : @bigint.BigInt, radix : Int) -> String {
 ///|
 fn strip_bigint_separators(
   lexeme : String,
-  start : Int,
-  end : Int,
-  radix : Int,
+  start : Int32,
+  end : Int32,
+  radix : Int32,
 ) -> String raise {
   let mut index = start
   let mut any = false
@@ -148,13 +148,13 @@ fn strip_bigint_separators(
   let underscore = Char::to_int('_')
   let sb = StringBuilder()
   while index < end {
-    let unit = lexeme.code_unit_at(index)
+    let unit = lexeme[index]
     let code = UInt16::to_int(unit)
     if code == underscore {
       if !prev_digit || index + 1 >= end {
         fail("invalid bigint literal")
       }
-      let next_unit = lexeme.code_unit_at(index + 1)
+      let next_unit = lexeme[index + 1]
       let next_digit = digit_value(UInt16::to_int(next_unit))
       if next_digit < 0 || next_digit >= radix {
         fail("invalid bigint literal")
@@ -223,7 +223,7 @@ fn parse_bigint_string_inner(text : String) -> @bigint.BigInt? {
   let mut index = 0
   let mut negative = false
   let mut has_sign = false
-  let first = UInt16::to_int(trimmed.code_unit_at(0))
+  let first = UInt16::to_int(trimmed[0])
   if first == Char::to_int('+') || first == Char::to_int('-') {
     has_sign = true
     if first == Char::to_int('-') {
@@ -236,8 +236,8 @@ fn parse_bigint_string_inner(text : String) -> @bigint.BigInt? {
   }
   let mut radix = 10
   if index + 1 < len {
-    let c0 = UInt16::to_int(trimmed.code_unit_at(index))
-    let c1 = UInt16::to_int(trimmed.code_unit_at(index + 1))
+    let c0 = UInt16::to_int(trimmed[index])
+    let c1 = UInt16::to_int(trimmed[index + 1])
     if c0 == Char::to_int('0') &&
       (c1 == Char::to_int('x') || c1 == Char::to_int('X')) {
       if has_sign {
@@ -279,7 +279,7 @@ fn parse_bigint_string_inner(text : String) -> @bigint.BigInt? {
 ///|
 fn parse_bigint_digits(
   view : StringView,
-  radix : Int,
+  radix : Int32,
 ) -> (@bigint.BigInt, Bool) {
   let mut value = @bigint.BigInt::from_int(0)
   let base = @bigint.BigInt::from_int(radix)
@@ -296,7 +296,11 @@ fn parse_bigint_digits(
 }
 
 ///|
-fn bigint_bitwise_digit(op_kind : Int, x_digit : Int, y_digit : Int) -> Int {
+fn bigint_bitwise_digit(
+  op_kind : Int32,
+  x_digit : Int32,
+  y_digit : Int32,
+) -> Int32 {
   match op_kind {
     0 => if x_digit != 0 && y_digit != 0 { 1 } else { 0 }
     1 => if x_digit != 0 || y_digit != 0 { 1 } else { 0 }
@@ -305,7 +309,7 @@ fn bigint_bitwise_digit(op_kind : Int, x_digit : Int, y_digit : Int) -> Int {
 }
 
 ///|
-fn bigint_mod2(value : @bigint.BigInt, two : @bigint.BigInt) -> Int {
+fn bigint_mod2(value : @bigint.BigInt, two : @bigint.BigInt) -> Int32 {
   let mut rem = value.mod(two)
   if rem.compare_int(0) < 0 {
     rem = rem.add(two)
@@ -322,7 +326,7 @@ fn bigint_is_terminal(value : @bigint.BigInt) -> Bool {
 fn bigint_bitwise_op(
   left : @bigint.BigInt,
   right : @bigint.BigInt,
-  op_kind : Int,
+  op_kind : Int32,
 ) -> @bigint.BigInt {
   let one = @bigint.BigInt::from_int(1)
   let two = @bigint.BigInt::from_int(2)

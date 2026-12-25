@@ -1,8 +1,9 @@
 ///|
-let annex_b_var_func_decls_ref : Ref[Array[@hashmap.HashMap[Int, Bool]]] = Ref([])
+let annex_b_var_func_decls_ref : Ref[Array[@hashmap.HashMap[Int32, Bool]]] = Ref([],
+)
 
 ///|
-let top_level_func_decls_ref : Ref[Array[@hashmap.HashMap[Int, Bool]]] = Ref([])
+let top_level_func_decls_ref : Ref[Array[@hashmap.HashMap[Int32, Bool]]] = Ref([])
 
 ///|
 fn annex_b_var_func_decl_contains(func : @engine.FunctionDef) -> Bool {
@@ -19,19 +20,17 @@ fn annex_b_var_func_decl_contains(func : @engine.FunctionDef) -> Bool {
 
 ///|
 fn[T] with_annex_b_var_func_decls(
-  decls : @hashmap.HashMap[Int, Bool],
+  decls : @hashmap.HashMap[Int32, Bool],
   f : () -> T raise,
 ) -> T raise {
   annex_b_var_func_decls_ref.update(fn(stack) {
     stack.push(decls)
     stack
   })
-  defer {
-    annex_b_var_func_decls_ref.update(fn(stack) {
-      ignore(stack.pop())
-      stack
-    })
-  }
+  defer annex_b_var_func_decls_ref.update(fn(stack) {
+    ignore(stack.pop())
+    stack
+  })
   f()
 }
 
@@ -50,44 +49,40 @@ fn top_level_function_decl_contains(func : @engine.FunctionDef) -> Bool {
 
 ///|
 fn[T] with_top_level_function_decls(
-  decls : @hashmap.HashMap[Int, Bool],
+  decls : @hashmap.HashMap[Int32, Bool],
   f : () -> T raise,
 ) -> T raise {
   top_level_func_decls_ref.update(fn(stack) {
     stack.push(decls)
     stack
   })
-  defer {
-    top_level_func_decls_ref.update(fn(stack) {
-      ignore(stack.pop())
-      stack
-    })
-  }
+  defer top_level_func_decls_ref.update(fn(stack) {
+    ignore(stack.pop())
+    stack
+  })
   f()
 }
 
 ///|
 fn with_top_level_function_decls_step(
-  decls : @hashmap.HashMap[Int, Bool],
+  decls : @hashmap.HashMap[Int32, Bool],
   f : () -> GenStep raise,
 ) -> GenStep raise {
   top_level_func_decls_ref.update(fn(stack) {
     stack.push(decls)
     stack
   })
-  defer {
-    top_level_func_decls_ref.update(fn(stack) {
-      ignore(stack.pop())
-      stack
-    })
-  }
+  defer top_level_func_decls_ref.update(fn(stack) {
+    ignore(stack.pop())
+    stack
+  })
   f()
 }
 
 ///|
 fn top_level_function_decls_wrap_next_step(
   next_step : (GenResume) -> GenStep raise,
-  decls : @hashmap.HashMap[Int, Bool],
+  decls : @hashmap.HashMap[Int32, Bool],
 ) -> (GenResume) -> GenStep raise {
   fn(resume_) raise {
     let step = with_top_level_function_decls_step(decls, fn() raise {
@@ -100,7 +95,7 @@ fn top_level_function_decls_wrap_next_step(
 ///|
 fn top_level_function_decls_wrap_step(
   step : GenStep,
-  decls : @hashmap.HashMap[Int, Bool],
+  decls : @hashmap.HashMap[Int32, Bool],
 ) -> GenStep {
   match step {
     Yield(value, next_step) =>

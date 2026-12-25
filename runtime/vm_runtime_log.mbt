@@ -26,7 +26,7 @@ pub fn take_print_log() -> Array[String] {
 }
 
 ///|
-pub fn async_done_count() -> Int {
+pub fn async_done_count() -> Int32 {
   let mut value = 0
   async_done_ref().update(fn(current) {
     value = current
@@ -36,7 +36,7 @@ pub fn async_done_count() -> Int {
 }
 
 ///|
-pub fn Vm::async_done_count(self : Vm) -> Int {
+pub fn Vm::async_done_count(self : Vm) -> Int32 {
   let mut value = 0
   self.runtime.async_done_ref.update(fn(current) {
     value = current

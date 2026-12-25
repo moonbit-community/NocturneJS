@@ -1,6 +1,6 @@
 ///|
 pub struct Env {
-  id : Int
+  id : Int32
   parent : Env?
   bindings : @hashmap.HashMap[String, Value]
   readonly_bindings : @hashmap.HashMap[String, Bool]
@@ -39,16 +39,16 @@ priv suberror ThrowSignal {
 }
 
 ///|
-let id_ref : Ref[Int] = Ref(1)
+let id_ref : Ref[Int32] = Ref(1)
 
 ///|
-let throw_type_error_ref : Ref[Map[Int, Value]] = Ref(Map([]))
+let throw_type_error_ref : Ref[Map[Int32, Value]] = Ref(Map([]))
 
 ///|
-let template_registry_ref : Ref[Map[Int, Map[Int, Value]]] = Ref(Map([]))
+let template_registry_ref : Ref[Map[Int32, Map[Int32, Value]]] = Ref(Map([]))
 
 ///|
-let js_string_len_max : Int = (1 << 30) - 1
+let js_string_len_max : Int32 = (1 << 30) - 1
 
 ///|
 let max_array_index : Int64 = 4294967294
@@ -417,7 +417,7 @@ pub fn Vm::new() -> Vm {
     std_obj, os_obj, bjson_obj,
   )
   let _ = install_test262_helpers(env)
-  { env, runtime }
+  { env, runtime, }
 }
 
 ///|
@@ -428,7 +428,7 @@ pub fn Vm::run_gc(self : Vm) -> Unit {
 }
 
 ///|
-pub fn Vm::set_gc_threshold(self : Vm, threshold : Int) -> Unit {
+pub fn Vm::set_gc_threshold(self : Vm, threshold : Int32) -> Unit {
   self.runtime.gc_threshold_ref.update(fn(_) { threshold })
 }
 

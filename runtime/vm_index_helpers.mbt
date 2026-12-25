@@ -1,9 +1,9 @@
 ///|
-fn clamp_index(num : Double, len : Int) -> Int {
+fn clamp_index(num : Double, len : Int32) -> Int32 {
   if Double::is_nan(num) || num <= 0.0 {
     return 0
   }
-  let max = Int::to_double(len)
+  let max = Int32::to_double(len)
   if num >= max {
     return len
   }
@@ -11,7 +11,7 @@ fn clamp_index(num : Double, len : Int) -> Int {
 }
 
 ///|
-fn slice_index(num : Double, len : Int) -> Int {
+fn slice_index(num : Double, len : Int32) -> Int32 {
   if Double::is_nan(num) {
     return 0
   }
@@ -34,14 +34,14 @@ fn slice_index(num : Double, len : Int) -> Int {
 }
 
 ///|
-fn clamp_last_index(num : Double, len : Int) -> Int {
+fn clamp_last_index(num : Double, len : Int32) -> Int32 {
   if Double::is_nan(num) {
     return len
   }
   if num < 0.0 {
     return 0
   }
-  let max = Int::to_double(len)
+  let max = Int32::to_double(len)
   if num >= max {
     return len
   }
@@ -49,7 +49,7 @@ fn clamp_last_index(num : Double, len : Int) -> Int {
 }
 
 ///|
-fn to_int32_sat(num : Double) -> Int {
+fn to_int32_sat(num : Double) -> Int32 {
   if Double::is_nan(num) {
     return 0
   }
@@ -60,7 +60,7 @@ fn to_int32_sat(num : Double) -> Int {
 }
 
 ///|
-fn parse_array_index(name : String) -> Int? {
+fn parse_array_index(name : String) -> Int32? {
   if name.is_empty() {
     return None
   }
@@ -81,7 +81,7 @@ fn parse_array_index(name : String) -> Int? {
   } noraise {
     value => {
       let max_int = 2147483647
-      if value < 0L || value > Int::to_int64(max_int) {
+      if value < 0L || value > Int32::to_int64(max_int) {
         None
       } else {
         Some(Int64::to_int(value))

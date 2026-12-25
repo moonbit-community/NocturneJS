@@ -1,5 +1,5 @@
 ///|
-let promise_ctor_env_ref : Ref[Map[Int, BuiltinValue]] = Ref(Map([]))
+let promise_ctor_env_ref : Ref[Map[Int32, BuiltinValue]] = Ref(Map([]))
 
 ///|
 let promise_proto_ref : Ref[ObjectValue?] = Ref(None)
@@ -43,7 +43,7 @@ fn promise_proto_for_env(env : Env) -> ObjectValue? {
 }
 
 ///|
-fn promise_ctor_env_id(env : Env) -> Int {
+fn promise_ctor_env_id(env : Env) -> Int32 {
   match global_object(env) {
     Some(obj) => obj.id
     None => env.id

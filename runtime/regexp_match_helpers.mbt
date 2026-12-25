@@ -1,13 +1,17 @@
 ///|
-fn read_codepoint(input : String, index : Int, unicode : Bool) -> (Int, Int)? {
+fn read_codepoint(
+  input : String,
+  index : Int32,
+  unicode : Bool,
+) -> (Int32, Int32)? {
   let len = input.length()
   if index < 0 || index >= len {
     return None
   }
-  let first = UInt16::to_int(input.code_unit_at(index))
+  let first = UInt16::to_int(input[index])
   if unicode && first >= 0xD800 && first <= 0xDBFF {
     if index + 1 < len {
-      let second = UInt16::to_int(input.code_unit_at(index + 1))
+      let second = UInt16::to_int(input[index + 1])
       if second >= 0xDC00 && second <= 0xDFFF {
         let high = first - 0xD800
         let low = second - 0xDC00
@@ -29,7 +33,7 @@ fn clone_captures(values : Array[CaptureSpan?]) -> Array[CaptureSpan?] {
 }
 
 ///|
-fn int_array_contains(values : Array[Int], target : Int) -> Bool {
+fn int_array_contains(values : Array[Int32], target : Int32) -> Bool {
   for value in values {
     if value == target {
       return true
@@ -39,7 +43,7 @@ fn int_array_contains(values : Array[Int], target : Int) -> Bool {
 }
 
 ///|
-fn collect_capture_indices_into(node : RegexNode, out : Array[Int]) -> Unit {
+fn collect_capture_indices_into(node : RegexNode, out : Array[Int32]) -> Unit {
   match node {
     Capture(index, inner) => {
       if !int_array_contains(out, index) {
@@ -68,15 +72,18 @@ fn collect_capture_indices_into(node : RegexNode, out : Array[Int]) -> Unit {
 }
 
 ///|
-fn collect_capture_indices(node : RegexNode) -> Array[Int] {
-  let result : Array[Int] = []
+fn collect_capture_indices(node : RegexNode) -> Array[Int32] {
+  let result : Array[Int32] = []
   collect_capture_indices_into(node, result)
   result
 }
 
 ///|
-fn capture_indices_diff(all : Array[Int], subset : Array[Int]) -> Array[Int] {
-  let result : Array[Int] = []
+fn capture_indices_diff(
+  all : Array[Int32],
+  subset : Array[Int32],
+) -> Array[Int32] {
+  let result : Array[Int32] = []
   for index in all {
     if !int_array_contains(subset, index) {
       result.push(index)
@@ -86,7 +93,7 @@ fn capture_indices_diff(all : Array[Int], subset : Array[Int]) -> Array[Int] {
 }
 
 ///|
-fn clear_captures(state : MatchState, indices : Array[Int]) -> MatchState {
+fn clear_captures(state : MatchState, indices : Array[Int32]) -> MatchState {
   if indices.is_empty() {
     return state
   }
@@ -94,11 +101,11 @@ fn clear_captures(state : MatchState, indices : Array[Int]) -> MatchState {
   for index in indices {
     captures[index] = None
   }
-  { index: state.index, captures }
+  { index: state.index, captures, }
 }
 
 ///|
-fn canonicalize_codepoint(code : Int, flags : RegexpFlags) -> Int {
+fn canonicalize_codepoint(code : Int32, flags : RegexpFlags) -> Int32 {
   if !flags.ignore_case {
     return code
   }
@@ -108,10 +115,10 @@ fn canonicalize_codepoint(code : Int, flags : RegexpFlags) -> Int {
 ///|
 fn match_string_at(
   input : String,
-  index : Int,
+  index : Int32,
   pattern : String,
   flags : RegexpFlags,
-) -> Int? {
+) -> Int32? {
   let len = input.length()
   let plen = pattern.length()
   if index + plen > len {
@@ -120,22 +127,22 @@ fn match_string_at(
   let unicode = flags.unicode || flags.unicode_sets
   let mut i = 0
   while i < plen {
-    let a = UInt16::to_int(input.code_unit_at(index + i))
-    let b = UInt16::to_int(pattern.code_unit_at(i))
+    let a = UInt16::to_int(input[index + i])
+    let b = UInt16::to_int(pattern[i])
     if unicode {
       if is_lead_surrogate(b) {
         let pattern_has_trail = i + 1 < plen &&
-          is_trail_surrogate(UInt16::to_int(pattern.code_unit_at(i + 1)))
+          is_trail_surrogate(UInt16::to_int(pattern[i + 1]))
         let input_has_trail = index + i + 1 < len &&
-          is_trail_surrogate(UInt16::to_int(input.code_unit_at(index + i + 1)))
+          is_trail_surrogate(UInt16::to_int(input[index + i + 1]))
         if pattern_has_trail != input_has_trail {
           return None
         }
       } else if is_trail_surrogate(b) {
         let pattern_has_lead = i > 0 &&
-          is_lead_surrogate(UInt16::to_int(pattern.code_unit_at(i - 1)))
+          is_lead_surrogate(UInt16::to_int(pattern[i - 1]))
         let input_has_lead = index + i > 0 &&
-          is_lead_surrogate(UInt16::to_int(input.code_unit_at(index + i - 1)))
+          is_lead_surrogate(UInt16::to_int(input[index + i - 1]))
         if pattern_has_lead != input_has_lead {
           return None
         }
@@ -155,10 +162,10 @@ fn match_string_at(
 fn match_class_set(
   set : ClassSet,
   input : String,
-  index : Int,
+  index : Int32,
   flags : RegexpFlags,
-) -> Array[Int] {
-  let results : Array[Int] = []
+) -> Array[Int32] {
+  let results : Array[Int32] = []
   if !set.strings.is_empty() {
     for text in set.strings {
       match match_string_at(input, index, text, flags) {

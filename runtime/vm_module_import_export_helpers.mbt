@@ -115,7 +115,7 @@ fn preload_module_imports(env : Env, script : @engine.Script) -> Unit raise {
 
 ///|
 fn predeclare_module_exports(
-  env_id : Int,
+  env_id : Int32,
   exports : ObjectValue,
   script : @engine.Script,
 ) -> Unit raise {
@@ -126,7 +126,7 @@ fn predeclare_module_exports(
 
 ///|
 fn predeclare_module_exports_in_stmt(
-  env_id : Int,
+  env_id : Int32,
   exports : ObjectValue,
   stmt : @engine.Stmt,
 ) -> Unit raise {
@@ -172,7 +172,7 @@ fn predeclare_module_exports_in_stmt(
 
 ///|
 fn predeclare_module_exports_in_expr(
-  env_id : Int,
+  env_id : Int32,
   exports : ObjectValue,
   expr : @engine.Expr,
 ) -> Unit raise {
@@ -196,7 +196,7 @@ fn predeclare_module_exports_in_expr(
 
 ///|
 fn predeclare_module_export_call(
-  env_id : Int,
+  env_id : Int32,
   exports : ObjectValue,
   args : Array[@engine.Expr],
 ) -> Unit raise {

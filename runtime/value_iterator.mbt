@@ -6,8 +6,8 @@ pub struct IteratorWrapData {
 
 ///|
 pub struct IteratorConcatData {
-  mut index : Int
-  count : Int
+  mut index : Int32
+  count : Int32
   mut running : Bool
   mut iter : Value
   mut next : Value
@@ -22,7 +22,7 @@ pub struct IteratorHelperData {
   mut inner : Value
   mut inner_next : Value
   mut count : Int64
-  kind : Int
+  kind : Int32
   mut executing : Bool
   mut done : Bool
 }

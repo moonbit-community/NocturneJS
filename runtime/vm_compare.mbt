@@ -135,7 +135,7 @@ fn compare_string(left : String, right : String, op : CompareOp) -> Bool {
 }
 
 ///|
-fn string_lex_compare(left : String, right : String) -> Int {
+fn string_lex_compare(left : String, right : String) -> Int32 {
   let left = left.unsafe_view(start=0, end=left.length())
   let right = right.unsafe_view(start=0, end=right.length())
   left.lexical_compare(right)
@@ -195,7 +195,7 @@ fn compare_bigint_number(
 }
 
 ///|
-fn bigint_number_cmp(left : @bigint.BigInt, right : Double) -> Int? {
+fn bigint_number_cmp(left : @bigint.BigInt, right : Double) -> Int32? {
   if Double::is_nan(right) {
     return None
   }

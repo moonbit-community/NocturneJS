@@ -140,7 +140,7 @@ fn normalize_ext_json(text : String) -> String {
       if j < len && is_octal_digit(chars[j]) {
         let mut value = 0L
         while j < len && is_octal_digit(chars[j]) {
-          let digit = Int::to_int64(chars[j].to_int() - '0'.to_int())
+          let digit = Int32::to_int64(chars[j].to_int() - '0'.to_int())
           value = value * 8L + digit
           j = j + 1
         }
@@ -187,7 +187,7 @@ fn json_to_value(value : Json) -> Value {
 ///|
 // The RC1 JSON API exposes error positions only through these variants.
 #warnings("-alert_visibility")
-fn json_parse_error_pos(err : @json.ParseError) -> (Int, Int) {
+fn json_parse_error_pos(err : @json.ParseError) -> (Int32, Int32) {
   match err {
     InvalidChar(pos, _) => (pos.line, pos.column)
     InvalidNumber(pos, _) => (pos.line, pos.column)
@@ -199,14 +199,14 @@ fn json_parse_error_pos(err : @json.ParseError) -> (Int, Int) {
 }
 
 ///|
-fn is_json_whitespace(code : Int) -> Bool {
+fn is_json_whitespace(code : Int32) -> Bool {
   code == 0x0009 || code == 0x000A || code == 0x000D || code == 0x0020
 }
 
 ///|
 fn json_throw_syntax_error_at(
   text : String,
-  index : Int,
+  index : Int32,
   message : String,
 ) -> Unit raise {
   let (line, column) = offset_to_line_column(text, index)
@@ -224,7 +224,7 @@ fn json_validate_whitespace(text : String) -> Unit raise {
   let quote = Char::to_int('"')
   let backslash = Char::to_int('\\')
   while i < len {
-    let unit = UInt16::to_int(text.code_unit_at(i))
+    let unit = UInt16::to_int(text[i])
     if in_string {
       if escaped {
         escaped = false
@@ -259,7 +259,7 @@ fn json_number_negative_zero_flags(text : String) -> Array[Bool] {
   let upper_e = Char::to_int('E')
   let plus = Char::to_int('+')
   while i < len {
-    let unit = UInt16::to_int(text.code_unit_at(i))
+    let unit = UInt16::to_int(text[i])
     if in_string {
       if escaped {
         escaped = false
@@ -287,7 +287,7 @@ fn json_number_negative_zero_flags(text : String) -> Array[Bool] {
         flags.push(false)
         break
       }
-      let int_unit = UInt16::to_int(text.code_unit_at(i))
+      let int_unit = UInt16::to_int(text[i])
       if int_unit == zero {
         i = i + 1
       } else {
@@ -300,13 +300,13 @@ fn json_number_negative_zero_flags(text : String) -> Array[Bool] {
           if i >= len {
             break
           }
-          digit_unit = UInt16::to_int(text.code_unit_at(i))
+          digit_unit = UInt16::to_int(text[i])
         }
       }
-      if i < len && UInt16::to_int(text.code_unit_at(i)) == dot {
+      if i < len && UInt16::to_int(text[i]) == dot {
         i = i + 1
         while i < len {
-          let frac_unit = UInt16::to_int(text.code_unit_at(i))
+          let frac_unit = UInt16::to_int(text[i])
           if frac_unit < zero || frac_unit > nine {
             break
           }
@@ -317,17 +317,17 @@ fn json_number_negative_zero_flags(text : String) -> Array[Bool] {
         }
       }
       if i < len {
-        let exp_unit = UInt16::to_int(text.code_unit_at(i))
+        let exp_unit = UInt16::to_int(text[i])
         if exp_unit == lower_e || exp_unit == upper_e {
           i = i + 1
           if i < len {
-            let sign_unit = UInt16::to_int(text.code_unit_at(i))
+            let sign_unit = UInt16::to_int(text[i])
             if sign_unit == plus || sign_unit == minus {
               i = i + 1
             }
           }
           while i < len {
-            let exp_digit = UInt16::to_int(text.code_unit_at(i))
+            let exp_digit = UInt16::to_int(text[i])
             if exp_digit < zero || exp_digit > nine {
               break
             }
@@ -347,8 +347,8 @@ fn json_number_negative_zero_flags(text : String) -> Array[Bool] {
 fn json_to_value_with_number_flags(
   value : Json,
   flags : Array[Bool],
-  index : Int,
-) -> (Value, Int) {
+  index : Int32,
+) -> (Value, Int32) {
   match value {
     Null => (Null, index)
     True => (Bool(true), index)

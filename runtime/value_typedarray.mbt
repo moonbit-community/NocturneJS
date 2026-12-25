@@ -19,8 +19,8 @@ enum TypedArrayKind {
 struct TypedArrayData {
   kind : TypedArrayKind
   buffer : ObjectValue
-  byte_offset : Int
-  length : Int
+  byte_offset : Int32
+  length : Int32
   length_tracking : Bool
-  bytes_per_element : Int
+  bytes_per_element : Int32
 }

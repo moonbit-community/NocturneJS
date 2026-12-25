@@ -1,5 +1,8 @@
 ///|
-fn array_sort_slot_string(slots : Array[ArraySortSlot], index : Int) -> String {
+fn array_sort_slot_string(
+  slots : Array[ArraySortSlot],
+  index : Int32,
+) -> String {
   match slots[index].str_cache {
     Some(text) => text
     None => {
@@ -13,10 +16,10 @@ fn array_sort_slot_string(slots : Array[ArraySortSlot], index : Int) -> String {
 ///|
 fn array_sort_compare(
   slots : Array[ArraySortSlot],
-  left : Int,
-  right : Int,
+  left : Int32,
+  right : Int32,
   compare_fn : Value?,
-) -> Int raise {
+) -> Int32 raise {
   let left_value = slots[left].value
   let right_value = slots[right].value
   let mut cmp = 0
@@ -89,7 +92,7 @@ fn array_sort_slots(
       let mut j = i
       while j > 0 {
         gc_tick = gc_tick + 1
-        if Int::land(gc_tick, 1023) == 0 && gc_is_pending() {
+        if Int32::land(gc_tick, 1023) == 0 && gc_is_pending() {
           gc_maybe_collect()
         }
         let cmp = array_sort_compare(slots, j - 1, j, compare_fn)
@@ -115,12 +118,12 @@ fn array_sort_object(obj : Value, compare_fn : Value?) -> Value raise {
   let mut undefined_count = 0
   let mut index = 0
   while index < len {
-    let key = Int::to_string(index)
+    let key = Int32::to_string(index)
     if has_property(obj, key) {
       let value = property_get(obj, key)
       match value {
         Undefined => undefined_count = undefined_count + 1
-        _ => slots.push({ value, str_cache: None, pos: index })
+        _ => slots.push({ value, str_cache: None, pos: index, })
       }
     }
     index = index + 1
@@ -138,7 +141,7 @@ fn array_sort_object(obj : Value, compare_fn : Value?) -> Value raise {
             }
             let _ = property_set(
               obj,
-              Int::to_string(write_index),
+              Int32::to_string(write_index),
               slot.value,
               true,
             )
@@ -152,17 +155,17 @@ fn array_sort_object(obj : Value, compare_fn : Value?) -> Value raise {
   }
   let mut write_index = 0
   for slot in slots {
-    let _ = property_set(obj, Int::to_string(write_index), slot.value, true)
+    let _ = property_set(obj, Int32::to_string(write_index), slot.value, true)
     write_index = write_index + 1
   }
   let mut remaining = undefined_count
   while remaining > 0 {
-    let _ = property_set(obj, Int::to_string(write_index), Undefined, true)
+    let _ = property_set(obj, Int32::to_string(write_index), Undefined, true)
     write_index = write_index + 1
     remaining = remaining - 1
   }
   while write_index < len {
-    delete_property_or_throw(obj, Int::to_string(write_index))
+    delete_property_or_throw(obj, Int32::to_string(write_index))
     write_index = write_index + 1
   }
   obj
@@ -172,5 +175,5 @@ fn array_sort_object(obj : Value, compare_fn : Value?) -> Value raise {
 priv struct ArraySortSlot {
   value : Value
   mut str_cache : String?
-  pos : Int
+  pos : Int32
 }

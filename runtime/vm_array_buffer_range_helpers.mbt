@@ -1,8 +1,8 @@
 ///|
 fn ensure_array_buffer_range(
-  buf_len : Int,
-  offset : Int,
-  len : Int,
+  buf_len : Int32,
+  offset : Int32,
+  len : Int32,
 ) -> Unit raise {
   let end = offset + len
   if offset < 0 || len < 0 || end < offset || end > buf_len {
@@ -13,7 +13,7 @@ fn ensure_array_buffer_range(
 ///|
 fn byte_from_value(value : Value) -> Byte {
   match value {
-    Number(num) => Int::to_byte(to_int32(num))
+    Number(num) => Int32::to_byte(to_int32(num))
     _ => 0
   }
 }
@@ -21,8 +21,8 @@ fn byte_from_value(value : Value) -> Byte {
 ///|
 fn array_bytes_from_value(
   value : Value,
-  offset : Int,
-  len : Int,
+  offset : Int32,
+  len : Int32,
 ) -> Array[Byte] raise {
   let buf = require_array_buffer_data(value)
   let buf_len = buf.bytes.length()
@@ -39,9 +39,9 @@ fn array_bytes_from_value(
 ///|
 fn write_bytes_to_array(
   value : Value,
-  offset : Int,
+  offset : Int32,
   bytes : Array[Byte],
-) -> Int raise {
+) -> Int32 raise {
   let buf = require_array_buffer_data(value)
   let buf_len = buf.bytes.length()
   ensure_array_buffer_range(buf_len, offset, bytes.length())

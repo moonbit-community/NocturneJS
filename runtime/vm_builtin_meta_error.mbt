@@ -17,7 +17,7 @@ fn builtin_name_error(func : BuiltinFunction) -> String {
 }
 
 ///|
-fn builtin_length_error(func : BuiltinFunction) -> Int {
+fn builtin_length_error(func : BuiltinFunction) -> Int32 {
   match func {
     ErrorToString => 0
     ErrorIsError => 1

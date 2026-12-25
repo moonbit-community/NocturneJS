@@ -2,7 +2,7 @@
 fn string_get_substitution(
   matched : String,
   input : String,
-  position : Int,
+  position : Int32,
   captures : Array[String?],
   named_captures : Value,
   replacement : String,
@@ -25,7 +25,7 @@ fn string_get_substitution(
     result.write_string(prefix)
     let j0 = j
     let mut k = j + 1
-    let code = UInt16::to_int(replacement.code_unit_at(k))
+    let code = UInt16::to_int(replacement[k])
     k = k + 1
     if code == Char::to_int('$') {
       result_len = add_string_length(result_len, 1)
@@ -53,7 +53,7 @@ fn string_get_substitution(
     } else if code >= Char::to_int('0') && code <= Char::to_int('9') {
       let mut index = code - Char::to_int('0')
       if k < len {
-        let next = UInt16::to_int(replacement.code_unit_at(k))
+        let next = UInt16::to_int(replacement[k])
         if next >= Char::to_int('0') && next <= Char::to_int('9') {
           let next_index = index * 10 + (next - Char::to_int('0'))
           if next_index >= 1 && next_index < captures_len {
@@ -109,11 +109,11 @@ fn string_get_substitution(
 fn string_get_substitution_len(
   matched : String,
   input : String,
-  position : Int,
+  position : Int32,
   captures : Array[String?],
   named_captures : Value,
   replacement : String,
-) -> Int raise {
+) -> Int32 raise {
   let len = replacement.length()
   let input_len = input.length()
   let captures_len = captures.length()
@@ -127,7 +127,7 @@ fn string_get_substitution_len(
     total = add_string_length(total, j - i)
     let j0 = j
     let mut k = j + 1
-    let code = UInt16::to_int(replacement.code_unit_at(k))
+    let code = UInt16::to_int(replacement[k])
     k = k + 1
     if code == Char::to_int('$') {
       total = add_string_length(total, 1)
@@ -145,7 +145,7 @@ fn string_get_substitution_len(
     } else if code >= Char::to_int('0') && code <= Char::to_int('9') {
       let mut index = code - Char::to_int('0')
       if k < len {
-        let next = UInt16::to_int(replacement.code_unit_at(k))
+        let next = UInt16::to_int(replacement[k])
         if next >= Char::to_int('0') && next <= Char::to_int('9') {
           let next_index = index * 10 + (next - Char::to_int('0'))
           if next_index >= 1 && next_index < captures_len {
@@ -257,7 +257,7 @@ fn string_replace_internal(
     let replacement = if functional_replace {
       let res = call_value_with_this(
         replace_value,
-        [String(search_str), Number(Int::to_double(pos)), String(value)],
+        [String(search_str), Number(Int32::to_double(pos)), String(value)],
         Undefined,
       )
       to_string_strict(res)
@@ -361,7 +361,7 @@ fn string_search_value(
 }
 
 ///|
-fn to_length_index(num : Double, len : Int) -> Int {
+fn to_length_index(num : Double, len : Int32) -> Int32 {
   if Double::is_nan(num) || num <= 0.0 {
     return 0
   }
@@ -369,7 +369,7 @@ fn to_length_index(num : Double, len : Int) -> Int {
     return len
   }
   let trunc = Double::trunc(num)
-  let max = Int::to_double(len)
+  let max = Int32::to_double(len)
   if trunc >= max {
     return len
   }
@@ -413,10 +413,10 @@ fn to_index_int64(value : Value) -> Int64 raise {
 ///|
 fn to_int64_clamp(
   value : Value,
-  min : Int,
-  max : Int,
-  neg_offset : Int,
-) -> Int raise {
+  min : Int32,
+  max : Int32,
+  neg_offset : Int32,
+) -> Int32 raise {
   let num = to_number(value)
   if Double::is_inf(num) {
     return if num < 0.0 { min } else { max }
@@ -427,10 +427,10 @@ fn to_int64_clamp(
     Double::to_int64(Double::trunc(num))
   }
   if int_val < 0L {
-    int_val = int_val + Int::to_int64(neg_offset)
+    int_val = int_val + Int32::to_int64(neg_offset)
   }
-  let min_val = Int::to_int64(min)
-  let max_val = Int::to_int64(max)
+  let min_val = Int32::to_int64(min)
+  let max_val = Int32::to_int64(max)
   if int_val < min_val {
     return min
   }
@@ -469,7 +469,7 @@ fn to_int64_clamp64(
 }
 
 ///|
-fn is_valid_unicode_index(value : String, index : Int) -> Bool {
+fn is_valid_unicode_index(value : String, index : Int32) -> Bool {
   if index <= 0 {
     return true
   }
@@ -477,13 +477,13 @@ fn is_valid_unicode_index(value : String, index : Int) -> Bool {
   if index >= len {
     return true
   }
-  let prev = UInt16::to_int(value.code_unit_at(index - 1))
-  let curr = UInt16::to_int(value.code_unit_at(index))
+  let prev = UInt16::to_int(value[index - 1])
+  let curr = UInt16::to_int(value[index])
   !(is_lead_surrogate(prev) && is_trail_surrogate(curr))
 }
 
 ///|
-fn advance_string_index(value : String, index : Int, unicode : Bool) -> Int {
+fn advance_string_index(value : String, index : Int32, unicode : Bool) -> Int32 {
   if !unicode {
     return index + 1
   }
@@ -491,8 +491,8 @@ fn advance_string_index(value : String, index : Int, unicode : Bool) -> Int {
   if index + 1 >= len {
     return index + 1
   }
-  let first = UInt16::to_int(value.code_unit_at(index))
-  let second = UInt16::to_int(value.code_unit_at(index + 1))
+  let first = UInt16::to_int(value[index])
+  let second = UInt16::to_int(value[index + 1])
   if is_lead_surrogate(first) && is_trail_surrogate(second) {
     index + 2
   } else {
@@ -509,13 +509,13 @@ fn advance_string_index_int64(
   if !unicode {
     return index + 1L
   }
-  let len = Int::to_int64(value.length())
+  let len = Int32::to_int64(value.length())
   if index + 1L >= len {
     return index + 1L
   }
   let idx = Int64::to_int(index)
-  let first = UInt16::to_int(value.code_unit_at(idx))
-  let second = UInt16::to_int(value.code_unit_at(idx + 1))
+  let first = UInt16::to_int(value[idx])
+  let second = UInt16::to_int(value[idx + 1])
   if is_lead_surrogate(first) && is_trail_surrogate(second) {
     index + 2L
   } else {
@@ -524,29 +524,29 @@ fn advance_string_index_int64(
 }
 
 ///|
-fn is_lead_surrogate(code : Int) -> Bool {
+fn is_lead_surrogate(code : Int32) -> Bool {
   code >= 0xD800 && code <= 0xDBFF
 }
 
 ///|
-fn is_trail_surrogate(code : Int) -> Bool {
+fn is_trail_surrogate(code : Int32) -> Bool {
   code >= 0xDC00 && code <= 0xDFFF
 }
 
 ///|
-fn is_surrogate(code : Int) -> Bool {
+fn is_surrogate(code : Int32) -> Bool {
   code >= 0xD800 && code <= 0xDFFF
 }
 
 ///|
-fn string_find_invalid_codepoint(value : String) -> Int {
+fn string_find_invalid_codepoint(value : String) -> Int32 {
   let len = value.length()
   let mut i = 0
   while i < len {
-    let unit = UInt16::to_int(value.code_unit_at(i))
+    let unit = UInt16::to_int(value[i])
     if is_lead_surrogate(unit) {
       if i + 1 < len {
-        let next = UInt16::to_int(value.code_unit_at(i + 1))
+        let next = UInt16::to_int(value[i + 1])
         if is_trail_surrogate(next) {
           i = i + 2
           continue
@@ -567,10 +567,10 @@ fn string_to_well_formed(value : String) -> String {
   let mut i = 0
   let result = StringBuilder()
   while i < len {
-    let unit = UInt16::to_int(value.code_unit_at(i))
+    let unit = UInt16::to_int(value[i])
     if is_lead_surrogate(unit) {
       if i + 1 < len {
-        let next = UInt16::to_int(value.code_unit_at(i + 1))
+        let next = UInt16::to_int(value[i + 1])
         if is_trail_surrogate(next) {
           result.write_string(value.unsafe_substring(start=i, end=i + 2))
           i = i + 2
@@ -603,7 +603,7 @@ fn regexp_source_escape(pattern : String) -> String {
   let mut in_class = false
   while i < len {
     let start = i
-    let code = UInt16::to_int(pattern.code_unit_at(i))
+    let code = UInt16::to_int(pattern[i])
     i = i + 1
     if code == Char::to_int('\\') {
       if i < len {
@@ -618,7 +618,7 @@ fn regexp_source_escape(pattern : String) -> String {
       continue
     }
     if code == Char::to_int('[') && !in_class {
-      if i < len && UInt16::to_int(pattern.code_unit_at(i)) == Char::to_int(']') {
+      if i < len && UInt16::to_int(pattern[i]) == Char::to_int(']') {
         i = i + 1
       }
       in_class = true
@@ -643,19 +643,19 @@ fn regexp_source_escape(pattern : String) -> String {
 }
 
 ///|
-fn append_hex2(sb : StringBuilder, code : Int) -> Unit {
+fn append_hex2(sb : StringBuilder, code : Int32) -> Unit {
   sb.write_string("\\x")
-  sb.write_char(hex_digit(Int::land(code >> 4, 0xf)))
-  sb.write_char(hex_digit(Int::land(code, 0xf)))
+  sb.write_char(hex_digit(Int32::land(code >> 4, 0xf)))
+  sb.write_char(hex_digit(Int32::land(code, 0xf)))
 }
 
 ///|
-fn append_hex4(sb : StringBuilder, code : Int) -> Unit {
+fn append_hex4(sb : StringBuilder, code : Int32) -> Unit {
   sb.write_string("\\u")
-  sb.write_char(hex_digit(Int::land(code >> 12, 0xf)))
-  sb.write_char(hex_digit(Int::land(code >> 8, 0xf)))
-  sb.write_char(hex_digit(Int::land(code >> 4, 0xf)))
-  sb.write_char(hex_digit(Int::land(code, 0xf)))
+  sb.write_char(hex_digit(Int32::land(code >> 12, 0xf)))
+  sb.write_char(hex_digit(Int32::land(code >> 8, 0xf)))
+  sb.write_char(hex_digit(Int32::land(code >> 4, 0xf)))
+  sb.write_char(hex_digit(Int32::land(code, 0xf)))
 }
 
 ///|
@@ -664,7 +664,7 @@ fn regexp_escape_string(value : String) -> String {
   let len = value.length()
   let mut i = 0
   while i < len {
-    let code = UInt16::to_int(value.code_unit_at(i))
+    let code = UInt16::to_int(value[i])
     if code < 33 {
       if code >= 9 && code <= 13 {
         result.write_char('\\')

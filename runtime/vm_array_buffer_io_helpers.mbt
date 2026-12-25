@@ -1,24 +1,24 @@
 ///|
-fn byte_to_uint(value : Byte) -> UInt {
-  Int::reinterpret_as_uint(Byte::to_int(value))
+fn byte_to_uint(value : Byte) -> UInt32 {
+  Int32::reinterpret_as_uint(Byte::to_int(value))
 }
 
 ///|
-fn buffer_read_u16_le(buf : ArrayBufferData, index : Int) -> Int {
+fn buffer_read_u16_le(buf : ArrayBufferData, index : Int32) -> Int32 {
   let b0 = Byte::to_int(buf.bytes[index])
   let b1 = Byte::to_int(buf.bytes[index + 1])
   b0 + (b1 << 8)
 }
 
 ///|
-fn buffer_read_u16_be(buf : ArrayBufferData, index : Int) -> Int {
+fn buffer_read_u16_be(buf : ArrayBufferData, index : Int32) -> Int32 {
   let b0 = Byte::to_int(buf.bytes[index])
   let b1 = Byte::to_int(buf.bytes[index + 1])
   (b0 << 8) + b1
 }
 
 ///|
-fn buffer_read_u32_le(buf : ArrayBufferData, index : Int) -> UInt {
+fn buffer_read_u32_le(buf : ArrayBufferData, index : Int32) -> UInt32 {
   let b0 = byte_to_uint(buf.bytes[index])
   let b1 = byte_to_uint(buf.bytes[index + 1])
   let b2 = byte_to_uint(buf.bytes[index + 2])
@@ -27,11 +27,11 @@ fn buffer_read_u32_le(buf : ArrayBufferData, index : Int) -> UInt {
   let v1 = b1 << 8
   let v2 = b2 << 16
   let v3 = b3 << 24
-  UInt::lor(v0, UInt::lor(v1, UInt::lor(v2, v3)))
+  UInt32::lor(v0, UInt32::lor(v1, UInt32::lor(v2, v3)))
 }
 
 ///|
-fn buffer_read_u32_be(buf : ArrayBufferData, index : Int) -> UInt {
+fn buffer_read_u32_be(buf : ArrayBufferData, index : Int32) -> UInt32 {
   let b0 = byte_to_uint(buf.bytes[index])
   let b1 = byte_to_uint(buf.bytes[index + 1])
   let b2 = byte_to_uint(buf.bytes[index + 2])
@@ -40,19 +40,19 @@ fn buffer_read_u32_be(buf : ArrayBufferData, index : Int) -> UInt {
   let v1 = b1 << 16
   let v2 = b2 << 8
   let v3 = b3
-  UInt::lor(v0, UInt::lor(v1, UInt::lor(v2, v3)))
+  UInt32::lor(v0, UInt32::lor(v1, UInt32::lor(v2, v3)))
 }
 
 ///|
-fn buffer_read_u64_le(buf : ArrayBufferData, index : Int) -> UInt64 {
-  let b0 = UInt::to_uint64(byte_to_uint(buf.bytes[index]))
-  let b1 = UInt::to_uint64(byte_to_uint(buf.bytes[index + 1])) << 8
-  let b2 = UInt::to_uint64(byte_to_uint(buf.bytes[index + 2])) << 16
-  let b3 = UInt::to_uint64(byte_to_uint(buf.bytes[index + 3])) << 24
-  let b4 = UInt::to_uint64(byte_to_uint(buf.bytes[index + 4])) << 32
-  let b5 = UInt::to_uint64(byte_to_uint(buf.bytes[index + 5])) << 40
-  let b6 = UInt::to_uint64(byte_to_uint(buf.bytes[index + 6])) << 48
-  let b7 = UInt::to_uint64(byte_to_uint(buf.bytes[index + 7])) << 56
+fn buffer_read_u64_le(buf : ArrayBufferData, index : Int32) -> UInt64 {
+  let b0 = UInt32::to_uint64(byte_to_uint(buf.bytes[index]))
+  let b1 = UInt32::to_uint64(byte_to_uint(buf.bytes[index + 1])) << 8
+  let b2 = UInt32::to_uint64(byte_to_uint(buf.bytes[index + 2])) << 16
+  let b3 = UInt32::to_uint64(byte_to_uint(buf.bytes[index + 3])) << 24
+  let b4 = UInt32::to_uint64(byte_to_uint(buf.bytes[index + 4])) << 32
+  let b5 = UInt32::to_uint64(byte_to_uint(buf.bytes[index + 5])) << 40
+  let b6 = UInt32::to_uint64(byte_to_uint(buf.bytes[index + 6])) << 48
+  let b7 = UInt32::to_uint64(byte_to_uint(buf.bytes[index + 7])) << 56
   let v0 = UInt64::lor(b0, b1)
   let v1 = UInt64::lor(b2, b3)
   let v2 = UInt64::lor(b4, b5)
@@ -61,15 +61,15 @@ fn buffer_read_u64_le(buf : ArrayBufferData, index : Int) -> UInt64 {
 }
 
 ///|
-fn buffer_read_u64_be(buf : ArrayBufferData, index : Int) -> UInt64 {
-  let b0 = UInt::to_uint64(byte_to_uint(buf.bytes[index])) << 56
-  let b1 = UInt::to_uint64(byte_to_uint(buf.bytes[index + 1])) << 48
-  let b2 = UInt::to_uint64(byte_to_uint(buf.bytes[index + 2])) << 40
-  let b3 = UInt::to_uint64(byte_to_uint(buf.bytes[index + 3])) << 32
-  let b4 = UInt::to_uint64(byte_to_uint(buf.bytes[index + 4])) << 24
-  let b5 = UInt::to_uint64(byte_to_uint(buf.bytes[index + 5])) << 16
-  let b6 = UInt::to_uint64(byte_to_uint(buf.bytes[index + 6])) << 8
-  let b7 = UInt::to_uint64(byte_to_uint(buf.bytes[index + 7]))
+fn buffer_read_u64_be(buf : ArrayBufferData, index : Int32) -> UInt64 {
+  let b0 = UInt32::to_uint64(byte_to_uint(buf.bytes[index])) << 56
+  let b1 = UInt32::to_uint64(byte_to_uint(buf.bytes[index + 1])) << 48
+  let b2 = UInt32::to_uint64(byte_to_uint(buf.bytes[index + 2])) << 40
+  let b3 = UInt32::to_uint64(byte_to_uint(buf.bytes[index + 3])) << 32
+  let b4 = UInt32::to_uint64(byte_to_uint(buf.bytes[index + 4])) << 24
+  let b5 = UInt32::to_uint64(byte_to_uint(buf.bytes[index + 5])) << 16
+  let b6 = UInt32::to_uint64(byte_to_uint(buf.bytes[index + 6])) << 8
+  let b7 = UInt32::to_uint64(byte_to_uint(buf.bytes[index + 7]))
   let v0 = UInt64::lor(b0, b1)
   let v1 = UInt64::lor(b2, b3)
   let v2 = UInt64::lor(b4, b5)
@@ -78,17 +78,25 @@ fn buffer_read_u64_be(buf : ArrayBufferData, index : Int) -> UInt64 {
 }
 
 ///|
-fn buffer_write_u16_le(buf : ArrayBufferData, index : Int, value : Int) -> Unit {
-  let low = Int::to_byte(value & 0xff)
-  let high = Int::to_byte((value >> 8) & 0xff)
+fn buffer_write_u16_le(
+  buf : ArrayBufferData,
+  index : Int32,
+  value : Int32,
+) -> Unit {
+  let low = Int32::to_byte(value & 0xff)
+  let high = Int32::to_byte((value >> 8) & 0xff)
   buf.bytes[index] = low
   buf.bytes[index + 1] = high
 }
 
 ///|
-fn buffer_write_u16_be(buf : ArrayBufferData, index : Int, value : Int) -> Unit {
-  let high = Int::to_byte((value >> 8) & 0xff)
-  let low = Int::to_byte(value & 0xff)
+fn buffer_write_u16_be(
+  buf : ArrayBufferData,
+  index : Int32,
+  value : Int32,
+) -> Unit {
+  let high = Int32::to_byte((value >> 8) & 0xff)
+  let low = Int32::to_byte(value & 0xff)
   buf.bytes[index] = high
   buf.bytes[index + 1] = low
 }
@@ -96,39 +104,39 @@ fn buffer_write_u16_be(buf : ArrayBufferData, index : Int, value : Int) -> Unit 
 ///|
 fn buffer_write_u32_le(
   buf : ArrayBufferData,
-  index : Int,
-  value : UInt,
+  index : Int32,
+  value : UInt32,
 ) -> Unit {
-  let b0 = UInt::reinterpret_as_int(UInt::land(value, 0xffU))
-  let b1 = UInt::reinterpret_as_int(UInt::land(value >> 8, 0xffU))
-  let b2 = UInt::reinterpret_as_int(UInt::land(value >> 16, 0xffU))
-  let b3 = UInt::reinterpret_as_int(UInt::land(value >> 24, 0xffU))
-  buf.bytes[index] = Int::to_byte(b0)
-  buf.bytes[index + 1] = Int::to_byte(b1)
-  buf.bytes[index + 2] = Int::to_byte(b2)
-  buf.bytes[index + 3] = Int::to_byte(b3)
+  let b0 = UInt32::reinterpret_as_int(UInt32::land(value, 0xffU))
+  let b1 = UInt32::reinterpret_as_int(UInt32::land(value >> 8, 0xffU))
+  let b2 = UInt32::reinterpret_as_int(UInt32::land(value >> 16, 0xffU))
+  let b3 = UInt32::reinterpret_as_int(UInt32::land(value >> 24, 0xffU))
+  buf.bytes[index] = Int32::to_byte(b0)
+  buf.bytes[index + 1] = Int32::to_byte(b1)
+  buf.bytes[index + 2] = Int32::to_byte(b2)
+  buf.bytes[index + 3] = Int32::to_byte(b3)
 }
 
 ///|
 fn buffer_write_u32_be(
   buf : ArrayBufferData,
-  index : Int,
-  value : UInt,
+  index : Int32,
+  value : UInt32,
 ) -> Unit {
-  let b0 = UInt::reinterpret_as_int(UInt::land(value >> 24, 0xffU))
-  let b1 = UInt::reinterpret_as_int(UInt::land(value >> 16, 0xffU))
-  let b2 = UInt::reinterpret_as_int(UInt::land(value >> 8, 0xffU))
-  let b3 = UInt::reinterpret_as_int(UInt::land(value, 0xffU))
-  buf.bytes[index] = Int::to_byte(b0)
-  buf.bytes[index + 1] = Int::to_byte(b1)
-  buf.bytes[index + 2] = Int::to_byte(b2)
-  buf.bytes[index + 3] = Int::to_byte(b3)
+  let b0 = UInt32::reinterpret_as_int(UInt32::land(value >> 24, 0xffU))
+  let b1 = UInt32::reinterpret_as_int(UInt32::land(value >> 16, 0xffU))
+  let b2 = UInt32::reinterpret_as_int(UInt32::land(value >> 8, 0xffU))
+  let b3 = UInt32::reinterpret_as_int(UInt32::land(value, 0xffU))
+  buf.bytes[index] = Int32::to_byte(b0)
+  buf.bytes[index + 1] = Int32::to_byte(b1)
+  buf.bytes[index + 2] = Int32::to_byte(b2)
+  buf.bytes[index + 3] = Int32::to_byte(b3)
 }
 
 ///|
 fn buffer_write_u64_le(
   buf : ArrayBufferData,
-  index : Int,
+  index : Int32,
   value : UInt64,
 ) -> Unit {
   let bytes = UInt64::to_le_bytes(value)
@@ -145,7 +153,7 @@ fn buffer_write_u64_le(
 ///|
 fn buffer_write_u64_be(
   buf : ArrayBufferData,
-  index : Int,
+  index : Int32,
   value : UInt64,
 ) -> Unit {
   let bytes = UInt64::to_le_bytes(value)
@@ -160,7 +168,7 @@ fn buffer_write_u64_be(
 }
 
 ///|
-fn clamp_uint8(value : Double) -> Int {
+fn clamp_uint8(value : Double) -> Int32 {
   if Double::is_nan(value) {
     return 0
   }
@@ -179,7 +187,7 @@ fn clamp_uint8(value : Double) -> Int {
   if diff < 0.5 {
     return int_floor
   }
-  if Int::land(int_floor, 1) == 1 {
+  if Int32::land(int_floor, 1) == 1 {
     int_floor + 1
   } else {
     int_floor
@@ -187,7 +195,7 @@ fn clamp_uint8(value : Double) -> Int {
 }
 
 ///|
-fn float32_from_bytes_le(buf : ArrayBufferData, index : Int) -> Double {
+fn float32_from_bytes_le(buf : ArrayBufferData, index : Int32) -> Double {
   let bits = buffer_read_u32_le(buf, index)
   let f = Float::reinterpret_from_uint(bits)
   Float::to_double(f)
@@ -200,7 +208,7 @@ fn float32_to_bytes_le(value : Double) -> Bytes {
 }
 
 ///|
-fn float64_from_bytes_le(buf : ArrayBufferData, index : Int) -> Double {
+fn float64_from_bytes_le(buf : ArrayBufferData, index : Int32) -> Double {
   let bits = buffer_read_u64_le(buf, index)
   UInt64::reinterpret_as_double(bits)
 }
@@ -215,8 +223,8 @@ fn float64_to_bytes_le(value : Double) -> Bytes {
 let float16_scale : Double = @math.scalbn(1.0, 1008)
 
 ///|
-fn float16_bits_to_double(bits : UInt) -> Double {
-  let b = UInt::to_uint64(bits)
+fn float16_bits_to_double(bits : UInt32) -> Double {
+  let b = UInt32::to_uint64(bits)
   let mut v1 = b & 0x7fffUL
   if v1 >= 0x7c00UL {
     v1 = v1 + 0x1f8000UL
@@ -228,7 +236,7 @@ fn float16_bits_to_double(bits : UInt) -> Double {
 }
 
 ///|
-fn double_to_float16_bits(value : Double) -> UInt {
+fn double_to_float16_bits(value : Double) -> UInt32 {
   let mut a = Double::reinterpret_as_uint64(value)
   let sgn = a >> 63
   a = a & 0x7fffffffffffffffUL
@@ -271,7 +279,7 @@ priv enum DataViewValueKind {
 }
 
 ///|
-fn dataview_value_size(kind : DataViewValueKind) -> Int {
+fn dataview_value_size(kind : DataViewValueKind) -> Int32 {
   match kind {
     Int8 => 1
     Uint8 => 1
@@ -302,8 +310,8 @@ fn dataview_get_value(
         return throw_type_error("ArrayBuffer is detached")
       }
       let len = dataview_effective_length(data)
-      let end = pos64 + Int::to_int64(size)
-      if end > Int::to_int64(len) {
+      let end = pos64 + Int32::to_int64(size)
+      if end > Int32::to_int64(len) {
         return throw_range_error("out of bound")
       }
       if dataview_is_oob(data) {
@@ -318,11 +326,11 @@ fn dataview_get_value(
         Int8 => {
           let raw = Byte::to_int(buf.bytes[byte_index])
           let value = if raw >= 128 { raw - 256 } else { raw }
-          Number(Int::to_double(value))
+          Number(Int32::to_double(value))
         }
         Uint8 => {
           let value = Byte::to_int(buf.bytes[byte_index])
-          Number(Int::to_double(value))
+          Number(Int32::to_double(value))
         }
         Int16 => {
           let raw = if little_endian {
@@ -331,7 +339,7 @@ fn dataview_get_value(
             buffer_read_u16_be(buf, byte_index)
           }
           let value = if raw >= 0x8000 { raw - 0x10000 } else { raw }
-          Number(Int::to_double(value))
+          Number(Int32::to_double(value))
         }
         Uint16 => {
           let value = if little_endian {
@@ -339,7 +347,7 @@ fn dataview_get_value(
           } else {
             buffer_read_u16_be(buf, byte_index)
           }
-          Number(Int::to_double(value))
+          Number(Int32::to_double(value))
         }
         Int32 => {
           let raw = if little_endian {
@@ -347,7 +355,7 @@ fn dataview_get_value(
           } else {
             buffer_read_u32_be(buf, byte_index)
           }
-          Number(Int::to_double(UInt::reinterpret_as_int(raw)))
+          Number(Int32::to_double(UInt32::reinterpret_as_int(raw)))
         }
         Uint32 => {
           let value = if little_endian {
@@ -355,7 +363,7 @@ fn dataview_get_value(
           } else {
             buffer_read_u32_be(buf, byte_index)
           }
-          Number(UInt::to_double(value))
+          Number(UInt32::to_double(value))
         }
         BigInt64 => {
           let bits = if little_endian {
@@ -380,7 +388,7 @@ fn dataview_get_value(
           } else {
             buffer_read_u16_be(buf, byte_index)
           }
-          Number(float16_bits_to_double(Int::reinterpret_as_uint(raw)))
+          Number(float16_bits_to_double(Int32::reinterpret_as_uint(raw)))
         }
         Float32 => {
           let bits = if little_endian {
@@ -408,7 +416,7 @@ fn dataview_get_value(
 ///|
 fn buffer_write_bytes(
   buf : ArrayBufferData,
-  index : Int,
+  index : Int32,
   bytes : Bytes,
   reverse : Bool,
 ) -> Unit {
@@ -432,18 +440,20 @@ fn dataview_set_value(
   let little_endian = args.length() > 2 && is_truthy(args[2])
   let size = dataview_value_size(kind)
   let mut byte_value : Byte? = None
-  let mut u16_value : Int? = None
-  let mut u32_value : UInt? = None
+  let mut u16_value : Int32? = None
+  let mut u32_value : UInt32? = None
   let mut u64_value : UInt64? = None
   let mut bytes_value : Bytes? = None
   match kind {
     Int8 | Uint8 => {
       let bits = to_uint32(to_number(value_arg))
-      byte_value = Some(Int::to_byte(UInt::reinterpret_as_int(bits & 0xffU)))
+      byte_value = Some(
+        Int32::to_byte(UInt32::reinterpret_as_int(bits & 0xffU)),
+      )
     }
     Int16 | Uint16 => {
       let bits = to_uint32(to_number(value_arg))
-      u16_value = Some(UInt::reinterpret_as_int(UInt::land(bits, 0xffffU)))
+      u16_value = Some(UInt32::reinterpret_as_int(UInt32::land(bits, 0xffffU)))
     }
     Int32 | Uint32 => u32_value = Some(to_uint32(to_number(value_arg)))
     BigInt64 => u64_value = Some(bigint_to_uint64_bits(value_arg, true))
@@ -451,7 +461,7 @@ fn dataview_set_value(
     Float16 => {
       let num = to_number(value_arg)
       let bits = double_to_float16_bits(num)
-      u16_value = Some(UInt::reinterpret_as_int(bits))
+      u16_value = Some(UInt32::reinterpret_as_int(bits))
     }
     Float32 => {
       let num = to_number(value_arg)
@@ -468,8 +478,8 @@ fn dataview_set_value(
         return throw_type_error("ArrayBuffer is detached")
       }
       let len = dataview_effective_length(data)
-      let end = pos64 + Int::to_int64(size)
-      if end > Int::to_int64(len) {
+      let end = pos64 + Int32::to_int64(size)
+      if end > Int32::to_int64(len) {
         return throw_range_error("out of bound")
       }
       if dataview_is_oob(data) {

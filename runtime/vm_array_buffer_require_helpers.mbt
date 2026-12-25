@@ -57,7 +57,7 @@ fn require_shared_array_buffer(
 }
 
 ///|
-fn array_buffer_data_length(data : ArrayBufferData) -> Int {
+fn array_buffer_data_length(data : ArrayBufferData) -> Int32 {
   if data.detached {
     0
   } else {
@@ -111,11 +111,11 @@ fn typed_array_is_valid_integer_index(
     return false
   }
   let len = typed_array_effective_length(data)
-  index < Int::to_double(len)
+  index < Int32::to_double(len)
 }
 
 ///|
-fn typed_array_effective_length(data : TypedArrayData) -> Int {
+fn typed_array_effective_length(data : TypedArrayData) -> Int32 {
   if typed_array_is_detached(data) {
     return 0
   }
@@ -139,7 +139,7 @@ fn typed_array_effective_length(data : TypedArrayData) -> Int {
 }
 
 ///|
-fn typed_array_effective_byte_length(data : TypedArrayData) -> Int {
+fn typed_array_effective_byte_length(data : TypedArrayData) -> Int32 {
   if typed_array_is_detached(data) {
     0
   } else {
@@ -176,7 +176,7 @@ fn dataview_is_oob(data : DataViewData) -> Bool {
 }
 
 ///|
-fn dataview_effective_length(data : DataViewData) -> Int {
+fn dataview_effective_length(data : DataViewData) -> Int32 {
   if dataview_is_detached(data) {
     return 0
   }

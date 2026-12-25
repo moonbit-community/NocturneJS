@@ -1,15 +1,15 @@
 ///|
 fn case_conv_entry(
-  code : Int,
-  conv_type : Int,
-  idx : Int,
-  v : UInt,
-) -> (Int, Int, Int, Int) {
+  code : Int32,
+  conv_type : Int32,
+  idx : Int32,
+  v : UInt32,
+) -> (Int32, Int32, Int32, Int32) {
   let is_lower = conv_type != 0
-  let typ = UInt::reinterpret_as_int((v >> (32 - 17 - 7 - 4)) & 0xfU)
-  let data = (UInt::reinterpret_as_int(v & 0xfU) << 8) |
+  let typ = UInt32::reinterpret_as_int((v >> (32 - 17 - 7 - 4)) & 0xfU)
+  let data = (UInt32::reinterpret_as_int(v & 0xfU) << 8) |
     Byte::to_int(case_conv_table2[idx])
-  let base = UInt::reinterpret_as_int(v >> (32 - 17))
+  let base = UInt32::reinterpret_as_int(v >> (32 - 17))
   let mut r0 = code
   let mut r1 = 0
   let mut r2 = 0
@@ -18,7 +18,7 @@ fn case_conv_entry(
     RUN_TYPE_U | RUN_TYPE_L | RUN_TYPE_UF | RUN_TYPE_LF => {
       let target = typ & 1
       if conv_type == target || (typ >= RUN_TYPE_UF && conv_type == 2) {
-        let mapped = UInt::reinterpret_as_int(
+        let mapped = UInt32::reinterpret_as_int(
           case_conv_table1[data] >> (32 - 17),
         )
         r0 = code - base + mapped
@@ -96,7 +96,7 @@ fn case_conv_entry(
 }
 
 ///|
-fn case_conv(code : Int, conv_type : Int) -> (Int, Int, Int, Int) {
+fn case_conv(code : Int32, conv_type : Int32) -> (Int32, Int32, Int32, Int32) {
   if code < 128 {
     let mut c = code
     if conv_type != 0 {
@@ -113,8 +113,8 @@ fn case_conv(code : Int, conv_type : Int) -> (Int, Int, Int, Int) {
   while idx_min <= idx_max {
     let idx = (idx_max + idx_min) / 2
     let v = case_conv_table1[idx]
-    let base = UInt::reinterpret_as_int(v >> (32 - 17))
-    let len = UInt::reinterpret_as_int((v >> (32 - 17 - 7)) & 0x7fU)
+    let base = UInt32::reinterpret_as_int(v >> (32 - 17))
+    let len = UInt32::reinterpret_as_int((v >> (32 - 17 - 7)) & 0x7fU)
     if code < base {
       idx_max = idx - 1
     } else if code >= base + len {
@@ -127,13 +127,13 @@ fn case_conv(code : Int, conv_type : Int) -> (Int, Int, Int, Int) {
 }
 
 ///|
-fn case_conv1(code : Int, conv_type : Int) -> Int {
+fn case_conv1(code : Int32, conv_type : Int32) -> Int32 {
   let (_, r0, _, _) = case_conv(code, conv_type)
   r0
 }
 
 ///|
-fn case_fold(code : Int, is_unicode : Bool) -> Int {
+fn case_fold(code : Int32, is_unicode : Bool) -> Int32 {
   if is_unicode {
     let (len, r0, _, _) = case_conv(code, 2)
     if len == 1 {
@@ -165,7 +165,7 @@ fn case_fold(code : Int, is_unicode : Bool) -> Int {
 }
 
 ///|
-fn unicode_canonicalize(code : Int, is_unicode : Bool) -> Int {
+fn unicode_canonicalize(code : Int32, is_unicode : Bool) -> Int32 {
   if code < 128 {
     if is_unicode {
       if code >= 65 && code <= 90 {

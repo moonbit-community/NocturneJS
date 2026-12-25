@@ -56,7 +56,7 @@ fn builtin_name_date(func : BuiltinFunction) -> String {
 }
 
 ///|
-fn builtin_length_date(func : BuiltinFunction) -> Int {
+fn builtin_length_date(func : BuiltinFunction) -> Int32 {
   match func {
     DateConstructor => 7
     DateParse => 1

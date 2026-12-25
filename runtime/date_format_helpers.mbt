@@ -1,55 +1,55 @@
 ///|
-fn pad2(value : Int) -> String {
+fn pad2(value : Int32) -> String {
   if value < 10 {
-    "0" + Int::to_string(value)
+    "0" + Int32::to_string(value)
   } else {
-    Int::to_string(value)
+    Int32::to_string(value)
   }
 }
 
 ///|
-fn pad3(value : Int) -> String {
+fn pad3(value : Int32) -> String {
   if value < 10 {
-    "00" + Int::to_string(value)
+    "00" + Int32::to_string(value)
   } else if value < 100 {
-    "0" + Int::to_string(value)
+    "0" + Int32::to_string(value)
   } else {
-    Int::to_string(value)
+    Int32::to_string(value)
   }
 }
 
 ///|
-fn pad4(value : Int) -> String {
+fn pad4(value : Int32) -> String {
   if value < 10 {
-    "000" + Int::to_string(value)
+    "000" + Int32::to_string(value)
   } else if value < 100 {
-    "00" + Int::to_string(value)
+    "00" + Int32::to_string(value)
   } else if value < 1000 {
-    "0" + Int::to_string(value)
+    "0" + Int32::to_string(value)
   } else {
-    Int::to_string(value)
+    Int32::to_string(value)
   }
 }
 
 ///|
-fn pad6(value : Int) -> String {
+fn pad6(value : Int32) -> String {
   if value < 10 {
-    "00000" + Int::to_string(value)
+    "00000" + Int32::to_string(value)
   } else if value < 100 {
-    "0000" + Int::to_string(value)
+    "0000" + Int32::to_string(value)
   } else if value < 1000 {
-    "000" + Int::to_string(value)
+    "000" + Int32::to_string(value)
   } else if value < 10000 {
-    "00" + Int::to_string(value)
+    "00" + Int32::to_string(value)
   } else if value < 100000 {
-    "0" + Int::to_string(value)
+    "0" + Int32::to_string(value)
   } else {
-    Int::to_string(value)
+    Int32::to_string(value)
   }
 }
 
 ///|
-fn format_year_min4(year : Int) -> String {
+fn format_year_min4(year : Int32) -> String {
   if year < 0 {
     "-" + pad4(-year)
   } else {
@@ -58,7 +58,7 @@ fn format_year_min4(year : Int) -> String {
 }
 
 ///|
-fn format_year_iso(year : Int) -> String {
+fn format_year_iso(year : Int32) -> String {
   if year >= 0 && year <= 9999 {
     pad4(year)
   } else {
@@ -69,7 +69,7 @@ fn format_year_iso(year : Int) -> String {
 }
 
 ///|
-fn date_weekday_from_ms(ms : Double) -> Int {
+fn date_weekday_from_ms(ms : Double) -> Int32 {
   let d = Double::to_int64(Double::trunc(ms))
   let days = floor_div(d, 86400000)
   Int64::to_int(math_mod(days + 4, 7))

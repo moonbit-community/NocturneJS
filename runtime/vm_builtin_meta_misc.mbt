@@ -29,7 +29,7 @@ fn builtin_name_misc(func : BuiltinFunction) -> String {
 }
 
 ///|
-fn builtin_length_misc(func : BuiltinFunction) -> Int {
+fn builtin_length_misc(func : BuiltinFunction) -> Int32 {
   match func {
     FunctionCall => 1
     FunctionApply => 2

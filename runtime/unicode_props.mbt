@@ -1,69 +1,69 @@
 ///|
-fn byte_at(data : Bytes, index : Int) -> Int {
+fn byte_at(data : Bytes, index : Int32) -> Int32 {
   Byte::to_int(data[index])
 }
 
 ///|
 fn add_range_exclusive(
   out : Array[Range],
-  start : Int,
-  end_exclusive : Int,
+  start : Int32,
+  end_exclusive : Int32,
 ) -> Unit {
   if start < end_exclusive {
-    out.push({ start, end: end_exclusive - 1 })
+    out.push({ start, end: end_exclusive - 1, })
   }
 }
 
 ///|
-const RUN_TYPE_U : Int = 0
+const RUN_TYPE_U : Int32 = 0
 
 ///|
-const RUN_TYPE_L : Int = 1
+const RUN_TYPE_L : Int32 = 1
 
 ///|
-const RUN_TYPE_UF : Int = 2
+const RUN_TYPE_UF : Int32 = 2
 
 ///|
-const RUN_TYPE_LF : Int = 3
+const RUN_TYPE_LF : Int32 = 3
 
 ///|
-const RUN_TYPE_UL : Int = 4
+const RUN_TYPE_UL : Int32 = 4
 
 ///|
-const RUN_TYPE_LSU : Int = 5
+const RUN_TYPE_LSU : Int32 = 5
 
 ///|
-const RUN_TYPE_U2L_399_EXT2 : Int = 6
+const RUN_TYPE_U2L_399_EXT2 : Int32 = 6
 
 ///|
-const RUN_TYPE_UF_D20 : Int = 7
+const RUN_TYPE_UF_D20 : Int32 = 7
 
 ///|
-const RUN_TYPE_UF_D1_EXT : Int = 8
+const RUN_TYPE_UF_D1_EXT : Int32 = 8
 
 ///|
-const RUN_TYPE_U_EXT : Int = 9
+const RUN_TYPE_U_EXT : Int32 = 9
 
 ///|
-const RUN_TYPE_LF_EXT : Int = 10
+const RUN_TYPE_LF_EXT : Int32 = 10
 
 ///|
-const RUN_TYPE_UF_EXT2 : Int = 11
+const RUN_TYPE_UF_EXT2 : Int32 = 11
 
 ///|
-const RUN_TYPE_LF_EXT2 : Int = 12
+const RUN_TYPE_LF_EXT2 : Int32 = 12
 
 ///|
-const RUN_TYPE_UF_EXT3 : Int = 13
+const RUN_TYPE_UF_EXT3 : Int32 = 13
 
 ///|
-const CASE_U : Int = 1
+const CASE_U : Int32 = 1
 
 ///|
-const CASE_L : Int = 2
+const CASE_L : Int32 = 2
 
 ///|
-const CASE_F : Int = 4
+const CASE_F : Int32 = 4
 
 ///|
 fn ranges_invert(ranges : Array[Range]) -> Array[Range] {
@@ -72,28 +72,28 @@ fn ranges_invert(ranges : Array[Range]) -> Array[Range] {
   let mut start = 0
   for r in normalized {
     if start < r.start {
-      result.push({ start, end: r.start - 1 })
+      result.push({ start, end: r.start - 1, })
     }
     start = r.end + 1
   }
   let max_codepoint = 0x10ffff
   if start <= max_codepoint {
-    result.push({ start, end: max_codepoint })
+    result.push({ start, end: max_codepoint, })
   }
   result
 }
 
 ///|
-let unicode_prop_name_map_ref : Ref[Map[String, Int]?] = Ref(None)
+let unicode_prop_name_map_ref : Ref[Map[String, Int32]?] = Ref(None)
 
 ///|
-let unicode_gc_name_map_ref : Ref[Map[String, Int]?] = Ref(None)
+let unicode_gc_name_map_ref : Ref[Map[String, Int32]?] = Ref(None)
 
 ///|
-let unicode_script_name_map_ref : Ref[Map[String, Int]?] = Ref(None)
+let unicode_script_name_map_ref : Ref[Map[String, Int32]?] = Ref(None)
 
 ///|
-let unicode_sequence_name_map_ref : Ref[Map[String, Int]?] = Ref(None)
+let unicode_sequence_name_map_ref : Ref[Map[String, Int32]?] = Ref(None)
 
 ///|
 let unicode_prop_set_cache_ref : Ref[Map[String, ClassSet]?] = Ref(None)
@@ -111,21 +111,21 @@ let unicode_sequence_set_cache_ref : Ref[Map[String, ClassSet]?] = Ref(None)
 let unicode_script_ext_set_cache_ref : Ref[Map[String, ClassSet]?] = Ref(None)
 
 ///|
-fn unicode_name_map(table : String) -> Map[String, Int] {
+fn unicode_name_map(table : String) -> Map[String, Int32] {
   let map = Map::Map([])
   let len = table.length()
   let mut pos = 0
   let mut entry = 0
   while pos < len {
     let start = pos
-    while pos < len && UInt16::to_int(table.code_unit_at(pos)) != 0 {
+    while pos < len && UInt16::to_int(table[pos]) != 0 {
       pos = pos + 1
     }
     let end = pos
     let mut seg_start = start
     let mut i = start
     while i <= end {
-      if i == end || UInt16::to_int(table.code_unit_at(i)) == 44 { // ','
+      if i == end || UInt16::to_int(table[i]) == 44 { // ','
         if seg_start < i {
           let name = table.unsafe_substring(start=seg_start, end=i)
           map.set(name, entry)
@@ -142,10 +142,10 @@ fn unicode_name_map(table : String) -> Map[String, Int] {
 
 ///|
 fn unicode_name_map_from_ref(
-  cell : Ref[Map[String, Int]?],
+  cell : Ref[Map[String, Int32]?],
   table : String,
-) -> Map[String, Int] {
-  let mut result : Map[String, Int] = Map([])
+) -> Map[String, Int32] {
+  let mut result : Map[String, Int32] = Map([])
   cell.update(fn(current) {
     match current {
       Some(map) => {
@@ -201,7 +201,7 @@ fn unicode_class_set_cache_set(
 }
 
 ///|
-fn unicode_prop_name_index(name : String) -> Int? {
+fn unicode_prop_name_index(name : String) -> Int32? {
   let map = unicode_name_map_from_ref(
     unicode_prop_name_map_ref, unicode_prop_name_table,
   )
@@ -209,7 +209,7 @@ fn unicode_prop_name_index(name : String) -> Int? {
 }
 
 ///|
-fn unicode_gc_name_index(name : String) -> Int? {
+fn unicode_gc_name_index(name : String) -> Int32? {
   let map = unicode_name_map_from_ref(
     unicode_gc_name_map_ref, unicode_gc_name_table,
   )
@@ -217,7 +217,7 @@ fn unicode_gc_name_index(name : String) -> Int? {
 }
 
 ///|
-fn unicode_script_name_index(name : String) -> Int? {
+fn unicode_script_name_index(name : String) -> Int32? {
   let map = unicode_name_map_from_ref(
     unicode_script_name_map_ref, unicode_script_name_table,
   )
@@ -225,7 +225,7 @@ fn unicode_script_name_index(name : String) -> Int? {
 }
 
 ///|
-fn unicode_sequence_name_index(name : String) -> Int? {
+fn unicode_sequence_name_index(name : String) -> Int32? {
   let map = unicode_name_map_from_ref(
     unicode_sequence_name_map_ref, unicode_sequence_prop_name_table,
   )
@@ -233,7 +233,7 @@ fn unicode_sequence_name_index(name : String) -> Int? {
 }
 
 ///|
-fn unicode_gc_mask_table() -> Array[Int] {
+fn unicode_gc_mask_table() -> Array[Int32] {
   [
     (1 << UNICODE_GC_Lu) | (1 << UNICODE_GC_Ll) | (1 << UNICODE_GC_Lt),
     (1 << UNICODE_GC_Lu) |
@@ -264,7 +264,7 @@ fn unicode_gc_mask_table() -> Array[Int] {
 }
 
 ///|
-fn unicode_general_category_ranges(gc_mask : Int) -> Array[Range] {
+fn unicode_general_category_ranges(gc_mask : Int32) -> Array[Range] {
   let ranges : Array[Range] = []
   let data = unicode_gc_table
   let mut i = 0
@@ -330,7 +330,7 @@ fn unicode_general_category_set(name : String) -> ClassSet? {
         masks[index - UNICODE_GC_LC]
       }
       let ranges = unicode_general_category_ranges(mask)
-      let result = ClassSet::{ ranges, strings: [] }
+      let result = ClassSet::{ ranges, strings: [], }
       unicode_class_set_cache_set(unicode_gc_set_cache_ref, name, result)
       Some(result)
     }
@@ -338,7 +338,7 @@ fn unicode_general_category_set(name : String) -> ClassSet? {
 }
 
 ///|
-fn unicode_prop_ranges(prop_idx : Int) -> Array[Range] {
+fn unicode_prop_ranges(prop_idx : Int32) -> Array[Range] {
   if prop_idx < 0 || prop_idx >= unicode_prop_tables.length() {
     return []
   }
@@ -385,7 +385,7 @@ fn unicode_prop_ranges(prop_idx : Int) -> Array[Range] {
 }
 
 ///|
-fn unicode_script_ranges(script_idx : Int, is_ext : Bool) -> Array[Range] {
+fn unicode_script_ranges(script_idx : Int32, is_ext : Bool) -> Array[Range] {
   let mut ranges : Array[Range] = []
   let data = unicode_script_table
   let mut i = 0
@@ -485,7 +485,7 @@ fn unicode_script_set(name : String, is_ext : Bool) -> ClassSet? {
     None => None
     Some(index) => {
       let ranges = unicode_script_ranges(index, is_ext)
-      let result = ClassSet::{ ranges, strings: [] }
+      let result = ClassSet::{ ranges, strings: [], }
       unicode_class_set_cache_set(cache_ref, name, result)
       Some(result)
     }
@@ -494,9 +494,9 @@ fn unicode_script_set(name : String, is_ext : Bool) -> ClassSet? {
 
 ///|
 priv enum PropOp {
-  Gc(Int)
-  Prop(Int)
-  Case(Int)
+  Gc(Int32)
+  Prop(Int32)
+  Case(Int32)
   Union
   Inter
   Xor
@@ -511,12 +511,12 @@ fn ranges_xor(a : Array[Range], b : Array[Range]) -> Array[Range] {
 }
 
 ///|
-fn unicode_case_ranges(case_mask : Int) -> Array[Range] {
+fn unicode_case_ranges(case_mask : Int32) -> Array[Range] {
   let ranges : Array[Range] = []
   if case_mask == 0 {
     return ranges
   }
-  let run_mask : ReadOnlyArray[Int] = [
+  let run_mask : ReadOnlyArray[Int32] = [
     (1 << RUN_TYPE_U) |
     (1 << RUN_TYPE_UF) |
     (1 << RUN_TYPE_UL) |
@@ -555,9 +555,9 @@ fn unicode_case_ranges(case_mask : Int) -> Array[Range] {
     i = i + 1
   }
   for v in case_conv_table1 {
-    let typ = UInt::reinterpret_as_int((v >> (32 - 17 - 7 - 4)) & 0xfU)
-    let code = UInt::reinterpret_as_int(v >> (32 - 17))
-    let len = UInt::reinterpret_as_int((v >> (32 - 17 - 7)) & 0x7fU)
+    let typ = UInt32::reinterpret_as_int((v >> (32 - 17 - 7 - 4)) & 0xfU)
+    let code = UInt32::reinterpret_as_int(v >> (32 - 17))
+    let len = UInt32::reinterpret_as_int((v >> (32 - 17 - 7)) & 0x7fU)
     if ((mask >> typ) & 1) == 0 {
       continue
     }
@@ -817,7 +817,7 @@ fn unicode_prop_set(name : String) -> ClassSet? {
       } else {
         return None
       }
-      let result = ClassSet::{ ranges, strings: [] }
+      let result = ClassSet::{ ranges, strings: [], }
       unicode_class_set_cache_set(unicode_prop_set_cache_ref, name, result)
       Some(result)
     }
@@ -828,13 +828,13 @@ fn unicode_prop_set(name : String) -> ClassSet? {
 fn add_sequence(
   strings : Array[String],
   seen : Map[String, Bool],
-  seq : Array[Int],
-  len : Int,
+  seq : Array[Int32],
+  len : Int32,
 ) -> Unit {
   let sb = StringBuilder()
   let mut i = 0
   while i < len {
-    sb.write_char(Int::unsafe_to_char(seq[i]))
+    sb.write_char(Int32::unsafe_to_char(seq[i]))
     i = i + 1
   }
   let value = sb.to_string()
@@ -859,7 +859,7 @@ fn unicode_sequence_prop_set(name : String) -> ClassSet? {
     Some(index) => {
       let strings : Array[String] = []
       let seen = Map::Map([])
-      let seq : Array[Int] = Array::make(32, 0)
+      let seq : Array[Int32] = Array::make(32, 0)
       match index {
         UNICODE_SEQUENCE_PROP_Basic_Emoji => {
           let ranges1 = unicode_prop_ranges(UNICODE_PROP_Basic_Emoji1)
@@ -921,7 +921,7 @@ fn unicode_sequence_prop_set(name : String) -> ClassSet? {
             let mut k = 0
             let mut mod = 0
             let mut mod_count = 0
-            let mod_pos : FixedArray[Int] = [0, 0]
+            let mod_pos : FixedArray[Int32] = [0, 0]
             let mut hc_pos = -1
             let mut j = 0
             while j < len {
@@ -1055,7 +1055,7 @@ fn unicode_sequence_prop_set(name : String) -> ClassSet? {
         }
         _ => ()
       }
-      let result = ClassSet::{ ranges: [], strings }
+      let result = ClassSet::{ ranges: [], strings, }
       unicode_class_set_cache_set(unicode_sequence_set_cache_ref, name, result)
       Some(result)
     }
@@ -1063,7 +1063,7 @@ fn unicode_sequence_prop_set(name : String) -> ClassSet? {
 }
 
 ///|
-fn name_for_sequence(idx : Int) -> String {
+fn name_for_sequence(idx : Int32) -> String {
   let names : ReadOnlyArray[String] = [
     "Basic_Emoji", "Emoji_Keycap_Sequence", "RGI_Emoji_Modifier_Sequence", "RGI_Emoji_Flag_Sequence",
     "RGI_Emoji_Tag_Sequence", "RGI_Emoji_ZWJ_Sequence", "RGI_Emoji",

@@ -80,7 +80,7 @@ fn date_make_utc_from_fields(
   minute : Double,
   second : Double,
   millisecond : Double,
-  adjust_year? : Bool = false,
+  adjust_year~ : Bool = false,
 ) -> Double {
   if !is_finite(year) ||
     !is_finite(month) ||
@@ -137,16 +137,18 @@ fn date_make_utc_from_fields(
 }
 
 ///|
-fn date_fields_from_ms(ms : Double) -> (Int, Int, Int, Int, Int, Int, Int) {
+fn date_fields_from_ms(
+  ms : Double,
+) -> (Int32, Int32, Int32, Int32, Int32, Int32, Int32) {
   let d = Double::to_int64(Double::trunc(ms))
   let mut h = math_mod(d, 86400000)
   let days = (d - h) / 86400000
   let milli = Int64::to_int(math_mod(h, 1000))
-  h = (h - Int::to_int64(milli)) / 1000
+  h = (h - Int32::to_int64(milli)) / 1000
   let sec = Int64::to_int(math_mod(h, 60))
-  h = (h - Int::to_int64(sec)) / 60
+  h = (h - Int32::to_int64(sec)) / 60
   let min = Int64::to_int(math_mod(h, 60))
-  h = (h - Int::to_int64(min)) / 60
+  h = (h - Int32::to_int64(min)) / 60
   let hour = Int64::to_int(h)
   let (year_i64, day_of_year) = year_from_days(days)
   let mut month = 0

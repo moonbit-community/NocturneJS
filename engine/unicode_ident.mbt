@@ -1,22 +1,22 @@
 ///|
 priv struct Range {
-  start : Int
-  end : Int
+  start : Int32
+  end : Int32
 }
 
 ///|
-fn byte_at(data : Bytes, index : Int) -> Int {
+fn byte_at(data : Bytes, index : Int32) -> Int32 {
   Byte::to_int(data[index])
 }
 
 ///|
 fn add_range_exclusive(
   out : Array[Range],
-  start : Int,
-  end_exclusive : Int,
+  start : Int32,
+  end_exclusive : Int32,
 ) -> Unit {
   if start < end_exclusive {
-    out.push({ start, end: end_exclusive - 1 })
+    out.push({ start, end: end_exclusive - 1, })
   }
 }
 
@@ -40,7 +40,7 @@ fn ranges_normalize(ranges : Array[Range]) -> Array[Range] {
     let next = sorted[i]
     if next.start <= current.end + 1 {
       if next.end > current.end {
-        current = { start: current.start, end: next.end }
+        current = { start: current.start, end: next.end, }
       }
     } else {
       result.push(current)
@@ -53,7 +53,7 @@ fn ranges_normalize(ranges : Array[Range]) -> Array[Range] {
 }
 
 ///|
-fn ranges_contains(ranges : Array[Range], code : Int) -> Bool {
+fn ranges_contains(ranges : Array[Range], code : Int32) -> Bool {
   for r in ranges {
     if code >= r.start && code <= r.end {
       return true
@@ -257,11 +257,11 @@ let id_continue_ranges : Array[Range] = unicode_prop_ranges(
 )
 
 ///|
-pub fn unicode_is_ident_start(code : Int) -> Bool {
+pub fn unicode_is_ident_start(code : Int32) -> Bool {
   ranges_contains(id_start_ranges, code)
 }
 
 ///|
-pub fn unicode_is_ident_continue(code : Int) -> Bool {
+pub fn unicode_is_ident_continue(code : Int32) -> Bool {
   unicode_is_ident_start(code) || ranges_contains(id_continue_ranges, code)
 }

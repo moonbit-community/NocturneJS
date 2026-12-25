@@ -20,12 +20,12 @@ fn build_arg_list(value : Value) -> Array[Value] raise {
   let len_num = to_number(len_value)
   let mut len = 0
   if !(Double::is_nan(len_num) || len_num < 0.0) {
-    len = Int::max(0, Int64::to_int(Double::to_int64(Double::trunc(len_num))))
+    len = Int32::max(0, Int64::to_int(Double::to_int64(Double::trunc(len_num))))
   }
   let args : Array[Value] = Array::make(len, Undefined)
   let mut i = 0
   while i < len {
-    args[i] = property_get(target, Int::to_string(i))
+    args[i] = property_get(target, Int32::to_string(i))
     i = i + 1
   }
   args
@@ -35,7 +35,7 @@ fn build_arg_list(value : Value) -> Array[Value] raise {
 fn call_bound_function(
   bound : BoundFunctionValue,
   args : Array[Value],
-  new_target? : Value = Undefined,
+  new_target~ : Value = Undefined,
 ) -> Value raise {
   let final_args : Array[Value] = []
   for value in bound.bound_args {
@@ -67,7 +67,7 @@ fn call_value_with_this(
   value : Value,
   args : Array[Value],
   this_value : Value,
-  new_target? : Value = Undefined,
+  new_target~ : Value = Undefined,
 ) -> Value raise {
   match value {
     Function(func) =>
@@ -446,13 +446,7 @@ fn call_user_function_with_this_twoargs_arrow_simple_cached(
   let result = with_env_value(frame, fn() raise {
     let mut i = 0
     while i < func.params.length() {
-      let value = if i == 0 {
-        arg0
-      } else if i == 1 {
-        arg1
-      } else {
-        Undefined
-      }
+      let value = if i == 0 { arg0 } else if i == 1 { arg1 } else { Undefined }
       assign_var_binding(frame, func.params[i].binding, value, false)
       i = i + 1
     }
@@ -588,7 +582,7 @@ fn call_value_with_this_twoargs(
   this_value : Value,
   arg0 : Value,
   arg1 : Value,
-  new_target? : Value = Undefined,
+  new_target~ : Value = Undefined,
 ) -> Value raise {
   match value {
     Function(func) =>
@@ -631,7 +625,7 @@ fn call_async_function(
     let gen_value = new_generator_value(func, args, this_value, new_target)
     match gen_value {
       Object(obj) => {
-        async_function_data_set(obj.id, { resolve, reject })
+        async_function_data_set(obj.id, { resolve, reject, })
         async_function_resume(obj, Next(Undefined))
       }
       _ => {

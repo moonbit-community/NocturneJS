@@ -118,12 +118,10 @@ fn with_class_field_init_context(f : () -> Value raise) -> Value raise {
     }
     None => ()
   }
-  defer {
-    match current {
-      Some(func) => func.in_class_field_init = saved_flag
-      None => ()
-    }
-  }
+  defer (match current {
+    Some(func) => func.in_class_field_init = saved_flag
+    None => ()
+  })
   f()
 }
 
@@ -140,12 +138,10 @@ fn with_class_field_init_context_step(f : () -> GenStep raise) -> GenStep raise 
     None => ()
   }
   let step = {
-    errdefer {
-      match current {
-        Some(func) => func.in_class_field_init = saved_flag
-        None => ()
-      }
-    }
+    errdefer (match current {
+      Some(func) => func.in_class_field_init = saved_flag
+      None => ()
+    })
     f()
   }
   gen_bind_noraise(step, fn(control) {

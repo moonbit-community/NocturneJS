@@ -8,7 +8,7 @@ let async_iterator_proto_ref : Ref[ObjectValue?] = Ref(None)
 let async_from_sync_iterator_proto_ref : Ref[ObjectValue?] = Ref(None)
 
 ///|
-let async_iterator_proto_env_ref : Ref[Map[Int, ObjectValue]] = Ref(Map([]))
+let async_iterator_proto_env_ref : Ref[Map[Int32, ObjectValue]] = Ref(Map([]))
 
 ///|
 let iterator_concat_proto_ref : Ref[ObjectValue?] = Ref(None)

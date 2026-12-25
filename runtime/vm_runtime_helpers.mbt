@@ -1,5 +1,5 @@
 ///|
-fn alloc_id() -> Int {
+fn alloc_id() -> Int32 {
   let mut id = 0
   id_ref.update(fn(current) {
     id = current
@@ -49,7 +49,7 @@ fn realm_env_from_env(env : Env) -> Env {
 ///|
 fn new_throw_type_error_value_for_env(env : Env) -> Value {
   let props = props_new()
-  props_set(props, "length", property_data_const(Number(Int::to_double(0))))
+  props_set(props, "length", property_data_const(Number(Int32::to_double(0))))
   props_set(props, "name", property_data_const(String("")))
   let proto = match function_proto_for_env(env) {
     Some(value) => Some(value)
@@ -89,9 +89,9 @@ fn throw_type_error_value_for_env(env : Env) -> Value {
 }
 
 ///|
-fn template_registry_for_env(env : Env) -> Map[Int, Value] {
+fn template_registry_for_env(env : Env) -> Map[Int32, Value] {
   let realm_env = realm_env_from_env(env)
-  let mut registry : Map[Int, Value]? = None
+  let mut registry : Map[Int32, Value]? = None
   template_registry_ref.update(fn(table) {
     registry = table.get(realm_env.id)
     table
@@ -110,7 +110,7 @@ fn template_registry_for_env(env : Env) -> Map[Int, Value] {
 }
 
 ///|
-fn throw_type_error_set(env_id : Int, value : Value) -> Unit {
+fn throw_type_error_set(env_id : Int32, value : Value) -> Unit {
   throw_type_error_ref.update(fn(table) {
     match table.get(env_id) {
       Some(existing) => rc_decref_value(existing)
@@ -134,8 +134,8 @@ fn throw_type_error_clear() -> Unit {
 
 ///|
 fn template_registry_set(
-  registry : Map[Int, Value],
-  site_id : Int,
+  registry : Map[Int32, Value],
+  site_id : Int32,
   value : Value,
 ) -> Unit {
   match registry.get(site_id) {

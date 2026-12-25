@@ -1,5 +1,5 @@
 ///|
-let date_pool_limit : Int = 1024
+let date_pool_limit : Int32 = 1024
 
 ///|
 let date_pool_ref : Ref[Array[ObjectValue]] = Ref([])
@@ -32,7 +32,7 @@ fn date_pool_put(obj : ObjectValue) -> Unit {
 ///|
 fn new_string_object(
   value : String,
-  proto? : Value? = value_from_object(string_proto()),
+  proto~ : Value? = value_from_object(string_proto()),
 ) -> Value {
   let obj = register_object_value({
     id: alloc_id(),
@@ -75,7 +75,7 @@ fn new_string_object(
 ///|
 fn new_number_object(
   value : Double,
-  proto? : Value? = value_from_object(number_proto()),
+  proto~ : Value? = value_from_object(number_proto()),
 ) -> Value {
   let obj = register_object_value({
     id: alloc_id(),
@@ -118,7 +118,7 @@ fn new_number_object(
 ///|
 fn new_date_value(
   value : Double,
-  proto? : Value? = value_from_object(date_proto()),
+  proto~ : Value? = value_from_object(date_proto()),
 ) -> Value {
   match date_pool_take() {
     Some(obj) => {
@@ -165,7 +165,7 @@ fn new_date_value(
 ///|
 fn new_bool_object(
   value : Bool,
-  proto? : Value? = value_from_object(bool_proto()),
+  proto~ : Value? = value_from_object(bool_proto()),
 ) -> Value {
   let obj = register_object_value({
     id: alloc_id(),
@@ -208,7 +208,7 @@ fn new_bool_object(
 ///|
 fn new_bigint_object(
   value : @bigint.BigInt,
-  proto? : Value? = value_from_object(bigint_proto()),
+  proto~ : Value? = value_from_object(bigint_proto()),
 ) -> Value {
   let obj = register_object_value({
     id: alloc_id(),
@@ -251,7 +251,7 @@ fn new_bigint_object(
 ///|
 fn new_symbol_object(
   value : SymbolValue,
-  proto? : Value? = value_from_object(symbol_proto()),
+  proto~ : Value? = value_from_object(symbol_proto()),
 ) -> Value {
   let obj = register_object_value({
     id: alloc_id(),

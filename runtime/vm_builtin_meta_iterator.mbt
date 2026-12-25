@@ -37,7 +37,7 @@ fn builtin_name_iterator(func : BuiltinFunction) -> String {
 }
 
 ///|
-fn builtin_length_iterator(func : BuiltinFunction) -> Int {
+fn builtin_length_iterator(func : BuiltinFunction) -> Int32 {
   match func {
     IteratorReturnSelf => 0
     AsyncIteratorReturnSelf => 0

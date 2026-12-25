@@ -4,7 +4,7 @@ priv struct JsonStringifyState {
   mut indent : String
   mut replacer : Value
   mut property_list : Array[String]?
-  stack : Array[Int]
+  stack : Array[Int32]
 }
 
 ///|
@@ -143,7 +143,7 @@ fn json_quote_string(text : String) -> String {
 }
 
 ///|
-fn json_stack_contains(stack : Array[Int], id : Int) -> Bool {
+fn json_stack_contains(stack : Array[Int32], id : Int32) -> Bool {
   for entry in stack {
     if entry == id {
       return true
@@ -387,7 +387,7 @@ fn json_stringify_value(value : Value) -> String raise {
 }
 
 ///|
-fn json_indent_prefix(indent : String, level : Int) -> String {
+fn json_indent_prefix(indent : String, level : Int32) -> String {
   if indent.is_empty() || level <= 0 {
     ""
   } else {
@@ -399,7 +399,7 @@ fn json_indent_prefix(indent : String, level : Int) -> String {
 fn json_stringify_value_with_indent(
   value : Value,
   indent : String,
-  level : Int,
+  level : Int32,
 ) -> String raise {
   match value {
     Null => "null"
@@ -433,7 +433,7 @@ fn json_stringify_array(arr : ArrayValue) -> String raise {
     if i > 0 {
       sb.write_char(',')
     }
-    let name = Int::to_string(i)
+    let name = Int32::to_string(i)
     let mut value_opt : Value? = None
     match props_get(arr.props, name) {
       Some(prop) => value_opt = Some(prop.value)
@@ -468,7 +468,7 @@ fn json_stringify_array(arr : ArrayValue) -> String raise {
 fn json_stringify_array_with_indent(
   arr : ArrayValue,
   indent : String,
-  level : Int,
+  level : Int32,
 ) -> String raise {
   if indent.is_empty() {
     return json_stringify_array(arr)
@@ -485,7 +485,7 @@ fn json_stringify_array_with_indent(
       sb.write_string(",\n")
     }
     let mut rendered = "null"
-    let name = Int::to_string(i)
+    let name = Int32::to_string(i)
     let mut value_opt : Value? = None
     match props_get(arr.props, name) {
       Some(prop) => value_opt = Some(prop.value)
@@ -565,7 +565,7 @@ fn json_stringify_object(obj : ObjectValue) -> String raise {
 fn json_stringify_object_with_indent(
   obj : ObjectValue,
   indent : String,
-  level : Int,
+  level : Int32,
 ) -> String raise {
   if indent.is_empty() {
     return json_stringify_object(obj)
@@ -623,7 +623,7 @@ fn json_stringify_arguments(args : ArgumentsValue) -> String raise {
             sb.write_char(',')
           }
           sb.write_char('"')
-          sb.write_string(Int::to_string(i))
+          sb.write_string(Int32::to_string(i))
           sb.write_string("\":")
           sb.write_string(rendered)
           has_any = true
@@ -686,7 +686,7 @@ fn json_stringify_arguments(args : ArgumentsValue) -> String raise {
 fn json_stringify_arguments_with_indent(
   args : ArgumentsValue,
   indent : String,
-  level : Int,
+  level : Int32,
 ) -> String raise {
   if indent.is_empty() {
     return json_stringify_arguments(args)
@@ -707,7 +707,7 @@ fn json_stringify_arguments_with_indent(
           }
           sb.write_string(inner_indent)
           sb.write_char('"')
-          sb.write_string(Int::to_string(i))
+          sb.write_string(Int32::to_string(i))
           sb.write_string("\": ")
           sb.write_string(rendered)
           has_any = true
@@ -787,7 +787,7 @@ fn json_stringify_member(value : Value) -> String? raise {
 fn json_stringify_member_with_indent(
   value : Value,
   indent : String,
-  level : Int,
+  level : Int32,
 ) -> String? raise {
   match value {
     Undefined => None
@@ -805,7 +805,7 @@ fn json_escape(value : String) -> String {
   let len = value.length()
   let mut i = 0
   while i < len {
-    let unit = UInt16::to_int(value.code_unit_at(i))
+    let unit = UInt16::to_int(value[i])
     if unit == 0x22 {
       sb.write_string("\\\"")
       i = i + 1
@@ -843,7 +843,7 @@ fn json_escape(value : String) -> String {
     }
     if is_lead_surrogate(unit) {
       if i + 1 < len {
-        let next = UInt16::to_int(value.code_unit_at(i + 1))
+        let next = UInt16::to_int(value[i + 1])
         if is_trail_surrogate(next) {
           sb.write_string(value.unsafe_substring(start=i, end=i + 2))
           i = i + 2
@@ -871,7 +871,7 @@ fn json_escape(value : String) -> String {
 }
 
 ///|
-fn unicode_escape(code : Int) -> String {
+fn unicode_escape(code : Int32) -> String {
   let sb = StringBuilder()
   sb.write_string("\\u")
   sb.write_char(hex_digit((code >> 12) & 0x0f))

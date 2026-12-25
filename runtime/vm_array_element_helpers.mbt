@@ -80,11 +80,11 @@ fn typed_array_get_with_receiver(
 }
 
 ///|
-fn arguments_has_index(args : ArgumentsValue, index : Int) -> Bool {
+fn arguments_has_index(args : ArgumentsValue, index : Int32) -> Bool {
   if index < 0 {
     return false
   }
-  let name = Int::to_string(index)
+  let name = Int32::to_string(index)
   if props_contains(args.props, name) {
     return true
   }
@@ -98,7 +98,7 @@ fn arguments_has_index(args : ArgumentsValue, index : Int) -> Bool {
 }
 
 ///|
-fn arguments_index_value(args : ArgumentsValue, index : Int) -> Value {
+fn arguments_index_value(args : ArgumentsValue, index : Int32) -> Value {
   if index < 0 || index >= args.elements.length() {
     return Undefined
   }
@@ -111,7 +111,7 @@ fn arguments_index_value(args : ArgumentsValue, index : Int) -> Value {
       None => return Undefined
     }
   }
-  let name = Int::to_string(index)
+  let name = Int32::to_string(index)
   match props_get(args.props, name) {
     Some(prop) => prop.value
     None =>
@@ -174,7 +174,7 @@ fn array_set_index_fast(
   value : Value,
 ) -> Bool? {
   let max_dense_index = 2147483646
-  if index64 < 0L || index64 > Int::to_int64(max_dense_index) {
+  if index64 < 0L || index64 > Int32::to_int64(max_dense_index) {
     return None
   }
   if !array_can_fast_index_get(arr) {
@@ -212,7 +212,7 @@ fn array_set_index_fast(
     rc_incref_value(value)
     arr.elements.push(Some(value))
   }
-  let elem_len = Int::to_int64(arr.elements.length())
+  let elem_len = Int32::to_int64(arr.elements.length())
   let new_len = if elem_len > current_len { elem_len } else { current_len }
   set_length_prop(arr.props, Number(Int64::to_double(new_len)))
   Some(true)
@@ -225,7 +225,7 @@ fn arguments_set_index_fast(
   value : Value,
 ) -> Bool? raise {
   let max_int = 2147483647
-  if index64 < 0L || index64 > Int::to_int64(max_int) {
+  if index64 < 0L || index64 > Int32::to_int64(max_int) {
     return None
   }
   if props_has_index_props(args.props) {

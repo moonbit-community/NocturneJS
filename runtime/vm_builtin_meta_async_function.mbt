@@ -8,7 +8,7 @@ fn builtin_name_async_function(func : BuiltinFunction) -> String {
 }
 
 ///|
-fn builtin_length_async_function(func : BuiltinFunction) -> Int {
+fn builtin_length_async_function(func : BuiltinFunction) -> Int32 {
   match func {
     AsyncFunctionConstructor => 1
     AsyncFunctionResolveFunction => 1

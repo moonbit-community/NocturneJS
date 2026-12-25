@@ -60,7 +60,7 @@ fn builtin_name_string(func : BuiltinFunction) -> String {
 }
 
 ///|
-fn builtin_length_string(func : BuiltinFunction) -> Int {
+fn builtin_length_string(func : BuiltinFunction) -> Int32 {
   match func {
     StringConstructor => 1
     StringFromCharCode => 1

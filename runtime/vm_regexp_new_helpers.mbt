@@ -3,7 +3,7 @@ fn new_regexp_value(
   pattern : String,
   flags : String,
   proto : Value?,
-  offset? : Int = -1,
+  offset~ : Int32 = -1,
 ) -> Value raise {
   let data = try regexp_data_from_pattern(pattern, flags) catch {
     ThrowSignal(value) => {

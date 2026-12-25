@@ -1,10 +1,10 @@
 ///|
-fn is_line_terminator(code : Int) -> Bool {
+fn is_line_terminator(code : Int32) -> Bool {
   code == 10 || code == 13 || code == 0x2028 || code == 0x2029
 }
 
 ///|
-fn is_word_char(code : Int) -> Bool {
+fn is_word_char(code : Int32) -> Bool {
   (code >= 48 && code <= 57) ||
   (code >= 65 && code <= 90) ||
   (code >= 97 && code <= 122) ||
@@ -12,7 +12,7 @@ fn is_word_char(code : Int) -> Bool {
 }
 
 ///|
-fn is_word_char_for_flags(code : Int, flags : RegexpFlags) -> Bool {
+fn is_word_char_for_flags(code : Int32, flags : RegexpFlags) -> Bool {
   if code < 256 {
     return is_word_char(code)
   }
@@ -23,7 +23,7 @@ fn is_word_char_for_flags(code : Int, flags : RegexpFlags) -> Bool {
 }
 
 ///|
-fn hex_digit_value(code : Int) -> Int? {
+fn hex_digit_value(code : Int32) -> Int32? {
   if code >= 48 && code <= 57 {
     Some(code - 48)
   } else if code >= 65 && code <= 70 {
@@ -36,7 +36,7 @@ fn hex_digit_value(code : Int) -> Int? {
 }
 
 ///|
-fn parse_hex(p : RegexpParser, count : Int) -> Int? {
+fn parse_hex(p : RegexpParser, count : Int32) -> Int32? {
   let mut value = 0
   let mut i = 0
   while i < count {
@@ -54,9 +54,9 @@ fn parse_hex(p : RegexpParser, count : Int) -> Int? {
 }
 
 ///|
-fn parse_decimal(p : RegexpParser) -> Int? {
+fn parse_decimal(p : RegexpParser) -> Int32? {
   let max_int = 2147483647
-  let max_int64 = Int::to_int64(max_int)
+  let max_int64 = Int32::to_int64(max_int)
   let mut value = 0L
   let mut found = false
   while true {
@@ -65,7 +65,7 @@ fn parse_decimal(p : RegexpParser) -> Int? {
         if code >= 48 && code <= 57 {
           let _ = parser_next(p)
           if value < max_int64 {
-            value = value * 10L + Int::to_int64(code - 48)
+            value = value * 10L + Int32::to_int64(code - 48)
             if value > max_int64 {
               value = max_int64
             }
@@ -92,12 +92,12 @@ fn class_set_digits() -> ClassSet {
 ///|
 fn class_set_word() -> ClassSet {
   let ranges = [
-    Range::{ start: 48, end: 57 },
-    { start: 65, end: 90 },
-    { start: 95, end: 95 },
-    { start: 97, end: 122 },
+    Range::{ start: 48, end: 57, },
+    { start: 65, end: 90, },
+    { start: 95, end: 95, },
+    { start: 97, end: 122, },
   ]
-  { ranges, strings: [] }
+  { ranges, strings: [], }
 }
 
 ///|
@@ -129,18 +129,18 @@ fn class_set_is_word_complement(set : ClassSet) -> Bool {
 ///|
 fn class_set_space() -> ClassSet {
   let ranges = [
-    Range::{ start: 9, end: 13 },
-    { start: 32, end: 32 },
-    { start: 0x00A0, end: 0x00A0 },
-    { start: 0x1680, end: 0x1680 },
-    { start: 0x2000, end: 0x200A },
-    { start: 0x2028, end: 0x2029 },
-    { start: 0x202F, end: 0x202F },
-    { start: 0x205F, end: 0x205F },
-    { start: 0x3000, end: 0x3000 },
-    { start: 0xFEFF, end: 0xFEFF },
+    Range::{ start: 9, end: 13, },
+    { start: 32, end: 32, },
+    { start: 0x00A0, end: 0x00A0, },
+    { start: 0x1680, end: 0x1680, },
+    { start: 0x2000, end: 0x200A, },
+    { start: 0x2028, end: 0x2029, },
+    { start: 0x202F, end: 0x202F, },
+    { start: 0x205F, end: 0x205F, },
+    { start: 0x3000, end: 0x3000, },
+    { start: 0xFEFF, end: 0xFEFF, },
   ]
-  { ranges, strings: [] }
+  { ranges, strings: [], }
 }
 
 ///|
@@ -171,7 +171,7 @@ fn parse_unicode_property(p : RegexpParser, inverted : Bool) -> ClassSet raise {
           (code >= 97 && code <= 122) ||
           code == 95 {
           let _ = parser_next(p)
-          sb.write_char(Int::unsafe_to_char(code))
+          sb.write_char(Int32::unsafe_to_char(code))
         } else {
           fail("regexp parse error")
         }
@@ -317,7 +317,7 @@ fn parse_group_name(p : RegexpParser) -> String raise {
           if value > 0x10ffff {
             fail("regexp parse error")
           }
-          let ch = Int::unsafe_to_char(value)
+          let ch = Int32::unsafe_to_char(value)
           if first {
             if !is_ident_start_char(ch) {
               fail("regexp parse error")
@@ -349,7 +349,7 @@ fn is_duplicate_group_name(p : RegexpParser, name : String) -> Bool {
 fn register_group_name(
   p : RegexpParser,
   name : String,
-  capture_index : Int,
+  capture_index : Int32,
 ) -> Unit {
   p.name_scopes.set(name, p.group_name_scope)
   let indices = match p.name_indices.get(name) {

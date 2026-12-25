@@ -31,7 +31,7 @@ fn call_builtin_string(
         let part = property_get(raw_obj, Int64::to_string(i))
         result = result + to_string_strict(part)
         let arg_index = i + 1L
-        if arg_index < len && arg_index < Int::to_int64(args.length()) {
+        if arg_index < len && arg_index < Int32::to_int64(args.length()) {
           let arg_pos = Int64::to_int(arg_index)
           result = result + to_string_strict(args[arg_pos])
         }
@@ -49,8 +49,8 @@ fn call_builtin_string(
       if index < 0 || index >= value.length() {
         Number(nan())
       } else {
-        let code = value.code_unit_at(index)
-        Number(Int::to_double(UInt16::to_int(code)))
+        let code = value[index]
+        Number(Int32::to_double(UInt16::to_int(code)))
       }
     }
     StringCharAt => {
@@ -76,19 +76,19 @@ fn call_builtin_string(
       if index < 0 || index >= value.length() {
         Undefined
       } else {
-        let first = UInt16::to_int(value.code_unit_at(index))
+        let first = UInt16::to_int(value[index])
         if first >= 0xD800 && first <= 0xDBFF && index + 1 < value.length() {
-          let second = UInt16::to_int(value.code_unit_at(index + 1))
+          let second = UInt16::to_int(value[index + 1])
           if second >= 0xDC00 && second <= 0xDFFF {
             let code_point = 0x10000 +
               ((first - 0xD800) << 10) +
               (second - 0xDC00)
-            Number(Int::to_double(code_point))
+            Number(Int32::to_double(code_point))
           } else {
-            Number(Int::to_double(first))
+            Number(Int32::to_double(first))
           }
         } else {
-          Number(Int::to_double(first))
+          Number(Int32::to_double(first))
         }
       }
     }
@@ -181,7 +181,7 @@ fn call_builtin_string(
         clamp_index(to_number(args[1]), len)
       }
       let index = string_index_of(value, search, from)
-      Number(Int::to_double(index))
+      Number(Int32::to_double(index))
     }
     StringLastIndexOf => {
       let value = this_to_string_coerce(builtin.this_value)
@@ -197,7 +197,7 @@ fn call_builtin_string(
         clamp_last_index(to_number(args[1]), len)
       }
       let index = string_last_index_of(value, search, from)
-      Number(Int::to_double(index))
+      Number(Int32::to_double(index))
     }
     StringSplit => {
       let this_value = match builtin.this_value {
@@ -425,7 +425,7 @@ fn call_builtin_string(
       }
       let left = string_normalize_form(value, "NFC")
       let right = string_normalize_form(other, "NFC")
-      Number(Int::to_double(string_lex_compare(left, right)))
+      Number(Int32::to_double(string_lex_compare(left, right)))
     }
     StringNormalize => {
       let value = this_to_string_coerce(builtin.this_value)

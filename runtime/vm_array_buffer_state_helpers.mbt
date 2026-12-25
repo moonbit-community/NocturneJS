@@ -33,7 +33,7 @@ fn detach_array_buffer(value : Value) -> Unit {
 }
 
 ///|
-fn array_buffer_byte_length(value : Value) -> Int raise {
+fn array_buffer_byte_length(value : Value) -> Int32 raise {
   let data = require_array_buffer_data(value)
   data.bytes.length()
 }
@@ -41,7 +41,7 @@ fn array_buffer_byte_length(value : Value) -> Int raise {
 ///|
 fn array_buffer_byte_length_value(this_value : Value?) -> Value raise {
   let (_, data) = require_non_shared_array_buffer(this_value)
-  Number(Int::to_double(array_buffer_data_length(data)))
+  Number(Int32::to_double(array_buffer_data_length(data)))
 }
 
 ///|
@@ -49,7 +49,7 @@ fn array_buffer_max_byte_length_value(this_value : Value?) -> Value raise {
   let (_, data) = require_non_shared_array_buffer(this_value)
   let len = array_buffer_data_length(data)
   let max_len = if data.resizable { data.max_byte_length } else { len }
-  Number(Int::to_double(max_len))
+  Number(Int32::to_double(max_len))
 }
 
 ///|
@@ -67,7 +67,7 @@ fn array_buffer_detached_value(this_value : Value?) -> Value raise {
 ///|
 fn shared_array_buffer_byte_length_value(this_value : Value?) -> Value raise {
   let (_, data) = require_shared_array_buffer(this_value)
-  Number(Int::to_double(array_buffer_data_length(data)))
+  Number(Int32::to_double(array_buffer_data_length(data)))
 }
 
 ///|
@@ -77,7 +77,7 @@ fn shared_array_buffer_max_byte_length_value(
   let (_, data) = require_shared_array_buffer(this_value)
   let len = array_buffer_data_length(data)
   let max_len = if data.resizable { data.max_byte_length } else { len }
-  Number(Int::to_double(max_len))
+  Number(Int32::to_double(max_len))
 }
 
 ///|
@@ -90,7 +90,7 @@ fn shared_array_buffer_growable_value(this_value : Value?) -> Value raise {
 fn array_buffer_resize_value(
   obj : ObjectValue,
   data : ArrayBufferData,
-  new_len : Int,
+  new_len : Int32,
 ) -> Value raise {
   if data.detached {
     return throw_type_error("ArrayBuffer is detached")
@@ -106,7 +106,7 @@ fn array_buffer_resize_value(
     data.bytes.truncate(new_len)
   } else if new_len > current {
     while data.bytes.length() < new_len {
-      data.bytes.push(Int::to_byte(0))
+      data.bytes.push(Int32::to_byte(0))
     }
   }
   obj.array_buffer_data = Some(data)
@@ -117,7 +117,7 @@ fn array_buffer_resize_value(
 fn shared_array_buffer_grow_value(
   obj : ObjectValue,
   data : ArrayBufferData,
-  new_len : Int,
+  new_len : Int32,
 ) -> Value raise {
   if data.detached {
     return throw_type_error("ArrayBuffer is detached")
@@ -133,7 +133,7 @@ fn shared_array_buffer_grow_value(
     return throw_range_error("invalid array buffer length")
   }
   while data.bytes.length() < new_len {
-    data.bytes.push(Int::to_byte(0))
+    data.bytes.push(Int32::to_byte(0))
   }
   obj.array_buffer_data = Some(data)
   Undefined
@@ -150,12 +150,12 @@ fn array_buffer_transfer_value(
     return throw_type_error("ArrayBuffer is detached")
   }
   let new_len64 = if args.is_empty() || args[0] is Undefined {
-    Int::to_int64(data.bytes.length())
+    Int32::to_int64(data.bytes.length())
   } else {
     to_index_int64(args[0])
   }
   let max_int = 2147483647
-  if new_len64 > Int::to_int64(max_int) {
+  if new_len64 > Int32::to_int64(max_int) {
     return throw_range_error("invalid array buffer length")
   }
   let new_len = Int64::to_int(new_len64)
@@ -277,7 +277,7 @@ fn array_buffer_slice_value(
       )
     }
   } else {
-    call_constructor(species, [Number(Int::to_double(new_len))])
+    call_constructor(species, [Number(Int32::to_double(new_len))])
   }
   if strict_eq(new_obj, this_value) {
     return throw_type_error("cannot use identical ArrayBuffer")

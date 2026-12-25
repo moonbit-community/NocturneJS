@@ -182,17 +182,17 @@ fn module_resolve_export_name_inner(
 ) -> ModuleResolveExportResult raise {
   let key = path + "\u{00}" + export_name
   if resolve_set.contains(key) {
-    return { status: 0, path: None, local_name: None }
+    return { status: 0, path: None, local_name: None, }
   }
   resolve_set.set(key, true)
   let info = match module_export_info_get(path) {
     Some(value) => value
-    None => return { status: 0, path: None, local_name: None }
+    None => return { status: 0, path: None, local_name: None, }
   }
   match info.local_exports.get(export_name) {
     Some(binding) => {
       let resolved_name = if binding == "" { export_name } else { binding }
-      return { status: 1, path: Some(path), local_name: Some(resolved_name) }
+      return { status: 1, path: Some(path), local_name: Some(resolved_name), }
     }
     None => ()
   }
@@ -200,7 +200,7 @@ fn module_resolve_export_name_inner(
     Some((specifier, import_name)) => {
       let target_path = resolve_module_specifier_from(path, specifier)
       if import_name == "*" {
-        return { status: 1, path: Some(path), local_name: Some("*") }
+        return { status: 1, path: Some(path), local_name: Some("*"), }
       }
       return module_resolve_export_name_inner(
         target_path, import_name, resolve_set,
@@ -209,7 +209,7 @@ fn module_resolve_export_name_inner(
     None => ()
   }
   if export_name == "default" {
-    return { status: 0, path: None, local_name: None }
+    return { status: 0, path: None, local_name: None, }
   }
   let mut star_resolution : ModuleResolveExportResult = {
     status: 0,
@@ -240,7 +240,7 @@ fn module_resolve_export_name_inner(
           _ => ()
         }
         if !same_binding {
-          return { status: 2, path: None, local_name: None }
+          return { status: 2, path: None, local_name: None, }
         }
       }
     }
@@ -456,7 +456,7 @@ fn module_attributes_from_options(options : Value) -> Value raise {
 }
 
 ///|
-fn module_test_json(attributes : Value) -> Int raise {
+fn module_test_json(attributes : Value) -> Int32 raise {
   if attributes is Undefined {
     return 0
   }

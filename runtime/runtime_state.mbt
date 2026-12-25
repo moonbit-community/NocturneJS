@@ -1,18 +1,18 @@
 ///|
 priv struct GcMeta {
-  mut ref_count : Int
+  mut ref_count : Int32
   mut mark : Bool
   mut in_tmp : Bool
 }
 
 ///|
 struct RcMeta {
-  mut ref_count : Int
+  mut ref_count : Int32
 }
 
 ///|
 priv struct GcState {
-  meta : Map[Int, GcMeta]
+  meta : Map[Int32, GcMeta]
   weakrefs : Array[ObjectValue]
   weakmaps : Array[ObjectValue]
   weaksets : Array[ObjectValue]
@@ -21,24 +21,24 @@ priv struct GcState {
 
 ///|
 pub struct GcRegistry {
-  envs : Map[Int, Env]
-  values : Map[Int, Value]
+  envs : Map[Int32, Env]
+  values : Map[Int32, Value]
 }
 
 ///|
-let gc_default_threshold : Int = 256 * 1024
+let gc_default_threshold : Int32 = 256 * 1024
 
 ///|
 pub struct RuntimeState {
   gc_registry_ref : Ref[GcRegistry]
-  gc_alloc_count_ref : Ref[Int]
-  gc_threshold_ref : Ref[Int]
+  gc_alloc_count_ref : Ref[Int32]
+  gc_threshold_ref : Ref[Int32]
   gc_debug_ref : Ref[Bool]
   gc_value_root_ref : Ref[Array[Value]]
   gc_pending_ref : Ref[Bool]
-  gc_rc_meta_ref : Ref[Map[Int, RcMeta]]
+  gc_rc_meta_ref : Ref[Map[Int32, RcMeta]]
   print_log_ref : Ref[Array[String]]
-  async_done_ref : Ref[Int]
+  async_done_ref : Ref[Int32]
   can_block_ref : Ref[Bool]
 }
 
@@ -50,7 +50,7 @@ pub impl Debug for RuntimeState with fn to_repr(_) {
 ///|
 fn RuntimeState::new() -> RuntimeState {
   {
-    gc_registry_ref: Ref({ envs: Map([]), values: Map([]) }),
+    gc_registry_ref: Ref({ envs: Map([]), values: Map([]), }),
     gc_alloc_count_ref: Ref(0),
     gc_threshold_ref: Ref(gc_default_threshold),
     gc_debug_ref: Ref(false),
@@ -103,12 +103,12 @@ fn gc_registry_ref() -> Ref[GcRegistry] {
 }
 
 ///|
-fn gc_alloc_count_ref() -> Ref[Int] {
+fn gc_alloc_count_ref() -> Ref[Int32] {
   current_runtime_state().gc_alloc_count_ref
 }
 
 ///|
-fn gc_threshold_ref() -> Ref[Int] {
+fn gc_threshold_ref() -> Ref[Int32] {
   current_runtime_state().gc_threshold_ref
 }
 
@@ -128,7 +128,7 @@ fn gc_pending_ref() -> Ref[Bool] {
 }
 
 ///|
-fn gc_rc_meta_ref() -> Ref[Map[Int, RcMeta]] {
+fn gc_rc_meta_ref() -> Ref[Map[Int32, RcMeta]] {
   current_runtime_state().gc_rc_meta_ref
 }
 
@@ -138,7 +138,7 @@ fn print_log_ref() -> Ref[Array[String]] {
 }
 
 ///|
-fn async_done_ref() -> Ref[Int] {
+fn async_done_ref() -> Ref[Int32] {
   current_runtime_state().async_done_ref
 }
 
@@ -149,5 +149,5 @@ fn can_block_ref() -> Ref[Bool] {
 
 ///|
 fn new_gc_state() -> GcState {
-  { meta: Map([]), weakrefs: [], weakmaps: [], weaksets: [], finregs: [] }
+  { meta: Map([]), weakrefs: [], weakmaps: [], weaksets: [], finregs: [], }
 }

@@ -10,14 +10,14 @@ fn call_builtin_file(
       let sep = if args.length() > 1 { to_string_value(args[1]) } else { "" }
       let bytes = bytes_from_string(text + sep)
       let wrote = fd_write_bytes(fd, bytes, 0, bytes.length())
-      Number(Int::to_double(wrote))
+      Number(Int32::to_double(wrote))
     }
     FilePutByte => {
       let fd = require_file_fd(builtin.this_value)
       let byte_value = if args.is_empty() { Number(0.0) } else { args[0] }
       let bytes = [byte_from_value(byte_value)]
       let wrote = fd_write_bytes(fd, bytes, 0, bytes.length())
-      Number(Int::to_double(wrote))
+      Number(Int32::to_double(wrote))
     }
     FileSeek => {
       let fd = require_file_fd(builtin.this_value)
@@ -29,14 +29,14 @@ fn call_builtin_file(
         seek_set
       }
       match fd_seek(fd, offset, whence) {
-        Some(pos) => Number(Int::to_double(pos))
+        Some(pos) => Number(Int32::to_double(pos))
         None => Number(-1.0)
       }
     }
     FileTell => {
       let fd = require_file_fd(builtin.this_value)
       match fd_tell(fd) {
-        Some(pos) => Number(Int::to_double(pos))
+        Some(pos) => Number(Int32::to_double(pos))
         None => Number(-1.0)
       }
     }
@@ -60,7 +60,7 @@ fn call_builtin_file(
       match fd_read_bytes(fd, len) {
         Some(bytes) => {
           let _ = write_bytes_to_array(buffer, offset, bytes)
-          Number(Int::to_double(bytes.length()))
+          Number(Int32::to_double(bytes.length()))
         }
         None => Number(-1.0)
       }
@@ -79,7 +79,7 @@ fn call_builtin_file(
           if bytes.is_empty() {
             Number(-1.0)
           } else {
-            Number(Int::to_double(bytes[0].to_int()))
+            Number(Int32::to_double(bytes[0].to_int()))
           }
         None => Number(-1.0)
       }
@@ -100,7 +100,7 @@ fn call_builtin_file(
     }
     FileClose => {
       let fd = require_file_fd(builtin.this_value)
-      Number(Int::to_double(fd_close(fd)))
+      Number(Int32::to_double(fd_close(fd)))
     }
     _ => throw_type_error("invalid builtin")
   }

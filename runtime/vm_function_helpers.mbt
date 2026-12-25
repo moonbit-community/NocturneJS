@@ -16,7 +16,7 @@ fn function_debug_location(this_value : Value?, want_column : Bool) -> Value {
     Some(Function(func)) => {
       let slot = if want_column { func.column_number } else { func.line_number }
       match slot {
-        Some(value) => Number(Int::to_double(value))
+        Some(value) => Number(Int32::to_double(value))
         None => Undefined
       }
     }
@@ -92,7 +92,7 @@ fn to_function_value(
   props_set(
     props,
     "length",
-    property_data_readonly(Number(Int::to_double(len))),
+    property_data_readonly(Number(Int32::to_double(len))),
   )
   let name = match func.name {
     Some(value) => value
@@ -102,8 +102,8 @@ fn to_function_value(
   let mut source_text : String? = None
   let mut source_root : String? = None
   let mut source_path : String? = None
-  let mut line_number : Int? = None
-  let mut column_number : Int? = None
+  let mut line_number : Int32? = None
+  let mut column_number : Int32? = None
   let mut source_value : String? = None
   match current_source() {
     Some(source) => source_value = Some(source)
@@ -247,7 +247,7 @@ fn new_bound_function(
   let mut new_len_num = if Double::is_inf(target_len) {
     target_len
   } else {
-    target_len - Int::to_double(bound_args.length())
+    target_len - Int32::to_double(bound_args.length())
   }
   if new_len_num < 0.0 {
     new_len_num = 0.0
@@ -990,7 +990,7 @@ fn new_arguments_value(
   props_set(
     props,
     "length",
-    property_data_non_enum(Number(Int::to_double(arg_len))),
+    property_data_non_enum(Number(Int32::to_double(arg_len))),
   )
   if is_strict || !mapped_allowed {
     let thrower = throw_type_error_value_for_env(env)
@@ -1148,7 +1148,7 @@ fn is_anonymous_function_definition(expr : @engine.Expr) -> Bool {
 }
 
 ///|
-fn slice_source_range(source : String, start : Int, end : Int) -> String {
+fn slice_source_range(source : String, start : Int32, end : Int32) -> String {
   let len = source.length()
   let start_idx = if start < 0 { 0 } else if start > len { len } else { start }
   let end_idx = if end < start_idx {

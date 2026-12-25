@@ -14,7 +14,7 @@ fn negative_zero() -> Double {
 }
 
 ///|
-fn is_js_whitespace(code : Int) -> Bool {
+fn is_js_whitespace(code : Int32) -> Bool {
   code == 0x0009 ||
   code == 0x000A ||
   code == 0x000B ||
@@ -37,7 +37,7 @@ fn trim_js_whitespace(value : String) -> String {
   let len = value.length()
   let mut start = 0
   while start < len {
-    let unit = UInt16::to_int(value.code_unit_at(start))
+    let unit = UInt16::to_int(value[start])
     if !is_js_whitespace(unit) {
       break
     }
@@ -45,7 +45,7 @@ fn trim_js_whitespace(value : String) -> String {
   }
   let mut end = len
   while end > start {
-    let unit = UInt16::to_int(value.code_unit_at(end - 1))
+    let unit = UInt16::to_int(value[end - 1])
     if !is_js_whitespace(unit) {
       break
     }
@@ -63,7 +63,7 @@ fn trim_js_whitespace_start(value : String) -> String {
   let len = value.length()
   let mut start = 0
   while start < len {
-    let unit = UInt16::to_int(value.code_unit_at(start))
+    let unit = UInt16::to_int(value[start])
     if !is_js_whitespace(unit) {
       break
     }
@@ -80,7 +80,7 @@ fn trim_js_whitespace_start(value : String) -> String {
 fn trim_js_whitespace_end(value : String) -> String {
   let mut end = value.length()
   while end > 0 {
-    let unit = UInt16::to_int(value.code_unit_at(end - 1))
+    let unit = UInt16::to_int(value[end - 1])
     if !is_js_whitespace(unit) {
       break
     }

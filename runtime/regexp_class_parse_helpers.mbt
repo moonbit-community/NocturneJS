@@ -1,11 +1,11 @@
 ///|
 priv enum ClassAtom {
-  Char(Int)
+  Char(Int32)
   Set(ClassSet)
 }
 
 ///|
-fn parse_class_atom_char_only(p : RegexpParser) -> Int raise {
+fn parse_class_atom_char_only(p : RegexpParser) -> Int32 raise {
   match parser_next(p) {
     Some(code) =>
       if code == 92 {
@@ -96,7 +96,7 @@ fn parse_class_atom_char_only(p : RegexpParser) -> Int raise {
 }
 
 ///|
-fn is_invalid_unicode_sets_class_char(code : Int) -> Bool {
+fn is_invalid_unicode_sets_class_char(code : Int32) -> Bool {
   match code {
     40 | 41 | 91 | 93 | 123 | 125 | 47 | 45 | 124 => true
     _ => false
@@ -104,7 +104,7 @@ fn is_invalid_unicode_sets_class_char(code : Int) -> Bool {
 }
 
 ///|
-fn is_unicode_sets_double_op_char(code : Int) -> Bool {
+fn is_unicode_sets_double_op_char(code : Int32) -> Bool {
   match code {
     38
     | 33
@@ -143,7 +143,7 @@ fn parse_class_string_disjunction(p : RegexpParser) -> ClassSet raise {
             break
           } else {
             let ch = parse_class_atom_char_only(p)
-            sb.write_char(Int::unsafe_to_char(ch))
+            sb.write_char(Int32::unsafe_to_char(ch))
           }
         None => fail("regexp parse error")
       }
@@ -163,7 +163,7 @@ fn parse_class_string_disjunction(p : RegexpParser) -> ClassSet raise {
       None => fail("regexp parse error")
     }
   }
-  let mut set = ClassSet::{ ranges: [], strings }
+  let mut set = ClassSet::{ ranges: [], strings, }
   if p.flags.ignore_case {
     set = class_set_canonicalize(set, p.flags.unicode || p.flags.unicode_sets)
   }
@@ -301,7 +301,7 @@ fn parse_class_atom(p : RegexpParser, in_class : Bool) -> ClassAtom raise {
 }
 
 ///|
-fn parse_class_literal_codepoint(p : RegexpParser, code : Int) -> Int {
+fn parse_class_literal_codepoint(p : RegexpParser, code : Int32) -> Int32 {
   if (p.flags.unicode || p.flags.unicode_sets) && is_lead_surrogate(code) {
     match parser_peek(p) {
       Some(next) if is_trail_surrogate(next) => {

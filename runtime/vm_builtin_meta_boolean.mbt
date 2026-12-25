@@ -9,7 +9,7 @@ fn builtin_name_boolean(func : BuiltinFunction) -> String {
 }
 
 ///|
-fn builtin_length_boolean(func : BuiltinFunction) -> Int {
+fn builtin_length_boolean(func : BuiltinFunction) -> Int32 {
   match func {
     BooleanConstructor => 1
     BooleanToString => 0

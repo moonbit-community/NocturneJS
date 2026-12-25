@@ -3,7 +3,7 @@ fn array_with_value(this_value : Value, args : Array[Value]) -> Value raise {
   let obj = to_object(this_value)
   let len64 = array_like_length_int64(obj)
   let max_int = 2147483647
-  if len64 > Int::to_int64(max_int) {
+  if len64 > Int32::to_int64(max_int) {
     return throw_range_error("invalid array length")
   }
   let len = Int64::to_int(len64)
@@ -50,17 +50,17 @@ fn array_with_value(this_value : Value, args : Array[Value]) -> Value raise {
   )
   let mut k = 0
   while k < len {
-    let value = if Int::to_int64(k) == idx64 {
+    let value = if Int32::to_int64(k) == idx64 {
       replacement
     } else {
-      let key = Int::to_string(k)
+      let key = Int32::to_string(k)
       if has_property_value(obj, key) {
         property_get(obj, key)
       } else {
         Undefined
       }
     }
-    create_data_property_or_throw(result, Int::to_string(k), value)
+    create_data_property_or_throw(result, Int32::to_string(k), value)
     k = k + 1
   }
   result
@@ -71,7 +71,7 @@ fn array_to_reversed_value(this_value : Value) -> Value raise {
   let obj = to_object(this_value)
   let len64 = array_like_length_int64(obj)
   let max_int = 2147483647
-  if len64 > Int::to_int64(max_int) {
+  if len64 > Int32::to_int64(max_int) {
     return throw_range_error("invalid array length")
   }
   let len = Int64::to_int(len64)
@@ -90,13 +90,13 @@ fn array_to_reversed_value(this_value : Value) -> Value raise {
   let mut out_index = 0
   let mut i = len - 1
   while i >= 0 && out_index < len {
-    let key = Int::to_string(i)
+    let key = Int32::to_string(i)
     let value = if has_property_value(obj, key) {
       property_get(obj, key)
     } else {
       Undefined
     }
-    create_data_property_or_throw(result, Int::to_string(out_index), value)
+    create_data_property_or_throw(result, Int32::to_string(out_index), value)
     out_index = out_index + 1
     if i == 0 {
       break
@@ -123,7 +123,7 @@ fn array_to_sorted_value(
   let obj = to_object(this_value)
   let len64 = array_like_length_int64(obj)
   let max_int = 2147483647
-  if len64 > Int::to_int64(max_int) {
+  if len64 > Int32::to_int64(max_int) {
     return throw_range_error("invalid array length")
   }
   let len = Int64::to_int(len64)
@@ -141,13 +141,13 @@ fn array_to_sorted_value(
   )
   let mut i = 0
   while i < len {
-    let key = Int::to_string(i)
+    let key = Int32::to_string(i)
     let value = if has_property_value(obj, key) {
       property_get(obj, key)
     } else {
       Undefined
     }
-    create_data_property_or_throw(result, Int::to_string(i), value)
+    create_data_property_or_throw(result, Int32::to_string(i), value)
     i = i + 1
   }
   array_sort_object(result, compare_fn)
@@ -186,7 +186,7 @@ fn array_to_spliced_value(
     del = to_int64_clamp64(args[1], 0L, del, 0L)
   }
   let add = if args.length() > 2 {
-    Int::to_int64(args.length() - 2)
+    Int32::to_int64(args.length() - 2)
   } else {
     0L
   }
@@ -198,7 +198,7 @@ fn array_to_spliced_value(
     return throw_range_error("invalid array length")
   }
   let max_int = 2147483647
-  let max_int64 = Int::to_int64(max_int)
+  let max_int64 = Int32::to_int64(max_int)
   if new_len64 > max_int64 {
     return throw_range_error("invalid array length")
   }

@@ -1,10 +1,10 @@
 ///|
-fn weakmap_key_id(key : Value) -> Int? {
+fn weakmap_key_id(key : Value) -> Int32? {
   value_id(key)
 }
 
 ///|
-fn weakmap_find_index(data : WeakMapData, key : Value) -> Int? {
+fn weakmap_find_index(data : WeakMapData, key : Value) -> Int32? {
   match weakmap_key_id(key) {
     Some(id) => data.index.get(id)
     None => None
@@ -12,7 +12,7 @@ fn weakmap_find_index(data : WeakMapData, key : Value) -> Int? {
 }
 
 ///|
-fn weakmap_remove_index(data : WeakMapData, index : Int) -> Unit {
+fn weakmap_remove_index(data : WeakMapData, index : Int32) -> Unit {
   let len = data.entries.length()
   if index < 0 || index >= len {
     return ()
@@ -58,7 +58,7 @@ fn weakmap_has_key(data : WeakMapData, key : Value) -> Bool {
 }
 
 ///|
-fn weakset_find_index(entries : Array[Value], key : Value) -> Int? {
+fn weakset_find_index(entries : Array[Value], key : Value) -> Int32? {
   let mut index = 0
   for entry in entries {
     if same_value_zero(entry, key) {

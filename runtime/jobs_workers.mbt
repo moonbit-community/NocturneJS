@@ -1,6 +1,6 @@
 ///|
 priv struct TimerEntry {
-  id : Int
+  id : Int32
   callback : Value
 }
 
@@ -13,7 +13,7 @@ priv struct JobEntry {
 
 ///|
 priv struct WorkerState {
-  id : Int
+  id : Int32
   env : Env
   worker_obj : ObjectValue
   parent_obj : ObjectValue
@@ -28,13 +28,13 @@ let job_queue_ref : Ref[Array[JobEntry]] = Ref([])
 let timer_queue_ref : Ref[Array[TimerEntry]] = Ref([])
 
 ///|
-let next_timer_id_ref : Ref[Int] = Ref(1)
+let next_timer_id_ref : Ref[Int32] = Ref(1)
 
 ///|
-let worker_table_ref : Ref[Map[Int, WorkerState]] = Ref(Map([]))
+let worker_table_ref : Ref[Map[Int32, WorkerState]] = Ref(Map([]))
 
 ///|
-let next_worker_id_ref : Ref[Int] = Ref(1)
+let next_worker_id_ref : Ref[Int32] = Ref(1)
 
 ///|
 fn rc_decref_job_entry(entry : JobEntry) -> Unit {
@@ -80,7 +80,7 @@ fn enqueue_job_with_env(env : Env?, func : Value, args : Array[Value]) -> Unit {
   rc_incref_values(args)
   rc_incref_optional_env(job_env)
   job_queue_ref.update(fn(queue) {
-    queue.push({ func, args, env: job_env })
+    queue.push({ func, args, env: job_env, })
     queue
   })
 }
@@ -144,8 +144,8 @@ fn run_pending_jobs() -> Unit raise {
 }
 
 ///|
-fn next_timer_id() -> Int {
-  let mut value : Int = 0
+fn next_timer_id() -> Int32 {
+  let mut value : Int32 = 0
   next_timer_id_ref.update(fn(current) {
     value = current
     current + 1
@@ -154,18 +154,18 @@ fn next_timer_id() -> Int {
 }
 
 ///|
-fn enqueue_timer(callback : Value, _delay_ms : Int64) -> Int {
+fn enqueue_timer(callback : Value, _delay_ms : Int64) -> Int32 {
   let id = next_timer_id()
   rc_incref_value(callback)
   timer_queue_ref.update(fn(queue) {
-    queue.push({ id, callback })
+    queue.push({ id, callback, })
     queue
   })
   id
 }
 
 ///|
-fn clear_timer(id : Int) -> Unit {
+fn clear_timer(id : Int32) -> Unit {
   timer_queue_ref.update(fn(queue) {
     let keep : Array[TimerEntry] = []
     for entry in queue {
@@ -180,8 +180,8 @@ fn clear_timer(id : Int) -> Unit {
 }
 
 ///|
-fn next_worker_id() -> Int {
-  let mut value : Int = 0
+fn next_worker_id() -> Int32 {
+  let mut value : Int32 = 0
   next_worker_id_ref.update(fn(current) {
     value = current
     current + 1
@@ -202,7 +202,7 @@ fn worker_table_snapshot() -> Array[WorkerState] {
 }
 
 ///|
-fn worker_state_get(id : Int) -> WorkerState? {
+fn worker_state_get(id : Int32) -> WorkerState? {
   let mut value : WorkerState? = None
   worker_table_ref.update(fn(table) {
     value = table.get(id)
@@ -225,7 +225,7 @@ fn worker_state_set(state : WorkerState) -> Unit {
 }
 
 ///|
-fn worker_enqueue(id : Int, to_main : Bool, message : Value) -> Unit {
+fn worker_enqueue(id : Int32, to_main : Bool, message : Value) -> Unit {
   match worker_state_get(id) {
     Some(state) =>
       if to_main {

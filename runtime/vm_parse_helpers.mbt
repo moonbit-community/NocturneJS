@@ -1,12 +1,12 @@
 ///|
-fn offset_to_line_column(source : String, offset : Int) -> (Int, Int) {
+fn offset_to_line_column(source : String, offset : Int32) -> (Int32, Int32) {
   let len = source.length()
   let end = if offset < len { offset } else { len }
   let mut line = 1
   let mut column = 1
   let mut i = 0
   while i < end {
-    let unit = UInt16::to_int(source.code_unit_at(i))
+    let unit = UInt16::to_int(source[i])
     if unit == Char::to_int('\n') {
       line = line + 1
       column = 1

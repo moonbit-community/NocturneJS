@@ -27,7 +27,7 @@ fn builtin_name_promise(func : BuiltinFunction) -> String {
 }
 
 ///|
-fn builtin_length_promise(func : BuiltinFunction) -> Int {
+fn builtin_length_promise(func : BuiltinFunction) -> Int32 {
   match func {
     PromiseConstructor => 1
     PromiseResolve => 1

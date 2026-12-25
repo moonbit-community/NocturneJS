@@ -54,7 +54,7 @@ fn builtin_name_collection(func : BuiltinFunction) -> String {
 }
 
 ///|
-fn builtin_length_collection(func : BuiltinFunction) -> Int {
+fn builtin_length_collection(func : BuiltinFunction) -> Int32 {
   match func {
     MapConstructor => 0
     MapGroupBy => 2

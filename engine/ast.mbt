@@ -4,44 +4,44 @@
 pub struct TemplateParts {
   cooked : Array[String?]
   raw : Array[String]
-  site_id : Int
+  site_id : Int32
 }
 
 ///|
 #derive(Debug, Eq, ToJson)
 #warnings("-unused_constructor")
 pub enum Expr {
-  Number(Double, Bool, Int)
+  Number(Double, Bool, Int32)
   Bool(Bool)
   Null
   String(String, Bool, Bool)
   TemplateLiteral(TemplateParts, Array[Expr])
   TaggedTemplate(Expr, TemplateParts, Array[Expr])
-  Regexp(String, String, Int)
+  Regexp(String, String, Int32)
   BigInt(String)
-  Ident(String, Int)
+  Ident(String, Int32)
   This
   Super
   Yield(Expr?, Bool)
-  Await(Expr, Int)
-  Unary(UnaryOp, Expr, Int)
-  Update(UpdateOp, Expr, UpdateKind, Int)
-  NewTarget(Int)
-  ImportMeta(Int)
+  Await(Expr, Int32)
+  Unary(UnaryOp, Expr, Int32)
+  Update(UpdateOp, Expr, UpdateKind, Int32)
+  NewTarget(Int32)
+  ImportMeta(Int32)
   New(Expr, Array[Expr])
-  Binary(BinaryOp, Expr, Expr, Int)
-  PrivateIn(String, Expr, Int)
+  Binary(BinaryOp, Expr, Expr, Int32)
+  PrivateIn(String, Expr, Int32)
   Conditional(Expr, Expr, Expr)
   Sequence(Array[Expr])
   Paren(Expr)
-  Assign(String, Expr, Int, Bool)
-  AssignInvalid(Expr, Expr, Int)
+  Assign(String, Expr, Int32, Bool)
+  AssignInvalid(Expr, Expr, Int32)
   AssignArray(Array[ArrayPatternElem], Expr)
   AssignObject(Array[ObjectPatternElem], Expr)
-  AssignOp(BinaryOp, Expr, Expr, Int)
-  AssignMember(Expr, MemberKey, Expr, Int)
-  Call(Expr, Array[Expr], Int)
-  Member(Expr, MemberKey, Int)
+  AssignOp(BinaryOp, Expr, Expr, Int32)
+  AssignMember(Expr, MemberKey, Expr, Int32)
+  Call(Expr, Array[Expr], Int32)
+  Member(Expr, MemberKey, Int32)
   OptionalChain(Expr, Array[ChainSegment])
   FunctionExpr(FunctionDef)
   ClassExpr(ClassDef)
@@ -117,8 +117,8 @@ pub enum MemberKey {
 ///|
 #derive(Debug, Eq, ToJson)
 pub enum ChainSegment {
-  Member(MemberKey, Bool, Int)
-  Call(Array[Expr], Bool, Int)
+  Member(MemberKey, Bool, Int32)
+  Call(Array[Expr], Bool, Int32)
 }
 
 ///|
@@ -189,8 +189,8 @@ pub struct ClassDef {
   name : String?
   super_class : Expr?
   body : Array[ClassMember]
-  offset : Int
-  end_offset : Int
+  offset : Int32
+  end_offset : Int32
 }
 
 ///|
@@ -260,8 +260,8 @@ pub struct FunctionDef {
   is_generator : Bool
   is_async : Bool
   is_arrow : Bool
-  offset : Int
-  end_offset : Int
+  offset : Int32
+  end_offset : Int32
 }
 
 ///|
@@ -274,8 +274,8 @@ pub fn FunctionDef::new(
   is_generator : Bool,
   is_async : Bool,
   is_arrow : Bool,
-  offset : Int,
-  end_offset : Int,
+  offset : Int32,
+  end_offset : Int32,
 ) -> FunctionDef {
   {
     name,
@@ -302,5 +302,5 @@ pub struct Script {
 
 ///|
 pub fn Script::empty() -> Script {
-  { body: [], is_strict: false, is_module: false, source: "" }
+  { body: [], is_strict: false, is_module: false, source: "", }
 }

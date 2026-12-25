@@ -1,5 +1,5 @@
 ///|
-fn repeat_char(ch : Char, count : Int) -> String {
+fn repeat_char(ch : Char, count : Int32) -> String {
   let sb = StringBuilder()
   let mut i = 0
   while i < count {
@@ -10,7 +10,7 @@ fn repeat_char(ch : Char, count : Int) -> String {
 }
 
 ///|
-fn pad_left(text : String, width : Int, pad : Char) -> String {
+fn pad_left(text : String, width : Int32, pad : Char) -> String {
   if text.length() >= width {
     return text
   }
@@ -25,9 +25,9 @@ fn pad_left(text : String, width : Int, pad : Char) -> String {
 }
 
 ///|
-fn hex_digit(value : Int) -> Char {
+fn hex_digit(value : Int32) -> Char {
   let code = if value < 10 { 48 + value } else { 87 + value }
-  match Int::to_char(code) {
+  match Int32::to_char(code) {
     Some(ch) => ch
     None => '0'
   }
@@ -55,12 +55,12 @@ fn format_hex_uint64(value : UInt64) -> String {
 }
 
 ///|
-fn format_hex_uint(value : UInt) -> String {
-  format_hex_uint64(UInt::to_uint64(value))
+fn format_hex_uint(value : UInt32) -> String {
+  format_hex_uint64(UInt32::to_uint64(value))
 }
 
 ///|
-fn pow10_int(exp : Int) -> Int64 {
+fn pow10_int(exp : Int32) -> Int64 {
   let mut value = 1L
   let mut i = 0
   while i < exp {
@@ -71,7 +71,7 @@ fn pow10_int(exp : Int) -> Int64 {
 }
 
 ///|
-fn format_float_fixed(value : Double, precision : Int) -> String {
+fn format_float_fixed(value : Double, precision : Int32) -> String {
   let negative = value < 0.0
   let abs_value = Double::abs(value)
   let scale = pow10_int(precision)
@@ -152,7 +152,7 @@ fn std_sprintf(args : Array[Value]) -> Value raise {
         i = i + 1
       }
     }
-    let mut precision : Int? = None
+    let mut precision : Int32? = None
     if i < chars.length() && chars[i] == '.' {
       i = i + 1
       if i < chars.length() && chars[i] == '*' {

@@ -153,16 +153,16 @@ enum BytecodeOp {
 #warnings("-unused_constructor")
 enum BytecodeInstr {
   Op(BytecodeOp)
-  I32(BytecodeOp, Int)
-  Const(BytecodeOp, Int)
+  I32(BytecodeOp, Int32)
+  Const(BytecodeOp, Int32)
 }
 
 ///|
 #derive(Debug, Eq, ToJson)
 struct BytecodeDebug {
   filename : String?
-  source_len : Int
-  pc2line : Array[(Int, Int)]
+  source_len : Int32
+  pc2line : Array[(Int32, Int32)]
 }
 
 ///|
@@ -225,7 +225,7 @@ struct AssignObjectDef {
 #derive(Debug, Eq, ToJson)
 struct AssignInvalidDef {
   lhs : @engine.Expr
-  offset : Int
+  offset : Int32
 }
 
 ///|
@@ -263,26 +263,26 @@ struct DeclareBindingDef {
 ///|
 #derive(Debug, Eq, ToJson)
 struct BlockEnvDef {
-  func_indices : Array[Int]
+  func_indices : Array[Int32]
   lex_bindings : Array[@engine.VarBinding]
   class_names : Array[String]
 }
 
 ///|
 priv struct FinallyResumeEntry {
-  code : Int
-  targets : Array[Int]
-  close_for_of : Int
-  pop_env : Int
+  code : Int32
+  targets : Array[Int32]
+  close_for_of : Int32
+  pop_env : Int32
   restore_value : Bool
 }
 
 ///|
 priv struct FinallyContext {
-  jump_indices : Array[Int]
-  dispatch_jump_indices : Array[Int]
+  jump_indices : Array[Int32]
+  dispatch_jump_indices : Array[Int32]
   resume_entries : Array[FinallyResumeEntry]
-  mut next_code : Int
+  mut next_code : Int32
   normal_restore : Bool
 }
 
@@ -307,10 +307,10 @@ struct BytecodeFunction {
   var_decl_object_pool : Array[VarDeclObjectDef]
   declare_binding_pool : Array[DeclareBindingDef]
   block_env_pool : Array[BlockEnvDef]
-  finally_pc_pool : Array[(Int, Int, Int)]
-  arg_count : Int
-  var_count : Int
-  stack_size : Int
+  finally_pc_pool : Array[(Int32, Int32, Int32)]
+  arg_count : Int32
+  var_count : Int32
+  stack_size : Int32
   debug : BytecodeDebug
 }
 
@@ -334,18 +334,18 @@ priv struct BytecodeBuilder {
   var_decl_object_pool : Array[VarDeclObjectDef]
   declare_binding_pool : Array[DeclareBindingDef]
   block_env_pool : Array[BlockEnvDef]
-  finally_pc_pool : Array[(Int, Int, Int)]
+  finally_pc_pool : Array[(Int32, Int32, Int32)]
   mut allow_return : Bool
   mut allow_yield : Bool
   mut allow_await : Bool
-  mut max_stack : Int
-  mut stack_size : Int
-  mut block_env_depth : Int
-  mut try_depth : Int
-  mut try_stack_depth : Int
-  try_body_base_depths : Array[Int]
+  mut max_stack : Int32
+  mut stack_size : Int32
+  mut block_env_depth : Int32
+  mut try_depth : Int32
+  mut try_stack_depth : Int32
+  try_body_base_depths : Array[Int32]
   finally_stack : Array[FinallyContext]
-  finally_body_scopes : Array[(Int, Int)]
+  finally_body_scopes : Array[(Int32, Int32)]
 }
 
 ///|
@@ -385,7 +385,7 @@ fn bytecode_builder_new() -> BytecodeBuilder {
 }
 
 ///|
-fn bytecode_add_const(builder : BytecodeBuilder, value : Value) -> Int {
+fn bytecode_add_const(builder : BytecodeBuilder, value : Value) -> Int32 {
   let index = builder.cpool.length()
   builder.cpool.push(value)
   index
@@ -395,7 +395,7 @@ fn bytecode_add_const(builder : BytecodeBuilder, value : Value) -> Int {
 fn bytecode_add_func(
   builder : BytecodeBuilder,
   func_def : @engine.FunctionDef,
-) -> Int {
+) -> Int32 {
   let index = builder.func_pool.length()
   builder.func_pool.push(func_def)
   index
@@ -405,10 +405,10 @@ fn bytecode_add_func(
 fn bytecode_add_class(
   builder : BytecodeBuilder,
   class_def : @engine.ClassDef,
-  name_hint? : String? = None,
-) -> Int {
+  name_hint~ : String? = None,
+) -> Int32 {
   let index = builder.class_pool.length()
-  builder.class_pool.push({ class_def, name_hint })
+  builder.class_pool.push({ class_def, name_hint, })
   index
 }
 
@@ -420,9 +420,9 @@ fn bytecode_add_tagged_template(
   callee : @engine.Expr,
   parts : @engine.TemplateParts,
   exprs : Array[@engine.Expr],
-) -> Int {
+) -> Int32 {
   let index = builder.tagged_template_pool.length()
-  builder.tagged_template_pool.push({ callee, parts, exprs })
+  builder.tagged_template_pool.push({ callee, parts, exprs, })
   index
 }
 
@@ -430,7 +430,7 @@ fn bytecode_add_tagged_template(
 fn bytecode_add_super_member(
   builder : BytecodeBuilder,
   key : @engine.MemberKey,
-) -> Int {
+) -> Int32 {
   let index = builder.super_member_pool.length()
   builder.super_member_pool.push({ key, })
   index
@@ -441,9 +441,9 @@ fn bytecode_add_super_member_call(
   builder : BytecodeBuilder,
   key : @engine.MemberKey,
   args : Array[@engine.Expr],
-) -> Int {
+) -> Int32 {
   let index = builder.super_member_call_pool.length()
-  builder.super_member_call_pool.push({ key, args })
+  builder.super_member_call_pool.push({ key, args, })
   index
 }
 
@@ -453,9 +453,9 @@ fn bytecode_add_super_update(
   op : @engine.UpdateOp,
   kind : @engine.UpdateKind,
   key : @engine.MemberKey,
-) -> Int {
+) -> Int32 {
   let index = builder.super_update_pool.length()
-  builder.super_update_pool.push({ op, kind, key })
+  builder.super_update_pool.push({ op, kind, key, })
   index
 }
 
@@ -463,7 +463,7 @@ fn bytecode_add_super_update(
 fn bytecode_add_super_delete(
   builder : BytecodeBuilder,
   key : @engine.MemberKey,
-) -> Int {
+) -> Int32 {
   let index = builder.super_delete_pool.length()
   builder.super_delete_pool.push({ key, })
   index
@@ -474,9 +474,9 @@ fn bytecode_add_assign_array(
   builder : BytecodeBuilder,
   pattern : Array[@engine.ArrayPatternElem],
   rhs : @engine.Expr,
-) -> Int {
+) -> Int32 {
   let index = builder.assign_array_pool.length()
-  builder.assign_array_pool.push({ pattern, rhs })
+  builder.assign_array_pool.push({ pattern, rhs, })
   index
 }
 
@@ -485,9 +485,9 @@ fn bytecode_add_assign_object(
   builder : BytecodeBuilder,
   pattern : Array[@engine.ObjectPatternElem],
   rhs : @engine.Expr,
-) -> Int {
+) -> Int32 {
   let index = builder.assign_object_pool.length()
-  builder.assign_object_pool.push({ pattern, rhs })
+  builder.assign_object_pool.push({ pattern, rhs, })
   index
 }
 
@@ -495,10 +495,10 @@ fn bytecode_add_assign_object(
 fn bytecode_add_assign_invalid(
   builder : BytecodeBuilder,
   lhs : @engine.Expr,
-  offset : Int,
-) -> Int {
+  offset : Int32,
+) -> Int32 {
   let index = builder.assign_invalid_pool.length()
-  builder.assign_invalid_pool.push({ lhs, offset })
+  builder.assign_invalid_pool.push({ lhs, offset, })
   index
 }
 
@@ -506,7 +506,7 @@ fn bytecode_add_assign_invalid(
 fn bytecode_add_assign_for_in(
   builder : BytecodeBuilder,
   expr : @engine.Expr,
-) -> Int {
+) -> Int32 {
   let index = builder.assign_for_in_pool.length()
   builder.assign_for_in_pool.push({ expr, })
   index
@@ -516,7 +516,7 @@ fn bytecode_add_assign_for_in(
 fn bytecode_add_yield_star(
   builder : BytecodeBuilder,
   expr : @engine.Expr,
-) -> Int {
+) -> Int32 {
   let index = builder.yield_star_pool.length()
   builder.yield_star_pool.push({ expr, })
   index
@@ -527,9 +527,9 @@ fn bytecode_add_var_decl_array(
   builder : BytecodeBuilder,
   kind : @engine.VarKind,
   pattern : Array[@engine.ArrayPatternElem],
-) -> Int {
+) -> Int32 {
   let index = builder.var_decl_array_pool.length()
-  builder.var_decl_array_pool.push({ kind, pattern })
+  builder.var_decl_array_pool.push({ kind, pattern, })
   index
 }
 
@@ -538,9 +538,9 @@ fn bytecode_add_var_decl_object(
   builder : BytecodeBuilder,
   kind : @engine.VarKind,
   pattern : Array[@engine.ObjectPatternElem],
-) -> Int {
+) -> Int32 {
   let index = builder.var_decl_object_pool.length()
-  builder.var_decl_object_pool.push({ kind, pattern })
+  builder.var_decl_object_pool.push({ kind, pattern, })
   index
 }
 
@@ -548,21 +548,24 @@ fn bytecode_add_var_decl_object(
 fn bytecode_add_declare_binding(
   builder : BytecodeBuilder,
   binding : @engine.VarBinding,
-) -> Int {
+) -> Int32 {
   let index = builder.declare_binding_pool.length()
   builder.declare_binding_pool.push({ binding, })
   index
 }
 
 ///|
-fn bytecode_add_block_env(builder : BytecodeBuilder, def : BlockEnvDef) -> Int {
+fn bytecode_add_block_env(
+  builder : BytecodeBuilder,
+  def : BlockEnvDef,
+) -> Int32 {
   let index = builder.block_env_pool.length()
   builder.block_env_pool.push(def)
   index
 }
 
 ///|
-fn bytecode_adjust_stack(builder : BytecodeBuilder, delta : Int) -> Unit {
+fn bytecode_adjust_stack(builder : BytecodeBuilder, delta : Int32) -> Unit {
   let next = builder.stack_size + delta
   builder.stack_size = if next < 0 { 0 } else { next }
   if builder.stack_size > builder.max_stack {
@@ -690,8 +693,8 @@ fn bytecode_emit(builder : BytecodeBuilder, instr : BytecodeInstr) -> Unit {
 ///|
 fn bytecode_finish(
   builder : BytecodeBuilder,
-  arg_count : Int,
-  var_count : Int,
+  arg_count : Int32,
+  var_count : Int32,
   debug : BytecodeDebug,
 ) -> BytecodeFunction {
   {
@@ -722,12 +725,12 @@ fn bytecode_finish(
 }
 
 ///|
-fn bytecode_current_pc(builder : BytecodeBuilder) -> Int {
+fn bytecode_current_pc(builder : BytecodeBuilder) -> Int32 {
   builder.code.length()
 }
 
 ///|
-fn bytecode_emit_jump(builder : BytecodeBuilder, op : BytecodeOp) -> Int {
+fn bytecode_emit_jump(builder : BytecodeBuilder, op : BytecodeOp) -> Int32 {
   let index = builder.code.length()
   bytecode_emit(builder, I32(op, -1))
   index
@@ -736,8 +739,8 @@ fn bytecode_emit_jump(builder : BytecodeBuilder, op : BytecodeOp) -> Int {
 ///|
 fn bytecode_patch_jump(
   builder : BytecodeBuilder,
-  instr_index : Int,
-  target : Int,
+  instr_index : Int32,
+  target : Int32,
 ) -> Unit {
   if instr_index < 0 || instr_index >= builder.code.length() {
     return
@@ -749,7 +752,7 @@ fn bytecode_patch_jump(
 }
 
 ///|
-fn bytecode_unary_op_code(op : @engine.UnaryOp) -> Int {
+fn bytecode_unary_op_code(op : @engine.UnaryOp) -> Int32 {
   match op {
     Plus => 0
     Minus => 1
@@ -762,7 +765,7 @@ fn bytecode_unary_op_code(op : @engine.UnaryOp) -> Int {
 }
 
 ///|
-fn bytecode_binary_op_code(op : @engine.BinaryOp) -> Int {
+fn bytecode_binary_op_code(op : @engine.BinaryOp) -> Int32 {
   match op {
     Add => 0
     Sub => 1

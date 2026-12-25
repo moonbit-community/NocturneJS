@@ -1,5 +1,5 @@
 ///|
-fn to_int32(value : Double) -> Int {
+fn to_int32(value : Double) -> Int32 {
   if Double::is_nan(value) || Double::is_inf(value) {
     return 0
   }
@@ -16,7 +16,7 @@ fn to_int32(value : Double) -> Int {
 }
 
 ///|
-fn to_uint32(value : Double) -> UInt {
+fn to_uint32(value : Double) -> UInt32 {
   if Double::is_nan(value) || Double::is_inf(value) {
     return Default::default()
   }
@@ -30,13 +30,13 @@ fn to_uint32(value : Double) -> UInt {
 }
 
 ///|
-fn shift_count(value : Value) -> Int raise {
+fn shift_count(value : Value) -> Int32 raise {
   let count = to_int32(to_number(value))
-  Int::land(count, 0x1f)
+  Int32::land(count, 0x1f)
 }
 
 ///|
-fn bigint_shift_count(value : @bigint.BigInt) -> Int {
+fn bigint_shift_count(value : @bigint.BigInt) -> Int32 {
   let max_shift = 2147483647
   if value.compare_int(max_shift) > 0 {
     return max_shift
@@ -50,7 +50,7 @@ fn bigint_shift_count(value : @bigint.BigInt) -> Int {
 ///|
 fn bigint_shift_right_floor(
   value : @bigint.BigInt,
-  shift : Int,
+  shift : Int32,
 ) -> @bigint.BigInt {
   if shift <= 0 {
     return value

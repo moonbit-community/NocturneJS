@@ -6,14 +6,14 @@ pub struct MapData {
 ///|
 pub struct WeakMapData {
   entries : Array[(Value, Value)]
-  index : Map[Int, Int]
+  index : Map[Int32, Int32]
 }
 
 ///|
 pub struct MapIteratorData {
   entries : Array[(Value, Value)?]
-  mut index : Int
-  kind : Int
+  mut index : Int32
+  kind : Int32
   mut done : Bool
 }
 
@@ -25,8 +25,8 @@ pub struct SetData {
 ///|
 pub struct SetIteratorData {
   entries : Array[Value?]
-  mut index : Int
-  kind : Int
+  mut index : Int32
+  kind : Int32
   mut done : Bool
 }
 

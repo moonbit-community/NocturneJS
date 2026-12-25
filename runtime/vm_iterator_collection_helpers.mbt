@@ -1,5 +1,5 @@
 ///|
-fn new_map_iterator(data : MapData, kind : Int) -> Value {
+fn new_map_iterator(data : MapData, kind : Int32) -> Value {
   let iter_value = new_object_value_with_proto(
     value_from_object(map_iterator_proto()),
   )
@@ -19,7 +19,7 @@ fn new_map_iterator(data : MapData, kind : Int) -> Value {
 }
 
 ///|
-fn new_set_iterator(data : SetData, kind : Int) -> Value {
+fn new_set_iterator(data : SetData, kind : Int32) -> Value {
   let iter_value = new_object_value_with_proto(
     value_from_object(set_iterator_proto()),
   )
@@ -48,12 +48,12 @@ fn require_map_iterator(
         Some(data) => (obj, data)
         None => {
           let _ = throw_type_error("not a map iterator")
-          (obj, { entries: [], index: 0, kind: 0, done: true })
+          (obj, { entries: [], index: 0, kind: 0, done: true, })
         }
       }
     _ => {
       let _ = throw_type_error("not a map iterator")
-      (new_object_struct(None), { entries: [], index: 0, kind: 0, done: true })
+      (new_object_struct(None), { entries: [], index: 0, kind: 0, done: true, })
     }
   }
 }
@@ -68,12 +68,12 @@ fn require_set_iterator(
         Some(data) => (obj, data)
         None => {
           let _ = throw_type_error("not a set iterator")
-          (obj, { entries: [], index: 0, kind: 0, done: true })
+          (obj, { entries: [], index: 0, kind: 0, done: true, })
         }
       }
     _ => {
       let _ = throw_type_error("not a set iterator")
-      (new_object_struct(None), { entries: [], index: 0, kind: 0, done: true })
+      (new_object_struct(None), { entries: [], index: 0, kind: 0, done: true, })
     }
   }
 }

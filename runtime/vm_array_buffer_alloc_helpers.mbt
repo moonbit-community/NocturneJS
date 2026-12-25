@@ -14,10 +14,10 @@ fn require_array_buffer_array(value : Value) -> ArrayValue raise {
 
 ///|
 fn new_array_buffer_value_with_options(
-  byte_length : Int,
-  max_byte_length : Int,
+  byte_length : Int32,
+  max_byte_length : Int32,
   resizable : Bool,
-  proto? : Value? = None,
+  proto~ : Value? = None,
 ) -> Value {
   let proto_value = match proto {
     Some(value) => Some(value)
@@ -26,7 +26,7 @@ fn new_array_buffer_value_with_options(
   let value = new_object_value_with_proto(proto_value)
   match value {
     Object(obj) => {
-      let bytes = Array::make(byte_length, Int::to_byte(0))
+      let bytes = Array::make(byte_length, Int32::to_byte(0))
       obj.array_buffer_data = Some({
         bytes,
         detached: false,
@@ -41,14 +41,14 @@ fn new_array_buffer_value_with_options(
 }
 
 ///|
-fn new_array_buffer_value(byte_length : Int) -> Value {
+fn new_array_buffer_value(byte_length : Int32) -> Value {
   new_array_buffer_value_with_options(byte_length, byte_length, false)
 }
 
 ///|
 fn new_shared_array_buffer_value_with_options(
-  byte_length : Int,
-  max_byte_length : Int,
+  byte_length : Int32,
+  max_byte_length : Int32,
   resizable : Bool,
   proto : Value?,
 ) -> Value {
@@ -59,7 +59,7 @@ fn new_shared_array_buffer_value_with_options(
   let value = new_object_value_with_proto(proto_value)
   match value {
     Object(obj) => {
-      let bytes = Array::make(byte_length, Int::to_byte(0))
+      let bytes = Array::make(byte_length, Int32::to_byte(0))
       obj.array_buffer_data = Some({
         bytes,
         detached: false,
@@ -76,8 +76,8 @@ fn new_shared_array_buffer_value_with_options(
 ///|
 fn new_dataview_value_with_proto(
   buffer : ObjectValue,
-  byte_offset : Int,
-  byte_length : Int,
+  byte_offset : Int32,
+  byte_length : Int32,
   length_tracking : Bool,
   proto : Value?,
 ) -> Value {
@@ -107,7 +107,7 @@ fn new_dataview_from_args(
     return throw_type_error("ArrayBuffer is detached")
   }
   let max_len = array_buffer_data_length(data)
-  if offset64 > Int::to_int64(max_len) {
+  if offset64 > Int32::to_int64(max_len) {
     return throw_range_error("invalid byteOffset")
   }
   let offset = Int64::to_int(offset64)
@@ -115,7 +115,7 @@ fn new_dataview_from_args(
   let mut length_tracking = false
   if args.length() > 2 && !(args[2] is Undefined) {
     let len64 = to_index_int64(args[2])
-    if len64 > Int::to_int64(len) {
+    if len64 > Int32::to_int64(len) {
       return throw_range_error("invalid byteLength")
     }
     len = Int64::to_int(len64)

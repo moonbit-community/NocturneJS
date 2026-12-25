@@ -2,8 +2,8 @@
 fn build_stack_from_positions(
   message : String,
   source : String,
-  positions : Array[Int],
-) -> (String, Int, Int) {
+  positions : Array[Int32],
+) -> (String, Int32, Int32) {
   let lines : Array[String] = []
   let mut top_line = 1
   let mut top_column = 1

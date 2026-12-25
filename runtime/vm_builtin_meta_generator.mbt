@@ -15,7 +15,7 @@ fn builtin_name_generator(func : BuiltinFunction) -> String {
 }
 
 ///|
-fn builtin_length_generator(func : BuiltinFunction) -> Int {
+fn builtin_length_generator(func : BuiltinFunction) -> Int32 {
   match func {
     GeneratorFunctionConstructor => 1
     AsyncGeneratorFunctionConstructor => 1

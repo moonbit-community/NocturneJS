@@ -2,7 +2,7 @@
 let symbol_registry_ref : Ref[Map[String, SymbolValue]] = Ref(Map([]))
 
 ///|
-let symbol_table_ref : Ref[Map[Int, SymbolValue]] = Ref(Map([]))
+let symbol_table_ref : Ref[Map[Int32, SymbolValue]] = Ref(Map([]))
 
 ///|
 let symbol_iterator_ref : Ref[SymbolValue?] = Ref(None)
@@ -50,7 +50,7 @@ let symbol_prop_prefix : String = "@@sym:"
 let private_prop_prefix : String = "@@priv:"
 
 ///|
-fn alloc_symbol_id() -> Int {
+fn alloc_symbol_id() -> Int32 {
   alloc_id()
 }
 
@@ -101,7 +101,7 @@ fn symbol_table_set(symbol : SymbolValue) -> Unit {
 }
 
 ///|
-fn symbol_table_remove(id : Int) -> Unit {
+fn symbol_table_remove(id : Int32) -> Unit {
   symbol_table_ref.update(fn(current) {
     match current.get(id) {
       Some(existing) => rc_decref_value(Symbol(existing))
@@ -130,7 +130,7 @@ fn register_symbol(symbol : SymbolValue) -> Unit {
 
 ///|
 fn symbol_prop_key(symbol : SymbolValue) -> String {
-  symbol_prop_prefix + Int::to_string(symbol.id)
+  symbol_prop_prefix + Int32::to_string(symbol.id)
 }
 
 ///|
@@ -139,8 +139,8 @@ fn is_symbol_prop_key(name : String) -> Bool {
 }
 
 ///|
-fn private_prop_key(id : Int) -> String {
-  private_prop_prefix + Int::to_string(id)
+fn private_prop_key(id : Int32) -> String {
+  private_prop_prefix + Int32::to_string(id)
 }
 
 ///|

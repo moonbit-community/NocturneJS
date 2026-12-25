@@ -1,6 +1,6 @@
 ///|
 pub struct ArrayValue {
-  id : Int
+  id : Int32
   elements : Array[Value?]
   mut proto : Value?
   props : Props
@@ -21,7 +21,7 @@ pub impl ToJson for ArrayValue with fn to_json(self) {
 
 ///|
 pub struct ArgumentsValue {
-  id : Int
+  id : Int32
   env : Env
   params : Array[String]
   mapped : Array[Bool]

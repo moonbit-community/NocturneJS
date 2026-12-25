@@ -16,7 +16,7 @@ fn typed_array_compare_values(
   right : Value,
   kind : TypedArrayKind,
   compare_fn : Value?,
-) -> Int raise {
+) -> Int32 raise {
   match compare_fn {
     Some(func) => {
       let num = to_number(call_value_with_this(func, [left, right], Undefined))
@@ -82,7 +82,7 @@ fn typed_array_counting_sort_16(
   signed : Bool,
 ) -> Array[Value] raise {
   let len = values.length()
-  let counts : Array[Int] = Array::make(65536, 0)
+  let counts : Array[Int32] = Array::make(65536, 0)
   let mut i = 0
   while i < len {
     let value = values[i]
@@ -104,7 +104,7 @@ fn typed_array_counting_sort_16(
     let count = counts[v]
     if count > 0 {
       let num = if signed { v - 0x8000 } else { v }
-      let val = Number(Int::to_double(num))
+      let val = Number(Int32::to_double(num))
       let mut c = 0
       while c < count {
         sorted[out] = val
@@ -122,7 +122,7 @@ fn typed_array_counting_sort_float16(
   values : Array[Value],
 ) -> Array[Value] raise {
   let len = values.length()
-  let counts : Array[Int] = Array::make(65537, 0)
+  let counts : Array[Int32] = Array::make(65537, 0)
   let mut i = 0
   while i < len {
     let value = values[i]
@@ -134,11 +134,11 @@ fn typed_array_counting_sort_float16(
       65536
     } else {
       let bits = double_to_float16_bits(num)
-      let bits_int = UInt::reinterpret_as_int(bits)
-      if Int::land(bits_int, 0x8000) != 0 {
-        Int::lxor(bits_int, 0xffff)
+      let bits_int = UInt32::reinterpret_as_int(bits)
+      if Int32::land(bits_int, 0x8000) != 0 {
+        Int32::lxor(bits_int, 0xffff)
       } else {
-        Int::lxor(bits_int, 0x8000)
+        Int32::lxor(bits_int, 0x8000)
       }
     }
     counts[key] = counts[key] + 1
@@ -151,11 +151,11 @@ fn typed_array_counting_sort_float16(
     let count = counts[key]
     if count > 0 {
       let bits_int = if key < 0x8000 {
-        Int::lxor(key, 0xffff)
+        Int32::lxor(key, 0xffff)
       } else {
-        Int::lxor(key, 0x8000)
+        Int32::lxor(key, 0x8000)
       }
-      let bits = Int::reinterpret_as_uint(bits_int)
+      let bits = Int32::reinterpret_as_uint(bits_int)
       let val = Number(float16_bits_to_double(bits))
       let mut c = 0
       while c < count {
@@ -190,12 +190,12 @@ fn typed_array_counting_sort_16_data(
   }
   match data.buffer.array_buffer_data {
     Some(buf) => {
-      let counts : Array[Int] = Array::make(65536, 0)
+      let counts : Array[Int32] = Array::make(65536, 0)
       let mut i = 0
       let mut byte_index = data.byte_offset
       while i < len {
         let raw = buffer_read_u16_le(buf, byte_index)
-        let idx = if signed { Int::lxor(raw, 0x8000) } else { raw }
+        let idx = if signed { Int32::lxor(raw, 0x8000) } else { raw }
         counts[idx] = counts[idx] + 1
         i = i + 1
         byte_index = byte_index + 2
@@ -205,7 +205,7 @@ fn typed_array_counting_sort_16_data(
       while idx < 65536 {
         let count = counts[idx]
         if count > 0 {
-          let raw = if signed { Int::lxor(idx, 0x8000) } else { idx }
+          let raw = if signed { Int32::lxor(idx, 0x8000) } else { idx }
           let mut c = 0
           while c < count {
             buffer_write_u16_le(buf, byte_index, raw)
@@ -228,21 +228,21 @@ fn typed_array_counting_sort_float16_data(data : TypedArrayData) -> Unit {
   }
   match data.buffer.array_buffer_data {
     Some(buf) => {
-      let counts : Array[Int] = Array::make(65536, 0)
-      let nan_bits : Array[Int] = []
+      let counts : Array[Int32] = Array::make(65536, 0)
+      let nan_bits : Array[Int32] = []
       let mut i = 0
       let mut byte_index = data.byte_offset
       while i < len {
         let raw = buffer_read_u16_le(buf, byte_index)
-        let exp = Int::land(raw, 0x7c00)
-        let mant = Int::land(raw, 0x03ff)
+        let exp = Int32::land(raw, 0x7c00)
+        let mant = Int32::land(raw, 0x03ff)
         if exp == 0x7c00 && mant != 0 {
           nan_bits.push(raw)
         } else {
-          let idx = if Int::land(raw, 0x8000) != 0 {
-            Int::lxor(raw, 0xffff)
+          let idx = if Int32::land(raw, 0x8000) != 0 {
+            Int32::lxor(raw, 0xffff)
           } else {
-            Int::lxor(raw, 0x8000)
+            Int32::lxor(raw, 0x8000)
           }
           counts[idx] = counts[idx] + 1
         }
@@ -255,9 +255,9 @@ fn typed_array_counting_sort_float16_data(data : TypedArrayData) -> Unit {
         let count = counts[idx]
         if count > 0 {
           let raw = if idx < 0x8000 {
-            Int::lxor(idx, 0xffff)
+            Int32::lxor(idx, 0xffff)
           } else {
-            Int::lxor(idx, 0x8000)
+            Int32::lxor(idx, 0x8000)
           }
           let mut c = 0
           while c < count {
@@ -287,7 +287,7 @@ fn typed_array_quick_sort_values(
   if len < 2 {
     return
   }
-  let stack : Array[(Int, Int)] = []
+  let stack : Array[(Int32, Int32)] = []
   stack.push((0, len - 1))
   while !stack.is_empty() {
     let last = stack.length() - 1
@@ -330,9 +330,9 @@ fn typed_array_compare_indices(
   values : Array[Value],
   kind : TypedArrayKind,
   compare_fn : Value,
-  left : Int,
-  right : Int,
-) -> Int raise {
+  left : Int32,
+  right : Int32,
+) -> Int32 raise {
   let cmp = typed_array_compare_values(
     values[left],
     values[right],
@@ -354,7 +354,7 @@ fn typed_array_compare_indices(
 
 ///|
 fn typed_array_quick_sort_indices(
-  indices : Array[Int],
+  indices : Array[Int32],
   values : Array[Value],
   kind : TypedArrayKind,
   compare_fn : Value,
@@ -363,7 +363,7 @@ fn typed_array_quick_sort_indices(
   if len < 2 {
     return
   }
-  let stack : Array[(Int, Int)] = []
+  let stack : Array[(Int32, Int32)] = []
   stack.push((0, len - 1))
   while !stack.is_empty() {
     let last = stack.length() - 1
@@ -423,7 +423,7 @@ fn typed_array_sort_values(
 ) -> Array[Value] raise {
   match compare_fn {
     Some(func) => {
-      let indices : Array[Int] = []
+      let indices : Array[Int32] = []
       let mut i = 0
       while i < values.length() {
         indices.push(i)
