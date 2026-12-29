@@ -64,7 +64,7 @@ fn escape_js_string(text : String) -> String {
 }
 
 ///|
-async fn main {
+fn main {
   let args = @env.args()
   if args.length() < 2 {
     println("usage: quickjs_tests <path>")
