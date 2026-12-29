@@ -1061,7 +1061,7 @@ fn parse_nonneg_int(value : String) -> Int32? {
 }
 
 ///|
-async fn main {
+fn main {
   let args = @env.args()
   let (
     config_path,
