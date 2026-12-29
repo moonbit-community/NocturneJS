@@ -1,0 +1,1695 @@
+----
+import {
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/async/stdio",
+  "moonbitlang/core/cmp",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env",
+  "moonbitlang/core/path",
+  "moonbitlang/core/string",
+}
+----
+
+///|
+suberror ScriptError {
+  ScriptError(String)
+}
+
+///|
+impl Show for ScriptError with fn output(self, logger) {
+  let ScriptError(msg) = self
+  logger.write_string(msg)
+}
+
+///|
+enum DistributeMode {
+  Contiguous
+  Interleave
+}
+
+///|
+enum TimeKind {
+  Darwin
+  Gnu
+}
+
+///|
+struct TimeTool {
+  cmd : String
+  args : Array[String]
+  kind : TimeKind
+}
+
+///|
+struct RunResult {
+  failed : Int32
+  total : Int32
+  skipped : Int32
+  excluded : Int32
+}
+
+///|
+struct Shard {
+  index : Int32
+  start : Int32
+  count : Int32
+}
+
+///|
+struct ShardState {
+  index : Int32
+  mut status : String
+  mut current : String
+  total : Int32
+  mut seen : Int32
+}
+
+///|
+struct MemPeakState {
+  index : Int32
+  mut status : String
+  mut current : String
+  mut started_at : Int64
+  mut proc_pid : Int32?
+  mut child_pid : Int32?
+  mut last_rss_kb : Int32?
+  mut done : Int32
+}
+
+///|
+struct TopSample {
+  rss_kb : Int32
+  tag : String
+  count : Int32
+  duration_ms : Int64?
+  path : String
+  ts : Int64
+}
+
+///|
+struct LogWriter {
+  file : @fs.File
+  lock : @async.Mutex
+  mut closed : Bool
+}
+
+///|
+async fn LogWriter::open(path : String) -> LogWriter {
+  let dir = @path.Path(path).dirname().to_string()
+  if !dir.is_empty() {
+    @fs.mkdir(dir, recursive=true, allow_existing=true)
+  }
+  let file = @fs.open(path, mode=WriteOnly, create_mode=CreateOrTruncate)
+  { file, lock: @async.Mutex(), closed: false, }
+}
+
+///|
+async fn LogWriter::write(self : LogWriter, text : String) -> Unit {
+  self.lock.acquire()
+  defer self.lock.release()
+  if !self.closed {
+    self.file.text.write_string(text)
+  }
+}
+
+///|
+fn LogWriter::close(self : LogWriter) -> Unit {
+  if !self.closed {
+    self.file.close()
+    self.closed = true
+  }
+}
+
+///|
+struct MemState {
+  log : LogWriter
+  every : Int32
+  mut peak : Int32
+  mut samples : Int32
+  mut failed : Bool
+  top_limit : Int32
+  top : Array[TopSample]
+}
+
+///|
+struct SinglePeakResult {
+  test_path : String
+  rss_kb : Int32?
+  result : RunResult?
+  pid : Int32
+  count : Int32
+  duration_ms : Int64
+}
+
+///|
+struct Config {
+  module_root : String
+  logs_dir : String
+  merge_log : String
+  exe_path : String
+  tests_file : String
+  base_args : Array[String]
+  runner_args : Array[String]
+  pass_through_runner : Array[String]
+  pass_through_single : Array[String]
+  enable_tui : Bool
+  workers : Int32
+  chunk_size : Int32
+  quiet : Bool
+  cap_workers : Int32?
+  cap_workers_explicit : Bool
+  mem_every : Int32
+  mem_top : Int32
+  mem_peak : Bool
+  mem_log : String?
+  distribute_mode : DistributeMode
+}
+
+///|
+fn print_usage() -> Unit {
+  println(
+    "Usage: moon run tools/test262-parallel.mbtx -- [options] [-- <runner-args>...]",
+  )
+  println("Options:")
+  println(
+    "  -c, --config <path>      Test262 config file (default: test262-config/test262.conf)",
+  )
+  println("  -j, --workers <n>        Number of parallel workers")
+  println("  --chunk <n>              Tests per shard")
+  println("  --cap-workers <n>        Cap maximum worker count")
+  println("  --no-cap-workers         Disable default worker cap")
+  println(
+    "  --distribute <mode>      Test distribution: contiguous | interleave",
+  )
+  println("  --exe <path>             Path to test262 runner executable")
+  println("  --merge-log <path>       Path to merged output log")
+  println("  --tests-file <path>      Path to generated test list file")
+  println("  --runner-verbose         Keep runner output verbose")
+  println("  --tui                    Enable interactive TTY status display")
+  println("  --quiet                  Suppress runner progress summary")
+  println("  --mem-log <path>         Enable memory sampling log")
+  println(
+    "  --mem-every <n>          Sample RSS every N tests (default: 1 with --mem-log)",
+  )
+  println("  --mem-top <n>            Number of top RSS entries to report")
+  println(
+    "  --mem-peak               Run each test individually under /usr/bin/time",
+  )
+  println("  -h, --help               Show this help message")
+}
+
+///|
+fn now_ms() -> Int64 {
+  @env.now().reinterpret_as_int64()
+}
+
+///|
+fn ceil_div(a : Int32, b : Int32) -> Int32 {
+  (a + b - 1) / b
+}
+
+///|
+fn pad2(n : Int32) -> String {
+  if n >= 0 && n < 10 {
+    "0\{n}"
+  } else {
+    "\{n}"
+  }
+}
+
+///|
+fn pad_right(s : String, width : Int32) -> String {
+  let len = s.length()
+  if len >= width {
+    return s
+  }
+  let buf = StringBuilder()
+  buf.write_string(s)
+  for _ in len..<width {
+    buf.write_char(' ')
+  }
+  buf.to_string()
+}
+
+///|
+fn shard_tag(index : Int32) -> String {
+  "shard-\{pad2(index)}"
+}
+
+///|
+fn worker_tag(index : Int32) -> String {
+  "worker-\{pad2(index)}"
+}
+
+///|
+fn parse_int32(s : String) -> Int32? {
+  let trimmed = s.trim().to_owned()
+  if trimmed.is_empty() {
+    return None
+  }
+  try @string.parse_int(trimmed, radix=10) catch {
+    _ => None
+  } noraise {
+    v => Some(v)
+  }
+}
+
+///|
+fn parse_int64(s : String) -> Int64? {
+  let trimmed = s.trim().to_owned()
+  if trimmed.is_empty() {
+    return None
+  }
+  try @string.parse_int64(trimmed, radix=10) catch {
+    _ => None
+  } noraise {
+    v => Some(v)
+  }
+}
+
+///|
+fn is_ascii_digit(unit : UInt16) -> Bool {
+  unit >= '0'.to_int().to_uint16() && unit <= '9'.to_int().to_uint16()
+}
+
+///|
+fn is_ascii_space(unit : UInt16) -> Bool {
+  unit == ' '.to_int().to_uint16() ||
+  unit == '\t'.to_int().to_uint16() ||
+  unit == '\r'.to_int().to_uint16() ||
+  unit == '\n'.to_int().to_uint16()
+}
+
+///|
+fn ascii_lower(s : String) -> String {
+  let buf = StringBuilder()
+  let len = s.length()
+  for i in 0..<len {
+    let u = s[i]
+    if u >= 'A'.to_int().to_uint16() && u <= 'Z'.to_int().to_uint16() {
+      buf.write_char((u.to_int() + 32).unsafe_to_char())
+    } else {
+      buf.write_char(u.to_int().unsafe_to_char())
+    }
+  }
+  buf.to_string()
+}
+
+///|
+fn strip_trailing_cr(line : String) -> String {
+  let len = line.length()
+  if len > 0 && line[len - 1] == '\r'.to_int().to_uint16() {
+    line.unsafe_substring(start=0, end=len - 1)
+  } else {
+    line
+  }
+}
+
+///|
+fn pop_flag(args : Array[String], name : String) -> String? {
+  let mut idx = -1
+  for i in 0..<args.length() {
+    if args[i] == name {
+      idx = i
+      break
+    }
+  }
+  if idx < 0 {
+    return None
+  }
+  let value = if idx + 1 < args.length() { Some(args[idx + 1]) } else { None }
+  let remove_count = if idx + 1 < args.length() { 2 } else { 1 }
+  let mut removed = 0
+  while removed < remove_count {
+    ignore(args.remove(idx))
+    removed = removed + 1
+  }
+  value
+}
+
+///|
+fn pop_bool(args : Array[String], name : String) -> Bool {
+  let mut idx = -1
+  for i in 0..<args.length() {
+    if args[i] == name {
+      idx = i
+      break
+    }
+  }
+  if idx < 0 {
+    return false
+  }
+  ignore(args.remove(idx))
+  true
+}
+
+///|
+fn non_empty_opt(a : String?) -> String? {
+  match a {
+    Some(s) => if s.is_empty() { None } else { Some(s) }
+    None => None
+  }
+}
+
+///|
+fn is_runner_value_flag(arg : String) -> Bool {
+  arg == "-c" ||
+  arg == "--config" ||
+  arg == "--gc-threshold" ||
+  arg == "--start" ||
+  arg == "--count" ||
+  arg == "--verbose" ||
+  arg == "--tests-file" ||
+  arg == "-f" ||
+  arg == "-d"
+}
+
+///|
+fn is_test_selection_flag(arg : String) -> Bool {
+  arg == "--start" ||
+  arg == "--count" ||
+  arg == "--tests-file" ||
+  arg == "-f" ||
+  arg == "-d"
+}
+
+///|
+fn strip_runner_args(
+  args : Array[String],
+  strip_tests~ : Bool = false,
+) -> Array[String] {
+  let stripped : Array[String] = []
+  let mut i = 0
+  while i < args.length() {
+    let arg = args[i]
+    if arg == "--list-tests" || arg == "--print-count" {
+      i = i + 1
+      continue
+    }
+    if is_runner_value_flag(arg) {
+      if strip_tests && is_test_selection_flag(arg) {
+        i = i + 2
+        continue
+      }
+      stripped.push(arg)
+      if i + 1 < args.length() {
+        stripped.push(args[i + 1])
+        i = i + 2
+      } else {
+        i = i + 1
+      }
+      continue
+    }
+    if strip_tests && !arg.has_prefix("-") {
+      i = i + 1
+      continue
+    }
+    stripped.push(arg)
+    i = i + 1
+  }
+  stripped
+}
+
+///|
+fn normalize_distribute_mode(value : String?) -> DistributeMode raise {
+  match value {
+    None => Contiguous
+    Some(raw) => {
+      if raw.is_empty() {
+        return Contiguous
+      }
+      let mode = ascii_lower(raw.trim().to_owned())
+      if mode == "contiguous" || mode == "default" {
+        Contiguous
+      } else if mode == "interleave" ||
+        mode == "round-robin" ||
+        mode == "rr" ||
+        mode == "stripe" {
+        Interleave
+      } else {
+        raise ScriptError("invalid --distribute \{raw}")
+      }
+    }
+  }
+}
+
+///|
+fn parse_test_list(text : String) -> Array[String] {
+  let out : Array[String] = []
+  for raw_line in text.split("\n") {
+    let line = raw_line.trim().to_owned()
+    if !line.is_empty() && line.has_suffix(".js") {
+      out.push(line)
+    }
+  }
+  out
+}
+
+///|
+fn interleave_tests(
+  tests : Array[String],
+  workers_count : Int32,
+  chunk_size_value : Int32,
+) -> Array[String] {
+  if workers_count <= 1 || chunk_size_value <= 1 {
+    return tests.copy()
+  }
+  let total = tests.length()
+  let ordered : Array[String] = []
+  for offset in 0..<chunk_size_value {
+    for i in 0..<workers_count {
+      let idx = i * chunk_size_value + offset
+      if idx < total {
+        ordered.push(tests[idx])
+      }
+    }
+  }
+  ordered
+}
+
+///|
+fn parse_digits_at(s : String, pos : Int32) -> (Int32, Int32)? {
+  let len = s.length()
+  if pos >= len || !is_ascii_digit(s[pos]) {
+    return None
+  }
+  let mut end = pos
+  while end < len && is_ascii_digit(s[end]) {
+    end = end + 1
+  }
+  match parse_int32(s.unsafe_substring(start=pos, end~)) {
+    Some(v) => Some((v, end))
+    None => None
+  }
+}
+
+///|
+fn match_literal_at(s : String, pos : Int32, lit : String) -> Int32? {
+  let lit_len = lit.length()
+  if pos + lit_len > s.length() {
+    return None
+  }
+  for i in 0..<lit_len {
+    if s[pos + i] != lit[i] {
+      return None
+    }
+  }
+  Some(pos + lit_len)
+}
+
+///|
+fn parse_result_single_line(raw_line : String) -> RunResult? {
+  let line = strip_trailing_cr(raw_line)
+  guard match_literal_at(line, 0, "Result: ") is Some(pos1) else { return None }
+  guard parse_digits_at(line, pos1) is Some((failed, pos2)) else { return None }
+  guard match_literal_at(line, pos2, "/") is Some(pos3) else { return None }
+  guard parse_digits_at(line, pos3) is Some((total, pos4)) else { return None }
+  guard match_literal_at(line, pos4, " errors, ") is Some(pos5) else {
+    return None
+  }
+  guard parse_digits_at(line, pos5) is Some((skipped, pos6)) else {
+    return None
+  }
+  guard match_literal_at(line, pos6, " skipped, ") is Some(pos7) else {
+    return None
+  }
+  guard parse_digits_at(line, pos7) is Some((excluded, pos8)) else {
+    return None
+  }
+  guard match_literal_at(line, pos8, " excluded") is Some(_) else {
+    return None
+  }
+  Some({ failed, total, skipped, excluded, })
+}
+
+///|
+fn parse_result_line(output : String) -> RunResult? {
+  for line_view in output.split("\n") {
+    match parse_result_single_line(line_view.to_owned()) {
+      Some(res) => return Some(res)
+      None => ()
+    }
+  }
+  None
+}
+
+///|
+fn parse_progress_line(raw_line : String) -> (String, String)? {
+  let line = strip_trailing_cr(raw_line)
+  let prefixes = ["RUN ", "SKIP ", "EXCLUDE ", "ERROR "]
+  for prefix in prefixes {
+    if line.has_prefix(prefix) {
+      let rest = line.unsafe_substring(start=prefix.length(), end=line.length())
+      if !rest.is_empty() {
+        let kind = prefix.unsafe_substring(start=0, end=prefix.length() - 1)
+        return Some((kind, rest))
+      }
+    }
+  }
+  None
+}
+
+///|
+fn parse_max_rss_kb(output : String, kind : TimeKind) -> Int32? {
+  match kind {
+    Darwin => {
+      for line_view in output.split("\n") {
+        let line = strip_trailing_cr(line_view.to_owned())
+        let len = line.length()
+        let mut i = 0
+        while i < len && is_ascii_space(line[i]) {
+          i = i + 1
+        }
+        let digit_start = i
+        while i < len && is_ascii_digit(line[i]) {
+          i = i + 1
+        }
+        if i == digit_start {
+          continue
+        }
+        let ws_start = i
+        while i < len && is_ascii_space(line[i]) {
+          i = i + 1
+        }
+        if i == ws_start {
+          continue
+        }
+        let rest = line.unsafe_substring(start=i, end=len)
+        if rest.has_prefix("maximum resident set size") {
+          let num_str = line.unsafe_substring(start=digit_start, end=ws_start)
+          match parse_int64(num_str) {
+            Some(bytes) => return Some(((bytes + 1023L) / 1024L).to_int())
+            None => ()
+          }
+        }
+      }
+      None
+    }
+    Gnu => {
+      for line_view in output.split("\n") {
+        let line = strip_trailing_cr(line_view.to_owned())
+        let lower = ascii_lower(line)
+        match lower.find("maximum resident set size") {
+          Some(idx) => {
+            let after_label = line.unsafe_substring(
+              start=idx + "maximum resident set size".length(),
+              end=line.length(),
+            )
+            match after_label.find(":") {
+              Some(colon_idx) => {
+                let after_colon = after_label.unsafe_substring(
+                  start=colon_idx + 1,
+                  end=after_label.length(),
+                )
+                let mut i = 0
+                while i < after_colon.length() && is_ascii_space(after_colon[i]) {
+                  i = i + 1
+                }
+                match parse_digits_at(after_colon, i) {
+                  Some((kb, _)) => return Some(kb)
+                  None => ()
+                }
+              }
+              None => ()
+            }
+          }
+          None => ()
+        }
+      }
+      None
+    }
+  }
+}
+
+///|
+async fn detect_cpu_count() -> Int32 {
+  let cmds : Array[(String, Array[String])] = match @async.platform {
+    MacOS =>
+      [
+        ("sysctl", ["-n", "hw.ncpu"]),
+        ("getconf", ["_NPROCESSORS_ONLN"]),
+        ("nproc", []),
+      ]
+    _ =>
+      [
+        ("getconf", ["_NPROCESSORS_ONLN"]),
+        ("nproc", []),
+        ("sysctl", ["-n", "hw.ncpu"]),
+      ]
+  }
+  for entry in cmds {
+    let (cmd, args) = entry
+    let result = try {
+      let res = @process.run(cmd, args, stdout=Collect, stderr=Discard)
+      if res.exit_code == 0 {
+        let text = @utf8.decode_lossy(res.stdout_binary())
+        parse_int32(text)
+      } else {
+        None
+      }
+    } catch {
+      _ => None
+    }
+    match result {
+      Some(n) if n > 0 => return n
+      _ => ()
+    }
+  }
+  4
+}
+
+///|
+async fn is_stdout_tty() -> Bool {
+  try {
+    let res = @process.run("test", ["-t", "1"], stdout=Inherit, stderr=Discard)
+    res.exit_code == 0
+  } catch {
+    _ => false
+  }
+}
+
+///|
+async fn resolve_module_root() -> String {
+  let cwd = @env.current_dir().unwrap_or(".")
+  let resolved_cwd = @path.Path(cwd).resolve().to_string()
+  let mut dir = @path.Path(resolved_cwd)
+  while true {
+    if @fs.exists(dir.join(@path.Path("moon.mod")).to_string()) ||
+      @fs.exists(dir.join(@path.Path("moon.mod.json")).to_string()) {
+      return dir.to_string()
+    }
+    let parent = dir.dirname()
+    if parent == dir {
+      break
+    }
+    dir = parent
+  }
+  resolved_cwd
+}
+
+///|
+async fn detect_time_tool() -> TimeTool {
+  let cmd = "/usr/bin/time"
+  if !@fs.exists(cmd) {
+    raise ScriptError("time tool not found at \{cmd}")
+  }
+  match @async.platform {
+    MacOS => { cmd, args: ["-l"], kind: Darwin, }
+    _ => { cmd, args: ["-v"], kind: Gnu, }
+  }
+}
+
+///|
+async fn sample_rss_kb(pid : Int32) -> Int32? {
+  if pid <= 0 {
+    return None
+  }
+  try {
+    let res = @process.run(
+      "ps",
+      ["-o", "rss=", "-p", "\{pid}"],
+      stdout=Collect,
+      stderr=Discard,
+    )
+    if res.exit_code != 0 {
+      return None
+    }
+    let text = @utf8.decode_lossy(res.stdout_binary())
+    parse_int32(text)
+  } catch {
+    _ => None
+  }
+}
+
+///|
+fn split_whitespace_tokens(s : String) -> Array[String] {
+  let out : Array[String] = []
+  let len = s.length()
+  let mut i = 0
+  while i < len {
+    while i < len && is_ascii_space(s[i]) {
+      i = i + 1
+    }
+    let start = i
+    while i < len && !is_ascii_space(s[i]) {
+      i = i + 1
+    }
+    if i > start {
+      out.push(s.unsafe_substring(start~, end=i))
+    }
+  }
+  out
+}
+
+///|
+async fn find_child_pid(ppid : Int32) -> Int32? {
+  let ppid_text = "\{ppid}"
+  let pgrep_pid : Int32? = try {
+    let res = @process.run(
+      "pgrep",
+      ["-P", ppid_text],
+      stdout=Collect,
+      stderr=Discard,
+    )
+    if res.exit_code == 0 {
+      let text = @utf8.decode_lossy(res.stdout_binary()).trim().to_owned()
+      let tokens = split_whitespace_tokens(text)
+      if !tokens.is_empty() {
+        parse_int32(tokens[0])
+      } else {
+        None
+      }
+    } else {
+      None
+    }
+  } catch {
+    _ => None
+  }
+  if pgrep_pid is Some(_) {
+    return pgrep_pid
+  }
+  try {
+    let res = @process.run(
+      "ps",
+      ["-o", "pid=,ppid=,comm="],
+      stdout=Collect,
+      stderr=Discard,
+    )
+    if res.exit_code != 0 {
+      return None
+    }
+    let text = @utf8.decode_lossy(res.stdout_binary())
+    let mut fallback : Int32? = None
+    for line_view in text.split("\n") {
+      let trimmed = line_view.trim().to_owned()
+      if trimmed.is_empty() {
+        continue
+      }
+      let parts = split_whitespace_tokens(trimmed)
+      if parts.length() < 2 {
+        continue
+      }
+      match (parse_int32(parts[0]), parse_int32(parts[1])) {
+        (Some(pid), Some(parent)) => {
+          if parent != ppid {
+            continue
+          }
+          let comm = if parts.length() >= 3 { parts[2] } else { "" }
+          if comm.contains("test262") {
+            return Some(pid)
+          }
+          if fallback is None {
+            fallback = Some(pid)
+          }
+        }
+        _ => ()
+      }
+    }
+    fallback
+  } catch {
+    _ => None
+  }
+}
+
+///|
+async fn write_mem_line(
+  output : LogWriter,
+  tag : String,
+  pid : Int32,
+  kind : String,
+  path : String,
+  count : Int32,
+  rss_kb : Int32,
+  duration_ms : Int64?,
+) -> Unit {
+  let ts = now_ms()
+  let duration = match duration_ms {
+    Some(ms) => " duration_ms=\{ms}"
+    None => ""
+  }
+  output.write(
+    "\{ts} [\{tag}] rss_kb=\{rss_kb} pid=\{pid} count=\{count} kind=\{kind}\{duration} \{path}\n",
+  )
+}
+
+///|
+fn record_top_sample(mem_state : MemState, entry : TopSample) -> Unit {
+  if mem_state.top_limit <= 0 {
+    return
+  }
+  let top = mem_state.top
+  if top.length() < mem_state.top_limit {
+    top.push(entry)
+  } else {
+    let mut min_idx = 0
+    let mut min_val = top[0].rss_kb
+    for i in 1..<top.length() {
+      if top[i].rss_kb < min_val {
+        min_val = top[i].rss_kb
+        min_idx = i
+      }
+    }
+    if entry.rss_kb <= min_val {
+      return
+    }
+    top[min_idx] = entry
+  }
+}
+
+///|
+async fn flush_mem_summary(mem_state : MemState) -> Unit {
+  if mem_state.failed {
+    mem_state.log.write("[merge] warning=mem-sample-failed\n")
+  }
+  mem_state.log.write(
+    "[merge] samples=\{mem_state.samples} peak_rss_kb=\{mem_state.peak}\n",
+  )
+  if mem_state.top_limit > 0 && !mem_state.top.is_empty() {
+    let entries = mem_state.top.copy()
+    entries.sort_by((a, b) => {
+      if a.rss_kb != b.rss_kb {
+        b.rss_kb.compare(a.rss_kb)
+      } else {
+        a.ts.compare(b.ts)
+      }
+    })
+    for entry in entries {
+      let duration = match entry.duration_ms {
+        Some(ms) => " duration_ms=\{ms}"
+        None => ""
+      }
+      mem_state.log.write(
+        "[merge] top rss_kb=\{entry.rss_kb} tag=\{entry.tag} count=\{entry.count}\{duration} path=\{entry.path}\n",
+      )
+    }
+  }
+  mem_state.log.close()
+}
+
+///|
+async fn write_merged_line(
+  output : LogWriter,
+  tag : String,
+  line : String,
+) -> Unit {
+  if parse_result_single_line(line) is Some(_) {
+    return
+  }
+  if line.is_empty() {
+    output.write("[\{tag}]\n")
+  } else {
+    output.write("[\{tag}] \{line}\n")
+  }
+}
+
+///|
+async fn write_merged_marker(
+  output : LogWriter,
+  tag : String,
+  label : String,
+) -> Unit {
+  output.write("[\{tag}] \{label}\n")
+}
+
+///|
+async fn write_tests_file(path : String, tests : Array[String]) -> Unit {
+  let dir = @path.Path(path).dirname().to_string()
+  if !dir.is_empty() {
+    @fs.mkdir(dir, recursive=true, allow_existing=true)
+  }
+  let text = if tests.is_empty() { "" } else { tests.join("\n") + "\n" }
+  @fs.write_text(path, text, create_mode=CreateOrTruncate)
+}
+
+///|
+async fn render_tui(
+  enable_tui : Bool,
+  states : Array[ShardState],
+  started_at : Int64,
+) -> Unit {
+  if !enable_tui {
+    return
+  }
+  let elapsed_sec = (now_ms() - started_at) / 1000L
+  let mut total_done = 0
+  let mut total_count = 0
+  for state in states {
+    total_done = total_done + state.seen
+    total_count = total_count + state.total
+  }
+  let buf = StringBuilder()
+  buf.write_string("\u{1b}[2J\u{1b}[H")
+  buf.write_string(
+    "test262 shards: \{states.length()} | \{total_done}/\{total_count} done | elapsed \{elapsed_sec}s\n",
+  )
+  for state in states {
+    let status = pad_right(state.status, 7)
+    let progress = pad_right("\{state.seen}/\{state.total}", 9)
+    buf.write_string(
+      "[\{pad2(state.index)}] \{status} \{progress} \{state.current}\n",
+    )
+  }
+  @stdio.stdout.text.write_string(buf.to_string())
+}
+
+///|
+async fn sample_mem_peak_state(state : MemPeakState) -> Unit {
+  let proc_pid = match state.proc_pid {
+    Some(pid) => pid
+    None => return
+  }
+  let mut child_pid = state.child_pid
+  if child_pid is None {
+    child_pid = find_child_pid(proc_pid)
+    if child_pid is Some(_) {
+      state.child_pid = child_pid
+    }
+  }
+  let pid_to_sample = match child_pid {
+    Some(pid) => pid
+    None => proc_pid
+  }
+  match sample_rss_kb(pid_to_sample) {
+    Some(rss_kb) => state.last_rss_kb = Some(rss_kb)
+    None => ()
+  }
+}
+
+///|
+async fn render_mem_peak_tui(
+  enable_tui : Bool,
+  states : Array[MemPeakState],
+  started_at : Int64,
+  total : Int32,
+) -> Unit {
+  if !enable_tui {
+    return
+  }
+  let elapsed_sec = (now_ms() - started_at) / 1000L
+  let mut done = 0
+  for state in states {
+    done = done + state.done
+  }
+  let buf = StringBuilder()
+  buf.write_string("\u{1b}[2J\u{1b}[H")
+  buf.write_string(
+    "mem-peak workers: \{states.length()} | \{done}/\{total} done | elapsed \{elapsed_sec}s\n",
+  )
+  for state in states {
+    let status = pad_right(state.status, 7)
+    let rss = match state.last_rss_kb {
+      Some(kb) => "\{kb}kb"
+      None => "--"
+    }
+    let runtime = if state.status == "running" {
+      "\{(now_ms() - state.started_at) / 1000L}s"
+    } else {
+      "--"
+    }
+    buf.write_string(
+      "[\{pad2(state.index)}] \{status} rss \{rss} time \{runtime} \{state.current}\n",
+    )
+  }
+  @stdio.stdout.text.write_string(buf.to_string())
+}
+
+///|
+async fn run_for_list(cfg : Config) -> Array[String] {
+  let args : Array[String] = []
+  args.append(cfg.base_args)
+  args.append(cfg.runner_args)
+  args.push("--list-tests")
+  args.append(cfg.pass_through_runner)
+  let res = @process.run(
+    cfg.exe_path,
+    args,
+    cwd=cfg.module_root,
+    stdout=Collect,
+    stderr=Collect,
+  )
+  let stdout = @utf8.decode_lossy(res.stdout_binary())
+  let stderr = @utf8.decode_lossy(res.stderr_binary())
+  let combined = stdout + stderr
+  if res.exit_code != 0 {
+    raise ScriptError("list failed (exit \{res.exit_code})\n\{combined}")
+  }
+  parse_test_list(combined)
+}
+
+///|
+async fn run_single_test_peak(
+  cfg : Config,
+  test_path : String,
+  time_tool : TimeTool,
+  count : Int32,
+  state : MemPeakState?,
+  render : async () -> Unit,
+) -> SinglePeakResult {
+  let started_at = now_ms()
+  let args : Array[String] = []
+  args.append(time_tool.args)
+  args.push(cfg.exe_path)
+  args.append(cfg.base_args)
+  args.append(cfg.runner_args)
+  args.push("-f")
+  args.push(test_path)
+  args.append(cfg.pass_through_single)
+  let mut stdout = ""
+  let mut stderr = ""
+  let mut pid = 0
+  @async.with_task_group() <| group => {
+    let proc = @process.spawn(
+      group,
+      time_tool.cmd,
+      args,
+      cwd=cfg.module_root,
+      stdout=Collect,
+      stderr=Collect,
+    )
+    pid = proc.pid
+    if state is Some(st) {
+      st.status = "running"
+      st.current = test_path
+      st.started_at = started_at
+      st.proc_pid = Some(proc.pid)
+      st.child_pid = None
+      st.last_rss_kb = None
+    }
+    render()
+    let out_task = group.spawn(() => {
+      defer proc.stdout.close()
+      @utf8.decode_lossy(proc.stdout.read_all())
+    })
+    let err_task = group.spawn(() => {
+      defer proc.stderr.close()
+      @utf8.decode_lossy(proc.stderr.read_all())
+    })
+    ignore(proc.wait())
+    stdout = out_task.wait()
+    stderr = err_task.wait()
+  }
+  let duration_ms = now_ms() - started_at
+  let output = "\{stdout}\n\{stderr}"
+  let rss_kb = parse_max_rss_kb(output, time_tool.kind)
+  let result = parse_result_line(output)
+  { test_path, rss_kb, result, pid, count, duration_ms, }
+}
+
+///|
+async fn run_mem_peak(
+  cfg : Config,
+  tests : Array[String],
+  workers_count : Int32,
+  mem_state : MemState?,
+  states : Array[MemPeakState]?,
+  started_at : Int64,
+) -> RunResult {
+  let time_tool = detect_time_tool()
+  let mut cursor = 0
+  let mut failed = 0
+  let mut total_run = 0
+  let mut skipped = 0
+  let mut excluded = 0
+  let total = tests.length()
+  let worker_count = @cmp.maximum(1, @cmp.minimum(workers_count, total))
+  let render : async () -> Unit = async fn() {
+    if states is Some(sts) {
+      render_mem_peak_tui(cfg.enable_tui, sts, started_at, total)
+    }
+  }
+  @async.with_task_group() <| group => {
+    if states is Some(sts) {
+      render()
+      group.spawn_bg(no_wait=true, () => {
+        while true {
+          @async.sleep(1000)
+          for st in sts {
+            sample_mem_peak_state(st)
+          }
+          render()
+        }
+      })
+    }
+    for worker_index in 0..<worker_count {
+      group.spawn_bg(() => {
+        let state = match states {
+          Some(sts) => Some(sts[worker_index])
+          None => None
+        }
+        while true {
+          let index = cursor
+          cursor = cursor + 1
+          if index >= total {
+            break
+          }
+          let test_path = tests[index]
+          let res = run_single_test_peak(
+            cfg,
+            test_path,
+            time_tool,
+            index + 1,
+            state,
+            render,
+          )
+          if state is Some(st) {
+            st.status = "idle"
+            st.current = ""
+            st.started_at = 0L
+            st.proc_pid = None
+            st.child_pid = None
+            st.done = st.done + 1
+            render()
+          }
+          if mem_state is Some(ms) {
+            match res.rss_kb {
+              Some(rss_kb) => {
+                if rss_kb > ms.peak {
+                  ms.peak = rss_kb
+                }
+                ms.samples = ms.samples + 1
+                let tag = worker_tag(worker_index)
+                record_top_sample(ms, {
+                  rss_kb,
+                  tag,
+                  count: res.count,
+                  duration_ms: Some(res.duration_ms),
+                  path: res.test_path,
+                  ts: now_ms(),
+                })
+                write_mem_line(
+                  ms.log,
+                  tag,
+                  res.pid,
+                  "PEAK",
+                  res.test_path,
+                  res.count,
+                  rss_kb,
+                  Some(res.duration_ms),
+                )
+              }
+              None => ms.failed = true
+            }
+          }
+          if res.result is Some(r) {
+            failed = failed + r.failed
+            total_run = total_run + r.total
+            skipped = skipped + r.skipped
+            excluded = excluded + r.excluded
+          }
+        }
+        if state is Some(st) {
+          st.status = "done"
+          render()
+        }
+      })
+    }
+  }
+  render()
+  { failed, total: total_run, skipped, excluded, }
+}
+
+///|
+async fn run_shard(
+  cfg : Config,
+  shard : Shard,
+  state : ShardState,
+  render : async () -> Unit,
+  merged : LogWriter,
+  mem_state : MemState?,
+) -> RunResult? {
+  let args : Array[String] = []
+  args.append(cfg.base_args)
+  args.append(cfg.runner_args)
+  args.push("--tests-file")
+  args.push(cfg.tests_file)
+  args.push("--start")
+  args.push("\{shard.start}")
+  args.push("--count")
+  args.push("\{shard.count}")
+  args.append(cfg.pass_through_runner)
+  let log_path = @path.Path(cfg.logs_dir)
+    .join(@path.Path("shard-\{pad2(shard.index)}.log"))
+    .to_string()
+  let shard_log = @fs.open(
+    log_path,
+    mode=WriteOnly,
+    create_mode=CreateOrTruncate,
+  )
+  defer shard_log.close()
+  let tag = shard_tag(shard.index)
+  write_merged_marker(merged, tag, ">>> start")
+  let mut result : RunResult? = None
+  let mut mem_count = 0
+  let mut exit_code = 0
+  @async.with_task_group() <| group => {
+    let proc = @process.spawn(
+      group,
+      cfg.exe_path,
+      args,
+      cwd=cfg.module_root,
+      stdout=Collect,
+      stderr=DuplicateStdout,
+    )
+    let reader_task = group.spawn(() => {
+      defer proc.stdout.close()
+      while proc.stdout.read_until(b"\n", include_delimiter=true)
+            is Some(raw_bytes) {
+        shard_log.write(raw_bytes[:])
+        let len = raw_bytes.length()
+        let line_bytes = if len > 0 && raw_bytes[len - 1] == b'\n' {
+          raw_bytes[:len - 1]
+        } else {
+          raw_bytes[:]
+        }
+        let line = @utf8.decode_lossy(line_bytes)
+        write_merged_line(merged, tag, line)
+        match parse_progress_line(line) {
+          Some((kind, current)) => {
+            state.seen = @cmp.minimum(state.seen + 1, state.total)
+            state.current = if kind == "RUN" {
+              current
+            } else {
+              "\{kind} \{current}"
+            }
+            state.status = "running"
+            render()
+            if mem_state is Some(ms) && kind == "RUN" {
+              mem_count = mem_count + 1
+              if ms.every > 0 && mem_count % ms.every == 0 {
+                match sample_rss_kb(proc.pid) {
+                  Some(rss_kb) => {
+                    if rss_kb > ms.peak {
+                      ms.peak = rss_kb
+                    }
+                    ms.samples = ms.samples + 1
+                    record_top_sample(ms, {
+                      rss_kb,
+                      tag,
+                      count: mem_count,
+                      duration_ms: None,
+                      path: current,
+                      ts: now_ms(),
+                    })
+                    write_mem_line(
+                      ms.log,
+                      tag,
+                      proc.pid,
+                      kind,
+                      current,
+                      mem_count,
+                      rss_kb,
+                      None,
+                    )
+                  }
+                  None => ms.failed = true
+                }
+              }
+            }
+          }
+          None => ()
+        }
+        if parse_result_single_line(line) is Some(parsed) {
+          result = Some(parsed)
+        }
+      }
+    })
+    exit_code = proc.wait()
+    reader_task.wait()
+  }
+  write_merged_marker(merged, tag, "<<< end (exit \{exit_code})")
+  if exit_code != 0 {
+    state.status = "failed"
+    render()
+    raise ScriptError("shard \{shard.index} failed (exit \{exit_code})")
+  }
+  state.seen = state.total
+  state.status = "done"
+  render()
+  result
+}
+
+///|
+async fn parse_config() -> Config? {
+  let raw_args = @env.args()
+  let argv : Array[String] = if raw_args.length() > 1 {
+    raw_args[1:].to_owned()
+  } else {
+    []
+  }
+  let mut sep = -1
+  for i in 0..<argv.length() {
+    if argv[i] == "--" {
+      sep = i
+      break
+    }
+  }
+  let opts : Array[String] = if sep >= 0 {
+    argv[:sep].to_owned()
+  } else {
+    argv.copy()
+  }
+  let pass_through : Array[String] = if sep >= 0 && sep + 1 < argv.length() {
+    argv[sep + 1:].to_owned()
+  } else {
+    []
+  }
+  if pop_bool(opts, "--help") || pop_bool(opts, "-h") {
+    print_usage()
+    return None
+  }
+  let module_root = resolve_module_root()
+  let repo_root = @path.Path(module_root)
+    .join(@path.Path(".."))
+    .resolve()
+    .to_string()
+  let logs_dir = @path.Path(repo_root)
+    .join(@path.Path("tmp"))
+    .join(@path.Path("test262-shards"))
+    .to_string()
+  let config_opt = match non_empty_opt(pop_flag(opts, "--config")) {
+    Some(v) => Some(v)
+    None => non_empty_opt(pop_flag(opts, "-c"))
+  }
+  let config = config_opt.unwrap_or("test262-config/test262.conf")
+  let pass_through_runner = strip_runner_args(pass_through, strip_tests=false)
+  let pass_through_single = strip_runner_args(pass_through, strip_tests=true)
+  let tui_flag = pop_bool(opts, "--tui")
+  let enable_tui = if tui_flag { is_stdout_tty() } else { false }
+  let merge_log = non_empty_opt(pop_flag(opts, "--merge-log")).unwrap_or(
+    @path.Path(repo_root)
+    .join(@path.Path("tmp"))
+    .join(@path.Path("test262-merged.log"))
+    .to_string(),
+  )
+  let exe_path = non_empty_opt(pop_flag(opts, "--exe")).unwrap_or(
+    @path.Path(module_root)
+    .join(@path.Path("_build"))
+    .join(@path.Path("native"))
+    .join(@path.Path("release"))
+    .join(@path.Path("build"))
+    .join(@path.Path("cmd"))
+    .join(@path.Path("test262"))
+    .join(@path.Path("test262.exe"))
+    .to_string(),
+  )
+  let workers_raw = match non_empty_opt(pop_flag(opts, "--workers")) {
+    Some(v) => Some(v)
+    None => non_empty_opt(pop_flag(opts, "-j"))
+  }
+  let chunk_raw = pop_flag(opts, "--chunk")
+  let quiet = pop_bool(opts, "--quiet")
+  let tests_file = non_empty_opt(pop_flag(opts, "--tests-file")).unwrap_or(
+    @path.Path(logs_dir).join(@path.Path("tests.list")).to_string(),
+  )
+  let runner_verbose = pop_bool(opts, "--runner-verbose")
+  let cap_workers_raw = pop_flag(opts, "--cap-workers")
+  let no_cap_workers = pop_bool(opts, "--no-cap-workers")
+  let mem_log_path = pop_flag(opts, "--mem-log")
+  let mem_every_raw = pop_flag(opts, "--mem-every")
+  let mem_top_raw = pop_flag(opts, "--mem-top")
+  let mem_peak = pop_bool(opts, "--mem-peak")
+  let distribute_raw = pop_flag(opts, "--distribute")
+  let cpu_count = detect_cpu_count()
+  let default_cap = @cmp.maximum(1, @cmp.minimum(cpu_count, 4))
+  let workers = match workers_raw.bind(parse_int32) {
+    Some(v) if v > 0 => v
+    _ => default_cap
+  }
+  let chunk_size = match chunk_raw.bind(parse_int32) {
+    Some(v) if v > 0 => v
+    _ => -1
+  }
+  let mut mem_every = match mem_every_raw.bind(parse_int32) {
+    Some(v) if v > 0 => v
+    _ => if non_empty_opt(mem_log_path) is Some(_) { 1 } else { 0 }
+  }
+  if mem_peak {
+    mem_every = 0
+  }
+  let mem_sample_enabled = mem_every > 0
+  let mem_log_enabled = mem_peak || mem_sample_enabled
+  let mem_log = if mem_log_enabled {
+    Some(
+      non_empty_opt(mem_log_path).unwrap_or(
+        @path.Path(logs_dir).join(@path.Path("test262-mem.log")).to_string(),
+      ),
+    )
+  } else {
+    None
+  }
+  let mem_top = match mem_top_raw {
+    Some(raw) =>
+      match parse_int32(raw) {
+        Some(v) if v > 0 => v
+        _ => 0
+      }
+    None => if mem_log_enabled { 20 } else { 0 }
+  }
+  let mut cap_workers : Int32? = None
+  let mut cap_workers_explicit = false
+  if !no_cap_workers {
+    match cap_workers_raw.bind(parse_int32) {
+      Some(v) if v > 0 => {
+        cap_workers = Some(v)
+        cap_workers_explicit = true
+      }
+      _ => cap_workers = Some(default_cap)
+    }
+  }
+  let distribute_mode = normalize_distribute_mode(distribute_raw)
+  let base_args = ["-c", config]
+  let needs_runner_verbose = mem_sample_enabled
+  let has_runner_verbose = pass_through_runner.contains("--verbose") ||
+    pass_through_runner.contains("--quiet")
+  let runner_args : Array[String] = []
+  if !runner_verbose && !has_runner_verbose && !needs_runner_verbose {
+    runner_args.push("--quiet")
+  }
+  if needs_runner_verbose && !has_runner_verbose && !runner_verbose {
+    runner_args.push("--verbose")
+    runner_args.push("yes")
+  }
+  Some({
+    module_root,
+    logs_dir,
+    merge_log,
+    exe_path,
+    tests_file,
+    base_args,
+    runner_args,
+    pass_through_runner,
+    pass_through_single,
+    enable_tui,
+    workers,
+    chunk_size,
+    quiet,
+    cap_workers,
+    cap_workers_explicit,
+    mem_every,
+    mem_top,
+    mem_peak,
+    mem_log,
+    distribute_mode,
+  })
+}
+
+///|
+async fn run_main() -> Unit {
+  let cfg = match parse_config() {
+    Some(c) => c
+    None => return
+  }
+  @fs.mkdir(cfg.logs_dir, recursive=true, allow_existing=true)
+  if !cfg.quiet {
+    println("test262 runner: \{cfg.exe_path}")
+  }
+  let mut tests = run_for_list(cfg)
+  if tests.is_empty() {
+    raise ScriptError("no tests found")
+  }
+  let total = tests.length()
+  if !cfg.quiet {
+    println("total tests: \{total}")
+  }
+  let mem_state : MemState? = match cfg.mem_log {
+    Some(path) => {
+      let writer = LogWriter::open(path)
+      if !cfg.quiet {
+        println("memory log: \{path}")
+      }
+      Some({
+        log: writer,
+        every: cfg.mem_every,
+        peak: 0,
+        samples: 0,
+        failed: false,
+        top_limit: cfg.mem_top,
+        top: [],
+      })
+    }
+    None => None
+  }
+  if cfg.mem_peak {
+    let mut worker_count = cfg.workers
+    if cfg.cap_workers is Some(cap) && worker_count > cap {
+      worker_count = cap
+    }
+    worker_count = @cmp.maximum(1, @cmp.minimum(worker_count, total))
+    if cfg.distribute_mode is Interleave {
+      let peak_chunk_size = ceil_div(total, worker_count)
+      tests = interleave_tests(tests, worker_count, peak_chunk_size)
+    }
+    let started_at = now_ms()
+    let mem_states : Array[MemPeakState]? = if cfg.enable_tui {
+      let arr : Array[MemPeakState] = []
+      for index in 0..<worker_count {
+        arr.push({
+          index,
+          status: "idle",
+          current: "",
+          started_at: 0L,
+          proc_pid: None,
+          child_pid: None,
+          last_rss_kb: None,
+          done: 0,
+        })
+      }
+      Some(arr)
+    } else {
+      None
+    }
+    if !cfg.quiet {
+      println("mem-peak workers: \{worker_count}")
+    }
+    let summary = {
+      errdefer (if mem_state is Some(ms) { ms.log.close() })
+      run_mem_peak(cfg, tests, worker_count, mem_state, mem_states, started_at)
+    }
+    if mem_state is Some(ms) {
+      flush_mem_summary(ms)
+    }
+    println(
+      "Result: \{summary.failed}/\{summary.total} errors, \{summary.skipped} skipped, \{summary.excluded} excluded",
+    )
+    return
+  }
+  let merged_log = LogWriter::open(cfg.merge_log)
+  let mut workers = cfg.workers
+  let mut chunk_size = cfg.chunk_size
+  let chunk_specified = chunk_size > 0
+  let mut cap_applied = false
+  if chunk_specified {
+    workers = ceil_div(total, chunk_size)
+    if cfg.cap_workers_explicit {
+      if cfg.cap_workers is Some(cap) && workers > cap {
+        workers = cap
+        chunk_size = ceil_div(total, workers)
+        cap_applied = true
+      }
+    }
+  } else {
+    if cfg.cap_workers is Some(cap) && workers > cap {
+      workers = cap
+      cap_applied = true
+    }
+    chunk_size = ceil_div(total, workers)
+  }
+  if cap_applied && !cfg.quiet {
+    println("capping workers to \{workers} (use --no-cap-workers to override)")
+  }
+  if cfg.distribute_mode is Interleave {
+    tests = interleave_tests(tests, workers, chunk_size)
+  }
+  write_tests_file(cfg.tests_file, tests)
+  let shards : Array[Shard] = []
+  for i in 0..<workers {
+    let start = i * chunk_size
+    let count = @cmp.minimum(chunk_size, total - start)
+    if count <= 0 {
+      break
+    }
+    shards.push({ index: i, start, count, })
+  }
+  if !cfg.quiet {
+    println("workers: \{shards.length()}, chunk size: \{chunk_size}")
+  }
+  let started_at = now_ms()
+  let states : Array[ShardState] = []
+  for shard in shards {
+    states.push({
+      index: shard.index,
+      status: "queued",
+      current: "",
+      total: shard.count,
+      seen: 0,
+    })
+  }
+  let render : async () -> Unit = async fn() {
+    render_tui(cfg.enable_tui, states, started_at)
+  }
+  render()
+  let results : Array[RunResult?] = Array::make(shards.length(), None)
+  errdefer {
+    merged_log.close()
+    if mem_state is Some(ms) {
+      ms.log.close()
+    }
+  }
+  let mut shard_err : Error? = None
+  try
+    @async.with_task_group() <| group => {
+      for idx in 0..<shards.length() {
+        let shard = shards[idx]
+        let state = states[idx]
+        group.spawn_bg(() => {
+          results[idx] = run_shard(
+            cfg, shard, state, render, merged_log, mem_state,
+          )
+        })
+      }
+    }
+  catch {
+    err => {
+      write_merged_marker(merged_log, "merge", "<<< error: \{err}") catch {
+        _ => ()
+      }
+      shard_err = Some(err)
+    }
+  }
+  if shard_err is Some(err) {
+    raise err
+  }
+  let mut failed = 0
+  let mut total_run = 0
+  let mut skipped = 0
+  let mut excluded = 0
+  for entry in results {
+    if entry is Some(r) {
+      failed = failed + r.failed
+      total_run = total_run + r.total
+      skipped = skipped + r.skipped
+      excluded = excluded + r.excluded
+    }
+  }
+  let summary_line = "Result: \{failed}/\{total_run} errors, \{skipped} skipped, \{excluded} excluded"
+  merged_log.write("[merge] \{summary_line}\n")
+  merged_log.close()
+  if mem_state is Some(ms) {
+    flush_mem_summary(ms)
+  }
+  println(summary_line)
+}
+
+///|
+fn main {
+  run_main() catch {
+    err => {
+      @stdio.stderr.text.write_string("\{err}\n") catch {
+        _ => ()
+      }
+      @env.exit(1)
+    }
+  }
+}
